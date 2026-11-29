@@ -24,7 +24,158 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "UGxcvjPEQNzVNTFh",
+      "_key": "!actors.items!fdLIjgx6X6h0xcnx.UGxcvjPEQNzVNTFh",
+      "name": "Communications Center",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/communications_center.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Console with onboard computer, 6 radios, 6 scramblers, a radio scanner, a homing tracer with 6 tags and a recorder.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "XlqCzd6tEgP3HLpd",
+      "_key": "!actors.items!fdLIjgx6X6h0xcnx.XlqCzd6tEgP3HLpd",
+      "name": "NOS",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/nos.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Once per day per tank, use your Action for an extra Move Action (in a chase: the NOS Maneuver). Each install adds a tank; they refill themselves.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "tltKiL5MpS9SJoUa",
+      "_key": "!actors.items!fdLIjgx6X6h0xcnx.tltKiL5MpS9SJoUa",
+      "name": "NOS",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/nos.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Once per day per tank, use your Action for an extra Move Action (in a chase: the NOS Maneuver). Each install adds a tank; they refill themselves.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Archer Quartz EC-T2 R660",
@@ -94,7 +245,8 @@
         "kind": "land",
         "seats": 2,
         "nomad": "3",
-        "cost": "30,000eb"
+        "cost": "30,000eb",
+        "upgrades": 3
       }
     }
   },

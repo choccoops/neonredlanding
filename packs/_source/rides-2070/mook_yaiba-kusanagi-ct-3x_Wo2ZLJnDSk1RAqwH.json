@@ -24,7 +24,58 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "ee8jEsracNyBIpXC",
+      "_key": "!actors.items!Wo2ZLJnDSk1RAqwH.ee8jEsracNyBIpXC",
+      "name": "Enhanced Interface Integration",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Rider with REF 8+ linked by Personal Link can dodge as on foot, for themselves, their passenger and the bike.</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> Bikes</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Yaiba Kusanagi CT-3X",
@@ -78,7 +129,8 @@
         "kind": "land",
         "seats": 1,
         "nomad": "8",
-        "cost": "95,000eb"
+        "cost": "95,000eb",
+        "upgrades": 1
       }
     }
   },

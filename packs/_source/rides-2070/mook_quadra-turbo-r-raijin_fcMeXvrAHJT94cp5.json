@@ -60,6 +60,156 @@
         }
       },
       "_key": "!actors.items!fcMeXvrAHJT94cp5.5QsppGRYgSClzSu9"
+    },
+    {
+      "_id": "oFa0FAdVIaypMyji",
+      "_key": "!actors.items!fcMeXvrAHJT94cp5.oFa0FAdVIaypMyji",
+      "name": "Armored Chassis",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>SP13 (not the glass).</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "EBw6h9UHX8ZC6BK9",
+      "_key": "!actors.items!fcMeXvrAHJT94cp5.EBw6h9UHX8ZC6BK9",
+      "name": "NOS",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/nos.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Once per day per tank, use your Action for an extra Move Action (in a chase: the NOS Maneuver). Each install adds a tank; they refill themselves.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "PSuGXJOP9n170xR7",
+      "_key": "!actors.items!fcMeXvrAHJT94cp5.PSuGXJOP9n170xR7",
+      "name": "NOS",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/nos.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Once per day per tank, use your Action for an extra Move Action (in a chase: the NOS Maneuver). Each install adds a tank; they refill themselves.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],
@@ -163,7 +313,8 @@
         "kind": "land",
         "seats": 4,
         "nomad": "8",
-        "cost": "59,000eb"
+        "cost": "59,000eb",
+        "upgrades": 3
       }
     }
   },

@@ -24,7 +24,108 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "Alr5MdhUi8N9R8og",
+      "_key": "!actors.items!k3mIm0hII4EXmjcx.Alr5MdhUi8N9R8og",
+      "name": "Heavy Chassis",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/heavy_chasis.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>+20 SDP and tows 10 tons. Prerequisite for heavier upgrades.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "iH7u5I3OgQRU8q4N",
+      "_key": "!actors.items!k3mIm0hII4EXmjcx.iH7u5I3OgQRU8q4N",
+      "name": "Smuggling Upgrade",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/smuggling_upgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Two Hidden Holsters plus a hidden cargo space (DV17 Conceal/Reveal to find). Multiple installs allowed.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Chevillon Emperor 620 Ragnar",
@@ -110,7 +211,8 @@
         "kind": "land",
         "seats": 5,
         "nomad": "3",
-        "cost": "34,500eb"
+        "cost": "34,500eb",
+        "upgrades": 2
       }
     }
   },

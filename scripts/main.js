@@ -44,6 +44,7 @@ import { DISTRICTS } from "./fashion/fashion-data.js";
 import { Items2070 } from "./items/items-2070.js";
 import { WeaponMods } from "./items/weapon-mods.js";
 import { ChromeSlots } from "./items/chrome-slots.js";
+import { RideUpgrades } from "./items/ride-upgrades.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -76,6 +77,7 @@ Hooks.once("init", () => {
   Items2070.register();
   WeaponMods.init();
   ChromeSlots.init();
+  RideUpgrades.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
@@ -329,7 +331,9 @@ Hooks.once("init", () => {
       rangeMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade) },
       weaponMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade), burstRounds, shellAutofire },
       /** GM: open every piece of chrome in the world to upgrades again (it runs by itself once). Returns the count. */
-      fixChromeSlots: () => ChromeSlots.migrate()
+      fixChromeSlots: () => ChromeSlots.migrate(),
+      /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
+      refitRides: () => RideUpgrades.refit()
     },
 
     /** Troubleshooting: the lit button images loaded on this client and the button under the pointer. */
@@ -342,6 +346,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   HubSocket.init();
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
+  RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err));
   HQOps.init();
   LifestyleOps.init();
   HubSocket.on("openShop", ({ uuid }) => MATT.openShop(uuid));

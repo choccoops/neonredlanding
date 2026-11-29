@@ -24,7 +24,58 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "xnhplavwpV5XtZ5H",
+      "_key": "!actors.items!SDyGpcnXz8jrh4Jm.xnhplavwpV5XtZ5H",
+      "name": "Bulletproof Glass",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/spinning_your_wheels/bulletproof_glass.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 50
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>The trike's windows become Thin Cover with 7 HP. Requires Enclosure.</p><p><strong>Cost:</strong> 50eb</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Dayton SH-45 Patroller",
@@ -78,7 +129,8 @@
         "kind": "air",
         "seats": 1,
         "nomad": "2",
-        "cost": "16,000eb"
+        "cost": "16,000eb",
+        "upgrades": 1
       }
     }
   },

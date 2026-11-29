@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.28.0
+
+- **Vehicles come with their upgrades fitted.** A 2070 vehicle's sheet opened as a bare stock model: the upgrades its
+  entry lists (a Combat Cab's Armored Chassis, Sasquatch's three NOS tanks) were only written in its description, and the
+  Upgrades tab was empty. 168 vehicles in *Vehicles, ACPAs & Cyberpets (2070s)* now carry each listed upgrade as an item,
+  mounted on MMuton's Upgrades tab, one item per install (three NOS tanks are three items), with a named grade kept
+  (Security Upgrade (Advanced)) and a Tech Upgrade or fitting that is an upgrade itself mounted too (Turbocharged,
+  Stalwart Shell, Hardwired Locks). The model's SDP, SP and seats already counted them, so nothing is added twice.
+- **The Core Rules' vehicle upgrades are in the Item Compendium.** It only had the upgrades the Item Compendium book
+  adds, so NOS, Armored Chassis, Heavy Chassis, Combat Plow, Communications Center, Seating and Smuggling Upgrades and
+  the rest (25 in all, from Core Rules Chapter 11) had no item. They are under *Vehicles & Upgrades / Vehicle Upgrades*,
+  priced by Moto (1,000eb at Moto 1, 5,000eb above).
+- **Vehicles already in your world are refitted once.** The first time a GM loads the world after updating, every 2070
+  vehicle in the sidebar or on a scene gets the upgrades its model lists and it doesn't have yet (matched to its model by
+  where it was imported from, then by name). Upgrades you added yourself stay. `api.items.refitRides()` runs it again.
+- Not done: the guns that come on a mount (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) are still only
+  mounted where the entry names the weapon; and the vehicle *items* for character sheets still list upgrades in their
+  description, as Cyberpunk RED can't ship an item with other items installed in it.
+
 ## 1.27.2
 
 - **The Superheavy Guard's portrait is redrawn.** It showed two people, a guard in a cap with an armored figure

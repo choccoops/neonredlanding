@@ -143,6 +143,156 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "h4s0u7OGUd77Fr6P",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.h4s0u7OGUd77Fr6P",
+      "name": "Heavy Chassis",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/heavy_chasis.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>+20 SDP and tows 10 tons. Prerequisite for heavier upgrades.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "2Gdp7Z2HJ9tm9liw",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.2Gdp7Z2HJ9tm9liw",
+      "name": "Armored Chassis",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>SP13 (not the glass).</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "3eQsQxD0CEO5cnhP",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.3eQsQxD0CEO5cnhP",
+      "name": "Vehicle Heavy Weapon Mount",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/vehicle_heavy_weapon_mount.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Swivel mount for any two-handed ranged weapon, fired and reloaded by a passenger. The first one comes with a Militech Mk. 31 HMG, Rhinemetall EMG-70 Railgun or Militech M-156E Laramie, or another heavy weapon whose card allows it. Requires Heavy Chassis.</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],
@@ -246,7 +396,8 @@
         "kind": "land",
         "seats": 4,
         "nomad": "7",
-        "cost": "41,000eb"
+        "cost": "41,000eb",
+        "upgrades": 3
       }
     }
   },

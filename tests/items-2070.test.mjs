@@ -99,7 +99,7 @@ test("Active Effects use CPR's own keys and switch on the way CPR expects", () =
 test("everything is the 2070 Item Compendium's own", () => {
   for (const d of [...items.docs, ...rides.docs]) {
     const text = d.system.description?.value ?? d.system.information?.description ?? "";
-    assert.match(text, /<p><small>Item Compendium \(2070\)( • [^<]+)?<\/small><\/p>$/, `${d.name}: source line`);
+    assert.match(text, /<p><small>(Item Compendium|Core Rules) \(2070\)( • [^<]+)?<\/small><\/p>$/, `${d.name}: source line`);
     assert.doesNotMatch(text, /Corgo 77|Corgo's 77|SoF 2045|Solo of Fortune|CEMK|Black Chrome|DLC|CORE p\.|Interface RED/, `${d.name}: names only the 2070 books`);
   }
   for (const t of tables) assert.match(t.description, /Core Rules \(2070\), Chapter 07/, t.name);

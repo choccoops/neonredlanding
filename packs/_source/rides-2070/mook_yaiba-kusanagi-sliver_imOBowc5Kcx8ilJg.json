@@ -24,7 +24,158 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "pc0xNMARNZfBQkaC",
+      "_key": "!actors.items!imOBowc5Kcx8ilJg.pc0xNMARNZfBQkaC",
+      "name": "Communications Center",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/communications_center.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Console with onboard computer, 6 radios, 6 scramblers, a radio scanner, a homing tracer with 6 tags and a recorder.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "GJ6AM1oxPtAkRWqr",
+      "_key": "!actors.items!imOBowc5Kcx8ilJg.GJ6AM1oxPtAkRWqr",
+      "name": "Bulletproof Glass",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/spinning_your_wheels/bulletproof_glass.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 50
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>The trike's windows become Thin Cover with 7 HP. Requires Enclosure.</p><p><strong>Cost:</strong> 50eb</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "uhDzskQTMRnW4L1K",
+      "_key": "!actors.items!imOBowc5Kcx8ilJg.uhDzskQTMRnW4L1K",
+      "name": "Security Upgrade",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/security_upgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 0
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Biometric locks (thumb, iris, blood, whatever you choose). <strong>Simple</strong> (Moto 1): DV15 Electronics/Security Tech to bypass; a wrong key or failed bypass seals the locks for 20 Rounds and sounds an alarm or pings you. <strong>Complex</strong> (Moto 5): DV17, plus 4d6 electrical damage to the culprit (through SP, no ablation). <strong>Advanced</strong> (Moto 7): DV21, plus everyone within 10m is hit as by a Shrieker.</p><p><strong>Cost / Moto:</strong> Moto Varies<br><strong>Fits:</strong> All Vehicles</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Yaiba Kusanagi \"Sliver\"",
@@ -94,7 +245,8 @@
         "kind": "land",
         "seats": 2,
         "nomad": "4",
-        "cost": "27,000eb"
+        "cost": "27,000eb",
+        "upgrades": 3
       }
     }
   },

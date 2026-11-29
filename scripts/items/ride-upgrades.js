@@ -1,0 +1,95 @@
+import { MODULE_ID } from "../constants.js";
+import { Compat } from "../compat.js";
+
+const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
+
+/**
+ * A vehicle's listed upgrades, on its sheet. Until 1.28.0 the rides compendium wrote each model's
+ * upgrades into its description only: the sheet's Upgrades tab (MMuton's vehicle sheet shows
+ * itemUpgrades flagged `mounted`) was empty, and anything counting them (NOS tanks, a Combat Plow)
+ * found none. The compendium now ships them mounted; this fits the copies already in a world, once
+ * per FIT_VERSION, from the compendium's model of the same source or name.
+ */
+export const FIT_SETTING = "rideUpgradesMigration";
+export const FIT_VERSION = 1;
+export const VAS_ID = "mmutons-cyberpunk-red-vas";
+const RIDES_PACK = `${MODULE_ID}.rides-2070`;
+
+const norm = (s) => String(s ?? "").replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * The upgrades a world's copy of a vehicle still lacks, pure: the compendium model's mounted
+ * upgrades, less the ones (by name, counting copies) the copy already has, mounted or in its cargo.
+ * @param {object[]} have - the copy's items as plain data ({ name, type })
+ * @param {object[]} want - the compendium model's items as plain data
+ * @returns {object[]} the items to create
+ */
+export function missingUpgrades(have = [], want = []) {
+  const left = new Map();
+  for (const i of have) if (i?.type === "itemUpgrade") left.set(norm(i.name), (left.get(norm(i.name)) ?? 0) + 1);
+  const out = [];
+  for (const i of want) {
+    if (i?.type !== "itemUpgrade" || !i.flags?.[VAS_ID]?.mounted) continue;
+    const n = left.get(norm(i.name)) ?? 0;
+    if (n > 0) left.set(norm(i.name), n - 1);
+    else out.push(i);
+  }
+  return out;
+}
+
+/** Which compendium model a world's vehicle came from: by where it was imported from, then by name. */
+export function modelFor(actor, index = []) {
+  const source = String(actor?._stats?.compendiumSource ?? actor?.flags?.core?.sourceId ?? "");
+  const id = source.startsWith(`Compendium.${RIDES_PACK}.`) ? source.split(".").pop() : null;
+  return index.find((e) => e._id === id) ?? index.find((e) => norm(e.name) === norm(actor?.name)) ?? null;
+}
+
+export const RideUpgrades = {
+  init() {
+    game.settings.register(MODULE_ID, FIT_SETTING, { scope: "world", config: false, type: Number, default: 0 });
+  },
+
+  async ready() {
+    if (Compat.activeGM?.id !== game.user.id) return;
+    if ((Number(game.settings.get(MODULE_ID, FIT_SETTING)) || 0) >= FIT_VERSION) return;
+    const { vehicles, upgrades } = await this.refit();
+    await game.settings.set(MODULE_ID, FIT_SETTING, FIT_VERSION);
+    if (upgrades) ui.notifications.info(L("NEONHUB.RideUpgrades.Fitted", { vehicles, upgrades }));
+  },
+
+  /** Every vehicle of ours the world has: the sidebar's, and each unlinked token's own copy. */
+  vehicles() {
+    const out = [...(game.actors ?? [])];
+    for (const scene of game.scenes ?? []) {
+      for (const tok of scene.tokens ?? []) if (!tok.actorLink && tok.actor) out.push(tok.actor);
+    }
+    return out.filter((a) => !!a.flags?.[MODULE_ID]?.vehicle2070);
+  },
+
+  /**
+   * GM: mount the upgrades each of the world's 2070 vehicles lists and doesn't have yet.
+   * @returns {Promise<{ vehicles: number, upgrades: number }>} how many vehicles changed, and upgrades added
+   */
+  async refit() {
+    const done = { vehicles: 0, upgrades: 0 };
+    const pack = game.packs?.get(RIDES_PACK);
+    if (!game.user.isGM || !pack) return done;
+    const index = [...(await pack.getIndex())];
+    for (const actor of this.vehicles()) {
+      const entry = modelFor(actor, index);
+      if (!entry) continue;
+      try {
+        const model = await pack.getDocument(entry._id);
+        const want = [...(model?.items ?? [])].map((i) => (typeof i.toObject === "function" ? i.toObject() : i));
+        const add = missingUpgrades([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => rest);
+        if (!add.length) continue;
+        await actor.createEmbeddedDocuments("Item", add);
+        done.vehicles++;
+        done.upgrades += add.length;
+      } catch (err) {
+        console.warn(`${MODULE_ID} | vehicle upgrades: ${actor.name}`, err);
+      }
+    }
+    return done;
+  }
+};

@@ -1118,7 +1118,127 @@ def add_vehicle(row, header, group, path, tag):
           items, path, {"core": {"sheetClass": f"{VAS}.VehicleSheet"}, VAS: {"positions": positions},
                         MOD: {"vehicle2070": {"kind": kind, "seats": seats, "nomad": strip(d.get("Nomad")), "cost": strip(d.get("Cost"))}}},
           token={"width": 1 if bike or kind == "land" and sdp < 60 else 2, "height": 1 if bike or kind == "land" and sdp < 60 else 2})
+    VEHICLE_FITS.append((aid, name, notes))
     return vi
+
+
+# ------------------------------------------------------------------ vehicle upgrades: the Core Rules' own, and fitting each model's
+VEHICLE_FITS = []  # (actor id, name, the book's notes): fitted once every upgrade is in the catalog
+CORE_RULES = "Core Rules (2070) • Chapter 11"
+# How a model's notes spell an upgrade -> its name in the catalog.
+UPGRADE_ALIASES = {"enhanced interface plug integration": "enhanced interface integration", "deployable spike strips": "deployable spike strip",
+                   "seating": "seating upgrade", "smuggling": "smuggling upgrade", "selfsealing gasbag": "aerozep selfsealing gasbag",
+                   "vehicle heavy weapons mount": "vehicle heavy weapon mount", "housing upgrade": "housing capacity",
+                   "racing tires": "racing/offroad tires", "offroad tires": "racing/offroad tires", "reinforced thrusters": "reinforced blades/intakes",
+                   "metalgear coating": "", "improved": "", "glow lights": "neon lights"}
+NOT_UPGRADES = re.compile(r"^(?:no |a |with no |the class as|\d+ sdp|x\d |two front|.*room (?:upgrade|loadout)|complex vehicle upgrade|drink master)", re.I)
+
+
+def core_vehicle_upgrades():
+    """The Core Rules' Vehicle Upgrades table (Chapter 11), as items: the 2070 models are built from these, and the
+    Item Compendium only prints the upgrades it adds."""
+    lines = open(os.path.join(BOOK, "content", "11_rides.txt"), encoding="utf-8").read().split("\n")
+    start = next((i for i, l in enumerate(lines) if l.startswith("@table") and "title=Vehicle Upgrades" in l), None)
+    if start is None:
+        NOTES.append("Core Rules Chapter 11: no Vehicle Upgrades table found")
+        return
+    for l in lines[start + 2:]:
+        if not l.startswith("|"):
+            break
+        moto, names, fits, effect = [c.strip() for c in l.strip().strip("|").split("|")][:4]
+        names = plain(names)
+        split = re.match(r"(\w+) (\w+) / (\w+)$", names)  # "Reinforced Hull / Tires": one upgrade, two names
+        for name in ([f"{split.group(1)} {split.group(2)}", f"{split.group(1)} {split.group(3)}"] if split else [names]):
+            if ("itemUpgrade", name.lower()) in ITEMS:
+                continue
+            cost = "500eb" if name == "Drive-ICE" else "1,000eb (Very Expensive)" if moto.startswith("1") else "5,000eb (Luxury)"
+            desc = para(inline(effect), fields_html({"Moto": moto, "Cost": cost, "Fits": fits})) + f"<p><small>{html.escape(CORE_RULES)}</small></p>"
+            system = {"type": "vehicle", "size": 0, "price": {"market": price(cost)}, "installLocation": "mall", "brand": "",
+                      "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False, "description": {"value": fix_text(desc)},
+                      "source": {"book": "Core Rules (2070)", "page": 0}}
+            item("itemUpgrade", name, system, desc, ("Vehicles & Upgrades", "Vehicle Upgrades"), tag="CORE")
+
+
+def split_list(text):
+    """A model's upgrade list, cut where its sentence ends and at its commas, minding brackets ("Mk. 31", "[w/ Belt Box]")."""
+    parts, depth, cur = [], 0, ""
+    for i, ch in enumerate(text):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        if depth == 0 and ch in ",;":
+            parts.append(cur)
+            cur = ""
+            continue
+        if depth == 0 and ch == "." and (i + 1 == len(text) or text[i + 1] == " "):
+            break
+        cur += ch
+    parts.append(cur)
+    return [strip(p) for p in parts if strip(p)]
+
+
+def vehicle_upgrade(name):
+    n = norm(plain(name))
+    n = UPGRADE_ALIASES.get(n, n)
+    if not n:
+        return None
+    hit = ITEMS.get(("itemUpgrade", n))
+    return hit if hit and hit["system"].get("type") == "vehicle" else None
+
+
+def upgrades_in(notes):
+    """What the book lists on a model: [(the name as listed, the catalog's upgrade)], and the names nothing matched."""
+    text = plain(notes).replace("&amp;", "&")
+    found, missing = [], []
+    lists = [m.group(1) for m in re.finditer(r"(?:Upgrades?|Also):\s*(.+)", text)]
+    if lists:
+        lists = [lists[0]] + [m.group(1) for m in re.finditer(r"Also:\s*(.+)", text)][:1]
+    else:
+        m = re.match(r"[^:.]{3,60}:\s*(.+)", text)
+        lists = [m.group(1)] if m else []
+    for part in [p for l in lists for p in split_list(l)]:
+        count = re.search(r"\s*(?:\[x(\d+)\]|(?<= )[×x](\d+))(?=\s*(?:[(\[]|$))", part)
+        n = int(next(g for g in count.groups() if g)) if count else 1
+        part = part[:count.start()] + part[count.end():] if count else part
+        part = re.sub(r"^\W+", "", part)
+        tech = re.match(r"TUp \((.+?)\)\s+(?=[A-Z])", part)
+        extras = [tech.group(1)] if tech else []
+        part = part[tech.end():] if tech else part
+        extras += [x for w in re.findall(r"[(\[]w/ ([^)\]]+)", part) for x in re.split(r"\s*&\s*|\s+and\s+", w)]
+        base = strip(re.sub(r"\s*[(\[].*$|\s+with an? .*$", "", part))
+        if not base or NOT_UPGRADES.search(base):
+            continue
+        up = vehicle_upgrade(base)
+        if not up:
+            missing.append(base)
+            continue
+        grade = re.match(r"[^(]+(\((?:Simple|Complex|Advanced)[^)]*\))", part)
+        found += [(f"{up['name']} {grade.group(1)}" if grade else up["name"], up)] * min(n, 12)
+        for x in extras:  # a Tech Upgrade or a fitting that is an upgrade of its own ("TUp (Turbocharged)", "w/ Stalwart Shell")
+            xu = vehicle_upgrade(x)
+            if xu and xu is not up:
+                found.append((xu["name"], xu))
+    return found, missing
+
+
+def fit_vehicles():
+    """Mount each model's listed upgrades on its sheet (MMuton's Upgrades tab shows itemUpgrades flagged `mounted`)."""
+    for aid, name, notes in VEHICLE_FITS:
+        doc = ACTORS[aid]
+        found, missing = upgrades_in(notes)
+        for m in missing:
+            NOTES.append(f"Vehicle {name}: upgrade not in the catalog: {m}")
+        for label, up in found:
+            e = json.loads(json.dumps(up))
+            e["_id"] = rid("embed", aid, up["_id"], len(doc["items"]))
+            e["_key"] = f"!actors.items!{aid}.{e['_id']}"
+            e["name"] = label
+            e.pop("folder", None)
+            e.pop("sort", None)
+            e["flags"].setdefault(VAS, {})["mounted"] = True
+            doc["items"].append(e)
+        doc["flags"][MOD]["vehicle2070"]["upgrades"] = len(found)
 
 
 def norm(s):
@@ -1842,6 +1962,8 @@ def main():
     arrows()
     special_ammo()
     range_mods_done()
+    core_vehicle_upgrades()  # last, so the items before them keep their place in the pack
+    fit_vehicles()
 
 
 # ------------------------------------------------------------------ grenades

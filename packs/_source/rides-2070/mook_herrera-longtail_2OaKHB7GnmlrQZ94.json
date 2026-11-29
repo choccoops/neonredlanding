@@ -24,7 +24,58 @@
       "notes": ""
     }
   },
-  "items": [],
+  "items": [
+    {
+      "_id": "OpwQ60iFRzg6fPxf",
+      "_key": "!actors.items!2OaKHB7GnmlrQZ94.OpwQ60iFRzg6fPxf",
+      "name": "Crystalcoat",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 0
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Change the paint and light colors as an Action. The NCPD and corp security still know your plates.</p><p><strong>Cost / Moto:</strong> Moto 1<br><strong>Fits:</strong> All Vehicles</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    }
+  ],
   "effects": [],
   "prototypeToken": {
     "name": "Herrera Longtail",
@@ -94,7 +145,8 @@
         "kind": "land",
         "seats": 2,
         "nomad": "9",
-        "cost": "101,000eb"
+        "cost": "101,000eb",
+        "upgrades": 1
       }
     }
   },

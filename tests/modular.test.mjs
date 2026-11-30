@@ -64,6 +64,7 @@ test("the pack: the Stalker in three qualities, sold in pieces, and the three Re
     assert.ok(isModular(g) && isApart(g), `${g.name}: in pieces`);
     assert.equal(g.system.concealable.concealable, true);
     assert.equal(g.flags[MOD].weaponType2070, undefined, "no type of its own");
+    assert.match(g.system.description.value, /<strong>Built-in:<\/strong> Sniping Scope/, `${g.name}: its Sniping Scope is built in`);
   }
   const rebuilds = ["Power Rebuild", "Smart Rebuild", "Tech Rebuild"].map(named);
   for (const r of rebuilds) assert.deepEqual([r.type, r.system.type, r.system.size, r.system.price.market], ["itemUpgrade", "weapon", 2, 1000], r.name);

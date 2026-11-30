@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.31.0
+
+- **More vehicle upgrades apply themselves.**
+  - **Titanic Hull** adds its SDP by the vehicle's rooms (+100 for 1 to 4, +180 for 5 to 8, +250 for 9 to 12, +380 for
+    13 or more). The room count is the one its entry gives, else its Housing Capacity installs.
+  - **Stalwart Shell:** while it's mounted, every ablation of the vehicle's own armor is 1 less.
+- **Onboard guns are guns.** An Onboard Machine Gun is now an Assault Rifle on the driver's seat (Autofire and
+  Suppressive Fire, 30 rounds) and an Onboard Rocket Pod a Rocket Launcher with a drum of 3, one per install, fired
+  from MMuton's sheet or the Action HUD with the driver's own Skill. Each machine gun comes with 30 rifle rounds
+  aboard to load. 32 models have them; vehicles already in your world get theirs the next time a GM loads it.
+- **A suit's cyberware works when the sheet installs it.** On an ACPA (or anything else on the vehicle sheet that
+  isn't a 2070 vehicle), cyberware installed from the sheet's Upgrades tab is now installed for Cyberpunk RED too, so
+  its effects apply and a built-in weapon is live; uninstalling it switches them off.
+- Used from the Action HUD, with Neon Combat Manager 1.73.0: NOS, ramming and a Combat Plow, Deployable Spike
+  Strips, the locks of a Security Upgrade, and a suit's weapons for its pilot.
+
 ## 1.30.1
 
 - **A vehicle's mounted upgrades change its numbers for you.** Mounting or unmounting an upgrade on MMuton's vehicle

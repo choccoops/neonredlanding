@@ -1204,6 +1204,15 @@ def modular_weapons():
             doc["system"]["equipped"] = "owned"
 
 
+# Upgrades that are a gun: the generic weapon it is, what it holds and how it fires (Core Rules Ch.11).
+ONBOARD_GUNS = {
+    "onboard machine gun": {"base": "assault rifle", "rounds": 30, "modes": {"autoFire": 4, "suppressiveFire": True}, "ammo": "basic ammunition (rifle)",
+                            "text": "A front-facing Assault Rifle, Autofire only, 30 rounds. The driver fires it as an Action."},
+    "onboard rocket pod": {"base": "rocket launcher", "rounds": 3, "modes": {"autoFire": 0, "suppressiveFire": False}, "ammo": "basic ammunition (rocket)",
+                           "text": "A Rocket Launcher with a drum of 3. The driver fires it as an Action."},
+}
+
+
 def split_list(text):
     """A model's upgrade list, cut where its sentence ends and at its commas, minding brackets ("Mk. 31", "[w/ Belt Box]")."""
     parts, depth, cur = [], 0, ""
@@ -1284,6 +1293,43 @@ def fit_vehicles():
             e["flags"].setdefault(VAS, {})["mounted"] = True
             doc["items"].append(e)
         doc["flags"][MOD]["vehicle2070"]["upgrades"] = len(found)
+        rooms = re.search(r"\b(\d+) rooms?\b", plain(notes))
+        if rooms:
+            doc["flags"][MOD]["vehicle2070"]["rooms"] = int(rooms.group(1))
+        # The guns an upgrade is: on the driver's seat, to fire from there (Core Rules Ch.11), with a first load aboard.
+        seat = doc["flags"][VAS]["positions"][0]["id"]
+        for label, up in found:
+            spec = ONBOARD_GUNS.get(up["name"].lower())
+            gun = ITEMS.get(("weapon", spec["base"])) if spec else None
+            if not gun:
+                continue
+            e = json.loads(json.dumps(gun))
+            e["_id"] = rid("embed", aid, gun["_id"], len(doc["items"]))
+            e["_key"] = f"!actors.items!{aid}.{e['_id']}"
+            e["name"] = up["name"]
+            e.pop("folder", None)
+            e.pop("sort", None)
+            e["system"]["magazine"]["max"] = spec["rounds"]
+            e["system"]["fireModes"] = dict(spec["modes"])
+            e["system"]["equipped"] = "equipped"
+            e["system"]["description"]["value"] = para(spec["text"]) + f"<p><small>{html.escape(CORE_RULES)}</small></p>"
+            e["flags"].setdefault(VAS, {})["mountedPosition"] = seat
+            e["flags"][MOD]["onboard"] = True
+            doc["items"].append(e)
+            ammo = ITEMS.get(("ammo", spec["ammo"])) if spec.get("ammo") else None
+            if ammo:
+                have = next((i for i in doc["items"] if i["type"] == "ammo" and i["name"] == ammo["name"]), None)
+                if have:
+                    have["system"]["amount"] += spec["rounds"]
+                else:
+                    a = json.loads(json.dumps(ammo))
+                    a["_id"] = rid("embed", aid, ammo["_id"], len(doc["items"]))
+                    a["_key"] = f"!actors.items!{aid}.{a['_id']}"
+                    a.pop("folder", None)
+                    a.pop("sort", None)
+                    a["system"]["amount"] = spec["rounds"]
+                    a["flags"][MOD]["onboard"] = True
+                    doc["items"].append(a)
 
 
 def norm(s):

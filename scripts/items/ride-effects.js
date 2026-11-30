@@ -10,7 +10,7 @@ const ARMOR_IMG = "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.s
  * Ch. Vehicles), applied for you. A vehicle is an actor with `flags.cpr-neon-hub.vehicle2070`; an
  * upgrade counts while MMuton's vehicle sheet has it mounted (`flags.<VAS>.mounted`).
  *
- * - SDP: Heavy Chassis +20 each, Reinforced Frame +5.
+ * - SDP: Heavy Chassis +20 each, Reinforced Frame +5, Titanic Hull by the vehicle's rooms.
  * - SP: Armored Chassis 13, Light Armored Chassis 10, Cycle Armor 7 (the highest counts); Bulwark
  *   Armor +2 each. It lives where Cyberpunk RED reads SP from: the vehicle's own armor item, kept
  *   at that number, so damage applied to the vehicle is soaked by it.
@@ -18,6 +18,9 @@ const ARMOR_IMG = "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.s
  *   Bulwark Armor past the first -5, never under 8.
  * - Seats: Seating Upgrade +2 each, Extended Seat +1, on the last seat that isn't the driver's.
  * - Glass: Bulletproof Glass 15 HP a seat, 30 with two (a trike's, 7).
+ * - Ablation: with a Stalwart Shell mounted, each ablation of the vehicle's armor is 1 less.
+ * - A suit (an ACPA on the same sheet): cyberware the sheet has installed counts as installed to
+ *   Cyberpunk RED too, so its effects apply and its built-in weapons work.
  *
  * The vehicle's numbers with nothing mounted are kept on it (`vehicle2070.base`), worked back from
  * what it had when first seen, so a model's printed stats come out the same with its listed
@@ -36,8 +39,14 @@ export const EFFECTS = {
   "improved engine": { engine: 1 },
   "seating upgrade": { seats: 2 },
   "extended seat": { seats: 1 },
-  "bulletproof glass": { glass: 1 }
+  "bulletproof glass": { glass: 1 },
+  "titanic hull": { titanic: 1 },
+  "housing capacity": { rooms: 1 },
+  "stalwart shell": { stalwart: 1 }
 };
+
+/** Titanic Hull's SDP by how many rooms the vehicle has. */
+export const titanicSdp = (rooms) => (rooms >= 13 ? 380 : rooms >= 9 ? 250 : rooms >= 5 ? 180 : 100);
 
 /** An upgrade's effect by its name ("Security Upgrade (Advanced)" is a Security Upgrade), or null. */
 export function effectOf(name) {
@@ -51,7 +60,7 @@ export const engineMove = (sdp) => (sdp <= 50 ? 10 : sdp <= 100 ? 5 : 2);
 
 /** What a set of mounted upgrades adds up to. */
 export function tally(names = []) {
-  const t = { sdp: 0, armor: 0, sp: 0, bulwark: 0, engine: 0, seats: 0, glass: 0, trikeGlass: 0 };
+  const t = { sdp: 0, armor: 0, sp: 0, bulwark: 0, engine: 0, seats: 0, glass: 0, trikeGlass: 0, titanic: 0, rooms: 0, stalwart: 0 };
   for (const n of names) {
     const e = effectOf(n);
     if (!e) continue;
@@ -63,6 +72,9 @@ export function tally(names = []) {
     t.seats += e.seats ?? 0;
     t.glass += e.glass ?? 0;
     t.trikeGlass = Math.max(t.trikeGlass, e.trikeGlass ?? 0);
+    t.titanic = Math.max(t.titanic, e.titanic ?? 0);
+    t.rooms += e.rooms ?? 0;
+    t.stalwart = Math.max(t.stalwart, e.stalwart ?? 0);
   }
   return t;
 }
@@ -78,7 +90,7 @@ export const glassOf = (t) => (t.glass >= 2 ? 30 : t.glass === 1 ? 15 : t.trikeG
  */
 export function stats(base, names = []) {
   const t = tally(names);
-  const sdp = Math.max(1, (Number(base?.sdp) || 0) + t.sdp);
+  const sdp = Math.max(1, (Number(base?.sdp) || 0) + t.sdp + hullSdp(t, base?.rooms));
   const sp = Math.max(Number(base?.sp) || 0, t.armor) + t.sp;
   let move = (Number(base?.move) || 0) + (t.engine ? engineMove(sdp) : 0);
   if (t.bulwark > 1) move = Math.max(Math.min(move, 8), move - 5 * (t.bulwark - 1));
@@ -92,12 +104,31 @@ export function stats(base, names = []) {
 export function baseFrom(now, names = []) {
   const t = tally(names);
   const sdpNow = Math.max(1, Number(now?.sdp) || 0);
-  const sdp = Math.max(1, sdpNow - t.sdp);
+  const sdp = Math.max(1, sdpNow - t.sdp - hullSdp(t, now?.rooms));
   const spNow = Math.max(0, (Number(now?.sp) || 0) - t.sp);
   // A chassis gives a floor, not a sum: what the vehicle had of its own only shows when it's more.
   const sp = t.armor && spNow <= t.armor ? 0 : spNow;
   const move = Math.max(0, (Number(now?.move) || 0) - (t.engine ? engineMove(sdpNow) : 0) + (t.bulwark > 1 ? 5 * (t.bulwark - 1) : 0));
-  return { sdp, sp, move, seats: Math.max(1, (Number(now?.seats) || 1) - t.seats) };
+  return { sdp, sp, move, seats: Math.max(1, (Number(now?.seats) || 1) - t.seats), ...(Number(now?.rooms) > 0 ? { rooms: Number(now.rooms) } : {}) };
+}
+
+/** What a Titanic Hull adds: by the rooms the vehicle is said to have, else by its Housing Capacity installs (at least one). */
+function hullSdp(t, rooms) {
+  return t.titanic ? titanicSdp(Number(rooms) > 0 ? Number(rooms) : Math.max(1, t.rooms)) : 0;
+}
+
+/**
+ * Armor ablation with a Stalwart Shell: 1 less each time it's ablated, never below what it was.
+ * @param {number} was - ablation before
+ * @param {number} next - ablation being written
+ */
+export const lessAblation = (was, next) => (Number(next) > Number(was) ? Math.max(Number(was), Number(next) - 1) : Number(next));
+
+/** Is this a suit on the vehicle sheet: MMuton's sheet, and not one of the 2070 vehicles. */
+export function isSuit(actor) {
+  const f = actor?.flags ?? {};
+  if (f[MODULE_ID]?.vehicle2070) return false;
+  return !!f[MODULE_ID]?.acpa2070 || String(f.core?.sheetClass ?? "").startsWith(`${VAS_ID}.`);
 }
 
 /**
@@ -153,6 +184,32 @@ export const RideEffects = {
     Hooks.on("createItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { was: { id: item.id, mounted: false } }));
     Hooks.on("deleteItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { gone: item.flags?.[VAS_ID]?.mounted ? item.name : null }));
     Hooks.on("createActor", (actor) => this.fits(actor) && this.queue(actor));
+    // A Stalwart Shell: every ablation of the vehicle's own armor is 1 less.
+    Hooks.on("preUpdateItem", (item, changes) => {
+      const actor = item?.parent;
+      if (item?.type !== "armor" || !this.fits(actor)) return true;
+      const items = [...(actor.items ?? [])].map(plain);
+      if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return true;
+      for (const part of ["bodyLocation", "headLocation"]) {
+        const next = changes?.system?.[part]?.ablation;
+        if (next !== undefined) changes.system[part].ablation = lessAblation(item.system?.[part]?.ablation ?? 0, next);
+      }
+      return true;
+    });
+    // A suit: cyberware the sheet installs is installed for Cyberpunk RED too.
+    Hooks.on("updateItem", (item, changed) => {
+      if (item.type !== "cyberware" || changed?.flags?.[VAS_ID] === undefined || !isSuit(item.parent)) return;
+      this.syncChrome(item).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
+    });
+  },
+
+  /** GM: a suit's cyberware is installed (its effects on, its weapons live) while the sheet has it installed. */
+  async syncChrome(item) {
+    if (Compat.activeGM?.id !== game.user.id || item?.type !== "cyberware" || !isSuit(item.parent)) return false;
+    const on = !!item.flags?.[VAS_ID]?.installed;
+    if (!!item.system?.isInstalled === on) return false;
+    await item.update({ "system.isInstalled": on });
+    return true;
   },
 
   /**
@@ -187,6 +244,7 @@ export const RideEffects = {
     const armor = armorOf(items);
     const seats = (actor.flags?.[VAS_ID]?.positions ?? []).reduce((n, p) => n + (Number(p.maxOccupants) || 1), 0);
     return {
+      rooms: Number(actor.flags?.[MODULE_ID]?.vehicle2070?.rooms) || 0,
       sdp: Number(actor.system?.derivedStats?.hp?.max) || 0,
       sp: Number(armor?.system?.bodyLocation?.sp) || 0,
       move: Number(actor.system?.stats?.move?.value) || 0,

@@ -98,16 +98,22 @@ test("going back past midnight moves them back; no change within a day", async (
   assert.deepEqual(shifts, [["a", -1]]);
 });
 
-test("only the active GM moves calendars, and only with SmallTime enabled", async () => {
+test("only the active GM moves calendars, and only with something keeping the clock", async () => {
   world([{ id: "a", name: "Crew", year: 2045, month: 1, day: 1 }]);
   game.users.activeGM = { id: "other-gm" };
   Clock.onTime(DAY_SECONDS + 1, 2);
   game.users.activeGM = { id: "gm" };
   game.modules.get("smalltime").active = false;
+  settings["cpr-neon-hub.neonClockMode"] = "off";
+  Clock.onTime(DAY_SECONDS + 1, 2);
+  await Clock.queue;
+  assert.deepEqual(shifts, [], "no SmallTime and the Neon Clock off: nothing keeps the clock");
+  // The Neon Clock keeps the world clock without SmallTime.
+  settings["cpr-neon-hub.neonClockMode"] = "replace";
   Clock.onTime(DAY_SECONDS + 1, 2);
   game.modules.get("smalltime").active = true;
   await Clock.queue;
-  assert.deepEqual(shifts, []);
+  assert.deepEqual(shifts, [["a", 1]]);
 });
 
 test("SmallTime's moon follows the real Moon on the first following calendar", async () => {

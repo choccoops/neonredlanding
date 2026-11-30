@@ -443,6 +443,31 @@ world clock that SmallTime shows:
   with the clock, which also drives SmallTime's moonlight darkness. Turn off *SmallTime shows the
   real Moon* to set it by hand in SmallTime.
 
+**The Neon Clock.** Neon Hub's own on-screen clock for the world clock, in the calendar's chrome. By
+default it takes the place of SmallTime's window: SmallTime keeps running underneath (its darkness
+link, moon and settings all still work), but its window doesn't open.
+
+- **What it shows:** the time (12 or 24 hours, as SmallTime is set), whether it's night, dawn, day or
+  dusk, today's weather once it's planned, and the date and Moon of the calendar that moves with the
+  clock (the one your character lives by, or for the GM the one open in the calendar).
+- **Moving the time:** a bar of the day, night to dawn to day to dusk from SmallTime's sunrise and
+  sunset, shows where the time is. Whoever SmallTime lets move its clock (the GM, Assistants, and
+  Trusted Players if SmallTime allows them) can drag along it to set the time of day, and gets
+  SmallTime's step buttons. The GM also gets **Skip time**. It all moves the same world clock, so
+  calendars change day at midnight as usual.
+- **Minimize and bring it back:** **−** folds it to a small bar with just the time (click the bar to
+  open it again); **×** hides it. Bring it back with the **clock button** in Token Controls (next to
+  the calendar's), SmallTime's own button and Shift+S hotkey, the **Neon Hub: Clock** macro, or
+  `hub.clock.open()`. Drag it by its top bar (or drag the folded bar) to put it anywhere. Each user's
+  clock remembers whether it's open, folded and where it was left, and stays on screen.
+- **Who sees it:** the GM always; players when SmallTime shows them its clock in that scene.
+- **Setting (world): Neon Clock.** *On, in place of SmallTime's window* (the default), *On,
+  alongside SmallTime's window*, or *Off* for SmallTime's window only. Switching away from
+  replacing it brings SmallTime's window back on every screen.
+- **Without SmallTime** the Neon Clock runs on Foundry's world time by itself: everyone sees it, the
+  GM moves it, and calendars that move with the clock still change day at midnight. Scene darkness
+  only follows the clock with SmallTime.
+
 **Downtime.** The GM calls a stretch of downtime and each character taking part gets that much
 time to spend on downtime actions, from a pool of days, hours and minutes. Neon Hub keeps the
 books; what the time is spent on (healing, crafting, gigs, a module's own downtime actions) is up
@@ -496,7 +521,7 @@ rulebook pages.
 
 ![A player's calendar: past days as they were, the forecast dashed, nothing further ahead](docs/calendar-player.webp)
 
-**Settings.** *Calendar time zone* and *SmallTime shows the real Moon* (world). *First day of the
+**Settings.** *Calendar time zone*, *SmallTime shows the real Moon* and *Neon Clock* (world). *First day of the
 week*, *Show moon phases* and *Notify on date change* (per player).
 
 The calendar's layout and look follow Vokashu's **Cyberpunk Calendar** module, rebuilt for Neon
@@ -961,7 +986,8 @@ selected token's character, or their own.
 **Neon Hub's own macros.** The **Neon Hub: Macros** compendium does the same for Neon Hub's windows,
 for the hotbar or Neon Combat Manager's Action HUD (drop one on it):
 - Lifestyle, Street Cred and Style Check, for the selected token's character or your own;
-- Calendar, Headquarters (straight in, or a choice when there are several), Neon Journal and Downtime;
+- Calendar, Clock (shows or hides the Neon Clock), Headquarters (straight in, or a choice when there are several),
+  Neon Journal and Downtime;
 - for the GM, Skip Time and New Hub Page.
 
 ## Macros and API
@@ -998,6 +1024,7 @@ hub.dateToChat("Afterlife Crew");
 hub.time();                       // world clock: { minutes, time: "21:47" }
 await hub.advanceTime(90);        // GM: 90 minutes on; following calendars change day at midnight
 await hub.setTime("06:00");       // GM: time of day, same day (or minutes after midnight)
+hub.clock.toggle();               // the Neon Clock on this screen; also open(), close(), collapse(true|false), isOpen()
 hub.skipTime();                   // GM: open Skip time on everyone's screen
 hub.weather("Afterlife Crew");    // today's weather as you see it: { actual } or { forecast }
 await hub.planWeather("Afterlife Crew", 42); // GM: plan six weeks from the calendar's date
@@ -1123,6 +1150,13 @@ moves it with `game.time.advance`, so Neon Hub watches the core `updateWorldTime
 the clock the same way. It reads SmallTime's `small-step`, `large-step`, `time-format`,
 `sunrise-*` / `sunset-*` settings and its `clockAuth` permission, writes its `moon-phase` setting
 (0 new to 7 waning crescent), and toggles its window with `SmallTimeApp.toggleAppVis("toggle")`.
+The Neon Clock wraps that same `SmallTimeApp.toggleAppVis` (SmallTime's scene-control button, its
+hotkey and its own load all call it): while it replaces SmallTime's window, `"toggle"` shows or hides
+the Neon Clock and nothing else opens SmallTime's window. It closes an open one with
+`myApp.close({ smallTime: true })`, and when switched back sets SmallTime's `visible` setting and
+calls the original `toggleAppVis("initial")`. Who may see and move the clock comes from SmallTime's
+`clockAuth`, `controlAuth` and `allow-trusted`; a Trusted Player's change goes to the GM over Neon
+Hub's socket, as SmallTime's does over its own.
 
 ## Forward compatibility (Foundry v13+)
 

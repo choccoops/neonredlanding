@@ -1,0 +1,49 @@
+<div class="nh-clock-body" data-phase="{{phase}}" {{#if date}}style="--cal: {{date.color}}"{{/if}}>
+  {{#if collapsed}}
+  <button type="button" class="nh-clock-bar" data-clock="expand" data-tooltip="{{localize 'NEONHUB.NeonClock.Expand'}}" aria-label="{{localize 'NEONHUB.NeonClock.Expand'}}">
+    <i class="fa-solid {{phaseIcon}} nh-clock-phase-icon"></i>
+    <span class="nh-clock-time">{{time}}</span><span class="nh-clock-suffix">{{suffix}}</span>
+    {{#if date}}<span class="nh-clock-bar-date">{{date.weekday}} {{date.day}}</span>{{/if}}
+  </button>
+  {{else}}
+  <header class="nh-clock-head nh-clock-grip">
+    <span class="nh-clock-kicker"><i class="fa-solid fa-grip-vertical"></i> // {{localize "NEONHUB.NeonClock.Kicker"}}</span>
+    <span class="nh-clock-tools">
+      <button type="button" data-clock="calendar" data-tooltip="{{localize 'NEONHUB.Calendar.Title'}}" aria-label="{{localize 'NEONHUB.Calendar.Title'}}"><i class="fa-solid fa-calendar-days"></i></button>
+      <button type="button" data-clock="collapse" data-tooltip="{{localize 'NEONHUB.NeonClock.Collapse'}}" aria-label="{{localize 'NEONHUB.NeonClock.Collapse'}}"><i class="fa-solid fa-minus"></i></button>
+      <button type="button" data-clock="close" data-tooltip="{{localize 'NEONHUB.NeonClock.Close'}}" aria-label="{{localize 'NEONHUB.NeonClock.Close'}}"><i class="fa-solid fa-xmark"></i></button>
+    </span>
+  </header>
+
+  <div class="nh-clock-main">
+    <div class="nh-clock-readout">
+      <span class="nh-clock-time">{{time}}</span><span class="nh-clock-suffix">{{suffix}}</span>
+    </div>
+    <div class="nh-clock-side">
+      <span class="nh-clock-phase"><i class="fa-solid {{phaseIcon}} nh-clock-phase-icon"></i> <span class="nh-clock-phase-label">{{phaseLabel}}</span></span>
+      {{#if weather}}<span class="nh-clock-weather" style="--wx: {{weather.color}}" data-tooltip="{{weather.label}}"><i class="fa-solid {{weather.icon}}"></i> {{weather.temp}}</span>{{/if}}
+    </div>
+  </div>
+
+  {{#if date}}
+  <div class="nh-clock-date" data-tooltip="{{date.name}}">
+    <span class="nh-clock-date-text"><b>{{date.weekday}}</b> {{date.day}} {{date.month}} {{date.year}}</span>
+    {{#if date.moon}}<svg class="nh-clock-moon" viewBox="-10 -10 20 20" data-tooltip="{{date.moon.label}}" role="img" aria-label="{{date.moon.label}}"><circle r="9" class="nh-clock-moon-dark"/><path d="{{date.moon.path}}" class="nh-clock-moon-lit"/></svg>{{/if}}
+  </div>
+  {{/if}}
+
+  <div class="nh-clock-sky">
+    <div class="nh-clock-track" style="{{sky}}">
+      <span class="nh-clock-marker" style="left: {{percent}}%"></span>
+      {{#if control}}<input type="range" class="nh-clock-slider" min="0" max="1439" step="1" value="{{minutes}}" aria-label="{{localize 'NEONHUB.Clock.Slider'}}">{{/if}}
+    </div>
+  </div>
+
+  {{#if control}}
+  <div class="nh-clock-controls">
+    {{#each steps}}<button type="button" class="nh-clock-step {{#if back}}is-back{{/if}}" data-clock="step" data-minutes="{{minutes}}">{{label}}</button>{{/each}}
+    {{#if isGM}}<button type="button" class="nh-clock-skip" data-clock="skip" data-tooltip="{{localize 'NEONHUB.Skip.Tip'}}" aria-label="{{localize 'NEONHUB.Skip.Open'}}"><i class="fa-solid fa-forward-fast"></i></button>{{/if}}
+  </div>
+  {{/if}}
+  {{/if}}
+</div>

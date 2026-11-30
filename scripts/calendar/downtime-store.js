@@ -190,11 +190,11 @@ export const Downtime = {
     });
   },
 
-  /** The downtime's skip has landed: without SmallTime, move the calendars that follow the clock ourselves. */
+  /** The downtime's skip has landed: with nothing keeping the world clock, move the calendars that follow it ourselves. */
   async _landed({ id, minutes, from } = {}) {
     if (!game.user.isGM || this._winding?.id !== id) return;
     this._winding = null;
-    if (Clock.active) return;
+    if (Clock.running) return;
     const days = daysCrossed(from, from + minutes * 60);
     if (!days) return;
     for (const calendar of Clock.followers()) {

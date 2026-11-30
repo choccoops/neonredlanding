@@ -34,6 +34,8 @@ const MACROS = [
     "M110 384h292M142 384V220l114-86 114 86v164M216 384v-86h80v86M186 250h40M286 250h40"],
   ["journal", "Neon Journal", "open the Neon Journal", "hub.journal.open()", false,
     "M256 168c-40-34-92-40-140-32v232c48-8 100-2 140 32 40-34 92-40 140-32V136c-48-8-100-2-140 32zM256 168v232"],
+  ["clock", "Clock", "show or hide the Neon Clock (the world clock on screen)", "hub.clock.toggle()", false,
+    "M256 136a120 120 0 1 0 0.1 0zM256 186v70h56M150 412h212"],
   ["downtime", "Downtime", "open the Downtime window (the crew's time to spend)", "hub.downtime.open()", false,
     "M256 126a130 130 0 1 0 0.1 0zM256 180v86l60 40"],
   ["skipTime", "Skip Time", "open Skip time on every connected screen (players vote, you wind the clock on)", "hub.skipTime()", true,

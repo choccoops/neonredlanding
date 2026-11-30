@@ -11,8 +11,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * per FIT_VERSION, from the compendium's model of the same source or name.
  */
 export const FIT_SETTING = "rideUpgradesMigration";
-/** 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
-export const FIT_VERSION = 3;
+/** 4: those guns come loaded (a Rocket Pod with Armor-Piercing rockets, the rockets' basic grade). 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
+export const FIT_VERSION = 4;
 export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 
@@ -52,6 +52,27 @@ export function missingOnboard(have = [], want = []) {
     const n = left.get(key) ?? 0;
     if (n > 0) left.set(key, i.type === "ammo" ? n : n - 1);
     else out.push(i);
+  }
+  return out;
+}
+
+/**
+ * Onboard guns that are empty with rounds for them aboard: the updates that load each one full
+ * from the vehicle's own ammo (the rounds aboard are a gift: none are taken off the stack).
+ * @param {object[]} items - the vehicle's items as plain data ({ _id, type, system, flags })
+ */
+export function loadsFor(items = []) {
+  const ammo = items.filter((i) => i.type === "ammo");
+  const out = [];
+  for (const gun of items) {
+    if (gun.type !== "weapon" || !gun.flags?.[MODULE_ID]?.onboard) continue;
+    const mag = gun.system?.magazine ?? {};
+    const list = gun.system?.installedItems?.list ?? [];
+    if (Number(mag.value) > 0 || list.some((id) => ammo.some((a) => a._id === id))) continue;
+    const fits = ammo.filter((a) => (gun.system?.ammoVariety ?? []).includes(a.system?.variety));
+    const pick = fits.find((a) => a.flags?.[MODULE_ID]?.onboard) ?? fits[0];
+    if (!pick || !(Number(mag.max) > 0)) continue;
+    out.push({ _id: gun._id, "system.magazine.value": Number(mag.max), "system.installedItems.list": [...list, pick._id] });
   }
   return out;
 }
@@ -124,14 +145,17 @@ export const RideUpgrades = {
           // The model's seat ids are the copy's too unless its seats were rebuilt: then the first seat.
           const seat = rest.flags?.[VAS_ID]?.mountedPosition;
           if (seat && seats.length && !seats.some((p) => p.id === seat)) rest.flags[VAS_ID].mountedPosition = seats[0].id;
+          // The model's gun points at the model's ammo: the copy's gets loaded from its own, below.
+          if (rest.type === "weapon") {
+            rest.system = { ...rest.system, magazine: { ...rest.system.magazine, value: 0 }, installedItems: { ...rest.system.installedItems, list: [] } };
+          }
           return rest;
         });
         add.push(...guns);
-        if (!add.length) {
-          if (fix.length) done.vehicles++;
-          continue;
-        }
-        await actor.createEmbeddedDocuments("Item", add);
+        if (add.length) await actor.createEmbeddedDocuments("Item", add);
+        const load = loadsFor([...(actor.items ?? [])].map((i) => ({ _id: i.id, name: i.name, type: i.type, system: i.system, flags: i.flags })));
+        if (load.length) await actor.updateEmbeddedDocuments("Item", load);
+        if (!add.length && !fix.length && !load.length) continue;
         done.vehicles++;
         done.upgrades += add.length;
       } catch (err) {

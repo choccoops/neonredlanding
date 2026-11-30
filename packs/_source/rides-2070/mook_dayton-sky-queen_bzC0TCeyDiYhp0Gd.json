@@ -877,7 +877,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 3,
           "max": 3,
           "ammoData": null
         },
@@ -907,7 +907,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "VEYg3Fz3Vj7MRwxc"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -945,58 +947,37 @@
       }
     },
     {
-      "_id": "O7sGCy6p8nyZJRRK",
-      "_key": "!actors.items!bzC0TCeyDiYhp0Gd.O7sGCy6p8nyZJRRK",
-      "name": "Onboard Rocket Pod",
-      "type": "weapon",
-      "img": "systems/cyberpunk-red-core/icons/compendium/weapons/RocketLauncher.svg",
+      "_id": "VEYg3Fz3Vj7MRwxc",
+      "_key": "!actors.items!bzC0TCeyDiYhp0Gd.VEYg3Fz3Vj7MRwxc",
+      "name": "Armor-Piercing Ammunition (Rocket)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
       "system": {
-        "weaponSkill": "Heavy Weapons",
-        "weaponType": "rocketLauncher",
-        "isRanged": true,
-        "quality": "standard",
-        "attackmod": 0,
-        "damage": "8d6",
-        "rof": 1,
-        "handsReq": 2,
-        "magazine": {
-          "value": 0,
-          "max": 3,
-          "ammoData": null
+        "variety": "rocket",
+        "type": "armorPiercing",
+        "amount": 0,
+        "price": {
+          "market": 100
         },
-        "ammoVariety": [
-          "rocket"
-        ],
-        "usesType": "magazine",
-        "fireModes": {
-          "autoFire": 0,
-          "suppressiveFire": false
-        },
+        "ablationValue": 2,
         "concealable": {
-          "concealable": false,
+          "concealable": true,
           "isConcealed": false
         },
-        "dvTable": "DV Rocket Launcher",
-        "critFailEffect": "jammed",
-        "equipped": "equipped",
-        "usage": "equipped",
-        "price": {
-          "market": 500
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
         },
-        "brand": "",
-        "installedItems": {
-          "allowed": true,
-          "allowedTypes": [
-            "itemUpgrade",
-            "ammo"
-          ],
-          "list": [],
-          "slots": 3,
-          "usedSlots": 0
-        },
-        "unarmedAutomaticCalculation": true,
         "description": {
-          "value": "<p>A Rocket Launcher with a drum of 3. The driver fires it as an Action.</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
         },
         "source": {
           "book": "Item Compendium (2070)",
@@ -1015,12 +996,9 @@
         "cpr-neon-hub": {
           "source2070": {
             "book": "Item Compendium (2070)",
-            "chapter": "Weapons"
+            "chapter": "Ammo & Explosives"
           },
           "onboard": true
-        },
-        "mmutons-cyberpunk-red-vas": {
-          "mountedPosition": "NePmIaZGCpiHPVUx"
         }
       },
       "ownership": {
@@ -1043,7 +1021,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 3,
           "max": 3,
           "ammoData": null
         },
@@ -1073,7 +1051,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "VEYg3Fz3Vj7MRwxc"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -1126,7 +1106,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 3,
           "max": 3,
           "ammoData": null
         },
@@ -1156,7 +1136,94 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "VEYg3Fz3Vj7MRwxc"
+          ],
+          "slots": 3,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>A Rocket Launcher with a drum of 3. The driver fires it as an Action.</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Weapons"
+          },
+          "onboard": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "NePmIaZGCpiHPVUx"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "zbjjHT2e9SQ5TFcC",
+      "_key": "!actors.items!bzC0TCeyDiYhp0Gd.zbjjHT2e9SQ5TFcC",
+      "name": "Onboard Rocket Pod",
+      "type": "weapon",
+      "img": "systems/cyberpunk-red-core/icons/compendium/weapons/RocketLauncher.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "standard",
+        "attackmod": 0,
+        "damage": "8d6",
+        "rof": 1,
+        "handsReq": 2,
+        "magazine": {
+          "value": 3,
+          "max": 3,
+          "ammoData": null
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Rocket Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 500
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "VEYg3Fz3Vj7MRwxc"
+          ],
           "slots": 3,
           "usedSlots": 0
         },

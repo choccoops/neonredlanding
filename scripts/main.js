@@ -48,6 +48,7 @@ import { ChromeSlots } from "./items/chrome-slots.js";
 import { RideUpgrades } from "./items/ride-upgrades.js";
 import { Modular } from "./items/modular.js";
 import { RideEffects } from "./items/ride-effects.js";
+import { RideMounts } from "./items/ride-mounts.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -85,6 +86,7 @@ Hooks.once("init", () => {
   RideUpgrades.init();
   Modular.init();
   RideEffects.init();
+  RideMounts.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
@@ -366,6 +368,14 @@ Hooks.once("init", () => {
       rideEffects: {
         sync: (actor) => RideEffects.sync(actor),
         preview: (actor) => RideEffects.preview(actor)
+      },
+      /**
+       * A vehicle's empty Vehicle Heavy Weapon Mounts. prompt(actor): GM, ask which weapon goes on each (it's asked by
+       * itself when the GM opens such a vehicle's sheet); mount(actor, packItemId): put that Item Compendium weapon on one.
+       */
+      rideMounts: {
+        prompt: (actor) => RideMounts.prompt(actor),
+        mount: (actor, packItemId) => RideMounts.mount(actor, packItemId)
       },
       modular: {
         state: (weapon) => Modular.state(weapon),

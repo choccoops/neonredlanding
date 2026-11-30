@@ -1111,6 +1111,7 @@ def add_vehicle(row, header, group, path, tag):
     if gun:
         e = json.loads(json.dumps(gun))
         e["flags"].setdefault(VAS, {})["mountedPosition"] = next((p["id"] for p in positions if p["name"] == "Gunner"), positions[0]["id"])
+        e["flags"][MOD]["mount"] = True  # the gun on its Vehicle Heavy Weapon Mount
         e["system"]["equipped"] = "equipped"
         items.append(e)
     actor(name, img, {"stats": {"move": {"value": move}}, "derivedStats": {"hp": {"value": sdp, "max": sdp}},
@@ -1208,7 +1209,8 @@ def modular_weapons():
 ONBOARD_GUNS = {
     "onboard machine gun": {"base": "assault rifle", "rounds": 30, "modes": {"autoFire": 4, "suppressiveFire": True}, "ammo": "basic ammunition (rifle)",
                             "text": "A front-facing Assault Rifle, Autofire only, 30 rounds. The driver fires it as an Action."},
-    "onboard rocket pod": {"base": "rocket launcher", "rounds": 3, "modes": {"autoFire": 0, "suppressiveFire": False}, "ammo": "basic ammunition (rocket)",
+    # Rockets have no Basic grade: Armor-Piercing is their basic one (Ammo & Explosives).
+    "onboard rocket pod": {"base": "rocket launcher", "rounds": 3, "spare": 0, "modes": {"autoFire": 0, "suppressiveFire": False}, "ammo": "armor-piercing ammunition (rocket)",
                            "text": "A Rocket Launcher with a drum of 3. The driver fires it as an Action."},
 }
 
@@ -1318,18 +1320,22 @@ def fit_vehicles():
             doc["items"].append(e)
             ammo = ITEMS.get(("ammo", spec["ammo"])) if spec.get("ammo") else None
             if ammo:
+                # It comes loaded: full, with the rounds it's loaded from aboard (and a spare load for a machine gun).
+                spare = spec.get("spare", spec["rounds"])
                 have = next((i for i in doc["items"] if i["type"] == "ammo" and i["name"] == ammo["name"]), None)
                 if have:
-                    have["system"]["amount"] += spec["rounds"]
+                    have["system"]["amount"] += spare
                 else:
-                    a = json.loads(json.dumps(ammo))
-                    a["_id"] = rid("embed", aid, ammo["_id"], len(doc["items"]))
-                    a["_key"] = f"!actors.items!{aid}.{a['_id']}"
-                    a.pop("folder", None)
-                    a.pop("sort", None)
-                    a["system"]["amount"] = spec["rounds"]
-                    a["flags"][MOD]["onboard"] = True
-                    doc["items"].append(a)
+                    have = json.loads(json.dumps(ammo))
+                    have["_id"] = rid("embed", aid, ammo["_id"], len(doc["items"]))
+                    have["_key"] = f"!actors.items!{aid}.{have['_id']}"
+                    have.pop("folder", None)
+                    have.pop("sort", None)
+                    have["system"]["amount"] = spare
+                    have["flags"][MOD]["onboard"] = True
+                    doc["items"].append(have)
+                e["system"]["magazine"]["value"] = spec["rounds"]
+                e["system"]["installedItems"]["list"] = [have["_id"]]
 
 
 def norm(s):

@@ -1114,6 +1114,20 @@ def add_vehicle(row, header, group, path, tag):
         e["flags"][MOD]["mount"] = True  # the gun on its Vehicle Heavy Weapon Mount
         e["system"]["equipped"] = "equipped"
         items.append(e)
+        # It comes loaded: Basic rounds of its kind (Armor-Piercing where there's no Basic grade), a magazine in it and one aboard.
+        kinds = e["system"].get("ammoVariety", [])
+        rounds = e["system"]["magazine"]["max"]
+        ammo = next((ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower())) for k in kinds for g in ("basic", "armor-piercing")
+                     if ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower()))), None) if rounds else None
+        if ammo:
+            a = json.loads(json.dumps(ammo))
+            a["_embedId"] = rid("embed", aid, ammo["_id"], "mount")
+            a["system"]["amount"] = rounds
+            a["flags"][MOD]["onboard"] = True
+            items.append(a)
+            e["_embedId"] = rid("embed", aid, gun["_id"], "mount")
+            e["system"]["magazine"]["value"] = rounds
+            e["system"]["installedItems"]["list"] = [a["_embedId"]]
     actor(name, img, {"stats": {"move": {"value": move}}, "derivedStats": {"hp": {"value": sdp, "max": sdp}},
                       "information": {"description": desc + source_html("Vehicles"), "alias": "", "history": "", "notes": ""}},
           items, path, {"core": {"sheetClass": f"{VAS}.VehicleSheet"}, VAS: {"positions": positions},

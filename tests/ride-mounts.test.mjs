@@ -76,6 +76,7 @@ test("the GM opening a vehicle with an empty mount is asked, and the weapon goes
   const d = structuredClone(sky);
   const actor = { name: d.name, uuid: `Actor.${d._id}`, flags: d.flags, items: d.items.map((i) => Object.assign(i, { id: i._id })), updates: [] };
   actor.createEmbeddedDocuments = async (t, list) => { for (const data of list) actor.items.push({ id: `new${actor.items.length}`, ...structuredClone(data) }); };
+  actor.updateEmbeddedDocuments = async (t, list) => { for (const u of list) { const it = actor.items.find((i) => i.id === u._id); it.system.magazine.value = u["system.magazine.value"]; it.system.installedItems.list = u["system.installedItems.list"]; } };
   actor.update = async (u) => { actor.updates.push(u); for (const [k, v] of Object.entries(u)) { if (k.includes("-=")) delete actor.flags[MOD].mountsLeftEmpty; else actor.flags[MOD].mountsLeftEmpty = v; } };
   const hmg = items.find((i) => /Mk\.? ?31/i.test(i.name) && i.type === "weapon");
   game.packs.set(`${MOD}.items-2070`, { getIndex: async () => items.map((x) => ({ _id: x._id, name: x.name, type: x.type, system: x.system })), getDocument: async (id) => items.find((x) => x._id === id) });
@@ -94,8 +95,14 @@ test("the GM opening a vehicle with an empty mount is asked, and the weapon goes
   M.RideMounts.pick = async (a, list, o) => (asked.push(o.empty), hmg._id);
   const out = await M.RideMounts.prompt(actor);
   assert.deepEqual(out, { mounted: [hmg.name], left: 0 });
-  const mounted = actor.items.at(-1);
+  const mounted = actor.items.find((i) => i.flags?.[MOD]?.mount);
   assert.deepEqual([mounted.name, mounted.flags[MOD].mount, mounted.system.equipped], [hmg.name, true, "equipped"]);
+  // It comes loaded: rounds of its kind are aboard, and it's full of them.
+  const rounds = actor.items.find((i) => i.type === "ammo" && mounted.system.ammoVariety.includes(i.system.variety));
+  assert.ok(rounds && /^Basic Ammunition/.test(rounds.name), rounds?.name);
+  assert.ok(rounds.system.amount > 0, "rounds of its kind are aboard (its own machine gun's, here)");
+  assert.deepEqual([mounted.system.magazine.value, mounted.system.installedItems.list.includes(rounds.id)], [mounted.system.magazine.max, true]);
+  assert.equal(await M.RideMounts.stock(actor), 0, "rounds for it are aboard already");
   assert.equal(mounted.flags[VAS].mountedPosition, M.gunSeat(actor.flags[VAS].positions).id);
   assert.equal(actor.flags[MOD].mountsLeftEmpty, undefined);
   assert.equal(M.emptyMounts(actor.items), 0);
@@ -108,4 +115,24 @@ test("the GM opening a vehicle with an empty mount is asked, and the weapon goes
   assert.equal(asked.length, 2);
   game.user.isGM = true;
   M.RideMounts.pick = pick;
+});
+
+test("the rounds a mounted gun is loaded with: Basic of its kind, Armor-Piercing where there's no Basic", () => {
+  const index = items.map((x) => ({ _id: x._id, name: x.name, type: x.type, system: x.system }));
+  const takes = (...kinds) => ({ system: { ammoVariety: kinds } });
+  assert.equal(M.ammoFor(takes("rifle"), index).name, "Basic Ammunition (Rifle)");
+  assert.equal(M.ammoFor(takes("rocket"), index).name, "Armor-Piercing Ammunition (Rocket)");
+  assert.equal(M.ammoFor(takes("grenade"), index).system.variety, "grenade");
+  assert.equal(M.ammoFor(takes("nothing"), index), null);
+  assert.equal(M.ammoFor({}, index), null);
+  const gun = (extra = {}) => ({ type: "weapon", name: "HMG", flags: { [MOD]: { mount: true } }, system: { ammoVariety: ["rifle"], magazine: { max: 100, value: 0 } }, ...extra });
+  assert.equal(M.unstocked([gun()]).length, 1);
+  assert.equal(M.unstocked([gun(), { type: "ammo", system: { variety: "rifle" } }]).length, 0, "there are rounds for it aboard");
+  assert.equal(M.unstocked([gun({ flags: {} })]).length, 0, "not a mount's gun");
+  assert.equal(M.unstocked([gun({ system: { ammoVariety: [], magazine: { max: 0 } } })]).length, 0, "nothing to load");
+  // In the pack, a model that names its mount's gun has it loaded.
+  const grodno = rides.find((d) => d.items.some((i) => i.flags?.[MOD]?.mount));
+  const named = grodno.items.find((i) => i.flags?.[MOD]?.mount);
+  assert.equal(named.system.magazine.value, named.system.magazine.max, `${grodno.name}: ${named.name} is full`);
+  assert.ok(grodno.items.some((i) => i._id === named.system.installedItems.list[0] && i.type === "ammo"));
 });

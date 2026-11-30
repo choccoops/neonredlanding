@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.32.1
+
+- **A weapon on a mount comes loaded.** A weapon the GM picks for a Vehicle Heavy Weapon Mount is filled as it's
+  mounted, and a magazine's worth of rounds for it goes aboard the vehicle if it has none of that kind: Basic
+  Ammunition, or Armor-Piercing for a launcher (rockets and grenades have no Basic grade). The one model that names its
+  mount's gun, the Kaukaz Grodno E-80 with its BMG-570, ships with it loaded. A gun already on a mount in your world is
+  loaded the next time a GM loads it.
+- A weapon that only takes rounds of its own (its card says so) is still given the ordinary kind: swap them on the sheet.
+
 ## 1.32.0
 
 - **Onboard guns come loaded.** An Onboard Machine Gun has its 30 rounds in it and another 30 aboard; an Onboard Rocket

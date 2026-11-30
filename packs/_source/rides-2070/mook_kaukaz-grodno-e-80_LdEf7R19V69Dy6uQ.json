@@ -62,8 +62,8 @@
       "_key": "!actors.items!LdEf7R19V69Dy6uQ.WBfBhmHWR8ZO4SMe"
     },
     {
-      "_id": "YVDW4qeTn452X3Tr",
-      "_key": "!actors.items!LdEf7R19V69Dy6uQ.YVDW4qeTn452X3Tr",
+      "_id": "KmlA8j33ZbBC6woe",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.KmlA8j33ZbBC6woe",
       "name": "Techtronika BMG-570",
       "type": "weapon",
       "img": "modules/cpr-neon-hub/assets/items/weapons/AssaultRifle_standard_power.svg",
@@ -77,7 +77,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 500,
           "max": 500,
           "ammoData": null
         },
@@ -107,7 +107,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "9I8Opl7y3gSk8PRj"
+          ],
           "slots": 0,
           "usedSlots": 0
         },
@@ -146,8 +148,67 @@
       }
     },
     {
-      "_id": "h4s0u7OGUd77Fr6P",
-      "_key": "!actors.items!LdEf7R19V69Dy6uQ.h4s0u7OGUd77Fr6P",
+      "_id": "9I8Opl7y3gSk8PRj",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.9I8Opl7y3gSk8PRj",
+      "name": "Basic Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "basic",
+        "amount": 500,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "o5zi0cRT37LVvjt7",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.o5zi0cRT37LVvjt7",
       "name": "Heavy Chassis",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/heavy_chasis.svg",
@@ -196,8 +257,8 @@
       }
     },
     {
-      "_id": "2Gdp7Z2HJ9tm9liw",
-      "_key": "!actors.items!LdEf7R19V69Dy6uQ.2Gdp7Z2HJ9tm9liw",
+      "_id": "78rXShLIztxESXkp",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.78rXShLIztxESXkp",
       "name": "Armored Chassis",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
@@ -246,8 +307,8 @@
       }
     },
     {
-      "_id": "3eQsQxD0CEO5cnhP",
-      "_key": "!actors.items!LdEf7R19V69Dy6uQ.3eQsQxD0CEO5cnhP",
+      "_id": "0W4p1H8Qx0DA6Ozf",
+      "_key": "!actors.items!LdEf7R19V69Dy6uQ.0W4p1H8Qx0DA6Ozf",
       "name": "Vehicle Heavy Weapon Mount",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/vehicle_heavy_weapon_mount.svg",

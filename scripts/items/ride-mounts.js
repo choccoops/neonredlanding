@@ -52,7 +52,28 @@ export function choices(index = []) {
   return fits.sort((a, b) => first(a) - first(b) || String(a.name).localeCompare(String(b.name)));
 }
 
-const plain = (i) => ({ id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system });
+/**
+ * The rounds a gun is loaded with when nobody says otherwise, from a compendium index: Basic
+ * Ammunition of the kind it takes, or Armor-Piercing for the kinds with no Basic grade (rockets,
+ * grenades). null when the pack has neither.
+ * @param {object} weapon - { system: { ammoVariety } }
+ * @param {object[]} index - entries with { _id, name, type, system: { variety, type } }
+ */
+export function ammoFor(weapon, index = []) {
+  const kinds = weapon?.system?.ammoVariety ?? [];
+  const fits = index.filter((e) => e.type === "ammo" && kinds.includes(e.system?.variety));
+  const first = (grade) => fits.find((e) => e.system?.type === grade && new RegExp(`^${grade === "basic" ? "Basic" : "Armor-Piercing"} Ammunition \\(`, "i").test(e.name)) ?? fits.find((e) => e.system?.type === grade);
+  return first("basic") ?? first("armorPiercing") ?? null;
+}
+
+/** A vehicle's guns on mounts that have no rounds aboard to load: [{ gun, kinds }]. `items`: plain data. */
+export function unstocked(items = []) {
+  const ammo = items.filter((i) => i.type === "ammo");
+  return items.filter((i) => i.type === "weapon" && i.flags?.[MODULE_ID]?.mount && Number(i.system?.magazine?.max) > 0
+    && !ammo.some((a) => (i.system?.ammoVariety ?? []).includes(a.system?.variety)));
+}
+
+const plain = (i) => ({ id: i.id ?? i._id, _id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system });
 
 export const RideMounts = {
   /** Vehicles asked about in this session (so closing the dialog doesn't bring it straight back). */
@@ -138,6 +159,38 @@ export const RideMounts = {
     return out;
   },
 
+  /**
+   * GM: put rounds aboard for every gun on a mount that has none to load (a magazine's worth each,
+   * Basic, or Armor-Piercing for rockets and grenades). Returns how many kinds of rounds were added.
+   */
+  async stock(actor) {
+    if (!game.user?.isGM || !this.fits(actor)) return 0;
+    const need = unstocked([...(actor.items ?? [])].map(plain));
+    if (!need.length) return 0;
+    const pack = game.packs?.get(ITEMS_PACK);
+    if (!pack) return 0;
+    const index = [...(await pack.getIndex({ fields: ["system.variety", "system.type"] }))];
+    const add = new Map();
+    for (const gun of need) {
+      const entry = ammoFor(gun, index);
+      if (!entry) continue;
+      const rounds = Number(gun.system.magazine.max) || 0;
+      if (add.has(entry._id)) add.get(entry._id).system.amount += rounds;
+      else {
+        const doc = await pack.getDocument(entry._id);
+        const data = typeof doc?.toObject === "function" ? doc.toObject() : structuredClone(doc);
+        if (!data) continue;
+        delete data._id;
+        delete data.folder;
+        data.system = { ...data.system, amount: rounds };
+        data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), onboard: true } };
+        add.set(entry._id, data);
+      }
+    }
+    if (add.size) await actor.createEmbeddedDocuments("Item", [...add.values()]);
+    return add.size;
+  },
+
   /** GM: put a weapon from the Item Compendium on a vehicle's mount, on the gunner's seat. Returns its name. */
   async mount(actor, packId) {
     const pack = game.packs?.get(ITEMS_PACK);
@@ -150,6 +203,11 @@ export const RideMounts = {
     data.flags = { ...(data.flags ?? {}), [VAS_ID]: { ...(data.flags?.[VAS_ID] ?? {}), ...(seat ? { mountedPosition: seat.id } : {}) }, [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), mount: true } };
     data.system = { ...data.system, equipped: "equipped" };
     await actor.createEmbeddedDocuments("Item", [data]);
+    // It comes loaded: rounds for it go aboard, and it's filled from them.
+    await this.stock(actor);
+    const { loadsFor } = await import("./ride-upgrades.js");
+    const load = loadsFor([...(actor.items ?? [])].map(plain));
+    if (load.length) await actor.updateEmbeddedDocuments("Item", load);
     if (actor.flags?.[MODULE_ID]?.mountsLeftEmpty !== undefined) await actor.update({ [`flags.${MODULE_ID}.-=mountsLeftEmpty`]: null });
     return data.name;
   }

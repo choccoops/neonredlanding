@@ -1159,6 +1159,33 @@ def core_vehicle_upgrades():
             item("itemUpgrade", name, system, desc, ("Vehicles & Upgrades", "Vehicle Upgrades"), tag="CORE")
 
 
+def rebuild_items():
+    """The three Rebuilds as attachments to carry and fit (a RED-era gun's conversion, a modular gun's type): 1,000eb and 2 slots each."""
+    for t in TYPES_2070:
+        name = f"{t.title()} Rebuild"
+        if ("itemUpgrade", name.lower()) in ITEMS:
+            continue
+        rules = TYPE_RULES.get(t, "")
+        desc = para(f"Makes the weapon it's fitted to a <strong>{t.title()}</strong> weapon. One per weapon; a Tech installs or removes one in 1 hour.", rules,
+                    fields_html({"Cost": "1,000eb (Very Expensive)", "Slots": "2"}))
+        doc = upgrade(name, "weapon", "1,000eb (Very Expensive)", 2, desc, ("Attachments & Mods", "Rebuilds"), tag="HOUSE RULE")
+        if doc:
+            doc["flags"][MOD]["rebuild2070"] = t
+
+
+MODULAR = re.compile(r"^Militech Stalker\b")
+
+
+def modular_weapons():
+    """A gun that comes apart (the Militech Stalker): sold in pieces, concealable that way, and it takes its type from the Rebuild fitted."""
+    for doc in ITEMS.values():
+        if doc["type"] == "weapon" and MODULAR.search(doc["name"]):
+            doc["flags"][MOD]["modular"] = {"apart": True}
+            doc["flags"][MOD].pop("weaponType2070", None)
+            doc["system"]["concealable"] = {"concealable": True, "isConcealed": False}
+            doc["system"]["equipped"] = "owned"
+
+
 def split_list(text):
     """A model's upgrade list, cut where its sentence ends and at its commas, minding brackets ("Mk. 31", "[w/ Belt Box]")."""
     parts, depth, cur = [], 0, ""
@@ -1964,6 +1991,8 @@ def main():
     range_mods_done()
     core_vehicle_upgrades()  # last, so the items before them keep their place in the pack
     fit_vehicles()
+    rebuild_items()
+    modular_weapons()
 
 
 # ------------------------------------------------------------------ grenades

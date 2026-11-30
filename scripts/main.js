@@ -45,6 +45,7 @@ import { Items2070 } from "./items/items-2070.js";
 import { WeaponMods } from "./items/weapon-mods.js";
 import { ChromeSlots } from "./items/chrome-slots.js";
 import { RideUpgrades } from "./items/ride-upgrades.js";
+import { Modular } from "./items/modular.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -78,6 +79,7 @@ Hooks.once("init", () => {
   WeaponMods.init();
   ChromeSlots.init();
   RideUpgrades.init();
+  Modular.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
@@ -333,7 +335,18 @@ Hooks.once("init", () => {
       /** GM: open every piece of chrome in the world to upgrades again (it runs by itself once). Returns the count. */
       fixChromeSlots: () => ChromeSlots.migrate(),
       /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
-      refitRides: () => RideUpgrades.refit()
+      refitRides: () => RideUpgrades.refit(),
+      /**
+       * Guns that come apart (the Militech Stalker). state(weapon): { apart, label, icon } or null when it isn't one;
+       * assemble(weapon, { rebuildId }): asks which carried Rebuild to fit (or takes the one named) and puts it together;
+       * disassemble(weapon): takes its Rebuild out and breaks it down; toggle(weapon): whichever it isn't. Each returns { ok, reason? }.
+       */
+      modular: {
+        state: (weapon) => Modular.state(weapon),
+        assemble: (weapon, options) => Modular.assemble(weapon, options),
+        disassemble: (weapon) => Modular.disassemble(weapon),
+        toggle: (weapon) => Modular.toggle(weapon)
+      }
     },
 
     /** Troubleshooting: the lit button images loaded on this client and the button under the pointer. */

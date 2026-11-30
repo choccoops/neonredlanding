@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.33.0
+
+- **The Militech Stalker comes with a Sniping Scope.** All three qualities have one built in: it takes no slot (the
+  rifle's 2 slots are still its Rebuild's), it's on the card in the Item Compendium book, and each rifle's entry lists
+  it under *Built-in*. With Neon Combat Manager 1.74.0 that is what gives the Stalker its Scope action, out to 800 m.
+
 ## 1.32.1
 
 - **A weapon on a mount comes loaded.** A weapon the GM picks for a Vehicle Heavy Weapon Mount is filled as it's

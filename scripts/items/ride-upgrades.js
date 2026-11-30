@@ -11,7 +11,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * per FIT_VERSION, from the compendium's model of the same source or name.
  */
 export const FIT_SETTING = "rideUpgradesMigration";
-export const FIT_VERSION = 1;
+/** 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
+export const FIT_VERSION = 2;
 export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 
@@ -33,6 +34,22 @@ export function missingUpgrades(have = [], want = []) {
     const n = left.get(norm(i.name)) ?? 0;
     if (n > 0) left.set(norm(i.name), n - 1);
     else out.push(i);
+  }
+  return out;
+}
+
+/**
+ * Upgrades on a world's copy whose description isn't the model's for that name (1.28.0 shipped
+ * Bulletproof Glass with the trike's text): the updates that put the model's text, price and icon on them.
+ */
+export function staleText(have = [], want = []) {
+  const model = new Map(want.filter((i) => i?.type === "itemUpgrade").map((i) => [norm(i.name), i]));
+  const out = [];
+  for (const i of have) {
+    const m = i?.type === "itemUpgrade" ? model.get(norm(i.name)) : null;
+    const text = m?.system?.description?.value;
+    if (!m || !text || i.system?.description?.value === text) continue;
+    out.push({ _id: i._id, img: m.img, "system.description.value": text, "system.price.market": m.system?.price?.market ?? 0 });
   }
   return out;
 }
@@ -82,7 +99,12 @@ export const RideUpgrades = {
         const model = await pack.getDocument(entry._id);
         const want = [...(model?.items ?? [])].map((i) => (typeof i.toObject === "function" ? i.toObject() : i));
         const add = missingUpgrades([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => rest);
-        if (!add.length) continue;
+        const fix = staleText([...(actor.items ?? [])].map((i) => ({ _id: i.id, name: i.name, type: i.type, system: i.system })), want);
+        if (fix.length) await actor.updateEmbeddedDocuments("Item", fix);
+        if (!add.length) {
+          if (fix.length) done.vehicles++;
+          continue;
+        }
         await actor.createEmbeddedDocuments("Item", add);
         done.vehicles++;
         done.upgrades += add.length;

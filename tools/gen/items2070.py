@@ -1134,6 +1134,24 @@ UPGRADE_ALIASES = {"enhanced interface plug integration": "enhanced interface in
 NOT_UPGRADES = re.compile(r"^(?:no |a |with no |the class as|\d+ sdp|x\d |two front|.*room (?:upgrade|loadout)|complex vehicle upgrade|drink master)", re.I)
 
 
+def core_upgrade_names():
+    """The names in the Core Rules' Vehicle Upgrades table (Chapter 11), read before anything is made."""
+    try:
+        lines = open(os.path.join(BOOK, "content", "11_rides.txt"), encoding="utf-8").read().split("\n")
+    except OSError:
+        return set()
+    start = next((i for i, l in enumerate(lines) if l.startswith("@table") and "title=Vehicle Upgrades" in l), None)
+    out = set()
+    for l in lines[start + 2:] if start is not None else []:
+        if not l.startswith("|"):
+            break
+        out.add(plain(l.strip().strip("|").split("|")[1]).lower())
+    return out
+
+
+CORE_UPGRADE_NAMES = set()
+
+
 def core_vehicle_upgrades():
     """The Core Rules' Vehicle Upgrades table (Chapter 11), as items: the 2070 models are built from these, and the
     Item Compendium only prints the upgrades it adds."""
@@ -1866,7 +1884,10 @@ def route(ev):
         for r in rows:
             d = rowdict(header, r)
             cost = d.get("Cost / Moto") or d.get("Cost", "")
-            upgrade(d[h0], "vehicle", cost, 0, para(inline(d["Effect"]), fields_html(d, (h0, "Effect"))),
+            # A bicycle or trike upgrade that shares its name with one of the Core Rules' own (Bulletproof Glass) keeps
+            # that name for the general one: this is the bike's.
+            uname = f"{plain(d[h0])} (Bicycle)" if h0 == "Bicycle Upgrade" and plain(d[h0]).lower() in CORE_UPGRADE_NAMES else d[h0]
+            upgrade(uname, "vehicle", cost, 0, para(inline(d["Effect"]), fields_html(d, (h0, "Effect"))),
                     ("Vehicles & Upgrades", {"Upgrade": "Vehicle Upgrades", "Vehicle ICE": "Vehicle ICE", "Bicycle Upgrade": "Bicycle Upgrades"}[h0]), tag=tag)
         return
     if h0 == "Skates & Boards":
@@ -1953,6 +1974,7 @@ def main():
         QH_TEXT[q[0].lower()] = q[-1]
     for q in QH.VEHICLE_HACKS:
         QH_TEXT.setdefault(q[0].lower(), q[-1])
+    CORE_UPGRADE_NAMES.update(core_upgrade_names())
     fixup_defaults() if SYSDIR else None
     load_elsewhere()
     events = read_markup()

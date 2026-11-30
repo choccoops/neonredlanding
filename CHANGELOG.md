@@ -2,6 +2,30 @@
 
 ## 1.30.0
 
+- **A vehicle's mounted upgrades change its numbers for you.** Mounting or unmounting an upgrade on MMuton's vehicle
+  sheet (or adding or deleting one) now sets the vehicle's own stats:
+  - **SDP:** Heavy Chassis +20 each, Reinforced Frame +5. The SDP it has left moves with the maximum.
+  - **SP:** Armored Chassis 13, Light Armored Chassis 10, Cycle Armor 7 (the highest counts), Bulwark Armor +2 each.
+  - **MOVE:** Improved Engine by the vehicle's full SDP (+10 up to 50 SDP, +5 up to 100, +2 above); each Bulwark Armor
+    past the first costs 5, never under 8.
+  - **Seats:** Seating Upgrade +2 each, Extended Seat +1, added to the last seat that isn't the driver's.
+  - **Glass:** Bulletproof Glass makes every seat's window Thin (15 HP), a second install Thick (30 HP); damage a window
+    has taken is kept.
+- **A vehicle's SP is its own.** It comes from its chassis and armor upgrades, and is kept on the vehicle's armor item
+  (where Cyberpunk RED reads SP when damage is applied): made when the vehicle gains an SP, set to 0 when it loses it.
+  Nine models that list an Armored Chassis but were printed with no SP (the Thrax 388 Jefferson, the Type-66 Avenger
+  and Reaver, the Muramasa...) get their SP13 the first time a GM loads the world. ACPAs are left as they are.
+- A model's printed stats come out the same with its listed upgrades on: the vehicle's numbers with nothing mounted are
+  worked back from what it had when first seen and kept on it. `api.items.rideEffects.preview(actor)` shows them;
+  `sync(actor)` applies them by hand.
+- **Fixed: Bulletproof Glass read "The trike's windows become Thin Cover with 7 HP".** The bicycle chapter's upgrade of
+  the same name had taken the entry. Bulletproof Glass is the general upgrade again (15 HP, 30 with two), the trike's
+  is *Bulletproof Glass (Bicycle)*, and vehicles already in your world have theirs corrected the next time a GM loads it.
+- Not automated, because nothing on the sheet holds them: Titanic Hull's SDP by rooms, Stalwart Shell's lighter
+  ablation, and the upgrades that are things to use (NOS, Combat Plow, weapon mounts, Security).
+
+## 1.30.0
+
 - **The Neon Clock**, Neon Hub's own on-screen clock for the world clock, styled like the calendar. It takes the place of
   SmallTime's window by default; SmallTime keeps running underneath, so its darkness link, moon and settings still work.
   - It shows the time (12 or 24 hours, as SmallTime is set), night, dawn, day or dusk, today's weather, and the date

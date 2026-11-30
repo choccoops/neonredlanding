@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.30.0
+## 1.30.1
 
 - **A vehicle's mounted upgrades change its numbers for you.** Mounting or unmounting an upgrade on MMuton's vehicle
   sheet (or adding or deleting one) now sets the vehicle's own stats:

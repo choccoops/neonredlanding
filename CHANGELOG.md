@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.29.0
+
+- **The Militech Stalker**, a homebrew modular sniper rifle (Item Compendium, Sniper Rifles): an Exotic Sniper Rifle on
+  the Sniper Rifle range table, 5d6, a 5-round magazine and 2 slots, in **Poor** (500eb), **Standard** (1,000eb) and
+  **Excellent** (5,000eb) quality. It has no type of its own, and is sold in pieces with no Rebuild.
+  - **In pieces** it is concealable and can't be equipped: trying says to put it together first.
+  - **Put it together** (1 minute) from the new button on its row of the sheet's Gear tab. You are asked which of the
+    Rebuilds you carry to fit, and it is installed in the rifle through Cyberpunk RED's own install, filling its 2
+    slots. With no Rebuild carried you are told so and it stays in pieces.
+  - **Break it down** (1 minute) from the same button: the Rebuild is taken out and is back in your gear, the rifle
+    leaves your hands and is concealable again. Putting it together with a different Rebuild changes its type.
+  - `api.items.modular.state / assemble / disassemble / toggle` do the same from a macro or another module.
+- **Power, Smart and Tech Rebuilds are items** (Attachments & Mods / Rebuilds): 1,000eb, 2 slots, to carry and fit.
+  Until now a gun's type was only a mark on the gun, so there was nothing to buy or install.
+- The pack's other 1,933 files change only in their sort order, as they do whenever the book gains an entry.
+
 ## 1.28.0
 
 - **Vehicles come with their upgrades fitted.** A 2070 vehicle's sheet opened as a bare stock model: the upgrades its

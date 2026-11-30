@@ -37,8 +37,9 @@ const NAMES = {
 };
 
 // Macros that aren't a window the Hub offers a button for: the GM's Humanity Loss roll (Neon Combat Manager), and
-// Give Inspiration (Neon At Home), which acts on the selected tokens.
-const NOT_WINDOWS = new Set(["Humanity Loss", "Give Inspiration"]);
+// Give Inspiration (Neon At Home), which acts on the selected tokens, and the chase highway's two (they make a scene
+// and set its road speed).
+const NOT_WINDOWS = new Set(["Humanity Loss", "Give Inspiration", "Chase Highway (new scene)", "Chase Highway"]);
 
 test("each window opens through the same API call as its module's macro", (t) => {
   let checked = 0;

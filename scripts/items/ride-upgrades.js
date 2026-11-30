@@ -11,8 +11,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * per FIT_VERSION, from the compendium's model of the same source or name.
  */
 export const FIT_SETTING = "rideUpgradesMigration";
-/** 4: those guns come loaded (a Rocket Pod with Armor-Piercing rockets, the rockets' basic grade). 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
-export const FIT_VERSION = 4;
+/** 5: a gun on a Vehicle Heavy Weapon Mount comes loaded too. 4: those guns come loaded (a Rocket Pod with Armor-Piercing rockets, the rockets' basic grade). 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
+export const FIT_VERSION = 5;
 export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 
@@ -57,7 +57,7 @@ export function missingOnboard(have = [], want = []) {
 }
 
 /**
- * Onboard guns that are empty with rounds for them aboard: the updates that load each one full
+ * A vehicle's own guns (an upgrade's, or one on its weapon mount) that are empty with rounds for them aboard: the updates that load each one full
  * from the vehicle's own ammo (the rounds aboard are a gift: none are taken off the stack).
  * @param {object[]} items - the vehicle's items as plain data ({ _id, type, system, flags })
  */
@@ -65,7 +65,7 @@ export function loadsFor(items = []) {
   const ammo = items.filter((i) => i.type === "ammo");
   const out = [];
   for (const gun of items) {
-    if (gun.type !== "weapon" || !gun.flags?.[MODULE_ID]?.onboard) continue;
+    if (gun.type !== "weapon" || !(gun.flags?.[MODULE_ID]?.onboard || gun.flags?.[MODULE_ID]?.mount)) continue;
     const mag = gun.system?.magazine ?? {};
     const list = gun.system?.installedItems?.list ?? [];
     if (Number(mag.value) > 0 || list.some((id) => ammo.some((a) => a._id === id))) continue;
@@ -153,9 +153,13 @@ export const RideUpgrades = {
         });
         add.push(...guns);
         if (add.length) await actor.createEmbeddedDocuments("Item", add);
+        // A gun on its weapon mount gets rounds aboard, then every empty gun of the vehicle's is loaded.
+        const { RideMounts } = await import("./ride-mounts.js");
+        const stocked = await RideMounts.stock(actor);
         const load = loadsFor([...(actor.items ?? [])].map((i) => ({ _id: i.id, name: i.name, type: i.type, system: i.system, flags: i.flags })));
         if (load.length) await actor.updateEmbeddedDocuments("Item", load);
-        if (!add.length && !fix.length && !load.length) continue;
+        if (stocked) done.upgrades += stocked;
+        if (!add.length && !fix.length && !load.length && !stocked) continue;
         done.vehicles++;
         done.upgrades += add.length;
       } catch (err) {

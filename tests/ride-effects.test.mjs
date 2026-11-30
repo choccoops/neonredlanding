@@ -149,3 +149,63 @@ test("Bulletproof Glass is the general upgrade, and a world's copy with the trik
   assert.deepEqual(fix.map((f) => f._id), ["a"], "only the one that's wrong; your own mods are left alone");
   assert.match(fix[0]["system.description.value"], /15 HP/);
 });
+
+test("Titanic Hull by rooms, a Stalwart Shell on the armor, and a suit's cyberware", async () => {
+  assert.deepEqual([1, 4, 5, 8, 9, 12, 13, 50].map(R.titanicSdp), [100, 100, 180, 180, 250, 250, 380, 380]);
+  const zep = { sdp: 120, sp: 0, move: 20, seats: 10, rooms: 50 };
+  assert.equal(R.stats(zep, ["Titanic Hull"]).sdp, 500);
+  assert.equal(R.stats({ ...zep, rooms: 0 }, ["Titanic Hull", "Housing Capacity", "Housing Capacity"]).sdp, 220, "no room count: by its Housing Capacity installs");
+  assert.deepEqual(R.baseFrom({ sdp: 500, sp: 13, move: 20, seats: 216, rooms: 50 }, ["Titanic Hull", "Heavy Chassis", "Armored Chassis"]), { sdp: 100, sp: 0, move: 20, seats: 216, rooms: 50 });
+  const queen = rides.find((d) => d.name === "Dayton Sky Queen");
+  assert.equal(queen.flags[MOD].vehicle2070.rooms, 50);
+
+  // Ablation, 1 less each time with a Stalwart Shell.
+  assert.deepEqual([R.lessAblation(0, 1), R.lessAblation(2, 4), R.lessAblation(3, 3), R.lessAblation(3, 0)], [0, 3, 3, 0]);
+  const cab = rides.find((d) => d.name.includes("Sasquatch"));
+  const items = cab.items.map((i) => Object.assign(structuredClone(i), { id: i._id }));
+  const actor = { flags: cab.flags, items };
+  const armor = items.find((i) => i.type === "armor");
+  armor.parent = actor;
+  armor.system.bodyLocation.ablation = 2;
+  const changes = { system: { bodyLocation: { ablation: 3 }, headLocation: { ablation: 1 } } };
+  assert.equal(hooks.preUpdateItem(armor, changes), true, "the write goes on");
+  assert.deepEqual([changes.system.bodyLocation.ablation, changes.system.headLocation.ablation], [2, 0], "1 less each");
+  // Without the Shell mounted, or on any other armor, nothing changes.
+  delete items.find((i) => i.name === "Stalwart Shell").flags[VAS].mounted;
+  const plainChange = { system: { bodyLocation: { ablation: 3 } } };
+  hooks.preUpdateItem(armor, plainChange);
+  assert.equal(plainChange.system.bodyLocation.ablation, 3);
+
+  // A suit: cyberware the sheet installs is installed for Cyberpunk RED.
+  assert.equal(R.isSuit({ flags: { [MOD]: { acpa2070: {} } } }), true);
+  assert.equal(R.isSuit({ flags: { core: { sheetClass: `${VAS}.VehicleSheet` } } }), true, "anything else on the vehicle sheet");
+  assert.equal(R.isSuit({ flags: cab.flags }), false, "a 2070 vehicle isn't");
+  assert.equal(R.isSuit({ flags: {} }), false);
+  const suit = { flags: { [MOD]: { acpa2070: {} } } };
+  const arm = { type: "cyberware", parent: suit, flags: { [VAS]: { installed: true } }, system: { isInstalled: false }, async update(u) { this.system.isInstalled = u["system.isInstalled"]; } };
+  assert.equal(await R.RideEffects.syncChrome(arm), true);
+  assert.equal(arm.system.isInstalled, true);
+  assert.equal(await R.RideEffects.syncChrome(arm), false, "once");
+  delete arm.flags[VAS].installed;
+  await R.RideEffects.syncChrome(arm);
+  assert.equal(arm.system.isInstalled, false);
+  assert.equal(await R.RideEffects.syncChrome({ ...arm, parent: { flags: cab.flags } }), false, "not on a vehicle");
+});
+
+test("an Onboard Machine Gun is a gun on the driver's seat with a first load; a world's copy gets one", async () => {
+  const { missingOnboard } = await import("../scripts/items/ride-upgrades.js");
+  const coyote = rides.find((d) => d.name.includes("Coyote"));
+  const gun = coyote.items.find((i) => i.type === "weapon" && i.name === "Onboard Machine Gun");
+  assert.deepEqual([gun.system.magazine.max, gun.system.fireModes.autoFire, gun.system.equipped, gun.flags[MOD].onboard], [30, 4, "equipped", true]);
+  assert.equal(gun.flags[VAS].mountedPosition, coyote.flags[VAS].positions[0].id, "the driver fires it");
+  assert.equal(coyote.items.find((i) => i.type === "ammo").system.amount, 30);
+  for (const d of rides) {
+    const mg = d.items.filter((i) => i.type === "itemUpgrade" && i.name === "Onboard Machine Gun").length;
+    assert.equal(d.items.filter((i) => i.type === "weapon" && i.name === "Onboard Machine Gun").length, mg, `${d.name}: a gun for each install`);
+    assert.equal(new Set(d.items.map((i) => i._id)).size, d.items.length, `${d.name}: item ids`);
+  }
+  const have = coyote.items.filter((i) => !i.flags?.[MOD]?.onboard).map((i) => ({ name: i.name, type: i.type }));
+  assert.deepEqual(missingOnboard(have, coyote.items).map((i) => [i.type, i.name]), [["weapon", "Onboard Machine Gun"], ["ammo", "Basic Ammunition (Rifle)"]]);
+  assert.deepEqual(missingOnboard(coyote.items, coyote.items), [], "nothing twice");
+  assert.deepEqual(missingOnboard([...have, { name: "Basic Ammunition (Rifle)", type: "ammo" }], coyote.items).map((i) => i.type), ["weapon"], "ammo they already have isn't doubled");
+});

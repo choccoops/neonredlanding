@@ -11,8 +11,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * per FIT_VERSION, from the compendium's model of the same source or name.
  */
 export const FIT_SETTING = "rideUpgradesMigration";
-/** 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
-export const FIT_VERSION = 2;
+/** 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
+export const FIT_VERSION = 3;
 export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 
@@ -33,6 +33,24 @@ export function missingUpgrades(have = [], want = []) {
     if (i?.type !== "itemUpgrade" || !i.flags?.[VAS_ID]?.mounted) continue;
     const n = left.get(norm(i.name)) ?? 0;
     if (n > 0) left.set(norm(i.name), n - 1);
+    else out.push(i);
+  }
+  return out;
+}
+
+/**
+ * The guns an upgrade is, and their first load, that a world's copy lacks: the model's items
+ * flagged `onboard`, less what the copy has of that name and type (counting guns, not rounds).
+ */
+export function missingOnboard(have = [], want = []) {
+  const left = new Map();
+  for (const i of have) left.set(`${i?.type}:${norm(i?.name)}`, (left.get(`${i?.type}:${norm(i?.name)}`) ?? 0) + 1);
+  const out = [];
+  for (const i of want) {
+    if (!i?.flags?.[MODULE_ID]?.onboard) continue;
+    const key = `${i.type}:${norm(i.name)}`;
+    const n = left.get(key) ?? 0;
+    if (n > 0) left.set(key, i.type === "ammo" ? n : n - 1);
     else out.push(i);
   }
   return out;
@@ -101,6 +119,14 @@ export const RideUpgrades = {
         const add = missingUpgrades([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => rest);
         const fix = staleText([...(actor.items ?? [])].map((i) => ({ _id: i.id, name: i.name, type: i.type, system: i.system })), want);
         if (fix.length) await actor.updateEmbeddedDocuments("Item", fix);
+        const seats = actor.flags?.[VAS_ID]?.positions ?? [];
+        const guns = missingOnboard([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => {
+          // The model's seat ids are the copy's too unless its seats were rebuilt: then the first seat.
+          const seat = rest.flags?.[VAS_ID]?.mountedPosition;
+          if (seat && seats.length && !seats.some((p) => p.id === seat)) rest.flags[VAS_ID].mountedPosition = seats[0].id;
+          return rest;
+        });
+        add.push(...guns);
         if (!add.length) {
           if (fix.length) done.vehicles++;
           continue;

@@ -1248,9 +1248,9 @@
     "Clock": {
       "Label": "Time",
       "Slider": "Time of day",
-      "Toggle": "Show or hide SmallTime",
+      "Toggle": "Show or hide the clock (the Neon Clock, or SmallTime's window)",
       "Follow": "Moves with the world clock",
-      "FollowHint": "With SmallTime: each time the clock passes midnight, this calendar moves on a day (rent days included). Going back past midnight moves it back.",
+      "FollowHint": "With SmallTime or the Neon Clock: each time the world clock passes midnight, this calendar moves on a day (rent days included). Going back past midnight moves it back.",
       "FollowsTip": "This calendar moves on a day when the clock passes midnight.",
       "NotFollowingTip": "This calendar doesn't follow the clock. Edit it to turn that on.",
       "Setting": {
@@ -2445,7 +2445,11 @@
       "DisassembledText": "The {rebuild} comes out and is back in their gear.",
       "Concealable": "In pieces it's concealable, and can't fire.",
       "Minute": "It takes 1 minute (20 Rounds).",
-      "Type": { "power": "Power", "smart": "Smart", "tech": "Tech" }
+      "Type": {
+        "power": "Power",
+        "smart": "Smart",
+        "tech": "Tech"
+      }
     },
     "RideUpgrades": {
       "Fitted": "Neon Hub: {upgrades} upgrades mounted on {vehicles} of this world's 2070 vehicles, as their models list them (Upgrades tab)."
@@ -2501,6 +2505,34 @@
       "Missing": "{module} isn't active in this world.",
       "GMOnly": "{window} is for the GM.",
       "Failed": "Couldn't open {window}. See the console (F12)."
+    },
+    "NeonClock": {
+      "Title": "Neon Clock",
+      "Kicker": "NC Time",
+      "Toggle": "Neon Clock",
+      "Collapse": "Fold to a bar",
+      "Expand": "Open the clock (drag to move it)",
+      "Close": "Hide the clock (bring it back with the clock button in Token Controls)",
+      "NoControl": "You can't move the world clock: SmallTime gives that to the GM, Assistants and, if it allows it, Trusted Players.",
+      "Off": "The Neon Clock is turned off in this world (Configure Settings → Neon Hub).",
+      "Hidden": "The clock isn't shown to players in this scene (SmallTime's scene setting).",
+      "Keybinding": "Show or hide the Neon Clock",
+      "KeybindingHint": "While the Neon Clock replaces SmallTime's window, SmallTime's own hotkey (Shift+S) does this too.",
+      "Phase": {
+        "night": "Night",
+        "dawn": "Dawn",
+        "day": "Day",
+        "dusk": "Dusk"
+      },
+      "Setting": {
+        "Mode": "Neon Clock",
+        "ModeHint": "Neon Hub's on-screen clock for the world clock: the time, the date of the calendar that moves with the clock, the sky and the weather, with SmallTime's step buttons and a slider for whoever may move the time. Each user can fold it to a bar, hide it, bring it back with the clock button in Token Controls, and drag it anywhere. SmallTime keeps running underneath (darkness link, moon, settings). Without SmallTime it runs on Foundry's world time and players always see it.",
+        "Modes": {
+          "replace": "On, in place of SmallTime's window",
+          "both": "On, alongside SmallTime's window",
+          "off": "Off (SmallTime's window only)"
+        }
+      }
     }
   }
 }

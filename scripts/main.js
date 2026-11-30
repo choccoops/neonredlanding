@@ -20,6 +20,7 @@ import { Messenger } from "./messenger.js";
 import { Companions } from "./companions.js";
 import { HubHover } from "./hub/hover.js";
 import { Clock } from "./calendar/clock.js";
+import { NeonClock } from "./calendar/neon-clock.js";
 import { SkipTimeApp } from "./calendar/skip-app.js";
 import { WeatherStore } from "./calendar/weather-store.js";
 import { HouseholdStore } from "./lifestyle/ls-households.js";
@@ -68,6 +69,8 @@ Hooks.once("init", () => {
   NotesStore.register();
   Clock.register();
   Clock.init();
+  NeonClock.register();
+  NeonClock.init();
   WeatherStore.register();
   HouseholdStore.register();
   Downtime.register();
@@ -97,6 +100,7 @@ Hooks.once("init", () => {
     `${TEMPLATE_PATH}/calendar/month-window.hbs`,
     `${TEMPLATE_PATH}/calendar/date-card.hbs`,
     `${TEMPLATE_PATH}/calendar/rent-card.hbs`,
+    `${TEMPLATE_PATH}/calendar/neon-clock.hbs`,
     `${TEMPLATE_PATH}/journal/journal.hbs`,
     `${TEMPLATE_PATH}/journal/gig.hbs`,
     `${TEMPLATE_PATH}/journal/session.hbs`,
@@ -185,6 +189,18 @@ Hooks.once("init", () => {
       const minutes = typeof time === "string" ? parseTime(time) : Number(time);
       if (minutes === null || !Number.isFinite(minutes)) throw new Error(`Not a time: ${time}`);
       return Clock.setTime(minutes);
+    },
+
+    /**
+     * The Neon Clock, Neon Hub's on-screen world clock (it stands in for SmallTime's window): open(), close(),
+     * toggle() and collapse(true|false) on this client; isOpen() tells.
+     */
+    clock: {
+      open: () => NeonClock.open(),
+      close: () => NeonClock.close(),
+      toggle: () => NeonClock.toggle(),
+      collapse: (collapsed = true) => NeonClock.collapse(collapsed),
+      isOpen: () => NeonClock.isOpen
     },
 
     /** A day's weather as this user sees it: { actual } or { forecast }, or null. */
@@ -464,31 +480,38 @@ Hooks.on("updateUser", (user, changes) => {
 });
 
 /**
- * A calendar button in the left toolbar's Token Controls, for everyone.
+ * Calendar and Neon Clock buttons in the left toolbar's Token Controls, for everyone.
  * v12 passes an array of control groups; v13 an object of them keyed by name.
  */
 Hooks.on("getSceneControlButtons", (controls) => {
   const tool = { name: "neonHubCalendar", title: "NEONHUB.Calendar.Title", icon: "fa-solid fa-calendar-days", button: true, visible: true };
+  // The Neon Clock's button, beside it: shows or hides the clock on this screen.
+  const clock = { name: "neonHubClock", title: "NEONHUB.NeonClock.Toggle", icon: "fa-solid fa-clock", button: true, visible: NeonClock.on };
   if (Array.isArray(controls)) {
-    controls.find((c) => c.name === "token")?.tools.push({ ...tool, onClick: () => CalendarApp.toggle() });
+    const tools = controls.find((c) => c.name === "token")?.tools;
+    tools?.push({ ...tool, onClick: () => CalendarApp.toggle() }, { ...clock, onClick: () => NeonClock.toggle() });
     return;
   }
   const token = controls.tokens ?? controls.token;
   if (!token) return;
   token.tools.neonHubCalendar = { ...tool, order: Object.keys(token.tools).length, onChange: () => CalendarApp.toggle() };
+  token.tools.neonHubClock = { ...clock, order: Object.keys(token.tools).length, onChange: () => NeonClock.toggle() };
 });
 
-// With no scene on the canvas Foundry ignores tool clicks, but a calendar is still useful then.
+// With no scene on the canvas Foundry ignores tool clicks, but a calendar (and the clock) is still useful then.
 Hooks.on("renderSceneControls", (app, html) => {
   if (canvas?.ready) return;
-  const button = Compat.element(html)?.querySelector('[data-tool="neonHubCalendar"]');
-  if (!button || button.dataset.neonHub) return;
-  button.dataset.neonHub = "1";
-  button.addEventListener("click", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    CalendarApp.toggle();
-  });
+  const open = { neonHubCalendar: () => CalendarApp.toggle(), neonHubClock: () => NeonClock.toggle() };
+  for (const [name, fn] of Object.entries(open)) {
+    const button = Compat.element(html)?.querySelector(`[data-tool="${name}"]`);
+    if (!button || button.dataset.neonHub) continue;
+    button.dataset.neonHub = "1";
+    button.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      fn();
+    });
+  }
 });
 Hooks.on("updateActor", (actor) => {
   for (const app of HQApp.instances.values()) if (app.hq?.crew.includes(actor.uuid)) app.render();

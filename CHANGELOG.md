@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.30.0
+
+- **The Neon Clock**, Neon Hub's own on-screen clock for the world clock, styled like the calendar. It takes the place of
+  SmallTime's window by default; SmallTime keeps running underneath, so its darkness link, moon and settings still work.
+  - It shows the time (12 or 24 hours, as SmallTime is set), night, dawn, day or dusk, today's weather, and the date
+    and Moon of the calendar that moves with the clock.
+  - The GM, Assistants and, if SmallTime allows them, Trusted Players can drag along its bar of the day to set the
+    time, and get SmallTime's step buttons; the GM also gets Skip time.
+  - **−** folds it to a small bar with just the time, and clicking the bar opens it again. **×** hides it. The new
+    clock button in Token Controls, SmallTime's own button and Shift+S hotkey, and the new **Neon Hub: Clock** macro
+    bring it back. Drag it anywhere; each user's clock remembers where it was, and whether it was folded or hidden.
+  - Players see it when SmallTime shows them its clock in that scene.
+  - **Neon Clock** setting (world): in place of SmallTime's window (the default), alongside it, or off.
+  - Without SmallTime it runs on Foundry's world time by itself, and calendars that move with the clock now change
+    day at midnight without SmallTime too (only while the Neon Clock is on).
+- The calendar's time strip shows the time without SmallTime too (with the Neon Clock on), and its clock button shows
+  or hides the Neon Clock when that's in use.
+
 ## 1.29.0
 
 - **The Militech Stalker**, a homebrew modular sniper rifle (Item Compendium, Sniper Rifles): an Exotic Sniper Rifle on

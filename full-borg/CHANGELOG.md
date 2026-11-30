@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.30.0
+
+- Released with Neon Hub 1.30.0. No changes to Full Borg.
+
 ## 1.26.3
 
 - **The bodies' built-in blades attack.** The Kawakami's Mantis Blades and the Fuma's Monowire are cyberware weapons

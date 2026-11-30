@@ -9,7 +9,8 @@ export const SMALLTIME_ID = "smalltime";
 export const CLOCK_MOON_SETTING = "smalltimeMoon";
 
 /**
- * SmallTime integration (SmallTime 1.24, the last release for Foundry v12).
+ * SmallTime integration (SmallTime 1.24, the last release for Foundry v12). The Neon Clock (neon-clock.js) is the
+ * on-screen face of the same world clock, and keeps it without SmallTime too.
  *
  * SmallTime keeps the time of day in Foundry's world time, so that's the link: when the
  * world clock passes midnight, by SmallTime's buttons, a macro, combat rounds or anything
@@ -45,6 +46,19 @@ export const Clock = {
     return !!game.modules.get(SMALLTIME_ID)?.active;
   },
 
+  /**
+   * Something keeps the world clock: SmallTime, or the Neon Clock (which works on Foundry's world time without
+   * SmallTime). Calendars move with the clock, and the calendar shows the time, only then.
+   */
+  get running() {
+    if (this.active) return true;
+    try {
+      return game.settings.get(MODULE_ID, "neonClockMode") !== "off";
+    } catch {
+      return false;
+    }
+  },
+
   /** A SmallTime setting, or its default if SmallTime isn't there. */
   setting(key, fallback) {
     try {
@@ -68,8 +82,8 @@ export const Clock = {
 
   /** GMs see the time; players when SmallTime lets them see its clock in this scene. */
   get visible() {
-    if (!this.active) return false;
-    if (game.user.isGM) return true;
+    if (!this.running) return false;
+    if (game.user.isGM || !this.active) return true;
     return game.modules.get(SMALLTIME_ID)?.clockAuth ?? true;
   },
 
@@ -98,7 +112,7 @@ export const Clock = {
   },
 
   onTime(worldTime, delta) {
-    if (!this.active || !delta || Compat.activeGM?.id !== game.user.id) return;
+    if (!this.running || !delta || Compat.activeGM?.id !== game.user.id) return;
     const days = daysCrossed(worldTime - delta, worldTime);
     if (!days) return;
     this.queue = this.queue
@@ -122,9 +136,13 @@ export const Clock = {
     return this.advance(secondsTo(game.time.worldTime, minutes));
   },
 
-  /** Show or hide SmallTime's own window. */
+  /**
+   * Show or hide the clock window: SmallTime's (which, while the Neon Clock replaces it, shows or hides the Neon
+   * Clock), or the Neon Clock's when there's no SmallTime.
+   */
   toggleSmallTime() {
-    globalThis.SmallTimeApp?.toggleAppVis?.("toggle");
+    if (this.active && globalThis.SmallTimeApp?.toggleAppVis) return globalThis.SmallTimeApp.toggleAppVis("toggle");
+    return game.modules.get(MODULE_ID)?.api?.clock?.toggle();
   },
 
   /** Set SmallTime's moon to the real Moon on the first following calendar's date. */

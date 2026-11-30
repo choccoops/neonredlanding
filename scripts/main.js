@@ -47,6 +47,7 @@ import { WeaponMods } from "./items/weapon-mods.js";
 import { ChromeSlots } from "./items/chrome-slots.js";
 import { RideUpgrades } from "./items/ride-upgrades.js";
 import { Modular } from "./items/modular.js";
+import { RideEffects } from "./items/ride-effects.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -83,6 +84,7 @@ Hooks.once("init", () => {
   ChromeSlots.init();
   RideUpgrades.init();
   Modular.init();
+  RideEffects.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
@@ -357,6 +359,14 @@ Hooks.once("init", () => {
        * assemble(weapon, { rebuildId }): asks which carried Rebuild to fit (or takes the one named) and puts it together;
        * disassemble(weapon): takes its Rebuild out and breaks it down; toggle(weapon): whichever it isn't. Each returns { ok, reason? }.
        */
+      /**
+       * What a 2070 vehicle's mounted upgrades do to its SDP, SP, MOVE, seats and glass. sync(actor): GM, set them now
+       * (it happens by itself when an upgrade is mounted, unmounted, added or removed); preview(actor): { base, now, want, mounted }.
+       */
+      rideEffects: {
+        sync: (actor) => RideEffects.sync(actor),
+        preview: (actor) => RideEffects.preview(actor)
+      },
       modular: {
         state: (weapon) => Modular.state(weapon),
         assemble: (weapon, options) => Modular.assemble(weapon, options),
@@ -375,7 +385,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   HubSocket.init();
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
-  RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err));
+  RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();
   HubSocket.on("openShop", ({ uuid }) => MATT.openShop(uuid));

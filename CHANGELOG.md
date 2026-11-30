@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.32.0
+
+- **Onboard guns come loaded.** An Onboard Machine Gun has its 30 rounds in it and another 30 aboard; an Onboard Rocket
+  Pod has its 3 rockets in the drum. The rockets are **Armor-Piercing**: by the Item Compendium, rockets and grenades
+  have no Basic grade, and Armor-Piercing is their basic one (100eb each). Onboard guns on vehicles already in your
+  world are loaded the next time a GM loads it, and a pod that had no rockets gets them.
+- **An empty weapon mount asks for its weapon.** When the GM opens the sheet of a vehicle with a Vehicle Heavy Weapon
+  Mount and nothing on it, a dialog asks which weapon goes on each empty mount: every two-handed ranged weapon in the
+  Item Compendium, with a name filter, the three a mount can come with (the Mk. 31 HMG, the EMG-70 Railgun, the M-156E
+  Laramie) listed first. The pick is put on the vehicle, mounted on the gunner's seat (a passenger's when there's no
+  gunner) and ready to fire from there. *Leave it empty* is remembered until the vehicle's mounts change.
+  `api.items.rideMounts.prompt(actor)` asks again.
+
 ## 1.31.0
 
 - **More vehicle upgrades apply themselves.**

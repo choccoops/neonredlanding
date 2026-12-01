@@ -21,7 +21,8 @@ The Role and Deep Diving revisions to the rulebook, in the module. With Neon At 
 - **Rocker.** The Rockerboy is the Rocker wherever it's shown; the system's "Rockerboy" Role item still counts.
 - **Deep Dive Suite**, a new HQ Improvement on the Server Room, in three tiers: a plumbed Ice Bath (Range 1, 2 hours),
   bays for two chairs (+1 Range, half again their safe time), an Immersion Cradle.
-- **Medbay and Server Room Upgrades** now add Medical Tech or Interface to a Medtech's or Netrunner's Maker work.
+- **Medbay and Server Room Upgrades** now add an Expertise to Maker work done there: a Medtech's Medical Tech Skill
+  on drugs and cryo gear and Surgery Skill on cyberware; a Netrunner's Interface.
 - **Item pack:** 13 Netrunning Chairs with their Range, safe time, slots and decks; Long Distance Link (two grades),
   Biolock, Biomon Support, Hyperfocus, Satellite Uplink; the Ice Bath is 10eb. Gone: the generic Netrunning Chair and
   the drug lab (kits, Lab Tower, tool upgrades, recipes, ingredients).

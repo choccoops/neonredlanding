@@ -37,7 +37,8 @@ test("in the pack: every entry with a choice is known, with the options its own 
     const spec = V.variantSpec(d);
     if (!spec) continue;
     seen.add(spec.key);
-    const listed = /\(([^)]+ \/ [^)]+)\)$/.exec(d.name)?.[1].split(" / ").map((s) => s.toLowerCase()).sort();
+    const listed = /\(([^)]+ \/ [^)]+)\)$/.exec(d.name)?.[1].split(" / ").map((s) => s.toLowerCase()).sort()
+      ?? /^(\w+)\/(\w+) /.exec(d.name)?.slice(1).map((s) => s.toLowerCase()).sort(); // "Racing/Offroad Tires"
     if (spec.options) assert.deepEqual([...spec.options].sort(), listed, d.name);
     assert.equal(V.variantOf(d), null, `${d.name}: nothing chosen as it ships`);
     assert.equal(typeof lang.Hint[spec.key], "string", `${spec.key} has its question`);

@@ -31,6 +31,7 @@ export const VARIANTS = [
   { key: "modifiedPlating", name: "modified plating", options: ["electric", "thermal", "toxic"] },
   { key: "nanoweave", name: "nanoweave rebuild", options: ["insulated", "multilayered", "padded"] },
   { key: "monoblade", name: "monoblade rebuild", options: ["basic", "tuned", "perfected"] },
+  { key: "tires", name: "racing/offroad tires", options: ["racing", "offroad"] },
   {
     key: "weaponTuning", name: "weapon tuning",
     rows: { accuracy: ["dmgminus", "hitminus"], ergonomics: ["slot", "hitplus"], power: ["dmgplus", "ablation"], weight: ["reload", "heavy"] }

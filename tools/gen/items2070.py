@@ -241,7 +241,8 @@ def fix_text(s):
 
 # The system's own icon for a piece it also carries, where the type's default would be a blank box.
 NAMED_ICONS = {"ion cuffs": f"{SYS}/the_12_days_of_gearmas/ion_cuffs.svg", "timewarp": f"{SYS}/hornets_pharmacy/timewarp.svg",
-               "smart ears": f"{SYS}/gear/auto_leveldampeningear_protectors.svg"}
+               "smart ears": f"{SYS}/gear/auto_leveldampeningear_protectors.svg",
+               "mercurius cyberchair": f"{SYS}/cyberchairs/cyberchair.svg", "spider cyberchair": f"{SYS}/cyberchairs/cyberchair.svg"}
 
 
 # Items Neon Hub already ships (Street Goods, Lifestyle 2070s, Fashion 2070s) aren't repeated here.
@@ -2436,6 +2437,7 @@ def main():
     upgrade_numbers()
     install_plans()
     net_slug()  # after everything, so the items before it keep their place in the pack
+    cyberchairs()  # and after that, for the same reason
 
 
 # ------------------------------------------------------------------ grenades
@@ -2537,6 +2539,51 @@ def net_slug():
               "and shots from outside hit net and target alike. Escape: DV13 Contortionist from inside, or DV13 Brawling by anyone.",
               "<strong>Cost:</strong> 50eb each"),
          ("Ammo & Explosives", "Ammunition"))
+
+
+# ------------------------------------------------------------------ cyberchairs
+# The two Cyberchairs are in the book's data (src_house.py) and in the CPR system's own DLC pack: here as there, gear
+# with a transferred effect that sets MOVE to 5 while the chair is equipped, on the system's cyberchair icon. A Deep Dive
+# rig that is also a Mercurius gets the same. The Spider's 4 cyberlimb options stay in its text: CPR only installs chrome
+# under foundational chrome in a body, never into gear (its own Spider says the same).
+CHAIR_SRC = "DLC: Cyberchairs"
+CHAIR_PATH = ("Gear & Goods", "Smart Gloves, Smart Optics & Cyberchairs")
+CHAIR_ICON = f"{SYS}/cyberchairs/cyberchair.svg"
+CHAIR_MOVE = 5
+ALSO_CHAIRS = ["Turbo Magnum Mobility Chair"]
+
+
+def chair_effect(doc):
+    eid = rid("effect", doc["_id"], doc["name"])
+    EFFECT_NOTES.append(f"{'gear':11} {doc['name']}: move ={CHAIR_MOVE}")
+    return {"_id": eid, "_key": f"!items.effects!{doc['_id']}.{eid}", "name": doc["name"], "img": CHAIR_ICON, "type": "base", "system": {},
+            "changes": [{"key": "system.stats.move.value", "mode": 5, "value": str(CHAIR_MOVE), "priority": None}], "disabled": False,
+            "transfer": True, "origin": None, "duration": {}, "description": "", "statuses": [], "tint": "#ffffff", "sort": 0,
+            "flags": {"cyberpunk-red-core": {"changes": {"cats": {"0": "stat"}, "situational": {"0": {"isSituational": False, "onByDefault": False}}}}}}
+
+
+def cyberchairs():
+    chairs = [i for i in HOUSE.ITEMS if i.get("src") == CHAIR_SRC]
+    if len(chairs) != 2:
+        NOTES.append(f"cyberchairs: {len(chairs)} in the book's data, 2 expected")
+    docs = []
+    for c in chairs:
+        # the book's own table would have made it already, were it printed there
+        doc = ITEMS.get(("gear", plain(c["name"]).lower())) or item("gear", c["name"], gear_sys(c["cost"]), para(inline(c["text"])), CHAIR_PATH,
+                                                                   effects=[{"_none": True}])
+        if doc:
+            docs.append(doc)
+    for name in ALSO_CHAIRS:
+        doc = ITEMS.get(("gear", name.lower()))
+        if not doc or not re.search(r"Mercurius Cyberchair", doc["system"]["description"]["value"]):
+            NOTES.append(f"cyberchairs: {name} isn't in the catalog as a Mercurius Cyberchair; no MOVE effect given")
+            continue
+        docs.append(doc)
+    for doc in docs:
+        doc["img"] = CHAIR_ICON
+        doc["system"]["usage"] = "equipped"
+        doc["effects"] = [chair_effect(doc)]
+        doc["flags"][MOD]["cyberchair"] = {"move": CHAIR_MOVE}
 
 
 def write(pack, docs, folders):

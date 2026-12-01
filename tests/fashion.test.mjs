@@ -142,3 +142,47 @@ test("the feed is seeded and picks topics from the look", () => {
   const topics = feedTopics(a, fitIn(a, district("coastview")));
   for (const t of ["sharp", "outOfPlace", "look.highFashion", "chrome", "armed", "rich"]) assert.ok(topics.includes(t), t);
 });
+
+test("the Fashion (2070s) pack: one piece for every style and piece the book's grid prices, at the book's price", async (t) => {
+  const { existsSync, readFileSync, readdirSync } = await import("node:fs");
+  const path = await import("node:path");
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+  const dir = path.join(root, "packs/_source/fashion-2070");
+  const docs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")));
+  const clothes = docs.filter((d) => d.type === "clothing");
+  // Cyberpunk RED - CORE 0.92.4's lists (module/system/config.js).
+  const cprTypes = ["bottoms", "contactLenses", "footwear", "glasses", "hats", "jacket", "jewelry", "mirrorshades", "top"];
+  const cprStyles = ["asiaPop", "bagLadyChic", "bohemian", "businesswear", "gangColors", "genericChic", "highFashion", "leisurewear", "nomadLeathers", "urbanFlash"];
+  const flag = (d) => d.flags["cpr-neon-hub"]?.fashion ?? {};
+  for (const d of clothes) {
+    assert.ok(cprTypes.includes(d.system.type), `${d.name}: ${d.system.type}`);
+    assert.ok(cprStyles.includes(d.system.style), `${d.name}: ${d.system.style}`);
+    assert.ok(STYLES.includes(flag(d).style), `${d.name}: its 2070 style`);
+    assert.equal(d.system.style, CLASSIC[flag(d).style], `${d.name}: saved as the classic style that reads as it`);
+    assert.equal(d.system.price.market, PRICES[flag(d).style][d.system.type], `${d.name}: its style's price for a ${d.system.type}`);
+  }
+  // a style's own pieces; a faction's colors and uniforms are extra, priced as their style
+  const piece = (style, type) => clothes.filter((d) => !flag(d).faction && flag(d).style === style && d.system.type === type);
+  for (const style of STYLES) for (const type of TYPES) assert.equal(piece(style, type).length, 1, `${style} ${type}`);
+  assert.deepEqual(TYPES.slice().sort(), cprTypes);
+
+  const src = path.join(process.env.NEON_2070_BOOK ?? "/home/eduardo/Documents/neonencountermanager/cpr-2070-books/source", "data", "src_core.py");
+  if (!existsSync(src)) return t.diagnostic("2070 book source not found: checked against Neon Hub's recorded grid only");
+  const text = readFileSync(src, "utf8");
+  const cols = JSON.parse(text.match(/^FASHION_COLS = (\[.*\])$/m)[1]);
+  const typeOf = { Bottoms: "bottoms", Top: "top", Jacket: "jacket", Footwear: "footwear", Jewelry: "jewelry", Shades: "mirrorshades", Glasses: "glasses", Contacts: "contactLenses", Hats: "hats" };
+  const keyOf = { Entropism: "entropism", "Nomad Leathers": "nomadLeathers", Kitsch: "kitsch", "Neo-Militarism": "neoMilitarism", "Neo-Kitsch": "neoKitsch", "High Fashion": "highFashion", "Gang Colors": "gangColors" };
+  assert.ok(cols.every((c) => typeOf[c]), "every column of the grid is a piece");
+  const at = text.indexOf("\nFASHION = [");
+  const rows = [...text.slice(at, text.indexOf("\n]", at)).matchAll(/^\s*\("([^"]+)",\s*"[^"]*",\s*\[([^\]]*)\]/gm)].map((m) => [m[1], m[2].split(",").map((x) => x.trim())]);
+  assert.deepEqual(rows.map((r) => keyOf[r[0]]), STYLES, "the book's styles");
+  for (const [style, prices] of rows) {
+    assert.equal(prices.length, cols.length, style);
+    prices.forEach((cell, i) => {
+      const mine = piece(keyOf[style], typeOf[cols[i]]);
+      if (!/^\d+$/.test(cell)) return assert.equal(mine.length, 0, `${style} ${cols[i]}: no price in the book, no item`);
+      assert.equal(mine.length, 1, `${style} ${cols[i]}`);
+      assert.equal(mine[0].system.price.market, Number(cell), `${mine[0].name} (${style} ${cols[i]})`);
+    });
+  }
+});

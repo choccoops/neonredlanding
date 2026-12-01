@@ -41,12 +41,37 @@ test("Teamwork perks by Rank, as the book's table has them", (t) => {
   assert.deepEqual(T.perkItemPlan([{ id: "a", key: "conapt" }, { id: "b", key: "silver" }], 8), { add: T.TEAMWORK_PERKS.filter((p) => ["estate", "executive"].includes(p.key)), remove: ["a", "b"] });
   assert.deepEqual(T.perkItemPlan([{ id: "a", key: "estate" }, { id: "b", key: "estate" }, { id: "c", key: "silver" }], 7), { add: [], remove: ["b"] });
   assert.deepEqual(T.perkItemPlan([{ id: "a", key: "conapt" }], 0), { add: [], remove: ["a"] });
+  assert.deepEqual(T.perkItemPlan([{ id: "a", key: "conapt" }, { id: "j", key: "clothes", kind: "clothes", piece: "jacket" }], 2), { add: [], remove: [] }, "the clothes aren't housing's to take back");
   if (!existsSync(roles)) return t.diagnostic("2070 book source not found; checked the recorded table only");
   const rows = section("Teamwork Perks").map(cells);
   assert.deepEqual(rows.map((r) => Number(r[0])), T.TEAMWORK_PERKS.map((p) => p.rank));
   const says = (rank, re) => assert.match(rows[rank - 1][1], re, `Rank ${rank}`);
+  says(1, /Neo-Militarism jacket, top, bottom and footwear/); says(1, /Selling them/);
   says(2, /Corporate Conapt/); says(3, /First Team Member/); says(4, /Drone/); says(5, /Second Team Member/); says(6, /Trauma Team Silver/);
   says(7, /North Oak Estate House/); says(8, /Trauma Team Executive/); says(9, /Third Team Member/); says(10, /McMansion.*Luxury Penthouse/);
+});
+
+test("the signing bonus: four Neo-Militarism pieces, handed out once, let go if sold, taken back with the job", () => {
+  assert.deepEqual([T.SIGNING_BONUS.rank, T.SIGNING_BONUS.style, T.SIGNING_BONUS.pieces], [1, "neoMilitarism", ["jacket", "top", "bottoms", "footwear"]]);
+  const all = T.SIGNING_BONUS.pieces;
+  const on = (...pieces) => pieces.map((piece) => ({ id: `i-${piece}`, piece }));
+  assert.deepEqual(T.clothesPlan([], 1, null), { add: all, remove: [], gone: [], own: [] }, "Rank 1, never handed out: all four");
+  assert.deepEqual(T.clothesPlan([], 6, null), { add: all, remove: [], gone: [], own: [] }, "an Exec from before this: all four, whatever the Rank");
+  assert.deepEqual(T.clothesPlan(on(...all), 3, { pieces: all }), { add: [], remove: [], gone: [], own: [] });
+  assert.deepEqual(T.clothesPlan(on("top", "bottoms"), 3, { pieces: all }), { add: [], remove: [], gone: ["jacket", "footwear"], own: [] }, "sold or lost: noted, not handed out again");
+  assert.deepEqual(T.clothesPlan(on("jacket"), 2, { pieces: ["jacket", "top"] }), { add: ["bottoms", "footwear"], remove: [], gone: ["top"], own: [] }, "a piece the pack didn't have then still comes");
+  assert.deepEqual(T.clothesPlan(on("top", "bottoms"), 0, { pieces: all }), { add: [], remove: ["i-top", "i-bottoms"], gone: [], own: [] }, "fired: what's left goes back");
+  assert.deepEqual(T.clothesPlan([], 0, null, ["jacket"]), { add: [], remove: [], gone: [], own: [] });
+  // a piece they already have of their own isn't handed out, and stays theirs on the record whatever becomes of it
+  assert.deepEqual(T.clothesPlan([], 1, null, ["jacket", "footwear"]), { add: ["top", "bottoms"], remove: [], gone: [], own: ["jacket", "footwear"] });
+  assert.deepEqual(T.clothesPlan(on("top", "bottoms"), 2, { pieces: ["top", "bottoms"], own: ["jacket", "footwear"] }, []), { add: [], remove: [], gone: [], own: ["jacket", "footwear"] }, "sold their own since: still not the corp's to replace");
+  assert.deepEqual(T.clothesPlan(on("top"), 2, { pieces: all }, ["jacket"]), { add: [], remove: [], gone: ["jacket", "bottoms", "footwear"], own: [] }, "the corp's jacket sold and their own bought: the corp's is gone all the same");
+  assert.deepEqual(T.clothesPlan([], 4, null, all), { add: [], remove: [], gone: [], own: all }, "all four their own: nothing to hand out");
+  // the record, from a flag that may be anything
+  assert.equal(T.normalizeIssue(undefined), null);
+  assert.equal(T.normalizeIssue({ pieces: "jacket" }), null);
+  assert.deepEqual(T.normalizeIssue({ faction: "militech", pieces: ["top", "cape", "jacket"] }), { faction: "militech", pieces: ["jacket", "top"], own: [] }, "a record from before `own`");
+  assert.deepEqual(T.normalizeIssue({ pieces: ["top"], own: ["footwear", "top", "hat"] }), { faction: null, pieces: ["top"], own: ["footwear"] });
 });
 
 test("the Backup table and a call's dice", (t) => {

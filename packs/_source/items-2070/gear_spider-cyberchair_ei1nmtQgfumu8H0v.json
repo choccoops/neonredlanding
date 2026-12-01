@@ -1,0 +1,92 @@
+{
+  "_id": "ei1nmtQgfumu8H0v",
+  "_key": "!items!ei1nmtQgfumu8H0v",
+  "name": "Spider Cyberchair",
+  "type": "gear",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+  "folder": "AtbBll9kD6s1lLDj",
+  "sort": 20680,
+  "system": {
+    "price": {
+      "market": 1000
+    },
+    "amount": 1,
+    "equipped": "owned",
+    "usage": "equipped",
+    "brand": "",
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "isElectronic": false,
+    "description": {
+      "value": "<p>As the Mercurius, on legs, with room for 4 cyberlimb options that always count as paired.</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [
+    {
+      "_id": "xr5o0qzm2ygy1DrD",
+      "_key": "!items.effects!ei1nmtQgfumu8H0v.xr5o0qzm2ygy1DrD",
+      "name": "Spider Cyberchair",
+      "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "system.stats.move.value",
+          "mode": 5,
+          "value": "5",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "stat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": false,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Gear & Goods"
+      },
+      "cyberchair": {
+        "move": 5
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

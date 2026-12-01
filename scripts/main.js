@@ -2,7 +2,7 @@ import { MODULE_ID, SYSTEM_ID, MATT_ID, TEMPLATE_PATH } from "./constants.js";
 import { Compat } from "./compat.js";
 import { HubSocket } from "./socket.js";
 import { MATT } from "./matt.js";
-import { HQStore } from "./hq/hq-data.js";
+import { HQStore, DIVE_SUITE, hqsOf, diveSuite, diveSuiteFor, chairInSuite, makerRoomsFor } from "./hq/hq-data.js";
 import { HQOps } from "./hq/hq-ops.js";
 import { HQApp } from "./hq/hq-app.js";
 import { HubBuilder } from "./hub/builder.js";
@@ -164,6 +164,30 @@ Hooks.once("init", () => {
     showHQ: (id, userIds = null) => HubSocket.emit("openHQ", { id }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
     listHQs: () => HQStore.visibleTo(),
     getHQ: (id) => HQStore.get(id),
+    /**
+     * What a character's Headquarters gives them, for other modules (Neon At Home's Deep Dive). `actor`: an Actor or uuid.
+     *  of(actor): the HQs they're crew of, the ones with access first.
+     *  deepDive(actor): the best Deep Dive Suite among them, or null:
+     *    { hq: { id, name }, tier: 1|2|3,
+     *      bath:   { range: 1, safeMinutes: 120, slots: 0, decks: 1, special: "iceBath", setupMinutes: 1, freeIce: true },
+     *      chairs: null | { bays: 2, rangeBonus: 1, safeMultiplier: 1.5, stacksWithLink: false },   // tier 2 and up
+     *      cradle: null | { range: 5, safeMinutes: null, slots: 3, decks: 3, special: "cradle", interface: 1 } }   // tier 3
+     *    A suite needs the Server Room and access to the HQ. deepDiveOf(hqOrId) is the same for one HQ.
+     *  chairInSuite(rig, suite, { link }): a chair's diveRig numbers standing in a tier 2 bay (link: the deck has a
+     *    Long Distance Link, so the line's +1 Range isn't added).
+     *  maker(actor): { medtech, netrunner }: an upgraded Medbay / Server Room, where that Role's Maker work adds
+     *    Medical Tech / Interface as Expertise and can be done below Rank 5.
+     *  suite: the numbers themselves (DIVE_SUITE).
+     * A dive rig item says what it is in flags["cpr-neon-hub"].diveRig = { range, safeMinutes, slots, decks, special }.
+     */
+    hq: {
+      of: (actor) => hqsOf(actor),
+      deepDive: (actor) => diveSuiteFor(actor),
+      deepDiveOf: (hq) => diveSuite(typeof hq === "string" ? HQStore.get(hq) : hq),
+      chairInSuite: (rig, suite, options) => chairInSuite(rig, suite, options),
+      maker: (actor) => makerRoomsFor(actor),
+      suite: DIVE_SUITE
+    },
     /** GM: give a Headquarters HQ IP (the DLC: equal to the Group IP from a mission). */
     awardHQIP: (id, amount, reason) => HQOps.awardIP(id, amount, reason),
     createHQ: () => HQApp.create(),

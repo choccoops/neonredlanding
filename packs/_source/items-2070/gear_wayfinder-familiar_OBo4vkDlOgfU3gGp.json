@@ -1,14 +1,14 @@
 {
-  "_id": "4QPfVvId7bfFmkPU",
-  "_key": "!items!4QPfVvId7bfFmkPU",
-  "name": "Biolock",
+  "_id": "OBo4vkDlOgfU3gGp",
+  "_key": "!items!OBo4vkDlOgfU3gGp",
+  "name": "Wayfinder Familiar",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "i6oufUbqRFSAaFEx",
-  "sort": 12400,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11310,
   "system": {
     "price": {
-      "market": 500
+      "market": 6000
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Deck Hardware. Only an authorized user can run the deck. Bypassing it: DV17 Electronics/Security Tech and 1 minute.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Entering an architecture, you know at once of any open portal in it, and may roll Inscribe to read its passkey.</p><p><strong>Cost:</strong> 6,000eb (Luxury)<br><strong>Range:</strong> 3<br><strong>Safe time:</strong> 10 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 3,
+        "safeMinutes": 600,
+        "slots": 1,
+        "decks": 1,
+        "special": "wayfinder"
       }
     }
   },

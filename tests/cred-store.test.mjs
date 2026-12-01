@@ -61,7 +61,7 @@ test("a GM deed moves Standing, drops the rivals ticked, and tells the player on
   assert.equal(CredStore.person(v).log[0].key, "mox");
 });
 
-test("joining at +4: the Ganger rank follows Standing, and falling below +4 patches them out", async () => {
+test("joining at +1: the Ganger rank is the Standing, and falling to 0 patches them out", async () => {
   await CredStore.adjust(v, "tyger-claws", 2);
   await CredStore.join(v, "tyger-claws");
   assert.equal(CredStore.person(v).member, "tyger-claws");
@@ -70,7 +70,13 @@ test("joining at +4: the Ganger rank follows Standing, and falling below +4 patc
   await CredStore.adjust(v, "tyger-claws", 2);
   assert.equal(ganger.system.rank, 7);
   await CredStore.adjust(v, "tyger-claws", 0, { set: 3 });
+  assert.equal(CredStore.person(v).member, "tyger-claws", "+3 is a member under the Standing rule");
+  assert.equal(ganger.system.rank, 3);
+  await CredStore.adjust(v, "tyger-claws", 0, { set: 1 });
+  assert.equal(ganger.system.rank, 1);
+  await CredStore.adjust(v, "tyger-claws", -1);
   assert.equal(CredStore.person(v).member, null);
+  assert.equal(ganger.system.rank, 1, "the Role item is left for the table to take away");
   assert.ok(chat.at(-1).content.includes("Card.Out.gang"));
 });
 

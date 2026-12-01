@@ -1,14 +1,14 @@
 {
-  "_id": "i6gwF79LaecpCEXS",
-  "_key": "!items!i6gwF79LaecpCEXS",
-  "name": "Chemical Simplifier",
+  "_id": "QqPz6k8Q4TuVXtU0",
+  "_key": "!items!QqPz6k8Q4TuVXtU0",
+  "name": "Messiah Black",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "UAyoEJBtzgfjtGRu",
-  "sort": 14400,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11340,
   "system": {
     "price": {
-      "market": 500
+      "market": 18000
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Upgrade for any synthesis tool: a recipe you've made before needs one fewer ingredient (never fewer than two).</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+      "value": "<p>Switching decks is a NET Action, not a Meat Action.</p><p><strong>Cost:</strong> 18,000eb<br><strong>Range:</strong> 4<br><strong>Safe time:</strong> 24 hours<br><strong>Slots:</strong> 2<br><strong>Decks:</strong> 3</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -39,7 +39,14 @@
     "cpr-neon-hub": {
       "source2070": {
         "book": "Item Compendium (2070)",
-        "chapter": "Gear & Goods"
+        "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 4,
+        "safeMinutes": 1440,
+        "slots": 2,
+        "decks": 3,
+        "special": "messiahBlack"
       }
     }
   },

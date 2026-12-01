@@ -1,14 +1,14 @@
 {
-  "_id": "PAfa8B3HNiI4jSPZ",
-  "_key": "!items!PAfa8B3HNiI4jSPZ",
-  "name": "Synthesis ingredients",
+  "_id": "BbAogJYcLnjYr0sM",
+  "_key": "!items!BbAogJYcLnjYr0sM",
+  "name": "World Strider Premium",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "UAyoEJBtzgfjtGRu",
-  "sort": 14430,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11330,
   "system": {
     "price": {
-      "market": 500
+      "market": 7000
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Water, synth-honey, cinnamon 10eb • KoffPops, synth-tobacco 20eb • synth stem cell mixture 50eb • binding chemical 100eb • crate of 10 limes or 50 berries 200eb • exotic chemical 500eb. Plus the street drugs each recipe calls for.</p><p><strong>Cost:</strong> 10–500eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+      "value": "<p>The whole planet, clean. Surviving it is your problem.</p><p><strong>Cost:</strong> 7,000eb (Luxury)<br><strong>Range:</strong> 5<br><strong>Safe time:</strong> 12 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 2</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -39,7 +39,14 @@
     "cpr-neon-hub": {
       "source2070": {
         "book": "Item Compendium (2070)",
-        "chapter": "Gear & Goods"
+        "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 5,
+        "safeMinutes": 720,
+        "slots": 1,
+        "decks": 2,
+        "special": "worldStrider"
       }
     }
   },

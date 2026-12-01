@@ -1,14 +1,14 @@
 {
-  "_id": "1nX65bShRVXPQkma",
-  "_key": "!items!1nX65bShRVXPQkma",
-  "name": "Hyperfocus",
+  "_id": "F2VFD9HIq7J4YkZ7",
+  "_key": "!items!F2VFD9HIq7J4YkZ7",
+  "name": "Safety Seat RED",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "i6oufUbqRFSAaFEx",
-  "sort": 12420,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11260,
   "system": {
     "price": {
-      "market": 100
+      "market": 2500
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Booster Program (ATK 0, DEF 0, REZ 7). While it's Rezzed, +2 to non-Interface Checks to understand or decode data and systems during a dive (Cryptography, Electronics/Security Tech).</p><p><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Holds one dose of Speedheal (not included). With a Biomonitor, it injects you when your HP falls to half or less while jacked in, as a Medtech would.</p><p><strong>Cost:</strong> 2,500eb (V. Expensive)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 8 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 2,
+        "safeMinutes": 480,
+        "slots": 1,
+        "decks": 1,
+        "special": "safetySeat"
       }
     }
   },

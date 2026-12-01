@@ -2168,7 +2168,12 @@ def route(ev):
     if h0 == "Rig":
         for r in rows:
             d = rowdict(header, r)
-            item("gear", d["Rig"], gear_sys(d["Cost"], isElectronic=True), para(inline(d["Notes"]), fields_html(d, ("Rig", "Notes"))), ("Netrunning", h1), tag=tag)
+            special = d.get("Special") or d.get("Notes", "")
+            rig = DIVE_RIG_FLAGS.get(plain(d["Rig"]).lower())
+            if not rig:
+                NOTES.append(f"dive rig with no id (add it to DIVE_RIG_IDS): {plain(d['Rig'])}")
+            item("gear", d["Rig"], gear_sys(d["Cost"], isElectronic=True), para(inline(special), fields_html(d, ("Rig", "Special", "Notes"))), ("Netrunning", h1), tag=tag,
+                 flags={"diveRig": rig} if rig else None)
         return
     if h0 == "Deck":
         for r in rows:
@@ -2299,6 +2304,8 @@ def route(ev):
         for r in rows:
             d = rowdict(header, r)
             name = d[h0]
+            if plain(name).lower() in DIVE_TYPED:
+                continue  # listed again in a summary table: it's deck Hardware or a Program, made from its own table
             item("gear", name, gear_sys(d.get("Cost", "")), para(inline(d.get(effect_col, "")), f"<strong>Cost:</strong> {inline(d.get('Cost', ''))}" if d.get("Cost") else ""),
                  (top, sub), d.get("Source", ""), tag)
         return
@@ -2306,6 +2313,37 @@ def route(ev):
 
 
 QH_TEXT = {}
+
+# Deep Dive rigs (Core Rules ch.10, Part 2), from the book data's DIVE_RIGS. Each rig's item carries
+# flags["cpr-neon-hub"].diveRig = { range, safeMinutes, slots, decks, special }: the range band it dives cleanly,
+# its safe time in minutes (None: indefinite), extra Hardware slots, decks run at once, and an id for its special
+# rule, which Neon At Home's dive reads.
+DIVE_RIG_IDS = {"ice bath": "iceBath", "ntech basic netrunner chair": "ntechBasic", "chrome surfer one seater": "chromeSurfer",
+                "turbo magnum mobility chair": "turboMagnum", "bounty hunter lounger": "bountyHunter", "safety seat red": "safetySeat",
+                "system admin's secret": "sysAdmin", "digital ghost": "digitalGhost", "soul eater seat": "soulEater",
+                "paladin defensive model": "paladin", "wayfinder familiar": "wayfinder", "musashi ronin": "musashi",
+                "world strider premium": "worldStrider", "messiah black": "messiahBlack", "immersion cradle": "cradle"}
+DIVE_RIG_FLAGS = {}
+DIVE_TYPED = set()  # Deep Dive Hardware and Programs the book also lists in a plain "Item" table
+
+
+def safe_minutes(text):
+    """'3 hours' -> 180, '90 minutes' -> 90, 'Indefinite' -> None."""
+    m = re.search(r"([\d.]+)\s*(hour|minute)", str(text).lower())
+    if not m:
+        return None
+    return round(float(m.group(1)) * (60 if m.group(2) == "hour" else 1))
+
+
+def read_dive(QH):
+    for name, _cost, rng, safe, slots, decks, _special in getattr(QH, "DIVE_RIGS", []):
+        rid_ = DIVE_RIG_IDS.get(name.lower())
+        if rid_:
+            DIVE_RIG_FLAGS[name.lower()] = {"range": num(rng), "safeMinutes": safe_minutes(safe), "slots": num(slots), "decks": num(decks, 1), "special": rid_}
+    for hw in getattr(QH, "DIVE_HW", []):
+        DIVE_TYPED.add(hw[0].lower())
+    if getattr(QH, "DIVE_PROGRAM", None):
+        DIVE_TYPED.add(QH.DIVE_PROGRAM[0].lower())
 
 # Entries the book still prints in Corgo's own words: Neon Hub's rewording (stats and mechanics unchanged).
 REWORDED = {
@@ -2352,6 +2390,7 @@ def main():
         QH_TEXT[q[0].lower()] = q[-1]
     for q in QH.VEHICLE_HACKS:
         QH_TEXT.setdefault(q[0].lower(), q[-1])
+    read_dive(QH)
     CORE_UPGRADE_NAMES.update(core_upgrade_names())
     fixup_defaults() if SYSDIR else None
     load_elsewhere()

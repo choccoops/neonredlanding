@@ -5,7 +5,7 @@
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
   "folder": "bEvpdA3flDtopwEp",
-  "sort": 11220,
+  "sort": 11350,
   "system": {
     "price": {
       "market": 10000
@@ -20,7 +20,7 @@
     },
     "isElectronic": true,
     "description": {
-      "value": "<p>Corporate and Netwatch only. Not for sale on the street.</p><p><strong>Cost:</strong> Super Luxury<br><strong>Safe time:</strong> Indefinite</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Corporate and NetWatch only. No Burnout, and +1 to every Interface Check inside an architecture.</p><p><strong>Cost:</strong> Super Luxury; not for sale<br><strong>Range:</strong> 5<br><strong>Safe time:</strong> Indefinite<br><strong>Slots:</strong> 3<br><strong>Decks:</strong> 3</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 5,
+        "safeMinutes": null,
+        "slots": 3,
+        "decks": 3,
+        "special": "cradle"
       }
     }
   },

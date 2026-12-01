@@ -1,14 +1,14 @@
 {
-  "_id": "UpQFwtQT1dFg1y0O",
-  "_key": "!items!UpQFwtQT1dFg1y0O",
-  "name": "Distillation Station",
+  "_id": "zQPdY3zF7DyXAhYx",
+  "_key": "!items!zQPdY3zF7DyXAhYx",
+  "name": "Soul Eater Seat",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "UAyoEJBtzgfjtGRu",
-  "sort": 14420,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11290,
   "system": {
     "price": {
-      "market": 500
+      "market": 5000
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Upgrade for a Standard Kit or Lab Tower: break a dose of a mixed drug back into its ingredients in a day.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+      "value": "<p>The first time each Round you Derez a Black ICE or drop a Netrunner to 0 HP, gain 1 NET Action.</p><p><strong>Cost:</strong> 5,000eb<br><strong>Range:</strong> 3<br><strong>Safe time:</strong> 8 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 2</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -39,7 +39,14 @@
     "cpr-neon-hub": {
       "source2070": {
         "book": "Item Compendium (2070)",
-        "chapter": "Gear & Goods"
+        "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 3,
+        "safeMinutes": 480,
+        "slots": 1,
+        "decks": 2,
+        "special": "soulEater"
       }
     }
   },

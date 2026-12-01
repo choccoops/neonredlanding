@@ -10,6 +10,8 @@ const { deepClone, mergeObject } = foundry.utils;
  * - Each Improvement can be bought once per HQ and Upgraded once, except:
  *   Rent Reduction (Upgrade repeatable, up to double the HQ's original beds) and
  *   Morale Boost (ten numbered Upgrades).
+ * - The 2070 Core Rules (ch.13) add the Server Room's Deep Dive Suite: three tiers at 40 HQ IP each, kept
+ *   here as an Improvement of its own that needs the Server Room (bought = tier 1, each Upgrade the next tier).
  */
 export const HQ_COST = 40;
 
@@ -22,13 +24,29 @@ export const IMPROVEMENTS = {
   moraleBoost: { icon: "fa-solid fa-champagne-glasses", roles: [], upgradeRoles: [], crewWide: true, maxUpgrades: 10 },
   rentReduction: { icon: "fa-solid fa-tags", roles: [], upgradeRoles: [], crewWide: true, repeatable: true },
   serverRoom: { icon: "fa-solid fa-server", roles: ["Netrunner"], upgradeRoles: ["Netrunner"], eb: 20000, link: "netarch" },
-  studio: { icon: "fa-solid fa-microphone-lines", roles: ["Rockerboy"], upgradeRoles: ["Rockerboy"] },
+  deepDiveSuite: { icon: "fa-solid fa-network-wired", roles: ["Netrunner"], upgradeRoles: ["Netrunner"], maxUpgrades: 2, needs: "serverRoom", tiers: true },
+  studio: { icon: "fa-solid fa-microphone-lines", roles: ["Rocker"], upgradeRoles: ["Rocker"] },
   trainingArea: { icon: "fa-solid fa-dumbbell", roles: [], upgradeRoles: ["Solo"], crewWide: true },
   workshop: { icon: "fa-solid fa-screwdriver-wrench", roles: ["Tech"], upgradeRoles: ["Tech"] },
   workstation: { icon: "fa-solid fa-briefcase", roles: ["Exec"], upgradeRoles: ["Exec"], link: "teamMember" }
 };
 
 export const MORALE_LEVELS = 10;
+export const DIVE_SUITE_TIERS = 3;
+
+/**
+ * The Deep Dive Suite's numbers (2070 Core Rules ch.13 and ch.10 Part 2). A rig here has the shape of an item's
+ * flags["cpr-neon-hub"].diveRig: { range, safeMinutes (null: indefinite), slots, decks, special }.
+ *  - bath (tier 1): the plumbed Ice Bath; setupMinutes to get in, no ice to buy.
+ *  - chairs (tier 2): bays for chairs the crew buys; each gets rangeBonus (which doesn't add to a Long Distance
+ *    Link's) and safeMultiplier times its own safe time.
+ *  - cradle (tier 3): the Immersion Cradle; interface is its bonus to Interface Checks inside an architecture.
+ */
+export const DIVE_SUITE = {
+  bath: { range: 1, safeMinutes: 120, slots: 0, decks: 1, special: "iceBath", setupMinutes: 1, freeIce: true },
+  chairs: { bays: 2, rangeBonus: 1, safeMultiplier: 1.5, stacksWithLink: false },
+  cradle: { range: 5, safeMinutes: null, slots: 3, decks: 3, special: "cradle", interface: 1 }
+};
 
 /** Which Morale Boost levels a later level replaces. */
 const MORALE_REPLACES = { 4: [1], 8: [6], 9: [1, 4] };
@@ -105,6 +123,7 @@ export function purchaseBlocker(hq, key) {
   if (!isActive(hq)) return "NEONHUB.HQ.Block.NoAccess";
   if (imp.owned) return "NEONHUB.HQ.Block.Owned";
   if (key === "rentReduction" && hq.housing.rentFree) return "NEONHUB.HQ.Block.RentFree";
+  if (def.needs && !hq.improvements[def.needs]?.owned) return `NEONHUB.HQ.Block.Needs.${def.needs}`;
   if (hq.ip < HQ_COST) return "NEONHUB.HQ.Block.NoIP";
   return null;
 }
@@ -114,6 +133,7 @@ export function upgradeBlocker(hq, key) {
   if (!IMPROVEMENTS[key] || !imp) return "NEONHUB.HQ.Block.Unknown";
   if (!isActive(hq)) return "NEONHUB.HQ.Block.NoAccess";
   if (!imp.owned) return "NEONHUB.HQ.Block.NotOwned";
+  if (IMPROVEMENTS[key].needs && !hq.improvements[IMPROVEMENTS[key].needs]?.owned) return `NEONHUB.HQ.Block.Needs.${IMPROVEMENTS[key].needs}`;
   if (imp.upgrades >= maxUpgrades(key, hq)) return "NEONHUB.HQ.Block.MaxUpgrades";
   if (hq.ip < HQ_COST) return "NEONHUB.HQ.Block.NoIP";
   return null;
@@ -164,6 +184,54 @@ export function luckBonus(hq) {
 export function healingBodyBonus(hq) {
   if (!isActive(hq)) return 0;
   return (hq.improvements.medbay.owned ? 2 : 0) + (moraleLevel(hq) >= 2 ? 1 : 0);
+}
+
+/** The Deep Dive Suite's tier, 0 to 3: it needs the Server Room, and access to the HQ. */
+export function diveSuiteTier(hq) {
+  if (!hq || !isActive(hq)) return 0;
+  const suite = hq.improvements.deepDiveSuite;
+  if (!suite?.owned || !hq.improvements.serverRoom?.owned) return 0;
+  return Math.min(DIVE_SUITE_TIERS, 1 + suite.upgrades);
+}
+
+/**
+ * What an HQ's Deep Dive Suite gives a dive, or null without one.
+ * @returns {null|{ hq: {id, name}, tier: number, bath: object, chairs: object|null, cradle: object|null }}
+ */
+export function diveSuite(hq) {
+  const tier = diveSuiteTier(hq);
+  if (!tier) return null;
+  return {
+    hq: { id: hq.id, name: hq.name },
+    tier,
+    bath: { ...DIVE_SUITE.bath },
+    chairs: tier >= 2 ? { ...DIVE_SUITE.chairs } : null,
+    cradle: tier >= 3 ? { ...DIVE_SUITE.cradle } : null
+  };
+}
+
+/**
+ * A chair standing in a tier 2 suite's bay: its diveRig numbers with the suite's Range and safe time.
+ * `link`: the deck plugged in has a Long Distance Link, whose +1 Range the hardwired line doesn't add to.
+ */
+export function chairInSuite(rig, suite, { link = false } = {}) {
+  if (!rig || !suite?.chairs) return rig ? { ...rig } : null;
+  const { rangeBonus, safeMultiplier } = suite.chairs;
+  return {
+    ...rig,
+    range: (Number(rig.range) || 0) + (link ? 0 : rangeBonus),
+    safeMinutes: rig.safeMinutes === null || rig.safeMinutes === undefined ? null : Math.round(rig.safeMinutes * safeMultiplier)
+  };
+}
+
+/**
+ * The rooms where a Role's Maker work gets its Skill or Rank as Expertise, and where it can be done below the
+ * Rank that opens it (Medicine 5, Interface 5): the upgraded Medbay and the upgraded Server Room.
+ * @returns {{ medtech: boolean, netrunner: boolean }}
+ */
+export function makerRooms(hq) {
+  const up = (key) => !!hq && isActive(hq) && !!hq.improvements[key]?.owned && hq.improvements[key].upgrades > 0;
+  return { medtech: up("medbay"), netrunner: up("serverRoom") };
 }
 
 export function lifestyleDiscount(hq) {
@@ -222,6 +290,24 @@ export const HQStore = {
     await game.settings.set(MODULE_ID, HQ_SETTING, all);
   }
 };
+
+/** The HQs a character is crew of (an Actor or its uuid), the ones with access first. */
+export function hqsOf(actor) {
+  const uuid = typeof actor === "string" ? actor : actor?.uuid;
+  if (!uuid) return [];
+  return HQStore.all().filter((hq) => hq.crew.includes(uuid)).sort((a, b) => Number(isActive(b)) - Number(isActive(a)));
+}
+
+/** The best Deep Dive Suite a character's HQs give them (see diveSuite), or null. */
+export function diveSuiteFor(actor) {
+  return hqsOf(actor).map(diveSuite).filter(Boolean).sort((a, b) => b.tier - a.tier)[0] ?? null;
+}
+
+/** Whether one of a character's HQs has the upgraded Medbay / Server Room for Maker work (see makerRooms). */
+export function makerRoomsFor(actor) {
+  const rooms = hqsOf(actor).map(makerRooms);
+  return { medtech: rooms.some((r) => r.medtech), netrunner: rooms.some((r) => r.netrunner) };
+}
 
 export function canView(hq, user = game.user) {
   if (user.isGM || hq.playersSeeAll) return true;

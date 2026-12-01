@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
 import { Compat } from "../compat.js";
 import { CredStore, actorOf } from "./cred-store.js";
 import {
-  FACTION_KINDS, JOIN_AT, standingBand, heatBand, bondBand, discountAt, signed, barOf, capOf, joinProblem, clamp
+  FACTION_KINDS, rankAt, standingBand, heatBand, bondBand, discountAt, signed, barOf, capOf, joinProblem, clamp
 } from "./cred-data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -225,7 +225,7 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     context.heat = { value: signed(heat), key: heatBand(heat), label: L(`NEONHUB.Cred.Heat.${heatBand(heat)}`), does: L(`NEONHUB.Cred.HeatDoes.${heatBand(heat)}`), bar: barOf(heat), hot: heat > 0 };
     context.member = member ? {
       id: member.id,
-      text: L(`NEONHUB.Cred.MemberOf.${member.kind}`, { name: member.name, rank: Math.max(JOIN_AT, person.standing[member.id]?.value ?? 0) })
+      text: L(`NEONHUB.Cred.MemberOf.${member.kind}`, { name: member.name, rank: rankAt(person.standing[member.id]?.value ?? 0) })
     } : null;
 
     context.factions = factions.map((f) => {

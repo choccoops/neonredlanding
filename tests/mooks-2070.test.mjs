@@ -9,18 +9,20 @@ const docs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON
 const all = docs.filter((d) => d.type === "mook");
 const mooks = all.filter((d) => d.flags["cpr-neon-hub"]?.mook2070);
 const drones = all.filter((d) => d.flags["cpr-neon-hub"]?.drone2070);
+const company = all.filter((d) => d.flags["cpr-neon-hub"]?.companyDrone); // an Exec's Drone Team Members (Core Rules ch.04)
 const folders = docs.filter((d) => d._key?.startsWith("!folders!"));
 const file = (src) => path.join(root, src.replace("modules/cpr-neon-hub/", ""));
 const own = (m) => !!m.flags["cpr-neon-hub"].mook2070.own; // Neon Hub's own stat blocks (data/mooks_own.json)
 const NAMED = ["Kurt Hansen", "Melissa Rory", "Sandayu Oda", "Sasquatch"];
 
-test("the Mook Pack has Corgo's 128 mooks in 20 factions, Neon Hub's own 8 in 2 more, and the 29 drones", () => {
+test("the Mook Pack has Corgo's 128 mooks in 20 factions, Neon Hub's own 8 in 2 more, the 29 drones and the 4 company Drones", () => {
   assert.equal(mooks.length, 136);
   assert.equal(mooks.filter(own).length, 8);
   assert.deepEqual([...new Set(mooks.filter(own).map((m) => m.flags["cpr-neon-hub"].mook2070.faction))].sort(), ["Combat Cab", "REO Meatwagon"]);
   assert.equal(drones.length, 29);
-  assert.equal(all.length, mooks.length + drones.length);
-  assert.equal(folders.length, 23);
+  assert.equal(company.length, 4);
+  assert.equal(all.length, mooks.length + drones.length + company.length);
+  assert.equal(folders.length, 24);
   for (const m of all) assert.ok(folders.some((f) => f._id === m.folder), `${m.name} is in a folder`);
   assert.equal(new Set(all.map((m) => m.name)).size, all.length, "names are unique");
 });
@@ -59,7 +61,7 @@ test("mooks carry the core Skills, the core cyberware containers and their attac
     for (const c of ["Internal (7 Option Slots)", "External (7 Option Slots)", "Fashionware (7 Option Slots)"]) {
       assert.ok(m.items.some((i) => i.name === c), `${m.name} has ${c}`);
     }
-    if (!m.flags["cpr-neon-hub"].drone2070) assert.ok(m.items.some((i) => i.type === "weapon" || i.system.isWeapon), `${m.name} has an attack`);
+    if (!m.flags["cpr-neon-hub"].drone2070 && !m.flags["cpr-neon-hub"].companyDrone) assert.ok(m.items.some((i) => i.type === "weapon" || i.system.isWeapon), `${m.name} has an attack`);
     assert.ok(m.system.derivedStats.hp.max > 0);
     const ids = new Set(m.items.map((i) => i._id));
     assert.equal(ids.size, m.items.length, `${m.name}: embedded ids are unique`);
@@ -123,6 +125,31 @@ test("drones: their compendium stats, CN as the base of their attacks, art and a
     assert.ok(existsSync(file(d.img)), `${d.img} exists`);
     assert.match(d.prototypeToken.texture.src, /assets\/art\/tokens\/.+\.webp$/, d.name);
     assert.ok(existsSync(file(d.prototypeToken.texture.src)), `${d.name} token exists`);
+  }
+});
+
+test("company Drones: an Exec's Team Members from Teamwork 4, with the book's Combat Number, MOVE, SP and HP", () => {
+  const by = Object.fromEntries(company.map((d) => [d.flags["cpr-neon-hub"].companyDrone.id, d]));
+  assert.deepEqual(Object.keys(by).sort(), ["auditor", "combat", "stealth", "support"]);
+  const level = (d, n) => d.items.find((i) => i.type === "skill" && i.name === n).system.level;
+  const sp = (d) => d.items.find((i) => i.type === "armor")?.system.bodyLocation.sp ?? 0;
+  const numbers = (d) => [d.system.stats.move.value, sp(d), d.system.derivedStats.hp.max, d.flags["cpr-neon-hub"].companyDrone.cn];
+  assert.deepEqual(numbers(by.stealth), [6, 7, 20, 14]);
+  assert.deepEqual(numbers(by.auditor), [6, 4, 15, 14]);
+  assert.deepEqual(numbers(by.combat), [4, 11, 30, 14]);
+  assert.deepEqual(numbers(by.support), [8, 0, 20, 14]);
+  const guns = (d) => d.items.filter((i) => i.type === "weapon").map((i) => i.name);
+  assert.deepEqual(guns(by.stealth), ["Very Heavy Pistol"]);
+  assert.deepEqual(guns(by.auditor), ["Very Heavy Melee Weapon"]);
+  assert.deepEqual(guns(by.combat), ["Stun Baton", "Machine Gun", "Heavy Pistol (Excellent)"]);
+  assert.equal(by.combat.items.find((i) => i.name === "Machine Gun").system.damage, "4d6");
+  assert.deepEqual(guns(by.support), [], "unarmed");
+  for (const d of company) {
+    for (const n of ["Evasion", "Perception", "Handgun", "Melee Weapon"]) assert.equal(level(d, n), 14, `${d.name}: ${n} at the Combat Number`);
+    assert.equal(d.prototypeToken.actorLink, false);
+    assert.equal(d.folder, folders.find((f) => f.name === "Company Drones")._id);
+    assert.match(d.system.information.notes, /Teamwork 4/);
+    assert.ok(!d.flags["cpr-neon-hub"].drone2070 && !d.flags["cpr-neon-hub"].mook2070);
   }
 });
 

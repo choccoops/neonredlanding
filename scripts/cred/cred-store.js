@@ -4,7 +4,7 @@ import { CPR } from "../cpr.js";
 import { CalendarStore } from "../calendar/cal-store.js";
 import {
   normalizeState, normalizePerson, normalizeFaction, normalizeBond, changeStanding, changeHeat, joinProblem, coolingDue,
-  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT
+  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt
 } from "./cred-data.js";
 
 const { deepClone } = foundry.utils;
@@ -245,7 +245,7 @@ export const CredStore = {
     return to;
   },
 
-  /** GM: a character joins a gang or corp (Standing +4 or better). */
+  /** GM: a character joins a gang or corp (Standing +1 or better). */
   join(actor, factionId) {
     return this.serial(async () => {
       const faction = this.faction(factionId);
@@ -301,7 +301,8 @@ export const CredStore = {
     const name = EARNED_ROLE[faction.kind];
     const role = name && actor.items.find((i) => i.type === "role" && i.name.toLowerCase() === name.toLowerCase());
     if (!role) return;
-    const rank = Math.max(JOIN_AT, Math.min(10, value));
+    const rank = rankAt(value);
+    if (!rank) return; // patched out: the Role item is the table's to take away
     if (Number(role.system?.rank) === rank) return;
     try {
       await role.update({ "system.rank": rank });

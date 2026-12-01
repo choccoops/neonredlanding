@@ -1,18 +1,18 @@
 {
-  "_id": "tUzV3ABNRhxeYNAY",
-  "_key": "!items!tUzV3ABNRhxeYNAY",
-  "name": "Standard Chemistry Kit",
-  "type": "gear",
-  "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "UAyoEJBtzgfjtGRu",
-  "sort": 14380,
+  "_id": "l77nLKxaPqEpiFBQ",
+  "_key": "!items!l77nLKxaPqEpiFBQ",
+  "name": "Long Distance Link",
+  "type": "itemUpgrade",
+  "img": "modules/cpr-neon-hub/assets/items/upgrades/hardware.svg",
+  "folder": "uKIuZ58DcLLPbrQR",
+  "sort": 11950,
   "system": {
+    "type": "cyberdeck",
+    "size": 1,
     "price": {
-      "market": 1000
+      "market": 500
     },
-    "amount": 1,
-    "equipped": "owned",
-    "usage": "carried",
+    "installLocation": "mall",
     "brand": "",
     "concealable": {
       "concealable": false,
@@ -20,7 +20,7 @@
     },
     "isElectronic": false,
     "description": {
-      "value": "<p>Synthesis tool: Complex recipes. +2 Simple, +1 Standard.</p><p><strong>Cost:</strong> 1,000eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+      "value": "<p>The rig this deck is plugged into reaches 1 band further (Range +1). Doesn't stack with itself.</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -39,7 +39,7 @@
     "cpr-neon-hub": {
       "source2070": {
         "book": "Item Compendium (2070)",
-        "chapter": "Gear & Goods"
+        "chapter": "Netrunning"
       }
     }
   },

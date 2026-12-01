@@ -1,11 +1,11 @@
 {
-  "_id": "BWnxXTqedpr2Ot6s",
-  "_key": "!items!BWnxXTqedpr2Ot6s",
-  "name": "Fabrication Station",
+  "_id": "9RddgE6WZ11WXVnB",
+  "_key": "!items!9RddgE6WZ11WXVnB",
+  "name": "Ntech Basic Netrunner Chair",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "UAyoEJBtzgfjtGRu",
-  "sort": 14410,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11220,
   "system": {
     "price": {
       "market": 500
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Upgrade for a Standard Kit or Lab Tower: make any book street drug for half its cost in materials.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
+      "value": "<p>The bare minimum for getting out of your own district.</p><p><strong>Cost:</strong> 500eb<br><strong>Range:</strong> 1<br><strong>Safe time:</strong> 3 hours<br><strong>Slots:</strong> 0<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -39,7 +39,14 @@
     "cpr-neon-hub": {
       "source2070": {
         "book": "Item Compendium (2070)",
-        "chapter": "Gear & Goods"
+        "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 1,
+        "safeMinutes": 180,
+        "slots": 0,
+        "decks": 1,
+        "special": "ntechBasic"
       }
     }
   },

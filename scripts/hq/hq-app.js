@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js
 import { Compat } from "../compat.js";
 import { CPR } from "../cpr.js";
 import {
-  HQStore, IMPROVEMENTS, HQ_COST, MORALE_LEVELS, newHQ, purchaseBlocker, upgradeBlocker, maxUpgrades,
+  HQStore, IMPROVEMENTS, HQ_COST, MORALE_LEVELS, DIVE_SUITE_TIERS, newHQ, purchaseBlocker, upgradeBlocker, maxUpgrades,
   beds, monthlyRent, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, logEntry
 } from "./hq-data.js";
 import { HQOps } from "./hq-ops.js";
@@ -226,6 +226,14 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return { n, text: L(`NEONHUB.Morale.${n}`), owned: n <= imp.upgrades && imp.owned, active: active.includes(n), next: imp.owned && n === imp.upgrades + 1 };
       });
     }
+    if (def.tiers) {
+      // The Deep Dive Suite: buying it is tier 1, each Upgrade the next tier, and every tier owned applies.
+      const tier = imp.owned ? 1 + imp.upgrades : 0;
+      ctx.levels = Array.from({ length: DIVE_SUITE_TIERS }, (_, i) => {
+        const n = i + 1;
+        return { n, text: L(`NEONHUB.DiveSuite.${n}`), owned: n <= tier, active: n <= tier, next: n === tier + 1 };
+      });
+    }
     return ctx;
   }
 
@@ -288,6 +296,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
       teamMember: (d) => d instanceof Actor
     }[def.link];
     if (!doc || !ok?.(doc)) return ui.notifications.warn(L(`NEONHUB.HQ.LinkHint.${def.link}`));
+    // An Exec's company Drone holds a Team Member slot but earns no IP: it can't be the Improved Team Member.
+    if (def.link === "teamMember" && doc.flags?.[MODULE_ID]?.companyDrone) return ui.notifications.warn(L("NEONHUB.HQ.DroneTeamMember", { name: doc.name }));
     const hq = this.hq;
     hq.improvements[this.focus].link = doc.uuid;
     await HQStore.save(hq);

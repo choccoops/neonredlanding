@@ -35,7 +35,8 @@
       <div class="nh-cred-who">
         <span class="nh-cal-kicker">// {{localize "NEONHUB.Cred.Kicker"}}</span>
         <h2 class="nh-dt-title">{{actor.name}}</h2>
-        {{#if member}}<span class="nh-cred-member"><i class="fa-solid fa-id-badge"></i> {{member.text}}{{#if isGM}} <button type="button" class="nh-cal-icon is-danger" data-action="leave" data-tooltip="{{localize 'NEONHUB.Cred.Leave'}}" aria-label="{{localize 'NEONHUB.Cred.Leave'}}"><i class="fa-solid fa-user-slash"></i></button>{{/if}}</span>{{/if}}
+        {{#if member}}<span class="nh-cred-member"><i class="fa-solid fa-id-badge"></i> {{member.text}}{{#if isGM}} <button type="button" class="nh-cal-icon is-danger" data-action="leave" data-tooltip="{{localize 'NEONHUB.Cred.Leave'}}" aria-label="{{localize 'NEONHUB.Cred.Leave'}}"><i class="fa-solid fa-user-slash"></i></button>{{/if}}</span>
+        <button type="button" class="nh-cal-chip" data-action="rolePerks"><i class="fa-solid fa-id-badge"></i> {{member.perks}}</button>{{/if}}
       </div>
       <div class="nh-cred-rep" data-tooltip="{{rep.level}}">
         <span class="nh-cal-kicker">{{localize "NEONHUB.Cred.Rep.Title"}}</span>

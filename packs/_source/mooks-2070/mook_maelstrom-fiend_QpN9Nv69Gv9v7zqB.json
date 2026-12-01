@@ -3334,7 +3334,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "bEpjVk0is98mO2VU",
+          "_key": "!actors.items.effects!QpN9Nv69Gv9v7zqB.WfQ66QeufutSKhhr.bEpjVk0is98mO2VU",
+          "name": "Needle Leg",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3345,6 +3385,12 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "skill": {
+              "name": "Athletics",
+              "base": 13
+            }
           }
         }
       }
@@ -3587,7 +3633,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "bEpjVk0is98mO2VU",
+          "_key": "!actors.items.effects!QpN9Nv69Gv9v7zqB.8kmLvysAzkgnEcW9.bEpjVk0is98mO2VU",
+          "name": "Needle Leg",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3598,6 +3684,12 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "skill": {
+              "name": "Athletics",
+              "base": 13
+            }
           }
         }
       }
@@ -4036,6 +4128,11 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmor": {
+            "sp": 11,
+            "kind": "subdermal",
+            "repair": "healing"
           }
         }
       }
@@ -4120,7 +4217,9 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Iconics"
-          }
+          },
+          "countsAsBorgware": true,
+          "borgwareCount": 2
         }
       }
     }

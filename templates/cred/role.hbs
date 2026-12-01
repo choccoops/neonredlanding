@@ -1,0 +1,160 @@
+<div class="nh-cal nh-cred nh-role">
+  <aside class="nh-cal-side nh-cred-rail">
+    <div class="nh-cal-side-head">
+      <span class="nh-cal-kicker">// {{localize "NEONHUB.Role.Kicker"}}</span>
+      <span class="nh-cal-side-title">{{localize "NEONHUB.Cred.Crew"}}</span>
+    </div>
+    <ol class="nh-cred-rail-list">
+      {{#each rail}}
+      <li>
+        <button type="button" class="nh-cred-pick {{#if active}}is-active{{/if}}" data-action="pick" data-uuid="{{uuid}}">
+          <img src="{{img}}" alt="">
+          <span class="nh-cred-pick-name">{{name}}</span>
+          <span class="nh-cred-pick-stats"><span>{{#if role}}<i class="fa-solid fa-id-badge"></i> {{role}}{{else}}&mdash;{{/if}}</span></span>
+        </button>
+      </li>
+      {{else}}
+      <li class="nh-cal-list-empty">{{localize "NEONHUB.Lifestyle.NoCharacters"}}</li>
+      {{/each}}
+    </ol>
+  </aside>
+
+  <section class="nh-cal-main nh-cred-main">
+    {{#if none}}
+    <div class="nh-cal-empty">
+      <i class="fa-solid fa-id-badge"></i>
+      <h2>{{localize "NEONHUB.Role.NoneTitle"}}</h2>
+      <p>{{localize "NEONHUB.Cred.NoneHint"}}</p>
+    </div>
+    {{else}}
+    <header class="nh-cred-head">
+      <img src="{{actor.img}}" alt="">
+      <div class="nh-cred-who">
+        <span class="nh-cal-kicker">// {{localize "NEONHUB.Role.Kicker"}}</span>
+        <h2 class="nh-dt-title">{{actor.name}}</h2>
+        {{#if role}}<span class="nh-cred-member"><i class="fa-solid fa-id-badge"></i> {{role.name}} &middot; {{role.faction}}</span>{{/if}}
+      </div>
+      {{#if role}}
+      <div class="nh-cred-rep" data-tooltip="{{role.rule}}">
+        <span class="nh-cal-kicker">{{role.ability}}</span>
+        <div class="nh-cred-rep-row"><b>{{role.rank}}</b></div>
+        <span class="nh-role-standing">{{localize "NEONHUB.Role.Standing" faction=role.faction value=role.standing}}</span>
+      </div>
+      {{/if}}
+    </header>
+
+    <div class="nh-cred-tools">
+      <button type="button" class="nh-cal-btn" data-action="openCred"><i class="fa-solid fa-ranking-star"></i> {{localize "NEONHUB.Role.OpenCred"}}</button>
+      {{#if isGM}}{{#if role}}<button type="button" class="nh-cal-btn" data-action="sync" data-tooltip="{{localize 'NEONHUB.Role.SyncTip'}}"><i class="fa-solid fa-rotate"></i> {{localize "NEONHUB.Role.Sync"}}</button>{{/if}}{{/if}}
+    </div>
+
+    {{#if oldRoles}}
+    <div class="nh-role-note is-warn">
+      <p><i class="fa-solid fa-triangle-exclamation"></i> {{localize "NEONHUB.Role.Old.Body" items=oldRoles}}</p>
+      <button type="button" class="nh-cal-btn" data-action="removeOldRole"><i class="fa-solid fa-trash"></i> {{localize "NEONHUB.Role.Old.Remove"}}</button>
+    </div>
+    {{/if}}
+
+    <div class="nh-cred-scroll">
+      {{#if empty}}
+      <div class="nh-cal-empty">
+        <i class="fa-solid fa-id-badge"></i>
+        <h2>{{localize "NEONHUB.Role.EmptyTitle"}}</h2>
+        <p>{{localize "NEONHUB.Role.EmptyBody"}}</p>
+        {{#if stray}}<p>{{localize "NEONHUB.Role.Stray"}} <button type="button" class="nh-cal-btn" data-action="sync"><i class="fa-solid fa-box-archive"></i> {{localize "NEONHUB.Role.StrayFix"}}</button></p>{{/if}}
+      </div>
+      {{else}}
+      <p class="nh-role-rule">{{role.rule}}</p>
+
+      {{#if backup}}
+      <section class="nh-role-block">
+        <h3>{{localize "NEONHUB.Role.BackupTitle"}}</h3>
+        <p><strong>{{backup.who}}</strong>. {{backup.stats}} {{backup.kit}}</p>
+        <p class="hint">{{localize "NEONHUB.Role.BackupHow"}}</p>
+        {{#if backup.canCall}}<button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="callBackup"><i class="fa-solid fa-dice-d20"></i> {{localize "NEONHUB.Role.CallBackup"}}</button>{{/if}}
+      </section>
+      {{/if}}
+
+      <section class="nh-role-block">
+        <h3>{{#if role.isExec}}{{localize "NEONHUB.Role.LadderExec"}}{{else}}{{localize "NEONHUB.Role.LadderGanger"}}{{/if}}</h3>
+        {{#if fell}}<p class="nh-role-note is-warn"><i class="fa-solid fa-arrow-trend-down"></i> {{fell}}</p>{{/if}}
+        {{#if missing}}<p class="nh-role-note is-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "NEONHUB.Role.Missing"}}</p>{{/if}}
+        <ol class="nh-role-ladder">
+          {{#each ladder}}
+          <li class="{{#if held}}is-held{{/if}} {{#if next}}is-next{{/if}} {{#if past}}is-past{{/if}} {{#if lost}}is-lost{{/if}}">
+            <b class="nh-role-rank">{{rank}}</b>
+            <div>
+              <strong>{{name}}</strong>
+              {{#if held}}<span class="nh-cal-tag">{{localize "NEONHUB.Role.Held"}}</span>{{/if}}
+              {{#if next}}<span class="nh-cal-tag is-next">{{localize "NEONHUB.Role.Next"}}</span>{{/if}}
+              {{#if lost}}<span class="nh-cal-tag is-warn">{{localize "NEONHUB.Role.LostTag"}}</span>{{/if}}
+              <p>{{text}}</p>
+              {{#if state}}<small class="{{#if missing}}is-warn{{/if}}"><i class="fa-solid fa-circle-info"></i> {{state}}</small>{{/if}}
+              {{#if canSwap}}<button type="button" class="nh-cal-chip" data-action="swapHousing"><i class="fa-solid fa-right-left"></i> {{localize "NEONHUB.Role.Swap"}}</button>{{/if}}
+            </div>
+          </li>
+          {{/each}}
+        </ol>
+      </section>
+
+      {{#if team}}
+      <section class="nh-role-block">
+        <h3>{{localize "NEONHUB.Role.Team.Title"}} <small>{{localize "NEONHUB.Role.Team.Slots" used=team.members.length slots=team.slots}}</small></h3>
+        {{#unless team.slots}}<p class="hint">{{localize "NEONHUB.Role.Team.None"}}</p>{{/unless}}
+        <ol class="nh-role-team">
+          {{#each team.members}}
+          <li class="{{#if lost}}is-lost{{/if}}" data-member="{{id}}">
+            <img src="{{img}}" alt="">
+            <div class="nh-role-member">
+              {{#if actor}}<a data-action="openMember" data-uuid="{{actor}}">{{name}}</a>{{else}}<span>{{name}}</span>{{/if}}
+              <small>{{what}}{{#if cover}} &middot; {{localize "NEONHUB.Role.Team.Cover" cover=cover}}{{/if}}</small>
+              {{#if lost}}<small class="is-warn">{{localize "NEONHUB.Role.Team.Lost" fee=../team.fee}}</small>{{/if}}
+              {{#if drone}}<small>{{localize "NEONHUB.Role.Team.DroneNote"}}</small>{{/if}}
+            </div>
+            {{#if person}}{{#unless lost}}
+            <div class="nh-role-loyalty {{#if turns}}is-warn{{/if}}" data-tooltip="{{localize 'NEONHUB.Role.Team.LoyaltyTip'}}">
+              <span class="nh-cal-kicker">{{localize "NEONHUB.Role.Team.Loyalty"}}</span>
+              <div class="nh-cred-rep-row">
+                {{#if ../isGM}}<button type="button" class="nh-cal-icon" data-action="loyalty" data-step="-1" aria-label="{{localize 'NEONHUB.Cred.Down'}}"><i class="fa-solid fa-minus"></i></button>{{/if}}
+                <b>{{loyalty}}</b>
+                {{#if ../isGM}}<button type="button" class="nh-cal-icon" data-action="loyalty" data-step="1" aria-label="{{localize 'NEONHUB.Cred.Up'}}"><i class="fa-solid fa-plus"></i></button>{{/if}}
+              </div>
+              {{#if gained}}<small>{{localize "NEONHUB.Role.Team.Gained"}}</small>{{/if}}
+            </div>
+            {{/unless}}{{/if}}
+            {{#if ../isGM}}
+            <div class="nh-role-member-tools">
+              {{#if lost}}
+              <button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="replace"><i class="fa-solid fa-user-plus"></i> {{localize "NEONHUB.Role.Team.Replace" fee=../team.fee}}</button>
+              <button type="button" class="nh-cal-icon is-danger" data-action="dismiss" data-tooltip="{{localize 'NEONHUB.Role.Dismiss'}}" aria-label="{{localize 'NEONHUB.Role.Dismiss'}}"><i class="fa-solid fa-xmark"></i></button>
+              {{else}}
+              {{#if person}}
+              <select name="deed" aria-label="{{localize 'NEONHUB.Role.Team.Deed'}}"><option value="">{{localize "NEONHUB.Role.Team.Deed"}}</option>{{#each ../team.deeds}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+              <button type="button" class="nh-cal-icon" data-action="loyalty" data-tooltip="{{localize 'NEONHUB.Role.Team.DeedApply'}}" aria-label="{{localize 'NEONHUB.Role.Team.DeedApply'}}"><i class="fa-solid fa-check"></i></button>
+              <button type="button" class="nh-cal-btn" data-action="save" data-tooltip="{{localize 'NEONHUB.Role.Team.SaveTip'}}"><i class="fa-solid fa-dice"></i> {{localize "NEONHUB.Role.Team.Save"}}</button>
+              <button type="button" class="nh-cal-icon is-danger" data-action="lose" data-tooltip="{{localize 'NEONHUB.Role.Lose'}}" aria-label="{{localize 'NEONHUB.Role.Lose'}}"><i class="fa-solid fa-user-slash"></i></button>
+              {{/if}}
+              <button type="button" class="nh-cal-icon is-danger" data-action="dismiss" data-tooltip="{{localize 'NEONHUB.Role.Dismiss'}}" aria-label="{{localize 'NEONHUB.Role.Dismiss'}}"><i class="fa-solid fa-xmark"></i></button>
+              {{/if}}
+            </div>
+            {{/if}}
+          </li>
+          {{/each}}
+        </ol>
+        {{#if isGM}}
+        <div class="nh-cred-tools">
+          {{#if team.free}}
+          <button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="hire"><i class="fa-solid fa-user-plus"></i> {{localize "NEONHUB.Role.Hire.Title"}}</button>
+          {{#if team.drones}}<button type="button" class="nh-cal-btn" data-action="hireDrone"><i class="fa-solid fa-robot"></i> {{localize "NEONHUB.Role.Hire.DroneTitle"}}</button>{{/if}}
+          {{/if}}
+          {{#if team.members.length}}<button type="button" class="nh-cal-btn" data-action="endSession" data-tooltip="{{localize 'NEONHUB.Role.Session.EndBody'}}"><i class="fa-solid fa-flag-checkered"></i> {{localize "NEONHUB.Role.Session.End"}}</button>{{/if}}
+        </div>
+        {{/if}}
+        <p class="hint">{{localize "NEONHUB.Role.Team.Rules"}}</p>
+      </section>
+      {{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+  </section>
+</div>

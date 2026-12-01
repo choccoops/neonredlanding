@@ -93,6 +93,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "3URH9bSDISghPU7x",
@@ -159,6 +165,12 @@
         "cyberpunk-red-core": {
           "_migration": {
             "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
           }
         },
         "cpr-neon-full-borg": {
@@ -235,6 +247,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "JtJsI1t76uDhhQCl",
@@ -307,6 +325,16 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          },
+          "builtIns": [
+            "Gorilla Arm",
+            "Reinforced Cyberlimb Upgrade"
+          ]
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "yicpxEnUiWYjjSq4",
@@ -378,6 +406,15 @@
           "_migration": {
             "current": 33
           }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          },
+          "builtIns": [
+            "Jump Booster"
+          ]
         },
         "cpr-neon-full-borg": {
           "chassis": true,
@@ -452,6 +489,17 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          },
+          "builtIns": [
+            "MicroOptics",
+            "Opti-Zoom",
+            "TeleOptics"
+          ]
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "P755sQvMCrHzATTn",
@@ -523,6 +571,17 @@
           "_migration": {
             "current": 33
           }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          },
+          "builtIns": [
+            "MicroOptics",
+            "Opti-Zoom",
+            "TeleOptics"
+          ]
         },
         "cpr-neon-full-borg": {
           "chassis": true,
@@ -1343,7 +1402,69 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "O2CBd5q2O0VE624t",
+          "_key": "!actors.items.effects!jl7M5iBtPZDbAWWW.sCp3wTvezpDvyLZR.O2CBd5q2O0VE624t",
+          "name": "Heavy Subdermal Plating",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.dex.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.ref.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat",
+                  "1": "stat",
+                  "2": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "1": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "2": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -1354,6 +1475,15 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "body": 14,
+            "fbc": true
+          },
+          "chromeArmor": {
+            "sp": 14,
+            "kind": "plating",
+            "repair": "healing"
           }
         },
         "cpr-neon-full-borg": {
@@ -1411,6 +1541,13 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmorMod": {
+            "lessRanged": 1,
+            "kinds": [
+              "subdermal",
+              "plating"
+            ]
           }
         },
         "cpr-neon-full-borg": {
@@ -1745,6 +1882,10 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "popupMount": {
+            "kind": "ranged",
+            "limb": "arm"
           }
         },
         "cpr-neon-full-borg": {
@@ -1860,22 +2001,47 @@
         "usage": "installed",
         "brand": "",
         "core": false,
-        "isWeapon": false,
+        "isWeapon": true,
         "isElectronic": true,
         "concealable": {
-          "concealable": false,
+          "concealable": true,
           "isConcealed": false
         },
         "providesHardening": false,
         "installedItems": {
           "allowed": true,
           "allowedTypes": [
-            "itemUpgrade"
+            "itemUpgrade",
+            "ammo"
           ],
           "list": [],
           "slots": 0,
           "usedSlots": 0
         },
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "grenadeLauncher",
+        "isRanged": true,
+        "quality": "standard",
+        "attackmod": 0,
+        "damage": "6d6",
+        "rof": 1,
+        "handsReq": 1,
+        "magazine": {
+          "value": 0,
+          "max": 1,
+          "ammoData": null
+        },
+        "ammoVariety": [
+          "grenade"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "dvTable": "DV Grenade Launcher",
+        "critFailEffect": "jammed",
+        "unarmedAutomaticCalculation": false,
         "description": {
           "value": "<p><strong>In the Militech Phoenix Security Unit:</strong> +1 Capacity</p><p>One-handed launcher, 1 grenade, Smartgun Link only. Concealed; drawing and stowing are free.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 7 (2d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
@@ -2251,7 +2417,7 @@
         },
         "revealed": true,
         "favorite": false,
-        "usage": "toggled",
+        "usage": "installed",
         "installedItems": {
           "allowed": false,
           "allowedTypes": [],
@@ -2312,7 +2478,8 @@
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
           },
-          "countsAsBorgware": true
+          "countsAsBorgware": true,
+          "fittedEffects": true
         },
         "cpr-neon-full-borg": {
           "body": "jl7M5iBtPZDbAWWW"

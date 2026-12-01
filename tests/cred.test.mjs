@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   standingBand, heatBand, bondBand, discountAt, signed, normalizeState, normalizeFaction, normalizePerson, changeStanding,
-  changeHeat, joinProblem, coolingDue, rivalsOf, upsertBond, removeBond, barOf, DEFAULT_FACTIONS, STANDING_BANDS, HEAT_BANDS, BOND_BANDS
+  changeHeat, joinProblem, coolingDue, rivalsOf, upsertBond, removeBond, barOf, DEFAULT_FACTIONS, STANDING_BANDS, HEAT_BANDS, BOND_BANDS, JOIN_AT, rankAt
 } from "../scripts/cred/cred-data.js";
 
 const state = normalizeState({});
@@ -60,16 +60,23 @@ test("Standing changes clamp, log and track contact", () => {
   assert.equal(changeStanding(fresh(), faction("mox"), 0, { set: -7 }).to, -7);
 });
 
-test("joining at +4, and being patched out below it", () => {
-  let p = changeStanding(fresh(), faction("valentinos"), 3).person;
+test("joining at +1, Rank as Standing, and being patched out at 0", () => {
+  assert.equal(JOIN_AT, 1);
+  assert.deepEqual([-3, 0, 1, 3, 4, 10, 12].map(rankAt), [0, 0, 1, 3, 4, 10, 10]);
+  let p = fresh();
   assert.equal(joinProblem(p, faction("valentinos")), "TooLow");
+  assert.equal(joinProblem(changeStanding(p, faction("valentinos"), -2).person, faction("valentinos")), "TooLow");
   const up = changeStanding(p, faction("valentinos"), 1);
   assert.equal(up.canJoin, true);
-  p = { ...up.person, member: "valentinos" };
+  assert.equal(changeStanding(up.person, faction("valentinos"), 1).canJoin, false, "said once, on the way past +1");
+  p = { ...changeStanding(up.person, faction("valentinos"), 1).person, member: "valentinos" };
   assert.equal(joinProblem(p, faction("valentinos")), "Already");
   assert.equal(joinProblem(changeStanding(p, faction("arasaka"), 5).person, faction("arasaka")), "OneOnly");
   assert.equal(joinProblem(p, faction("afterlife")), "NotJoinable");
-  const down = changeStanding(p, faction("valentinos"), -1);
+  const still = changeStanding(p, faction("valentinos"), -1);
+  assert.equal(still.patchedOut, false, "+1 is still a member");
+  assert.equal(still.person.member, "valentinos");
+  const down = changeStanding(still.person, faction("valentinos"), -1);
   assert.equal(down.patchedOut, true);
   assert.equal(down.person.member, null);
   assert.equal(down.person.log[0].what, "leave");

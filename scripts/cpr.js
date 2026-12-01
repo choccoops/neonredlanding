@@ -1,4 +1,4 @@
-import { MODULE_ID, ROLES } from "./constants.js";
+import { MODULE_ID, ROLES, roleNamed } from "./constants.js";
 import { cprSlug } from "./lifestyle/ls-data.js";
 
 const { getProperty, hasProperty, deepClone } = foundry.utils;
@@ -141,13 +141,14 @@ export const CPR = {
   /*  Roles                                   */
   /* ---------------------------------------- */
 
-  /** Every core role this actor has, by role item name and active role. */
+  /** Every core role this actor has, by role item name and active role (a "Rockerboy" role item is the Rocker). */
   roles(actor) {
     const names = new Set();
     const active = getProperty(actor, "system.roleInfo.activeRole");
     if (active) names.add(String(active));
     for (const item of actor?.items ?? []) if (item.type === "role") names.add(item.name);
-    return ROLES.filter((r) => [...names].some((n) => n.toLowerCase() === r.toLowerCase()));
+    const has = new Set([...names].map(roleNamed));
+    return ROLES.filter((r) => has.has(r));
   },
 
   isCharacter(actor) {

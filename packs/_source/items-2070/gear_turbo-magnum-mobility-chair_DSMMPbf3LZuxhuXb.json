@@ -1,0 +1,56 @@
+{
+  "_id": "DSMMPbf3LZuxhuXb",
+  "_key": "!items!DSMMPbf3LZuxhuXb",
+  "name": "Turbo Magnum Mobility Chair",
+  "type": "gear",
+  "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11240,
+  "system": {
+    "price": {
+      "market": 2500
+    },
+    "amount": 1,
+    "equipped": "owned",
+    "usage": "carried",
+    "brand": "",
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "isElectronic": true,
+    "description": {
+      "value": "<p>A powered chair you can ride while you dive (MOVE 4, someone else steering). Runs 30 minutes on a 20eb battery when it isn't plugged in.</p><p><strong>Cost:</strong> 2,500eb (V. Expensive)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 4 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 2,
+        "safeMinutes": 240,
+        "slots": 1,
+        "decks": 1,
+        "special": "turboMagnum"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

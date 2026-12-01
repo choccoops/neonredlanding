@@ -28,7 +28,6 @@
         "ZuPpSUsZaIkxEPPO",
         "fSXkDrF7rzUG8ncI",
         "YtjeaEtcxuNhkhrF",
-        "Cx8T7CnOTbdxMUFM",
         "SkNbRUFxcsQEnSZ2",
         "KkHCc5E5QGUviSW4"
       ]
@@ -98,6 +97,12 @@
         "cyberpunk-red-core": {
           "_migration": {
             "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
           }
         },
         "cpr-neon-full-borg": {
@@ -173,6 +178,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "bxDpWOTK6Xmo1vqY",
@@ -242,6 +253,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "N11EA6Pj9vPG2jTy",
@@ -309,6 +326,12 @@
         "cyberpunk-red-core": {
           "_migration": {
             "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
           }
         },
         "cpr-neon-full-borg": {
@@ -382,6 +405,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "3URH9bSDISghPU7x",
@@ -450,6 +479,12 @@
             "current": 33
           }
         },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
+          }
+        },
         "cpr-neon-full-borg": {
           "chassis": true,
           "from": "NyHn6ccu9euyIWfo",
@@ -502,13 +537,14 @@
             "ARcADpXMocX14hn5",
             "dzMTnirZ9nCoUtgd",
             "lWQaw6LWdoJ6uWyM",
+            "Cx8T7CnOTbdxMUFM",
             "jxVUBHrzUPP89wBu",
             "5GjBGYF3o19VDWPi",
             "ITJIguRych9pblsJ",
             "iJWxPOlxXvqvPCMo"
           ],
           "slots": 10,
-          "usedSlots": 8
+          "usedSlots": 9
         },
         "description": {
           "value": "<p>Required for all non-medical cyberware. Contains: <strong>Neural Link</strong> (5 Neuralware slots, none used by the rest), <strong>Holophone</strong>, <strong>Biomonitor</strong>, <strong>Virtu</strong> (virtual experiences; full immersion when deep diving), <strong>HUD</strong> (labels, transcripts, subtitles; shown in any cybereye, replacing the Chyron), <strong>two Shard Slots</strong> (chipware sockets) and a <strong>Personal Link</strong> (pull-out interface plug). Has a basic firewall (Chapter 10 of the Core Rules).</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 7 (2d6)</p><p><strong>Free in an FBC:</strong> standard chassis chrome costs no Humanity Loss and doesn't lower your Maximum Humanity (Core Rules (2070), Chapter 09). Its option slots are doubled.</p><p><small>Item Compendium (2070) • Full Body Conversions</small></p>"
@@ -525,6 +561,12 @@
         "cyberpunk-red-core": {
           "_migration": {
             "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
           }
         },
         "cpr-neon-full-borg": {
@@ -740,6 +782,12 @@
         "cyberpunk-red-core": {
           "_migration": {
             "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Cyberware"
           }
         },
         "cpr-neon-full-borg": {
@@ -1024,7 +1072,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
-          }
+          },
+          "cybersuite": true
         },
         "cpr-neon-full-borg": {
           "body": "jEl1jkKLzEaWzX8S"
@@ -1149,7 +1198,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "Ke3w1mN32WLmmXeA",
+          "_key": "!actors.items.effects!jEl1jkKLzEaWzX8S.lWQaw6LWdoJ6uWyM.Ke3w1mN32WLmmXeA",
+          "name": "C-Link Socket (situational)",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.interface",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "role"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": true,
+                    "onByDefault": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -1931,8 +2020,8 @@
           "static": 7,
           "roll": "2d6"
         },
-        "isFoundational": true,
-        "size": 0,
+        "isFoundational": false,
+        "size": 1,
         "price": {
           "market": 750
         },
@@ -1949,15 +2038,11 @@
         "installedItems": {
           "allowed": true,
           "allowedTypes": [
-            "cyberware",
-            "itemUpgrade",
-            "program"
+            "itemUpgrade"
           ],
-          "list": [
-            "KIrvLw4h3K1bG8bk"
-          ],
-          "slots": 1,
-          "usedSlots": 1
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
         },
         "description": {
           "value": "<p>Needs a Cybersuite. Each install adds one slot for a Booster Program, which counts as loaded in your Cybersuite deck.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 7 (2d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
@@ -1980,6 +2065,9 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "deckSlots": {
+            "booster": 1
           }
         },
         "cpr-neon-full-borg": {
@@ -2016,7 +2104,7 @@
           "blackIce": "1d6"
         },
         "description": {
-          "value": "<p>+2 Speed while Rezzed.</p><p><strong>Class:</strong> Booster</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+          "value": "<p><strong>In the Raven Microcybernetics Sage:</strong> comes with the Memory Boost: load it in the deck in the Cybersuite, in the slot the Memory Boost adds</p><p>+2 Speed while Rezzed.</p><p><strong>Class:</strong> Booster</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
         },
         "source": {
           "book": "Item Compendium (2070)",

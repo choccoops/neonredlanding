@@ -163,5 +163,16 @@ export const AUDIENCES = {
   gm: "NEONHUB.Audience.gm"
 };
 
-/** Cyberpunk RED core roles, as named by the system's role items. */
-export const ROLES = ["Exec", "Fixer", "Lawman", "Media", "Medtech", "Netrunner", "Nomad", "Rockerboy", "Solo", "Tech"];
+/**
+ * Cyberpunk RED core roles, as the 2070 rules name them. The system's own role item is still "Rockerboy":
+ * ROLE_ALIASES maps a role item's (lowercased) name to the name used here, so both are the Rocker.
+ */
+export const ROLES = ["Exec", "Fixer", "Lawman", "Media", "Medtech", "Netrunner", "Nomad", "Rocker", "Solo", "Tech"];
+export const ROLE_ALIASES = { rockerboy: "Rocker" };
+
+/** The role (as ROLES names it) a role item or active-role name stands for, or null. */
+export const roleNamed = (name) => {
+  const n = String(name ?? "").trim().toLowerCase();
+  if (!n) return null;
+  return ROLES.find((r) => r.toLowerCase() === n) ?? ROLE_ALIASES[n] ?? null;
+};

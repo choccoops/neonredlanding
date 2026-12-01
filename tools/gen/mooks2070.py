@@ -10,7 +10,9 @@ How a stat block becomes an actor:
   its whole printed base. Full layout (the named bosses): all ten STATs as printed, each Skill's level is its base less
   its STAT.
 - COM# is the base of every attack Skill the block doesn't list itself.
-- Printed numbers win: a weapon's damage and ROF are the block's, whatever the catalog item says.
+- Printed numbers win: a weapon's damage and ROF are the block's, whatever the catalog item says. A STAT its chrome's
+  effects change is stored as the number those effects bring back to the printed one (Mook.settle), and armor that is
+  chrome is one armor item under the chrome's name, at the printed SP.
 - What has no item (a "GM's Choice" weapon, Self-ICE, Enforcer abilities, bracketed Skill values) goes in the notes.
 A compendium actor gets none of what CPRActor.create gives a new one, so each carries the 63 core Skills and the three
 core cyberware containers itself.
@@ -29,7 +31,9 @@ ART = f"modules/{G.MOD}/assets/art/mooks"
 SOURCE = "Corgo's 77 Collection: Mooks"
 PREFIX = {"Tyger Claws": "Tyger Claw", "Lazarus Group": "Lazarus", "Generics": "", "Mercs": ""}
 FACTION_NAMES = {"Ncpd": "NCPD", "Nusa": "NUSA", "Max-Tac": "MAX-TAC", "Netwatch": "NetWatch"}
-CORE_ROLES = {"Solo", "Netrunner", "Nomad", "Tech", "Fixer", "Medtech", "Media", "Lawman", "Exec", "Rockerboy"}
+# A stat block's Role line -> the system's own role name (its role item is still "Rockerboy"; the 2070 rules say Rocker).
+CORE_ROLES = {r: r for r in ("Solo", "Netrunner", "Nomad", "Tech", "Fixer", "Medtech", "Media", "Lawman", "Exec")}
+CORE_ROLES.update({"Rockerboy": "Rockerboy", "Rocker": "Rockerboy"})
 ATTACK = {"Archery", "Autofire", "Brawling", "Handgun", "Heavy Weapons", "Melee Weapon", "Shoulder Arms"}
 EXTRA_SKILLS = {"Medical Tech": ("tech", "techniqueSkills"), "Paramedic": ("tech", "techniqueSkills"), "Surgery": ("tech", "techniqueSkills")}
 NOTES = []
@@ -91,7 +95,7 @@ NETRUNNERS = {
 }
 # a block's ride by class, as the nearest model in Neon Hub's vehicles: (model, what to add to it)
 RIDES = {"roadbike (w/ smuggling upgrade)": ('Brennan Apollo "Harriet"', ""), "roadbike (w/ nos & smuggling upgrade)": ('Brennan Apollo "Harriet"', "add NOS"),
-         "trauma team atlus av-4": ("Trauma Team Atlus", "")}
+         "trauma team atlus av-4": ("Trauma Team Atlus", ""), "compact groundcar (w/ seating upgrade)": ("Compact Groundcar", "add a Seating Upgrade")}
 # a maker's own model of a standard piece the catalog doesn't list ("Arasaka Corpochrome Cyberarm"): the standard piece, under its name
 CHROME_BASE = re.compile(r"\b(Cyberarm|Cyberleg|Cybereye|Cyberaudio Suite)$")
 # a block's armor by the name the catalog sells its head and body pieces under
@@ -210,8 +214,8 @@ class Mook:
             st = {"int": 0, "ref": s.get("init", 0), "dex": 0, "tech": 0, "cool": s.get("cool", 0), "will": 0, "move": s.get("move", 0),
                   "body": self.b["ds"]}
             emp = empmax = 0
-        self.stat = st
         out = {k: {"value": v} for k, v in st.items()}
+        self.stat = {**st, "emp": emp}  # what a Skill's level is worked out against (EMP Skills from current EMP, as CPR rolls them)
         out["luck"] = {"value": 0, "max": 0}
         out["emp"] = {"value": emp, "max": empmax}
         return out
@@ -434,6 +438,10 @@ class Mook:
                 self.wear(src, src["name"], sps, printed)
                 continue
             # chrome that armors (Subdermal Armor, Skinweave): CPR counts SP from armor items, so its SP is one, with the chrome's icon
+            # It takes the chrome's own name: Neon Hub (chrome-armor.js) gives armor chrome an armor item of its own unless its
+            # owner already has a plain one of that name, and a second one would be worn, and ablated, twice.
+            if src:
+                name = src["name"]
             kind = "_Head" if list(sps) == ["head"] else ""
             self.wear({"name": name, "type": "armor", "img": src["img"] if src else f"{G.SYS}/default/Default_Armor{kind}.svg",
                        "system": {"description": {"value": ""}, "price": {"market": 0}, "penalty": 0, "usage": "equipped"}}, name, sps, printed)
@@ -584,11 +592,76 @@ class Mook:
                     self.installed.append(e["_id"])
         self.installed += [c["_id"] for c in cores.values()]
 
+    # -------------------------------------------------------------- effects
+    def settle(self, system):
+        """A stat block's numbers are what the mook plays with, chrome included. The chrome's effects are on (Grafted Muscle's
+        +2 BODY, a Leeroy's +2 MOVE, Heavy Subdermal Plating's -2 REF, DEX and MOVE below BODY 14), so each STAT is stored as
+        the number those effects bring back to the printed one. A penalty that waits on a threshold (conditional-effects.js)
+        counts only while the printed numbers don't meet it."""
+        held = set(self.installed) | {c for i in self.items for c in i["system"].get("installedItems", {}).get("list", [])}
+
+        def off(i):
+            usage = i["system"].get("usage")
+            return (usage == "installed" and i["_id"] not in held) or (usage == "equipped" and i["system"].get("equipped") != "equipped") \
+                or (usage == "carried" and i["system"].get("equipped") == "owned")
+
+        def met(i):
+            u = i.get("flags", {}).get(G.MOD, {}).get("effectUnless") if i["type"] == "cyberware" else None
+            if not u:
+                return False
+            if u.get("body") and self.stat.get("body", 0) >= u["body"]:
+                return True
+            sk = u.get("skill")
+            if sk:
+                own = next((x for x in self.items if x["type"] == "skill" and x["name"].lower() == sk["name"].lower()), None)
+                return bool(own) and self.stat.get(own["system"]["stat"], 0) + own["system"]["level"] >= sk["base"]
+            return False
+
+        changes = {}
+        for i in self.items:
+            if off(i) or met(i):
+                continue
+            for fx in i.get("effects", []):
+                if fx.get("disabled") or fx.get("transfer") is False:
+                    continue
+                sit = fx.get("flags", {}).get("cyberpunk-red-core", {}).get("changes", {}).get("situational", {})
+                for n, c in enumerate(fx["changes"]):
+                    m = re.match(r"system\.stats\.(\w+)\.value$", c["key"])
+                    if m and not (sit.get(str(n)) or {}).get("isSituational"):
+                        changes.setdefault(m.group(1), []).append((int(c["mode"]) * 10 if c.get("priority") is None else c["priority"], int(c["mode"]), float(c["value"]), i["name"], fx))
+
+        def with_effects(v, chs):
+            for _, mode, n, *_ in sorted(chs, key=lambda c: c[0]):
+                v = v * n if mode == 1 else v + n if mode == 2 else min(v, n) if mode == 3 else max(v, n) if mode == 4 else n if mode == 5 else v
+            return v
+
+        for stat, chs in changes.items():
+            printed = self.stat.get(stat)
+            if printed is None:
+                continue
+            solve = lambda chs: next((r for r in sorted(range(0, 31), key=lambda r: abs(r - printed)) if with_effects(r, chs) == printed), None)
+            raw = solve(chs)
+            # No number does it when one piece sets the STAT and another adds to it (a Linear Frame's BODY 12 and Grafted Muscle's
+            # +2, which the frame's BODY already covers): the effects that only add to this STAT go off, and the notes say so.
+            adds = [c for c in chs if c[1] == 2 and all(x["key"] == f"system.stats.{stat}.value" for x in c[4]["changes"])]
+            if raw is None and adds and len(adds) < len(chs):
+                rest = [c for c in chs if c not in adds]
+                raw = solve(rest)
+                if raw is not None:
+                    for c in adds:
+                        c[4]["disabled"] = True
+                    self.notes.append(f"{' and '.join(sorted({c[3] for c in adds}))}: its {stat.upper()} effect is off, since {' and '.join(sorted({c[3] for c in rest}))} "
+                                      f"already makes {stat.upper()} the {printed} the stat block gives.")
+            if raw is None:
+                NOTES.append(f"{self.b['name']}: no {stat.upper()} gives the printed {printed} with {', '.join(sorted({c[3] for c in chs}))}")
+                continue
+            system["stats"][stat]["value"] = raw
+
     # -------------------------------------------------------------- the actor
     def build(self):
         b, t = self.b, self.text
         system = {"stats": self.stats(), "derivedStats": {"hp": {"value": b["hp"], "max": b["hp"]}},
-                  "reputation": {"value": b["rep"]}, "roleInfo": {"activeRole": next((r for r in CORE_ROLES if b["roles"].startswith(r)), "")}}
+                  "reputation": {"value": b["rep"]}, "roleInfo": {"activeRole": next((CORE_ROLES[r] for r in sorted(CORE_ROLES, key=len, reverse=True) if b["roles"].startswith(r)), "")}}
         self.skills()
         for c in CORE_CYBER:
             self.embed(item_from_yaml(c))
@@ -604,6 +677,7 @@ class Mook:
         self.chrome_weapons()
         self.place_chrome()
         self.thrower()
+        self.settle(system)
         system["installedItems"] = {"allowed": True, "allowedTypes": ["cyberware"], "list": self.installed}
         if b["chooseWeapon"]:
             self.notes.insert(0, "Carries one of the listed weapons (GM's choice); both are on the sheet.")
@@ -623,7 +697,7 @@ class Mook:
         if b["com"]:
             head.append(f"<strong>COM#:</strong> {b['com']}")
         if b["roles"]:
-            head.append(f"<strong>Role:</strong> {esc(b['roles'])}")
+            head.append(f"<strong>Role:</strong> {esc(b['roles'].replace('Rockerboy', 'Rocker'))}")
         notes = "<p>" + " • ".join(head) + "</p>"
         if b.get("abilities"):
             notes += f"<p><strong>Enforcer:</strong> {esc(b['abilities'])}</p>"
@@ -664,13 +738,14 @@ class Drone(Mook):
 
     def __init__(self, d):
         self.d = d
-        self.doc = G.ITEMS[("gear", d["name"].lower())]
+        # A company Drone (an Exec's Team Member, Core Rules ch.04) has no compendium entry: its stats and text are in the data.
+        self.doc = G.ITEMS.get(("gear", d["name"].lower())) or {"system": {"description": {"value": "".join(f"<p>{esc(p)}</p>" for p in d["text"])}}}
         text = html.unescape(re.sub(r"<[^>]+>", " ", self.doc["system"]["description"]["value"]))
         st = {k: int(m.group(1)) for k in ("move", "hp", "sp", "cn") if (m := re.search(rf"\b{k.upper()}:\s*(\d+)", text))}
         st.update(d.get("stats", {}))
         self.st, cn = st, st.get("cn")
         slug = re.sub(r"[^a-z0-9]+", "-", d["name"].lower()).strip("-")
-        b = {"slug": slug, "name": d["name"], "faction": "Drones", "layout": "full", "hp": st.get("hp", 0), "rep": 0, "roles": "", "level": "Drone",
+        b = {"slug": slug, "name": d["name"], "faction": d.get("folder", "Drones"), "layout": "full", "hp": st.get("hp", 0), "rep": 0, "roles": "", "level": "Drone",
              "facedown": 0, "com": cn, "stats": {"move": st.get("move", 0), "body": d.get("body", 0)},
              "skills": [{"name": n, "base": cn, "with": ""} for n in ("Evasion", "Perception")] if cn else [], "weapons": [], "gear": [], "cyber": [],
              "armor": {}, "chooseWeapon": False}
@@ -693,11 +768,19 @@ class Drone(Mook):
             e = self.embed(G.armor_plate(d["name"], self.st["sp"]))
             e["system"]["equipped"] = "equipped"
         for g in d.get("gear", []):
-            self.embed(G.ITEMS[("gear", g.lower())])
+            it = G.ITEMS.get(("gear", g.lower())) or CORE_ITEMS.get(("gear", g.lower()))
+            if it:
+                self.embed(it)
+            elif d.get("company"):
+                self.missing.append(g)  # built in, and not a catalog gear item (chrome, mostly): named in the notes
+            else:
+                raise KeyError(g)
         system["installedItems"] = {"allowed": True, "allowedTypes": ["cyberware"], "list": []}
         cn = self.st.get("cn")
-        head = ["<strong>Threat:</strong> Drone", f"<strong>CN:</strong> {cn}" if cn else "<strong>CN:</strong> none (it doesn't fight)"]
+        head = [d.get("head") or "<strong>Threat:</strong> Drone", f"<strong>CN:</strong> {cn}" if cn else "<strong>CN:</strong> none (it doesn't fight)"]
         notes = ["CN (Combat Number) is the base of its attacks, Evasion and Perception." if cn else ""]
+        if d.get("company"):
+            notes = ["It has no STATs, Skills or Loyalty: it rolls its Combat Number + 1d10 for everything, with an Action and a Move Action each Turn."]
         if d.get("choose"):
             n = d["choose"]
             notes.append(f"Mounts {'one' if n == 1 else n} of the listed {'weapon' if n == 1 else 'weapons'} (GM's choice"
@@ -705,7 +788,7 @@ class Drone(Mook):
         if d.get("note"):
             notes.append(d["note"])
         if self.missing:
-            notes.append("Also carries (no catalog item): " + "; ".join(self.missing))
+            notes.append(("Built in: " if d.get("company") else "Also carries (no catalog item): ") + "; ".join(self.missing))
         system["information"] = {"description": self.doc["system"]["description"]["value"]
                                  + "<p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
                                  "alias": "", "history": "", "notes": "<p>" + " • ".join(head) + "</p>" + "".join(f"<p>{esc(n)}</p>" for n in notes if n)}
@@ -713,14 +796,75 @@ class Drone(Mook):
         if not os.path.exists(os.path.join(ROOT, "assets/art/mooks", f"{b['slug']}.webp")):
             NOTES.append(f"{b['name']}: no art")
             img = f"{G.SYS}/default/Default_Mook.svg"
+            system["information"]["description"] = self.doc["system"]["description"]["value"]  # no art, so no art credit
         token = {"texture": {"src": img}, "ring": {"enabled": True, "colors": {"ring": "#05d9e8", "background": "#07070b"}}}
         if os.path.exists(os.path.join(ROOT, "assets/art/tokens", f"{b['slug']}.webp")):
             token = {"texture": {"src": f"{TOKENS}/{b['slug']}.webp"}, "ring": {"enabled": False}}
-        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": img, "folder": folder("Drones"),
+        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": img, "folder": folder(d.get("folder", "Drones")),
                 "system": system, "items": self.items, "effects": [],
-                "prototypeToken": {"name": b["name"], "actorLink": False, "width": d["size"], "height": d["size"], "disposition": -1,
+                "prototypeToken": {"name": b["name"], "actorLink": False, "width": d["size"], "height": d["size"], "disposition": d.get("disposition", -1),
                                    "displayName": 20, "displayBars": 20, "bar1": {"attribute": "derivedStats.hp"}, **token},
-                "flags": {**G.MIGRATION, G.MOD: {"drone2070": {"slug": b["slug"], "cn": cn}}}, "ownership": {"default": 0}}
+                "flags": {**G.MIGRATION, G.MOD: ({"companyDrone": {"id": d["company"], "slug": b["slug"], "cn": cn}} if d.get("company")
+                                                else {"drone2070": {"slug": b["slug"], "cn": cn}})}, "ownership": {"default": 0}}
+
+
+class TeamMember(Mook):
+    """An Exec's Team Member (Core Rules ch.04) as a mook: a job's company-issue package on its first STAT row. Neon Hub
+    copies it when the Exec hires and writes the rolled row over it, so the STATs are the person's own (no chrome here
+    changes one) and every Skill is a level, not a base."""
+
+    def __init__(self, job, d, about):
+        self.job, self.d, self.about = job, d, about
+        st = dict(zip(("int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"), d["rows"][0]))
+        slug = "team-" + re.sub(r"[^a-z0-9]+", "-", job.lower()).strip("-")
+        level = lambda c: d["skills"].get(c["name"], about["basic"] if c["system"].get("basic") else 0)
+        skills = [{"name": c["name"], "base": st[c["system"]["stat"]] + level(c), "with": ""} for c in CORE_SKILLS if level(c)]
+        assert not set(d["skills"]) - {c["name"] for c in CORE_SKILLS}, set(d["skills"]) - {c["name"] for c in CORE_SKILLS}
+        if d.get("deck"):
+            NETRUNNERS[slug] = tuple(d["deck"])
+        b = {"slug": slug, "name": d["name"], "faction": "Team Members", "layout": "full", "hp": 10 + 5 * -(-(st["will"] + st["body"]) // 2), "rep": 0,
+             "roles": f"Netrunner: Interface {d['interface']}" if d.get("interface") else "", "level": "Team Member", "facedown": 0, "com": 0,
+             "stats": {**st, "empMax": st["emp"]}, "ds": st["body"], "skills": skills,
+             "weapons": [{"name": "Very Heavy Pistol", "rof": 1, "dmg": "4d6"}],
+             "armor": {"head": {"type": "Light Armorjack", "sp": 11}, "body": {"type": "Light Armorjack", "sp": 11}},
+             "gear": d["gear"], "cyber": d["cyber"], "chooseWeapon": False}
+        super().__init__(b, {})
+
+    def build(self):
+        b, d = self.b, self.d
+        system = {"stats": self.stats(), "derivedStats": {"hp": {"value": b["hp"], "max": b["hp"]}}, "reputation": {"value": 0},
+                  "roleInfo": {"activeRole": "Netrunner" if d.get("interface") else ""}}
+        self.skills()
+        for c in CORE_CYBER:
+            self.embed(item_from_yaml(c))
+        for w in b["weapons"]:
+            self.weapon(w)
+        e = self.embed(item_from_yaml(UNARMED))
+        e["name"] = "Brawling"
+        e["system"]["equipped"] = "equipped"
+        self.armor()
+        for g in b["gear"] + b["cyber"]:
+            self.piece(g)
+        self.chrome_weapons()
+        self.place_chrome()
+        if self.missing:
+            raise KeyError(f"{b['name']}: {self.missing}")
+        system["installedItems"] = {"allowed": True, "allowedTypes": ["cyberware"], "list": self.installed}
+        notes = [f"Cover jobs: {', '.join(d['cover'])}.", "Company issue: every Basic Skill at +2, the job's Skills at +4 and +6, Light Armorjack and a Very Heavy Pistol."]
+        if d.get("interface"):
+            notes.append(f"Interface {d['interface']}. The deck in the Cybersuite holds the package's Programs.")
+        if d.get("note"):
+            notes.append(d["note"])
+        if self.rides:
+            notes.append("Ride (its item is on the sheet; the vehicle to put on the map is in Neon Hub's vehicles compendium): " + "; ".join(self.rides))
+        system["information"] = {"description": "".join(f"<p>{esc(p)}</p>" for p in self.about["text"]), "alias": "", "history": "",
+                                 "notes": "<p><strong>Exec Team Member:</strong> " + esc(d["name"].split(": ")[1]) + " (Teamwork 3+)</p>" + "".join(f"<p>{esc(n)}</p>" for n in notes)}
+        img = f"{G.SYS}/default/Default_Mook.svg"
+        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": img, "folder": folder("Team Members"),
+                "system": system, "items": self.items, "effects": [],
+                "prototypeToken": {"name": b["name"], "actorLink": True, "width": 1, "height": 1, "disposition": 1, "displayName": 20, "displayBars": 20,
+                                   "bar1": {"attribute": "derivedStats.hp"}, "texture": {"src": img}, "ring": {"enabled": False}},
+                "flags": {**G.MIGRATION, G.MOD: {"teamMember": {"job": self.job, "slug": b["slug"]}}}, "ownership": {"default": 0}}
 
 
 MELEE_BY_DAMAGE = {"1d6": "Light Melee Weapon", "2d6": "Medium Melee Weapon", "3d6": "Heavy Melee Weapon", "4d6": "Very Heavy Melee Weapon"}
@@ -752,6 +896,10 @@ def main():
     actors = [Mook(b, TEXT["mooks"][b["slug"]]).build() for b in blocks]
     drones = json.load(open(os.path.join(HERE, "data/drones.json"), encoding="utf-8"))["drones"]
     actors += [Drone(d).build() for d in drones]
+    company = json.load(open(os.path.join(HERE, "data/drones.json"), encoding="utf-8"))["company"]  # an Exec's Drone Team Members
+    actors += [Drone(d).build() for d in company]
+    team = json.load(open(os.path.join(HERE, "data/team.json"), encoding="utf-8"))  # an Exec's Team Members, one per job
+    actors += [TeamMember(job, d, team).build() for job, d in team["jobs"].items()]
     for i, a in enumerate(actors):
         a["sort"] = i * 100
     d = os.path.join(ROOT, "packs/_source", PACK)

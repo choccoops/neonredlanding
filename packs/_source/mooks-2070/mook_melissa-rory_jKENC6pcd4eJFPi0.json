@@ -26,10 +26,10 @@
         "value": 8
       },
       "move": {
-        "value": 10
+        "value": 6
       },
       "body": {
-        "value": 8
+        "value": 6
       },
       "luck": {
         "value": 0,
@@ -601,7 +601,7 @@
         },
         "difficulty": "typical",
         "favorite": false,
-        "level": 3,
+        "level": 2,
         "skillType": "generic",
         "source": {
           "book": "Core",
@@ -3311,7 +3311,9 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Iconics"
-          }
+          },
+          "countsAsBorgware": true,
+          "borgwareCount": 2
         }
       }
     },
@@ -3523,7 +3525,9 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Iconics"
-          }
+          },
+          "countsAsBorgware": true,
+          "borgwareCount": 2
         }
       }
     },
@@ -4328,7 +4332,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!jKENC6pcd4eJFPi0.3YQdy5CqTIvx2Hww.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, FBC_CORE_SLOTS } from "../full-borg/scripts/fbc-plan.js";
+import { companionPlan } from "../scripts/items/chrome-armor.js";
+import { statWith } from "../scripts/items/conditional-effects.js";
+import { builtInsOf } from "../scripts/items/built-ins.js";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const FB = "cpr-neon-full-borg";
@@ -113,6 +116,81 @@ test("FBC chassis is free and its option slots are doubled; the rest keeps its c
   const murasaki = byName(bodies, "Arasaka ZSR-05 Murasaki");
   for (const n of ["Techhair", "Shift Tacts"]) assert.equal(byName(murasaki.items, n).system.humanityLoss.static, 0, `base chrome ${n} is free`);
   assert.ok(byName(murasaki.items, "AudioVox").system.humanityLoss.static > 0, "listed chrome keeps its HL");
+});
+
+test("a body's chrome is Neon Hub's Item Compendium as it is now: every piece, its effects, its flags", () => {
+  const HUB = "cpr-neon-hub";
+  const catalog = new Map(hubItems.map((d) => [`${d.type}|${d.name}`, d]));
+  const byId = new Map(hubItems.map((d) => [d._id, d]));
+  const fx = (d) => (d.effects ?? []).map((e) => [e.name, e.changes, e.disabled]);
+  let n = 0;
+  for (const b of bodies) {
+    for (const i of b.items) {
+      const own = i.flags[FB];
+      if (own.core || /^Internal Linear Frame/.test(i.name)) continue; // the body's own boxes and frame
+      // chassis is a catalog piece under an "(FBC)" name; everything else is the catalog's item, so nothing the catalog dropped is left
+      const src = own.chassis ? byId.get(own.from) : catalog.get(`${i.type}|${i.name}`);
+      assert.ok(src, `${b.name}: ${i.name} is in the Item Compendium`);
+      n += 1;
+      assert.deepEqual(fx(i), fx(src), `${b.name}: ${i.name} effects`);
+      assert.equal(i.system.usage, src.system.usage, `${b.name}: ${i.name} usage`);
+      assert.equal(!!i.system.isWeapon, !!src.system.isWeapon, `${b.name}: ${i.name}`);
+      // one flag may differ: a body that prints "(+1 SP)" before its armor chrome has it at that SP
+      const flags = structuredClone(i.flags[HUB] ?? {});
+      if (flags.chromeArmor && src.flags[HUB].chromeArmor) flags.chromeArmor.sp = src.flags[HUB].chromeArmor.sp;
+      assert.deepEqual(flags, src.flags[HUB], `${b.name}: ${i.name} flags`);
+    }
+    assert.doesNotMatch(JSON.stringify(b), /Netrunning Chair|Drug Lab/i, b.name);
+  }
+  assert.ok(n > 500, `${n} pieces checked`);
+  // chassis under its "(FBC)" name still gets its fixed options from Neon Hub when it lands on a sheet, once (built-ins.js)
+  const phoenix = byName(bodies, "Militech Phoenix Security Unit");
+  assert.deepEqual(builtInsOf(byName(phoenix.items, "Hausstock-W Arms (FBC)")), ["Gorilla Arm", "Reinforced Cyberlimb Upgrade"]);
+  assert.deepEqual(builtInsOf(byName(phoenix.items, "Rocklin Augmentics Skydrivers (FBC)")), ["Jump Booster"]);
+  assert.deepEqual(builtInsOf(byName(parts, "XtremSight (FBC)")), ["MicroOptics", "Opti-Zoom", "TeleOptics"]);
+  for (const b of bodies) {
+    for (const i of b.items.filter((x) => builtInsOf(x).length)) {
+      const inside = listOf(i).map((id) => b.items.find((x) => x._id === id).name);
+      for (const o of builtInsOf(i)) assert.ok(!inside.includes(o), `${b.name}: ${i.name}'s fixed ${o} isn't also packed inside it`);
+      assert.ok(!i.flags[HUB].builtInsDone, `${b.name}: ${i.name} still waits for its fixed options`);
+    }
+  }
+});
+
+test("a body's armor and BODY are the book's: SP from its armor chrome, BODY from its frame", () => {
+  const plan = (name) => companionPlan(byName(bodies, name).items.map((i) => ({ ...i, id: i._id })), byName(bodies, name).system.installedItems.list);
+  const sp = (name) => plan(name).map((p) => [p.name, p.sp]);
+  assert.deepEqual(sp("Militech Kratos"), [["Heavy Subdermal Plating", 14]], "with its Para Bellum: the book's SP14 Total");
+  assert.deepEqual(sp("Militech Phoenix Security Unit"), [["Heavy Subdermal Plating", 14]], "(+1 SP) Heavy Subdermal Plating");
+  assert.equal(plan("Militech Phoenix Security Unit")[0].lessRanged, 1, "and its RangeGuard");
+  assert.deepEqual(sp("Moore Technologies Avalanche"), [["Skin Weave", 8]], "the book's SP8 Total");
+  assert.deepEqual(sp("Zetatech Newman"), [["Skin Weave", 8]], "(+1 SP) Skinweave");
+  assert.deepEqual(sp("Arasaka ZSR-07 Kawakami"), [["Nano-Plating", 12]]);
+  assert.deepEqual(sp("Militech Hoplite War Platform"), [["Dragoon Plating", 15]]);
+  assert.deepEqual(sp("Kiroshi Argus"), []);
+  for (const b of bodies) {
+    assert.ok(plan(b.name).length <= 1, `${b.name}: one piece of armor chrome at most`);
+    assert.ok(!b.items.some((i) => i.type === "armor"), `${b.name}: no armor item of its own, so its chrome's is the only one`);
+    const held = new Set([...b.system.installedItems.list, ...b.items.flatMap(listOf)]);
+    const changes = b.items.filter((i) => held.has(i._id)).flatMap((i) => i.effects.filter((e) => !e.disabled).flatMap((e) => e.changes))
+      .filter((c) => c.key === "system.stats.body.value");
+    assert.equal(statWith(b.system.stats.body.value, changes), b.flags[FB].fbcBody.body, `${b.name}: BODY`);
+  }
+});
+
+test("a Memory Boost holds no Program: its Booster is carried, for the deck in the Cybersuite", () => {
+  for (const b of bodies) {
+    for (const i of b.items.filter((x) => x.type === "cyberware")) {
+      for (const id of listOf(i)) assert.notEqual(b.items.find((x) => x._id === id).type, "program", `${b.name}: ${i.name}`);
+      assert.ok((i.system.installedItems.usedSlots ?? 0) <= (i.system.installedItems.slots ?? 0), `${b.name}: ${i.name} isn't over its slots`);
+    }
+  }
+  const sage = byName(bodies, "Raven Microcybernetics Sage");
+  const held = new Set([...sage.system.installedItems.list, ...sage.items.flatMap(listOf)]);
+  const speedy = byName(sage.items, "Speedy Gonzalvez");
+  assert.ok(speedy && !held.has(speedy._id), "carried");
+  assert.match(speedy.system.description.value, /Memory Boost/);
+  assert.equal(byName(sage.items, "Memory Boost").system.installedItems.slots, 0);
 });
 
 test("Internal Hydraulics and implanted frames set their stats before other chrome's penalties", () => {

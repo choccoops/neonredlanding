@@ -11,10 +11,10 @@
         "value": 7
       },
       "ref": {
-        "value": 8
+        "value": 10
       },
       "dex": {
-        "value": 8
+        "value": 10
       },
       "tech": {
         "value": 5
@@ -26,10 +26,10 @@
         "value": 8
       },
       "move": {
-        "value": 8
+        "value": 10
       },
       "body": {
-        "value": 10
+        "value": 8
       },
       "luck": {
         "value": 0,
@@ -605,7 +605,7 @@
         },
         "difficulty": "typical",
         "favorite": false,
-        "level": 10,
+        "level": 7,
         "skillType": "generic",
         "source": {
           "book": "Core",
@@ -1149,7 +1149,7 @@
         },
         "difficulty": "typical",
         "favorite": false,
-        "level": 12,
+        "level": 9,
         "skillType": "generic",
         "source": {
           "book": "Core",
@@ -4696,9 +4696,50 @@
           "page": 0
         },
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "usage": "installed"
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "0wonWmTiXn4sYl82",
+          "_key": "!actors.items.effects!daVrPZPQ7yviPr9G.z0MqELXbzVjm51ut.0wonWmTiXn4sYl82",
+          "name": "Epimorphic Skeleton",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.maxHp",
+              "mode": 2,
+              "value": "5",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "combat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -4709,7 +4750,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
-          }
+          },
+          "fittedEffects": true
         }
       }
     },
@@ -4762,7 +4804,69 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "O2CBd5q2O0VE624t",
+          "_key": "!actors.items.effects!daVrPZPQ7yviPr9G.ZItdHdk1wCpngSH7.O2CBd5q2O0VE624t",
+          "name": "Heavy Subdermal Plating",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.dex.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.ref.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat",
+                  "1": "stat",
+                  "2": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "1": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "2": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -4773,6 +4877,15 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "body": 14,
+            "fbc": true
+          },
+          "chromeArmor": {
+            "sp": 13,
+            "kind": "plating",
+            "repair": "healing"
           }
         }
       }
@@ -4817,6 +4930,13 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmorMod": {
+            "lessRanged": 1,
+            "kinds": [
+              "subdermal",
+              "plating"
+            ]
           }
         }
       }
@@ -4997,7 +5117,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!daVrPZPQ7yviPr9G.U4qP7tALchRZtY9H.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

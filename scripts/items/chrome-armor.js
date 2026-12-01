@@ -50,7 +50,8 @@ export const CHROME_ARMOR = {
 /** What changes that armor, by name (a name that starts with one of these). */
 export const CHROME_ARMOR_MODS = {
   "rara avis": { sp: 4, firstFromFull: 1, kinds: ["skinweave", "subdermal"] },
-  "para bellum": { sp: 1, kinds: ["skinweave", "subdermal"] },
+  // Its "SP 13 or higher" make is for Heavy Subdermal Plating (the Militech Kratos has one: SP14); only Dragoon Plating takes none.
+  "para bellum": { sp: 1, kinds: ["skinweave", "subdermal", "plating"] },
   skinprotect: { less: 1, kinds: ["skinweave"] },
   rangeguard: { lessRanged: 1, kinds: ["subdermal", "plating"] },
   thermaskin: { therma: true, kinds: ["subdermal", "plating"] }

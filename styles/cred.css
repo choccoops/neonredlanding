@@ -161,3 +161,33 @@
   .nh-cred-faction { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "bar" "status" "tools"; }
   .nh-cred-heat { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Role Perks (the earned Roles' own window) ---------- */
+.nh-role-standing { font-size: 11px; color: var(--nc-dim); }
+.nh-role-rule { margin: 0 0 4px; font-size: 12px; color: var(--nc-dim); }
+.nh-role-block { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 10px; background: var(--nc-bg-2); border: 1px solid var(--nc-line-2); }
+.nh-role-block h3 { margin: 0; font-family: var(--nc-display); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--nc-cyan); border: 0; }
+.nh-role-block h3 small { margin-left: 8px; font-family: "Signika", sans-serif; letter-spacing: 0; text-transform: none; color: var(--nc-dim); }
+.nh-role-block p { margin: 0; }
+.nh-role-note { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 12px; border: 1px solid var(--nc-line-2); }
+.nh-role-note p { flex: 1; margin: 0; }
+.nh-role .is-warn { color: var(--heat); }
+.nh-role-ladder, .nh-role-team { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nh-role-ladder > li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 6px 8px; border-left: 2px solid var(--nc-line-2); opacity: 0.55; }
+.nh-role-ladder > li.is-held { opacity: 1; border-left-color: var(--good); }
+.nh-role-ladder > li.is-next { opacity: 0.85; border-left-color: var(--nc-yellow); }
+.nh-role-ladder > li.is-past { opacity: 0.75; }
+.nh-role-ladder p { font-size: 12px; }
+.nh-role-ladder small { display: block; font-size: 11px; color: var(--nc-dim); }
+.nh-role-rank { font-family: var(--nc-display); font-size: 20px; line-height: 1.1; text-align: center; color: var(--nc-yellow); }
+.nh-role-team > li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--nc-line-2); }
+.nh-role-team > li.is-lost { opacity: 0.7; border-style: dashed; }
+.nh-role-team > li > img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--nc-line-2); }
+.nh-role-member { display: flex; flex-direction: column; min-width: 0; }
+.nh-role-member small { font-size: 11px; color: var(--nc-dim); }
+.nh-role-loyalty { display: flex; flex-direction: column; align-items: center; }
+.nh-role-loyalty .nh-cred-rep-row b { font-size: 24px; }
+.nh-role-member-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.nh-role-member-tools select { max-width: 190px; height: 26px; font-size: 11px; }
+.nh-role-ladder > li.is-lost { opacity: 0.85; border-left-color: var(--heat); }
+.nh-role .nh-cal-tag.is-warn { border-color: var(--heat); }

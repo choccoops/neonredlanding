@@ -1,14 +1,14 @@
 {
-  "_id": "MgkIsZURtHJofXSA",
-  "_key": "!items!MgkIsZURtHJofXSA",
-  "name": "Biomon Support",
+  "_id": "oVKPKeR9gfQLAiPi",
+  "_key": "!items!oVKPKeR9gfQLAiPi",
+  "name": "Paladin Defensive Model",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
-  "folder": "i6oufUbqRFSAaFEx",
-  "sort": 12410,
+  "folder": "bEvpdA3flDtopwEp",
+  "sort": 11300,
   "system": {
     "price": {
-      "market": 1000
+      "market": 5500
     },
     "amount": 1,
     "equipped": "owned",
@@ -18,9 +18,9 @@
       "concealable": false,
       "isConcealed": false
     },
-    "isElectronic": false,
+    "isElectronic": true,
     "description": {
-      "value": "<p>Deck Hardware for a Netrunning Chair only. Adds a reservoir for one Street Drug or Pharmaceutical (bought separately) that injects you automatically when you hit Seriously or Mortally Wounded in the chair; refilling is an Action. Fit several for several reservoirs, and pick which fires.</p><p><strong>Cost:</strong> 1,000eb</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Jacking in rezzes one Armor Program on your deck for no NET Action, and one Rezzed Armor Program can't be Derezzed or destroyed.</p><p><strong>Cost:</strong> 5,500eb (Luxury)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 10 hours<br><strong>Slots:</strong> 2<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 2,
+        "safeMinutes": 600,
+        "slots": 2,
+        "decks": 1,
+        "special": "paladin"
       }
     }
   },

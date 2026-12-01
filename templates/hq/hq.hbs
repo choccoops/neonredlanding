@@ -81,7 +81,7 @@
         <header><i class="{{focus.icon}}"></i><h2>{{focus.name}}</h2></header>
         <p class="nh-cost">{{localize "NEONHUB.HQ.CostLine" cost=focus.cost}}{{#if focus.eb}} + {{focus.eb}}{{/if}}</p>
 
-        {{#if focus.isMorale}}
+        {{#if focus.levels}}
         <p>{{focus.base}}</p>
         <ol class="nh-levels">
           {{#each focus.levels}}
@@ -107,6 +107,12 @@
           <span class="nh-hint">{{#if isGM}}{{localize (concat "NEONHUB.HQ.LinkHint." focus.linkKind)}}{{else}}{{localize "NEONHUB.HQ.NoLink"}}{{/if}}</span>
           {{/if}}
         </div>
+        {{#if focus.teamChoices}}{{#if isGM}}
+        <select data-path="improvements.workstation.link" aria-label="{{focus.linkLabel}}">
+          <option value="">{{localize "NEONHUB.HQ.NoLink"}}</option>
+          {{#each focus.teamChoices}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        {{/if}}{{/if}}
         {{/if}}
 
         {{#if isGM}}

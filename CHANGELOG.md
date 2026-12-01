@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.38.0
+
+The Role and Deep Diving revisions to the rulebook, in the module. With Neon At Home 1.22.0 and Neon Combat Manager
+1.79.0. Untested at a live table.
+
+- **Ganger and Exec are tracked here, not on the sheet.** Joining a gang or corp in Street Cred makes the character
+  a Ganger or an Exec, and the Role's Rank **is** the Standing with that faction: it rises and falls with it. A
+  faction can be joined at **+1** (it was +4) and membership ends at 0 or below. Nothing is written to a Role item
+  any more. A character who still carries an Exec or Ganger Role item from before is named in a one-time GM notice,
+  and the new window has a button to remove it.
+- **Role Perks, a new window.** Opened from the Actors tab, the sheet header, or the chip on the Street Cred
+  membership badge. It shows the Role, faction and Rank, the whole perk ladder from 1 to 10 (held, next, lost), and:
+  - **Exec:** the corp's housing and Trauma Team cover are added as corporate perks, free, and taken back alone when
+    the Rank drops; what the character pays for is never touched. The **Team Member** roster: hire by job (the STAT
+    row and Loyalty are rolled in chat and the actor is made), a company **Drone** from Rank 4, Loyalty gains and
+    losses, the Loyalty Save, and HR's 200eb replacement. The HQ Workstation picks its Team Member from it.
+  - **Ganger:** who answers at the Rank, and **Call Backup**: 1d10 at or under the Rank, then 1d6 Rounds, in chat.
+  - A card names every perk gained or lost when the Rank changes.
+- **Rocker.** The Rockerboy is the Rocker wherever it's shown; the system's "Rockerboy" Role item still counts.
+- **Deep Dive Suite**, a new HQ Improvement on the Server Room, in three tiers: a plumbed Ice Bath (Range 1, 2 hours),
+  bays for two chairs (+1 Range, half again their safe time), an Immersion Cradle.
+- **Medbay and Server Room Upgrades** now add an Expertise to Maker work done there: a Medtech's Medical Tech Skill
+  on drugs and cryo gear and Surgery Skill on cyberware; a Netrunner's Interface.
+- **Item pack:** 13 Netrunning Chairs with their Range, safe time, slots and decks; Long Distance Link (two grades),
+  Biolock, Biomon Support, Hyperfocus, Satellite Uplink; the Ice Bath is 10eb. Gone: the generic Netrunning Chair and
+  the drug lab (kits, Lab Tower, tool upgrades, recipes, ingredients).
+- **Mook Pack regenerated** against the current items, plus four **company Drones** and five **Team Member** jobs.
+  About twenty mooks had chrome bonuses added on top of their printed numbers (BODY from Grafted Muscle, MOVE from
+  Leeroys); every mook's played STATs, HP, SP and Skill Bases now equal its stat block, and a test keeps it so.
+  Mooks with a Pain Editor ignore the Seriously Wounded penalty.
+- **Full Borg regenerated.** Bodies get their fixed options once, launchers are weapons, and three bodies' SP follow
+  their entries (Kratos and Phoenix 14, Newman 8). Para Bellum also adds its +1 SP to Heavy Subdermal Plating.
+
 ## 1.37.0
 
 - **Skin armor mends itself by the day.** When a day passes on the calendar a character lives by (or at world-time

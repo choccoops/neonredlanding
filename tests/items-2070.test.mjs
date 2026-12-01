@@ -517,3 +517,51 @@ test("what the mook blocks carry is in the catalog: Interface RED gear, bodyscul
   assert.deepEqual([bike.system.sdp, bike.system.seats, bike.system.speedCombat, bike.system.price.market], [35, 2, 20, 20000]);
   assert.ok(!rides.docs.some((a) => a.name === "Roadbike"), "a class has no ride of its own");
 });
+
+test("Deep Dive gear: the rigs carry their numbers, the old chair and the Drug Lab are gone", () => {
+  const find = (type, name) => items.docs.find((d) => d.type === type && d.name === name);
+  const named = (name) => items.docs.filter((d) => d.name === name);
+  const RIGS = {
+    "Ice Bath": ["iceBath", 0, 60, 0, 1], "Ntech Basic Netrunner Chair": ["ntechBasic", 1, 180, 0, 1], "Chrome Surfer One Seater": ["chromeSurfer", 2, 360, 1, 2],
+    "Turbo Magnum Mobility Chair": ["turboMagnum", 2, 240, 1, 1], "Bounty Hunter Lounger": ["bountyHunter", 3, 360, 0, 1], "Safety Seat RED": ["safetySeat", 2, 480, 1, 1],
+    "System Admin's Secret": ["sysAdmin", 0, 720, 3, 2], "Digital Ghost": ["digitalGhost", 2, 480, 0, 2], "Soul Eater Seat": ["soulEater", 3, 480, 1, 2],
+    "Paladin Defensive Model": ["paladin", 2, 600, 2, 1], "Wayfinder Familiar": ["wayfinder", 3, 600, 1, 1], "Musashi Ronin": ["musashi", 3, 600, 2, 2],
+    "World Strider Premium": ["worldStrider", 5, 720, 1, 2], "Messiah Black": ["messiahBlack", 4, 1440, 2, 3], "Immersion Cradle": ["cradle", 5, null, 3, 3]
+  };
+  const rigs = items.docs.filter((d) => d.flags["cpr-neon-hub"].diveRig);
+  assert.deepEqual(rigs.map((d) => d.name).sort(), Object.keys(RIGS).sort());
+  for (const d of rigs) {
+    const [special, range, safeMinutes, slots, decks] = RIGS[d.name];
+    assert.equal(d.type, "gear", d.name);
+    assert.deepEqual(d.flags["cpr-neon-hub"].diveRig, { range, safeMinutes, slots, decks, special }, d.name);
+  }
+  assert.equal(find("gear", "Ice Bath").system.price.market, 10);
+  assert.equal(find("gear", "Ntech Basic Netrunner Chair").system.price.market, 500);
+  assert.equal(find("gear", "Messiah Black").system.price.market, 18000);
+
+  for (const [name, cost] of [["Long Distance Link", 500], ["Long Distance Link, Professional", 1000], ["Biolock", 500], ["Biomon Support", 1000]]) {
+    const hw = find("itemUpgrade", name);
+    assert.ok(hw, name);
+    assert.equal(hw.system.type, "cyberdeck", `${name} is deck Hardware`);
+    assert.equal(hw.system.size, 1, name);
+    assert.equal(hw.system.price.market, cost, name);
+    assert.equal(named(name).length, 1, `${name}: once, as Hardware`);
+  }
+  const hydra = find("cyberdeck", "Microtech Hydra");
+  assert.equal(hydra.system.installedItems.slots, 5);
+  assert.deepEqual(hydra.system.installedItems.allowedTypes, ["itemUpgrade", "program"]);
+  const focus = find("program", "Hyperfocus");
+  assert.deepEqual([focus.system.class, focus.system.atk, focus.system.def, focus.system.rez, focus.system.price.market], ["booster", 0, 0, 7, 100]);
+  assert.equal(named("Hyperfocus").length, 1);
+  const uplink = find("itemUpgrade", "Satellite Uplink");
+  assert.equal(uplink.system.type, "cyberware");
+  assert.equal(uplink.system.price.market, 10000);
+  assert.match(uplink.system.description.value, /C-Link Socket/);
+  const immuno = find("drug", "Immunosuppressant");
+  assert.equal(immuno.system.price.market, 500);
+  assert.match(immuno.system.description.value, /Pharmaceutical/);
+
+  for (const gone of ["Netrunning Chair", "Metal Pot", "High School Chemistry Kit", "Standard Chemistry Kit", "Biotechnica Mobile Lab Tower", "Chemical Simplifier",
+    "Fabrication Station", "Distillation Station", "Synthesis ingredients", "Drug recipe"]) assert.equal(named(gone).length, 0, `${gone} is gone`);
+  assert.ok(!items.folders.some((f) => f.name === "Drug Lab"), "and so is its folder");
+});

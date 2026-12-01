@@ -73,7 +73,7 @@
       "description": "<p>Leaders of whole Wraith bands: hulking, chromed, drugged and armed, wading through gunfire to raid another convoy.</p><p><em>Wraiths:</em> Nomad outcasts who raid convoys in the Badlands.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
       "alias": "",
       "history": "",
-      "notes": "<p><strong>Threat:</strong> Elite Mini-Boss • <strong>Reputation:</strong> 4 • <strong>Facedown #:</strong> 9 • <strong>COM#:</strong> 15 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Melee SP (head/body): 6/6</p>"
+      "notes": "<p><strong>Threat:</strong> Elite Mini-Boss • <strong>Reputation:</strong> 4 • <strong>Facedown #:</strong> 9 • <strong>COM#:</strong> 15 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Melee SP (head/body): 6/6</p><p>Grafted Muscle and Bone Lace: its BODY effect is off, since Implanted Linear Frame ∑ (Sigma) already makes BODY the 12 the stat block gives.</p>"
     }
   },
   "items": [
@@ -3264,7 +3264,7 @@
               "priority": null
             }
           ],
-          "disabled": false,
+          "disabled": true,
           "transfer": true,
           "origin": null,
           "duration": {},
@@ -3592,6 +3592,11 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmor": {
+            "sp": 11,
+            "kind": "subdermal",
+            "repair": "healing"
           }
         }
       }
@@ -3636,6 +3641,14 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmorMod": {
+            "sp": 1,
+            "kinds": [
+              "skinweave",
+              "subdermal",
+              "plating"
+            ]
           }
         }
       }

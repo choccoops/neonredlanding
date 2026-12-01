@@ -106,7 +106,8 @@ export class HQOps {
     imp.upgrades += 1;
     hq.ip -= HQ_COST;
     const name = L(`NEONHUB.Improvement.${key}.Name`);
-    const label = maxUpgrades(key, hq) > 1 ? `${name} ${imp.upgrades}` : name;
+    // "Morale Boost 3" is its third Upgrade; a tiered Improvement (the Deep Dive Suite) was tier 1 when bought.
+    const label = maxUpgrades(key, hq) > 1 ? `${name} ${imp.upgrades + (IMPROVEMENTS[key].tiers ? 1 : 0)}` : name;
     logEntry(hq, L("NEONHUB.HQ.Log.Upgraded", { name: label }), -HQ_COST);
     const saved = await HQStore.save(hq);
     await this.#announce(saved, L("NEONHUB.HQ.Chat.Upgraded", { name: label, hq: saved.name }));

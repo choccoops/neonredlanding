@@ -153,7 +153,9 @@ def chassis_part(src_name, label=None, double=True, as_type=None):
         s["installedItems"]["slots"] = s["installedItems"]["slots"] * 2 * pair
     s["description"]["value"] = s["description"]["value"].replace(G.source_html(src["flags"][G.MOD]["source2070"]["chapter"]), "") + FREE + G.source_html(CHAPTER)
     d.update({"_id": iid, "_key": f"!items!{iid}", "name": name, "folder": folder("fbc-2070", ("Chassis",))})
-    d["flags"] = {**G.MIGRATION, FB: {"chassis": True, "from": src["_id"], "source2070": {"book": G.SOURCE, "chapter": CHAPTER}}}
+    # Neon Hub's own flags stay: they're what gives a Hausstock-W pair its fixed Gorilla Arm (built-ins.js), and the like.
+    d["flags"] = {**G.MIGRATION, G.MOD: copy(src["flags"].get(G.MOD, {})),
+                  FB: {"chassis": True, "from": src["_id"], "source2070": {"book": G.SOURCE, "chapter": CHAPTER}}}
     for fx in d["effects"]:
         fx["_id"] = G.rid("fb-effect", iid, fx["_id"])
         fx["_key"] = f"!items.effects!{iid}.{fx['_id']}"
@@ -288,10 +290,18 @@ class Body:
                 e["flags"][FB]["placeAs"] = "cyberLeg"
             if free:
                 e["system"]["humanityLoss"] = {"static": 0, "roll": "0"}
+            # "(+1 SP) Heavy Subdermal Plating": this body's piece is armor of that SP (Neon Hub's chrome-armor.js reads the flag).
+            more = sum(int(x) for nt in notes for x in re.findall(r"^\+(\d+) SP$", nt))
+            if more and e["flags"].get(G.MOD, {}).get("chromeArmor"):
+                e["flags"][G.MOD]["chromeArmor"] = {**e["flags"][G.MOD]["chromeArmor"], "sp": e["flags"][G.MOD]["chromeArmor"]["sp"] + more}
             for f in fits:
                 up = lookup(f, ("itemUpgrade", "cyberware", "program"))
                 gun = None if up else lookup(f, ("weapon",))
-                if up:
+                if up and up["type"] == "program" and not e["system"]["installedItems"].get("slots"):
+                    # A Memory Boost's Booster: Neon Hub gives the slot to the deck in the Cybersuite (deck-slots.js) and nothing
+                    # reads a Program held by chrome, so it's carried, to load in that deck.
+                    self.embed(up, f"comes with the {text}: load it in the deck in the Cybersuite, in the slot the {text} adds")
+                elif up:
                     self.install(e, self.embed(up))
                 elif gun:
                     g = self.embed(gun, f"carried in the {text}" + (f" ({'; '.join(notes)})" if notes else ""))
@@ -455,7 +465,7 @@ def main():
     bio = copy(G.ITEMS[("cyberware", "biosystem")])
     bid = G.rid("fb-item", "cyberware", "biosystem")
     bio.update({"_id": bid, "_key": f"!items!{bid}", "folder": folder("fbc-2070", ("Chassis",))})
-    bio["flags"] = {**G.MIGRATION, FB: {"biosystem": True, "from": G.ITEMS[("cyberware", "biosystem")]["_id"],
+    bio["flags"] = {**G.MIGRATION, G.MOD: copy(bio["flags"].get(G.MOD, {})), FB: {"biosystem": True, "from": G.ITEMS[("cyberware", "biosystem")]["_id"],
                                        "source2070": {"book": G.SOURCE, "chapter": CHAPTER}}}
     care = [base_doc("gear", "Glucose-Rich Brain Solution", {"price": {"market": 100}, "equipped": "owned", "usage": "toggled", "brand": "", "amount": 1,
                                                              "concealable": {"concealable": True, "isConcealed": False}, "isElectronic": False},

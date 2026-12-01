@@ -1,14 +1,14 @@
 {
-  "_id": "xChwZhwHlOnqnNTE",
-  "_key": "!items!xChwZhwHlOnqnNTE",
-  "name": "Netrunning Chair",
+  "_id": "wEgl6868HvcSPKmp",
+  "_key": "!items!wEgl6868HvcSPKmp",
+  "name": "Musashi Ronin",
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
   "folder": "bEvpdA3flDtopwEp",
-  "sort": 11210,
+  "sort": 11320,
   "system": {
     "price": {
-      "market": 5000
+      "market": 6500
     },
     "amount": 1,
     "equipped": "owned",
@@ -20,7 +20,7 @@
     },
     "isElectronic": true,
     "description": {
-      "value": "<p>Cooling, IV drip and a Biomon alarm that pulls you out when your body flags.</p><p><strong>Cost:</strong> 5,000eb<br><strong>Safe time:</strong> 8 hours</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Your first Sword or Banhammer each Round: roll the Interface Check twice and keep the better, and it deals 1d6 more.</p><p><strong>Cost:</strong> 6,500eb (Luxury)<br><strong>Range:</strong> 3<br><strong>Safe time:</strong> 10 hours<br><strong>Slots:</strong> 2<br><strong>Decks:</strong> 2</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 3,
+        "safeMinutes": 600,
+        "slots": 2,
+        "decks": 2,
+        "special": "musashi"
       }
     }
   },

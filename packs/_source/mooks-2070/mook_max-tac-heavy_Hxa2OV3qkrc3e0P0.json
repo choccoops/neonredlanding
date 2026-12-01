@@ -73,7 +73,7 @@
       "description": "<p>The biggest and toughest of the psycho squad, named for their size and near-impenetrable armor. Their guns are only a little lighter than the military's.</p><p><em>MAX-TAC:</em> The NCPD's psycho squad, chromed killers sent to stop chromed killers.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
       "alias": "",
       "history": "",
-      "notes": "<p><strong>Threat:</strong> Elite Hardened Boss • <strong>Reputation:</strong> 5 • <strong>Facedown #:</strong> 11 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>With gear or role bonuses: Athletics 18 (15), Brawling 18 (15), Evasion 18 (15), Perception 10 (12), Stealth 12 (9)</p><p>Melee SP (head/body): 8/10</p>"
+      "notes": "<p><strong>Threat:</strong> Elite Hardened Boss • <strong>Reputation:</strong> 5 • <strong>Facedown #:</strong> 11 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>With gear or role bonuses: Athletics 18 (15), Brawling 18 (15), Evasion 18 (15), Perception 10 (12), Stealth 12 (9)</p><p>Melee SP (head/body): 8/10</p><p>Grafted Muscle and Bone Lace: its BODY effect is off, since Implanted Linear Frame ∑ (Sigma) already makes BODY the 12 the stat block gives.</p>"
     }
   },
   "items": [
@@ -3408,7 +3408,7 @@
               "priority": null
             }
           ],
-          "disabled": false,
+          "disabled": true,
           "transfer": true,
           "origin": null,
           "duration": {},
@@ -3725,7 +3725,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!Hxa2OV3qkrc3e0P0.V94rvBeuhuZaJnW5.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

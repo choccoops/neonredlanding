@@ -8,8 +8,8 @@ Seven tools for **Cyberpunk RED - CORE** on Foundry VTT:
   Headquarters, Lifestyle, the calendar, Street Cred, Style Check or Night City Messenger, plays sound, shows an image or
   runs a macro.
 - **Headquarters.** A crew HQ screen built on the *No Place Like Home* rules: HQ IP, the twelve
-  Improvements and their Upgrades, the ten Morale Boost levels, rent and access, the Server Room's
-  eurobuck cost, and a monthly Humanity roll.
+  Improvements and their Upgrades, the ten Morale Boost levels, the 2070 rules' three-tier Deep Dive
+  Suite, rent and access, the Server Room's eurobuck cost, and a monthly Humanity roll.
 - **Lifestyle.** Each character's rent and monthly expenses as equippable items: housing,
   lifestyle packages, memberships, health plans, screamsheets, transit, fuel, loans and
   furnishings, billed monthly through the wealth ledger, with compendiums of ready-made items
@@ -22,7 +22,7 @@ Seven tools for **Cyberpunk RED - CORE** on Foundry VTT:
   each character, a story journal for sessions and events, and a log of every downtime.
 - **Street Cred.** Each character's Reputation, Standing with the Free City's gangs, corps and
   Nomad families, Heat with the NCPD, and relationships, as the 2070s rules run them: joining a
-  gang or corp at +4, rivals, cooling off, and what each Standing gets you.
+  gang or corp at +1, rivals, cooling off, and what each Standing gets you.
 - **Style Check.** Fashion analysis for 2070s Night City: a grade for each character's look, how it
   fits each of the eighteen districts, which faction it reads as and how good a disguise that makes,
   a shopping list, the street's comments, and a GM view of the whole scene, with a compendium of
@@ -147,6 +147,10 @@ crew already had before you installed the module (no HQ IP spent).
 - **Rent Reduction** can be upgraded once per original bed (it caps at double the beds).
   **Morale Boost** has ten levels; the screen shows which ones currently apply, since some
   replace earlier ones.
+- The **Deep Dive Suite** (2070 Core Rules) needs the Server Room and has three tiers at 40 HQ IP
+  each: a plumbed Ice Bath (Range 1, 2 hours, 1 minute to set up), bays for two chairs the crew buys
+  (+1 Range and half again their safe time), and an Immersion Cradle (Range 5, no Burnout). Neon At
+  Home's Deep Dive reads it through `hub.hq.deepDive(actor)`.
 - **New month** rolls Morale Boost Humanity for each crew character (1d6/2, then 1d6 at level 4,
   then the higher of two 1d6 at level 9), adds it up to their maximum through the Humanity ledger,
   lets the system re-sync EMP, marks rent due and posts a summary to the crew.
@@ -633,9 +637,9 @@ what it gets you and what the faction's stores sell you, with the discount. The 
 **−** and **+**, by clicking along the bar, or with a **deed** (±1, ±2 or ±3, a reason, and
 *enemies of my enemy*: tick the rivals that drop by 1). A character who moves into a new band gets
 a whispered card (turn that off in the settings, or per deed); the GM always gets one.
-- **Joining up.** At +4 a gang will jump them in and a corp will hire them: **Join** makes them a
+- **Joining up.** At +1 a gang will take them on and a corp will hire them: **Join** makes them a
   Ganger or an Exec, one gang or one corp at a time. If the character has a *Ganger* or *Exec* role
-  item, its Rank follows their Standing. Below +4 they're patched out (or fired), with a card.
+  item, its Rank is their Standing, from Rank 1. At 0 or below they're patched out (or fired), with a card.
 - **Cooling off.** Standing of +6 or better with no contact for three months (by the crew's
   calendar) shows **Cooling**: click it to take the 1. The handshake marks contact made today.
 - **Factions.** It starts with the Players' Board: the Old Three and the New Blood gangs, the
@@ -1001,6 +1005,9 @@ hub.listHQs();                 // Headquarters this user can see
 hub.openHQ(id);                // open one on this client
 hub.showHQ(id);                // GM: open it on every connected player's screen
 hub.chooseHQ();                // open the HQ this user can see, or pick one
+hub.hq.of(actor);              // the HQs a character is crew of
+hub.hq.deepDive(actor);        // their Deep Dive Suite: { hq, tier, bath, chairs, cradle } or null
+hub.hq.maker(actor);           // { medtech, netrunner }: upgraded Medbay / Server Room for Maker work
 hub.companions.open("cpr-neon-combat-manager/map"); // a Neon module's window here (list() names them all)
 hub.companions.show("cpr-neon-at-home/perkTree");   // GM: on every connected player's screen
 await hub.awardHQIP(id, 20, "Arasaka extraction"); // GM
@@ -1065,7 +1072,7 @@ hub.cred.relationships(actor);          // [{ id, target, name, value, tags, not
 await hub.cred.adjust(actor, "tyger-claws", 2, { reason: "Saved a lieutenant", rivals: ["mox"] }); // GM
 await hub.cred.adjustHeat(actor, 1, { reason: "Caught on camera" }); // GM
 await hub.cred.adjustReputation(actor, 1, "Took down a cyberpsycho"); // GM, through the CPR ledger
-await hub.cred.join(actor, "valentinos"); // GM: at +4 Standing or better
+await hub.cred.join(actor, "valentinos"); // GM: at +1 Standing or better
 hub.fashion.open(actor, { tab: "districts" }); // Style Check (look, districts, factions, shop, feed; GM: scene)
 await hub.fashion.analyze(actor);       // { score, grade, look, dominant, counts, cohesion, cost, missing, parts, kit }
 await hub.fashion.fit(actor, "kabuki"); // { fit, band, modifier, reasons, warnings }

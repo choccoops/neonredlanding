@@ -10,8 +10,17 @@ import { addMonths, dayNumber } from "../calendar/cal-dates.js";
 
 export const MIN = -10;
 export const MAX = 10;
-/** Standing a gang or corp jumps you in or hires you at; below it you're out. */
-export const JOIN_AT = 4;
+/**
+ * Standing a gang or corp takes you on at; below it (0 or less) you're out. The earned Role's Rank is
+ * the Standing itself, from Rank 1.
+ */
+export const JOIN_AT = 1;
+
+/** The Ganger or Exec Rank a member holds at a Standing: the Standing, 1 to 10 (0 when it's no Rank at all). */
+export const rankAt = (standing) => {
+  const v = Math.round(Number(standing) || 0);
+  return v < JOIN_AT ? 0 : Math.min(10, v);
+};
 /** Standing this high cools by 1 after this many months without contact. */
 export const COOL_FROM = 6;
 export const COOL_MONTHS = 3;
@@ -60,7 +69,7 @@ const slug = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^\
 
 /**
  * The Free City's major factions (Core Rules ch.14, The Players' Board), as a starting list the GM
- * can change. `cap`: Standing never rises above it. `joinable`: a gang or corp you can join at +4.
+ * can change. `cap`: Standing never rises above it. `joinable`: a gang or corp you can join at +1.
  * `entry`: its Worldbook entry, when that isn't named the same.
  */
 export const DEFAULT_FACTIONS = [

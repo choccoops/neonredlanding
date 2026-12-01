@@ -247,7 +247,7 @@
         "Name": "Evidence Wall",
         "Tag": "Investigation bonuses for Lawmen",
         "Base": "Lawmen working an ongoing investigation here get +2 to Composition, Criminology, Cryptography, Deduction, Education, Forgery, Library Search and Photography/Film Checks.",
-        "Upgrade": "The Lawman bonus rises to +3. Medias can use the wall too, and a story they build on it counts their Credibility Rank as 1 higher for Believability when it's published."
+        "Upgrade": "The Ganger bonus rises to +3. Medias can use the wall too, and a story they build on it counts their Credibility Rank as 1 higher for Believability when it's published."
       },
       "garage": {
         "Name": "Garage",
@@ -271,7 +271,7 @@
         "Name": "Medbay",
         "Tag": "Faster healing, better surgery",
         "Base": "The crew heals naturally as if their BODY were 2 higher. Medtechs get +2 to First Aid, Paramedic and Surgery Checks here.",
-        "Upgrade": "Medtechs can use Science (Chemistry) to upgrade, fabricate and invent street drugs as if they had the Maker Role Ability, with Expertise equal to their Medical Tech level."
+        "Upgrade": "A Medtech's Maker work done here gains an Expertise: the Medical Tech Skill on street drugs, poisons, pharmaceuticals and cryo gear, and a Ripperdoc's Surgery Skill on cyberware. A Medtech with fewer than 4 points in Pharmaceuticals can do that work here too."
       },
       "moraleBoost": {
         "Name": "Morale Boost",
@@ -289,12 +289,18 @@
         "Name": "Server Room",
         "Tag": "A NET Architecture guarding home",
         "Base": "Also costs 20,000eb, spent on home defenses using the Home Security 2045 rules (CP:R p. 217). What's bought can't be resold or removed, and unspent money is lost.",
-        "Upgrade": "Netrunners can upgrade, fabricate and invent cyberdecks, cyberdeck hardware and programs as if they had the Maker Role Ability, with Expertise equal to their Interface Rank."
+        "Upgrade": "A Netrunner's Maker work on cyberdecks, Hardware and Programs (quickhacks included) done here adds their Interface Rank as Expertise. A Netrunner below Interface 5 can do that work here too. The Deep Dive Suite builds on this room."
+      },
+      "deepDiveSuite": {
+        "Name": "Deep Dive Suite",
+        "Tag": "Somewhere safe to dive from",
+        "Base": "Three tiers in the Server Room, 40 HQ IP each, bought in order. Buying it is tier 1; each Upgrade is the next tier. What a tier gives stays when the next is bought.",
+        "Upgrade": "See the three tiers below."
       },
       "studio": {
         "Name": "Studio",
         "Tag": "A space to create",
-        "Base": "Rockerboys get +2 to Acting, Composition, Play Instrument, Paint/Draw/Sculpt and Photography/Film Checks here.",
+        "Base": "Rockers get +2 to Acting, Composition, Play Instrument, Paint/Draw/Sculpt and Photography/Film Checks here.",
         "Upgrade": "Spend a week of downtime per round of refinement on a project for a stacking +2 on related Checks. Rolling a 1 wipes the built-up bonus. The GM may allow Legendary (DV29) projects."
       },
       "trainingArea": {
@@ -312,9 +318,14 @@
       "workstation": {
         "Name": "Workstation",
         "Tag": "An Exec team member steps up",
-        "Base": "Pick one Exec Team Member when it's bought. They become an Improved Team Member: a full crew member who earns IP and an equal share of pay, and is loyal to their boss. If access to the Workstation is lost, they stop earning IP and pay but keep what they already bought.",
+        "Base": "Pick one Exec Team Member when it's bought. They become an Improved Team Member: a full crew member who earns IP and an equal share of pay, and is loyal to their boss. A company Drone (an Exec's Team Member slot from Teamwork 4) can't be picked. If access to the Workstation is lost, they stop earning IP and pay but keep what they already bought.",
         "Upgrade": "The Improved Team Member ignores the Loyalty System and stays loyal unless betrayed. If an Upgraded Workstation is lost, it must be restored before any other HQ spending, or the Team Member leaves."
       }
+    },
+    "DiveSuite": {
+      "1": "Cooling Bay. A plumbed Ice Bath on a hardwired CitiNet line: no ice to buy, 1 minute to set up, safe for 2 hours, Range 1 (all of Night City).",
+      "2": "Netrunning Suite. Bays, power and cooling for two Netrunning Chairs the crew buys. A chair here gets +1 Range (not on top of a Long Distance Link) and half again its safe time. A Biomon alarm runs through the HQ's defenses, the dive can be ended from the room, and two Netrunners can dive the same architecture together.",
+      "3": "Immersion Cradle. Nobody sells one: the 40 HQ IP is only the room, and the cradle itself comes from a Fixer at Operator 7+, a corp contact or a theft. Range 5, safe indefinitely with no Burnout, and +1 to every Interface Check inside an architecture."
     },
     "Morale": {
       "1": "Each month, every crew member regains 1d6/2 Humanity, up to their maximum.",
@@ -339,6 +350,7 @@
       "PickImage": "Choose a picture",
       "MissingActor": "(deleted actor)",
       "MissingLink": "(deleted)",
+      "DroneTeamMember": "{name} is a company Drone. A Drone Team Member (Exec, from Teamwork 4) earns no IP, so it can't be the Improved Team Member.",
       "NotCharacter": "{name} isn't a character, so Humanity and wallet features won't apply to them.",
       "Status": {
         "active": "Active",
@@ -396,7 +408,7 @@
       "LinkHint": {
         "vehicle": "Drop the crew's vehicle (an item or actor) here.",
         "netarch": "Drop the NET Architecture item, or its scene, here.",
-        "teamMember": "Drop the Exec Team Member's actor here."
+        "teamMember": "Pick one of the people on a crew Exec's team below, or drop that Team Member's actor here."
       },
       "NoLink": "Not set yet.",
       "ClearLink": "Clear",
@@ -424,7 +436,10 @@
         "RentFree": "This HQ is rent-free, so Rent Reduction can't apply.",
         "NoIP": "Not enough HQ IP.",
         "NotOwned": "Buy the Improvement first.",
-        "MaxUpgrades": "No more Upgrades available."
+        "MaxUpgrades": "No more Upgrades available.",
+        "Needs": {
+          "serverRoom": "Needs the Server Room first."
+        }
       },
       "Pay": {
         "Body": "Who pays {amount}?",
@@ -500,7 +515,9 @@
         "Lifestyle": "Morale Boost: each crew member's Lifestyle costs {discount} less this month.",
         "FurnishingBonus": "(+{bonus} from furnishings)"
       },
-      "LifestyleTip": "Each crew member's rent, lifestyle and monthly bills"
+      "LifestyleTip": "Each crew member's rent, lifestyle and monthly bills",
+      "TeamNotOnRoster": "{name} isn't on a crew Exec's team. Hire them from the Exec's Role Perks window first; the Workstation takes one of those people.",
+      "TeamOffRoster": "{name} (not on a team now)"
     },
     "Lifestyle": {
       "Title": "Lifestyle",
@@ -1929,8 +1946,8 @@
         "other": "Join"
       },
       "JoinBody": {
-        "gang": "{faction} jumps {name} in. They become a Ganger, with their Standing as their Rank. One gang or one corp at a time.",
-        "corp": "{faction} hires {name}. They become an Exec, with their Standing as their Rank. One gang or one corp at a time.",
+        "gang": "{faction} jumps {name} in. They become a Ganger, with their Standing as their Rank from Rank 1. One gang or one corp at a time.",
+        "corp": "{faction} hires {name}. They become an Exec, with their Standing as their Rank from Rank 1: each perk arrives when Standing reaches its Rank, and goes when it falls below. One gang or one corp at a time.",
         "nomad": "{name} joins {faction}.",
         "other": "{name} joins {faction}."
       },
@@ -1983,9 +2000,9 @@
         "legend": "Leadership treats you as an equal. Once per campaign, the whole faction goes to war for you.",
         "made": "The boss takes your calls. You sit in on decisions.",
         "inner": "You meet the leadership. If you aren't a member, their backup answers once per session (as Ganger Backup Rank 4).",
-        "trusted": "Jobs from the inside, with safe passage and shelter on their turf. You may join: jumped in or hired.",
+        "trusted": "Jobs from the inside, with safe passage and shelter on their turf.",
         "friendly": "No shakedowns. They warn you about trouble.",
-        "known": "They know your face and won't start anything.",
+        "known": "They know your face and won't start anything. You may join: a prospect's patch or an entry-level badge.",
         "nobody": "Treated like any other civilian on their turf.",
         "noticed": "Dirty looks. Prices +20% at their places.",
         "unwelcome": "Refused service. Shaken down on their turf. Their stores are closed to you.",
@@ -2092,7 +2109,7 @@
         "Entry": "Worldbook entry",
         "EntryPlaceholder": "When it isn't named the same",
         "Cap": "Highest Standing",
-        "Joinable": "Can be joined at +4 (gangs and corps)",
+        "Joinable": "Can be joined at +1 (gangs and corps)",
         "Hidden": "Hidden from the players",
         "HiddenTip": "Only the GM sees this faction",
         "Rivals": "Rivals"
@@ -2112,7 +2129,7 @@
         },
         "InBody": {
           "gang": "{name} is a Ganger now, Rank {rank}. Their Rank follows their Standing.",
-          "corp": "{name} is an Exec now, Rank {rank}. Their Rank follows their Standing.",
+          "corp": "{name} is an Exec now, Rank {rank}. Their Rank follows their Standing, and so does each perk.",
           "nomad": "{name} rides with them now.",
           "other": "{name} is one of them now."
         },
@@ -2122,7 +2139,7 @@
           "nomad": "Out: {name}",
           "other": "Out: {name}"
         },
-        "OutBody": "{name}'s Standing with {faction} fell to {value}, below +4. They lose the Role and everything it gave them."
+        "OutBody": "{name}'s Standing with {faction} fell to {value}. They lose the Role and everything it gave them."
       },
       "Log": {
         "Join": "Joined {name}",
@@ -2547,12 +2564,37 @@
         "weight": "Weight"
       },
       "Option": {
-        "burstMod": { "fixed": "Fixed", "bimodal": "Bimodal", "selective": "Selective" },
-        "bladesmith": { "barbed": "Barbed", "guided": "Guided", "serrated": "Serrated", "sharpened": "Sharpened", "volatile": "Volatile" },
-        "modifiedPlating": { "electric": "Electric", "thermal": "Thermal", "toxic": "Toxic" },
-        "nanoweave": { "insulated": "Insulated", "multilayered": "Multilayered", "padded": "Padded" },
-        "monoblade": { "basic": "Basic", "tuned": "Tuned", "perfected": "Perfected" },
-        "tires": { "racing": "Racing", "offroad": "Offroad" },
+        "burstMod": {
+          "fixed": "Fixed",
+          "bimodal": "Bimodal",
+          "selective": "Selective"
+        },
+        "bladesmith": {
+          "barbed": "Barbed",
+          "guided": "Guided",
+          "serrated": "Serrated",
+          "sharpened": "Sharpened",
+          "volatile": "Volatile"
+        },
+        "modifiedPlating": {
+          "electric": "Electric",
+          "thermal": "Thermal",
+          "toxic": "Toxic"
+        },
+        "nanoweave": {
+          "insulated": "Insulated",
+          "multilayered": "Multilayered",
+          "padded": "Padded"
+        },
+        "monoblade": {
+          "basic": "Basic",
+          "tuned": "Tuned",
+          "perfected": "Perfected"
+        },
+        "tires": {
+          "racing": "Racing",
+          "offroad": "Offroad"
+        },
         "weaponTuning": {
           "dmgminus": "−3 damage",
           "hitminus": "−1 to attacks",
@@ -2676,6 +2718,279 @@
           "both": "On, alongside SmallTime's window",
           "off": "Off (SmallTime's window only)"
         }
+      }
+    },
+    "Role": {
+      "Title": "Role Perks",
+      "Kicker": "Earned Role",
+      "Short": {
+        "Button": "Role",
+        "ganger": "Ganger {rank}",
+        "exec": "Exec {rank}"
+      },
+      "Name": {
+        "ganger": "Ganger",
+        "exec": "Exec"
+      },
+      "Ability": {
+        "ganger": "Backup Rank",
+        "exec": "Teamwork Rank"
+      },
+      "Rule": {
+        "ganger": "Backup Rank is the Standing with the gang: it rises and falls with it, and at 0 or below they're patched out.",
+        "exec": "Teamwork Rank is the Standing with the corp: each perk arrives the day Standing reaches its Rank, goes the day it drops below, and at 0 or below they're fired and everything goes back."
+      },
+      "Open": {
+        "gang": "Ganger perks",
+        "corp": "Exec perks",
+        "nomad": "Role perks",
+        "other": "Role perks"
+      },
+      "OpenCred": "Street Cred",
+      "Standing": "Standing with {faction}: {value}",
+      "RankN": "Rank {rank}",
+      "NoneTitle": "No characters to show",
+      "EmptyTitle": "No earned Role",
+      "EmptyBody": "Ganger and Exec are earned, not picked. Reach Standing +1 with a gang or a corp in Street Cred, and have the GM take the character on as a member there. From then on the Rank is that Standing, and what it gives shows here.",
+      "Stray": "They still hold corporate perks or Team Members from a job they no longer have.",
+      "StrayFix": "Send it all back",
+      "Sync": "Apply what the Rank gives",
+      "SyncTip": "Hand out any corporate housing or cover the Rank gives that isn't on the sheet, take back what it no longer gives, and cut the team to its slots. Nothing the character pays for themselves is touched.",
+      "Synced": "{added} handed out, {removed} taken back, {byHand} to do by hand.",
+      "Missing": "A perk this Rank gives isn't on the sheet. Use \"Apply what the Rank gives\", or set it up by hand.",
+      "Fell": "Fell from Rank {from} to Rank {to}: what's marked Lost went with it.",
+      "LadderExec": "Teamwork perks",
+      "LadderGanger": "Who answers, by Rank",
+      "Held": "Held",
+      "Next": "Next Rank",
+      "LostTag": "Lost",
+      "Swap": "Trade for the other home",
+      "State": {
+        "Applied": "On the Lifestyle sheet as a corporate perk: {item}, at no cost.",
+        "ByHand": "Set up by hand: nothing on the sheet stands for it.",
+        "Replaced": "Replaced by a higher Rank's.",
+        "Answers": "This is who comes now."
+      },
+      "Perk": {
+        "clothes": {
+          "Name": "Signing bonus",
+          "Text": "A Neo-Militarism jacket, top, bottom and footwear. Selling them gets noticed.",
+          "Gain": "Add the four Neo-Militarism pieces to the sheet by hand.",
+          "Lose": "The corp wants its clothes back: take the four pieces off the sheet by hand."
+        },
+        "conapt": {
+          "Name": "Corporate Conapt",
+          "Text": "A conapt, rent-free while employed. Lifestyle is still theirs to pay.",
+          "Gain": "Add a rent-free Corporate Conapt to their Lifestyle by hand.",
+          "Lose": "Take the Corporate Conapt off their Lifestyle by hand."
+        },
+        "member1": {
+          "Name": "First Team Member",
+          "Text": "One Team Member slot.",
+          "Gain": "A slot is open: hire from the Role Perks window.",
+          "Lose": "The slot is gone."
+        },
+        "drones": {
+          "Name": "Drone Team Members",
+          "Text": "Any Team Member slot, now or later, can hold a company Drone.",
+          "Gain": "A free slot can now take a company Drone.",
+          "Lose": "Company Drones go back."
+        },
+        "member2": {
+          "Name": "Second Team Member",
+          "Text": "A second Team Member slot.",
+          "Gain": "A slot is open: hire from the Role Perks window.",
+          "Lose": "The slot is gone."
+        },
+        "silver": {
+          "Name": "Trauma Team Silver",
+          "Text": "A Trauma Team Silver plan, paid by the corp.",
+          "Gain": "Add a Trauma Team Silver plan at no cost to their Lifestyle by hand.",
+          "Lose": "Take the corp's Trauma Team Silver plan off their Lifestyle by hand."
+        },
+        "estate": {
+          "Name": "North Oak Estate House",
+          "Text": "Housing moves up to a North Oak Estate House.",
+          "Gain": "Add a North Oak Estate House at no cost to their Lifestyle by hand, in place of the conapt.",
+          "Lose": "Take the North Oak Estate House off their Lifestyle by hand."
+        },
+        "executive": {
+          "Name": "Trauma Team Executive",
+          "Text": "Cover moves up to Trauma Team Executive.",
+          "Gain": "Add a Trauma Team Executive plan at no cost to their Lifestyle by hand, in place of Silver.",
+          "Lose": "Take the corp's Trauma Team Executive plan off their Lifestyle by hand."
+        },
+        "member3": {
+          "Name": "Third Team Member",
+          "Text": "A third Team Member slot, the last.",
+          "Gain": "A slot is open: hire from the Role Perks window.",
+          "Lose": "The slot is gone."
+        },
+        "mansion": {
+          "Name": "McMansion or Penthouse",
+          "Text": "Housing moves up to a North Oak McMansion or a Luxury Penthouse.",
+          "Gain": "Add a North Oak McMansion or a Luxury Penthouse at no cost to their Lifestyle by hand, in place of the Estate House.",
+          "Lose": "Take the McMansion or Penthouse off their Lifestyle by hand."
+        }
+      },
+      "BackupTitle": "Backup",
+      "BackupHow": "Calling Backup is an Action: 1d10 equal to or under the Backup Rank and they come, in 1d6 Rounds. On a 6 the next tier up comes instead (at Rank 10, two groups). Nobody answers: try again next Turn. Standing drops by 1 for calling them over nothing and by 2 for getting them killed over nothing; that's the GM's to take in Street Cred.",
+      "CallBackup": "Call Backup",
+      "BackupStats": "Combat Number {cn}, SP {sp}, HP {hp}, MOVE and BODY {mb}. They can't dodge bullets.",
+      "BackupKit": {
+        "kids": "Medium Pistols, knives, Leathers.",
+        "soldiers": "Heavy Pistols, SMGs, Kevlar.",
+        "enforcers": "Heavy SMGs, Shotguns, Light Armorjack.",
+        "heavies": "Assault Rifles, Popup Melee Weapons, Heavy Armorjack.",
+        "lieutenant": "The gang's signature weapons, Speedware.",
+        "elite": "Signature weapons and chrome: Sandevistans, Berserk, cyberarms."
+      },
+      "Backup": {
+        "kids": "4 kids on foot, prospects like them",
+        "soldiers": "4 soldiers in two cars",
+        "enforcers": "3 enforcers in a fast car",
+        "heavies": "2 chromed heavies on bikes",
+        "lieutenant": "A lieutenant and 2 heavies",
+        "elite": "2 of the gang's elite",
+        "Nobody": "Nobody answers. They can try again next Turn.",
+        "Answered": "They're coming.",
+        "Arrive": "{who}, in {rounds} Rounds.",
+        "Stepped": "A 6: the next tier up answers instead.",
+        "Two": "A 6 at Rank 10: two groups answer."
+      },
+      "Job": {
+        "bodyguard": "Bodyguard",
+        "covertOp": "Covert Op",
+        "driver": "Driver",
+        "netrunner": "Netrunner",
+        "technician": "Technician"
+      },
+      "Cover": {
+        "bodyguard": "cover: escort, trainer",
+        "covertOp": "cover: assistant, stylist",
+        "driver": "cover: valet, chauffeur",
+        "netrunner": "cover: IT engineer, researcher",
+        "technician": "cover: IT engineer, intern"
+      },
+      "Drone": {
+        "stealth": "Stealth Drone",
+        "auditor": "Auditor Drone",
+        "combat": "Combat Drone",
+        "support": "Support Drone"
+      },
+      "NoCover": "no cover job",
+      "MemberName": "{job} ({exec}'s team)",
+      "Hire": {
+        "Title": "Hire a Team Member",
+        "Hint": "Pick the job. Their STATs (1d6 for the job's row) and starting Loyalty (1d6 + 1) are rolled in chat, and their sheet is made from the job's company-issue package.",
+        "Job": "Job",
+        "Cover": "Cover job",
+        "CoverPlaceholder": "optional",
+        "Name": "Name",
+        "Roll": "Roll them up",
+        "DroneTitle": "Assign a company Drone",
+        "DroneHint": "A Drone takes a Team Member slot. It has no Loyalty: it does what it's told unless that's against company policy, and it's always transmitting to the boss.",
+        "Drone": "Drone",
+        "Assign": "Assign it"
+      },
+      "Team": {
+        "Title": "Team Members",
+        "Slots": "{used} of {slots} slots",
+        "None": "No slots yet: the first comes at Teamwork 3, the second at 5, the third at 9.",
+        "Cover": "cover: {cover}",
+        "Lost": "Gone. HR sends a replacement next session: new STATs, Loyalty 1, a {fee}eb hiring fee.",
+        "DroneNote": "Company Drone: no Loyalty, Combat Number + 1d10 for everything, and it reports to the boss.",
+        "Loyalty": "Loyalty",
+        "LoyaltyTip": "No cap during a session, 10 between them. At 0 or below they work against the Exec; below 0 at the session's end they transfer or quit.",
+        "Gained": "rose this session",
+        "Deed": "What happened…",
+        "DeedApply": "Apply it to their Loyalty",
+        "Save": "Loyalty Save",
+        "SaveTip": "For a task they're given: 1d6 under their Loyalty and they do it.",
+        "Replace": "HR's replacement ({fee}eb)",
+        "Rules": "Team Members never improve their Skills, heal as player characters do, are run by the GM and wear nothing heavier than Light Armorjack."
+      },
+      "Deed": {
+        "compliment": "Complimented their work",
+        "bonus": "A bonus or perk worth 200eb or more",
+        "backThem": "Backed them against Management",
+        "cut": "A 20% cut of the take",
+        "timeOff": "Paid time off (a whole session)",
+        "riskHarm": "Risked physical harm for them",
+        "chewOut": "Chewed them out",
+        "ignore": "Ignored their work, or forgot their birthday",
+        "brokenBonus": "Broke a promised bonus",
+        "underBus": "Threw them under the bus",
+        "abandon": "Abandoned them under fire"
+      },
+      "Save": {
+        "done": "{name} does it.",
+        "fails": "{name} refuses, botches it or turns.",
+        "betrays": "At Loyalty 0 or below, {name} is working against the Exec."
+      },
+      "Session": {
+        "End": "End of session",
+        "EndBody": "Anyone whose Loyalty never rose this session loses 1, Loyalty over 10 comes down to 10, and anyone below 0 transfers or quits.",
+        "Title": "The team at the session's end",
+        "Loyalty": "Loyalty {from} → {to}",
+        "Idle": "it never rose this session",
+        "Capped": "capped at 10",
+        "Leaves": "below 0: they transfer or quit"
+      },
+      "Lose": "They're gone",
+      "LoseBody": "Mark this Team Member as lost (dead, turned or walked out)? Their slot waits for HR's replacement, which costs {fee}eb. Their sheet stays in the world, marked as returned to HR.",
+      "Dismiss": "Take off the team",
+      "DismissBody": "Free this slot with no replacement owed? Their sheet stays in the world, marked as returned to HR.",
+      "FeeReason": "Hiring fee: Team Member replacement",
+      "FeeByHand": "No wallet on this sheet: take the {fee}eb hiring fee by hand.",
+      "Roll": {
+        "Stats": "{job}: STAT row",
+        "Loyalty": "{job}: starting Loyalty",
+        "Save": "Loyalty Save: {name} (Loyalty {loyalty})",
+        "Backup": "Calling Backup: {faction}, Backup Rank {rank}",
+        "BackupRounds": "Rounds until they arrive"
+      },
+      "Card": {
+        "Teamwork": "{faction}: Teamwork Rank {rank}",
+        "TeamworkOut": "{faction}: out of a job",
+        "Gained": "This Rank brings",
+        "Lost": "Gone with the Rank",
+        "Handed": "{item} is on their Lifestyle as a corporate perk, at no cost.",
+        "TakenBack": "{item} is off their Lifestyle.",
+        "Superseded": "A higher Rank's perk already covers it.",
+        "BackTo": "Back on their Lifestyle from the Rank below: {items}.",
+        "BackToHR": "Back to HR: {names}. Their sheets stay in the world, off the team.",
+        "Fired": "{name} no longer works for {faction}. Everything the job gave is gone; what they pay for themselves is untouched.",
+        "BackupRank": "{faction}: Backup Rank {rank}",
+        "BackupOut": "{faction}: patched out",
+        "BackupNow": "Who answers a call now: {who}.",
+        "BackupSame": "The same crew answers: {who}.",
+        "BackupWas": "Before: {who}.",
+        "PatchedOut": "{name} is out of {faction}. Nobody answers their call.",
+        "Hired": "{name} joins the team",
+        "HiredBody": "{job} ({cover}). STAT row {row}, Loyalty {loyalty}.",
+        "HiredStats": "INT {int}, REF {ref}, DEX {dex}, TECH {tech}, COOL {cool}, WILL {will}, MOVE {move}, BODY {body}, EMP {emp}.",
+        "DroneBody": "A company Drone: no Loyalty, and always transmitting to the boss."
+      },
+      "Old": {
+        "Body": "This sheet still has a Role item from an earlier version ({items}). Neon Hub no longer reads or writes it: the Role and its Rank are kept in Street Cred.",
+        "Remove": "Remove the old Role item",
+        "RemoveBody": "Delete {items} from {name}'s sheet? Their earned Role stays as it is in Street Cred."
+      },
+      "Migration": {
+        "Title": "Ganger and Exec are kept in Neon Hub now",
+        "Body": "The earned Roles no longer use a Cyberpunk RED Role item. The Role is the gang or corp a character is a member of in Street Cred, its Rank is their Standing there, and what the Rank gives is in the new Role Perks window (Actors tab, or a character sheet's header).",
+        "Old": "Still carrying an old Exec or Ganger Role item (nothing was removed; Role Perks has a button to remove it): {names}.",
+        "Members": "Already members: {names}. Open Role Perks and use \"Apply what the Rank gives\" to hand out what their Rank brings."
+      },
+      "Error": {
+        "NotExec": "Only an Exec has Team Members.",
+        "NotGanger": "Only a Ganger can call Backup.",
+        "NoSlot": "No free Team Member slot at this Rank.",
+        "NoDrones": "Team Members can be Drones from Teamwork 4.",
+        "NoMember": "That Team Member isn't on the team.",
+        "NoPack": "Neon Hub's Mook Pack doesn't have that Team Member's sheet.",
+        "Fee": "{name} can't cover the {fee}eb hiring fee."
       }
     }
   }

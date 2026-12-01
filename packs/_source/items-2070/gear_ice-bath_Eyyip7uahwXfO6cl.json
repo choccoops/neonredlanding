@@ -5,10 +5,10 @@
   "type": "gear",
   "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
   "folder": "bEvpdA3flDtopwEp",
-  "sort": 11200,
+  "sort": 11210,
   "system": {
     "price": {
-      "market": 500
+      "market": 10
     },
     "amount": 1,
     "equipped": "owned",
@@ -20,7 +20,7 @@
     },
     "isElectronic": true,
     "description": {
-      "value": "<p>A tub of ice and coolant. 10 minutes to set up. Someone should watch the door.</p><p><strong>Cost:</strong> 500eb (Expensive) + 50eb ice per dive<br><strong>Safe time:</strong> 1 hour</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>A tub of ice and coolant. 10 minutes to set up. On site or band 0 only. Someone should watch the door.</p><p><strong>Cost:</strong> 10eb (Cheap) + 50eb ice a dive<br><strong>Range:</strong> 0<br><strong>Safe time:</strong> 1 hour<br><strong>Slots:</strong> 0<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -40,6 +40,13 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Netrunning"
+      },
+      "diveRig": {
+        "range": 0,
+        "safeMinutes": 60,
+        "slots": 0,
+        "decks": 1,
+        "special": "iceBath"
       }
     }
   },

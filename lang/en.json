@@ -2572,6 +2572,37 @@
       "Name": "{chrome} (armor)",
       "Fixed": "Neon Hub: {count} characters with armor chrome installed (Skin Weave, Subdermal Armor, plating) now have it as a worn armor item, so it soaks damage and ablates."
     },
+    "DeckSlots": {
+      "Fixed": "Neon Hub: {count} cyberdecks got the slots their owner's chrome adds (a Cogito Lattice, a Memory Boost).",
+      "Misuse": {
+        "hardware": "{deck}'s own slots are full. The slot added by {names} is Hardware-only.",
+        "booster": "{deck}'s own slots are full. The slot added by {names} only holds a Booster Program."
+      }
+    },
+    "Popup": {
+      "Title": "{mount}: which weapon?",
+      "Hint": {
+        "melee": "{mount} holds one of the one-handed Light, Medium or Heavy Melee Weapons you carry. Which one goes in?",
+        "ranged": "{mount} holds one of the one-handed ranged weapons you carry, attachments and all. Which one goes in?"
+      },
+      "Holds": "It holds {weapon} now.",
+      "Empty": "Take {weapon} out",
+      "Linked": "{weapon} is in {mount}: concealed, and it stays on you. Drawing and stowing it are free.",
+      "Stays": "{weapon} is built into its mount: it stays on you (Carried). Take it out of the mount first.",
+      "None": {
+        "melee": "{mount} is empty, and nothing you carry fits it: it takes a one-handed Light, Medium or Heavy Melee Weapon.",
+        "ranged": "{mount} is empty, and nothing you carry fits it: it takes a one-handed ranged weapon."
+      },
+      "Refused": {
+        "notMount": "{mount} doesn't hold a weapon.",
+        "notWeapon": "{weapon} isn't a weapon a mount can hold.",
+        "twoHanded": "{weapon} takes two hands: {mount} only holds a one-handed weapon.",
+        "notRanged": "{weapon} isn't a ranged weapon: {mount} holds one.",
+        "notMelee": "{weapon} isn't a Light, Medium or Heavy Melee Weapon: {mount} holds one.",
+        "veryHeavy": "{weapon} is a Very Heavy Melee Weapon: {mount} takes one only with a Knee Mounting (a cyberleg mount).",
+        "taken": "{weapon} is already in another mount."
+      }
+    },
     "FitNotices": {
       "Enhancements": "{chrome} now holds {count} upgrades ({names}). A piece of chrome has one Enhancement slot, shared with its Operating System.",
       "Rail": "{item} went into {weapon}, but its own slots are full: the slot a Compatibility Rail adds only holds a scope."

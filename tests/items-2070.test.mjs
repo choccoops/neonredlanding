@@ -464,9 +464,28 @@ test("weapons: an EQ class is Excellent, every gun has a Skill, and a melee weap
 
 test("chrome that is a weapon is one on the sheet: Mantis Blade, Gorilla Arm, Wolvers and the rest", () => {
   const chrome = (name) => items.docs.find((d) => d.type === "cyberware" && d.name === name);
-  assert.equal(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 20);
-  // Two of them are guns: a Popup Shotgun and a Popup Net Launcher, loaded like any other (CPR installs the ammo in them).
-  assert.deepEqual(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon && d.system.isRanged && !d.system.isFoundational).map((d) => d.name).sort(), ["Popup Net Launcher", "Popup Shotgun"]);
+  assert.equal(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 22);
+  // Four of them are guns, loaded like any other (CPR installs the ammo in them): a Popup Shotgun, a Popup Net Launcher,
+  // a Popup Grenade Launcher and a Projectile Launch System.
+  assert.deepEqual(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon && d.system.isRanged && !d.system.isFoundational).map((d) => d.name).sort(),
+    ["Popup Grenade Launcher", "Popup Net Launcher", "Popup Shotgun", "Projectile Launch System"]);
+  // "One-handed launcher, 1 grenade": the Weapons chapter's Grenade Launcher, one in the tube.
+  const gl = items.docs.find((d) => d.type === "weapon" && d.name === "Grenade Launcher").system;
+  const pgl = chrome("Popup Grenade Launcher").system;
+  assert.deepEqual([pgl.weaponType, pgl.weaponSkill, pgl.damage, pgl.dvTable, pgl.ammoVariety, pgl.magazine.max, pgl.handsReq, pgl.rof, pgl.concealable.concealable],
+    [gl.weaponType, gl.weaponSkill, gl.damage, gl.dvTable, gl.ammoVariety, 1, 1, 1, true]);
+  // "One-shot palm launcher: Rocket Launcher or Grenade Launcher by ammo".
+  const rl = items.docs.find((d) => d.type === "weapon" && d.name === "Rocket Launcher").system;
+  const pls = chrome("Projectile Launch System");
+  assert.deepEqual([pls.system.weaponSkill, pls.system.magazine.max, pls.system.ammoVariety, pls.system.handsReq], ["Heavy Weapons", 1, ["grenade", "rocket"], 1]);
+  assert.deepEqual(pls.flags["cpr-neon-hub"].byAmmo, {
+    grenade: { weaponType: gl.weaponType, damage: gl.damage, dvTable: gl.dvTable },
+    rocket: { weaponType: rl.weaponType, damage: rl.damage, dvTable: rl.dvTable }
+  });
+  for (const n of ["Popup Grenade Launcher", "Projectile Launch System"]) assert.ok(chrome(n).system.installedItems.allowedTypes.includes("ammo"), n);
+  // A Launch Capacity Override makes either hold 5.
+  const lco = items.docs.find((d) => d.type === "itemUpgrade" && d.name === "Launch Capacity Override").system.modifiers.magazine;
+  assert.deepEqual([lco.type, pgl.magazine.max + lco.value, pls.system.magazine.max + lco.value], ["modifier", 5, 5]);
   assert.deepEqual([chrome("Popup Shotgun").system.weaponType, chrome("Popup Shotgun").system.damage, chrome("Popup Shotgun").system.magazine.max, chrome("Popup Shotgun").system.dvTable,
     chrome("Popup Shotgun").system.ammoVariety], ["shotgun", "5d6", 2, "DV Shotgun", ["shotgunShell", "shotgunSlug"]]);
   assert.deepEqual([chrome("Popup Net Launcher").system.damage, chrome("Popup Net Launcher").system.magazine.max, chrome("Popup Net Launcher").system.dvTable, chrome("Popup Net Launcher").system.weaponSkill],

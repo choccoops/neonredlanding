@@ -1013,7 +1013,16 @@ CYBER_WEAPONS = {"Big Knucks": ("medMelee", "2d6", 2, "Brawling", "standard"), "
 
 # Chrome that is a gun: (class, damage, magazine, Skill, ammo, range table), from each entry's own words. A net does no damage.
 CYBER_GUNS = {"Popup Shotgun": ("shotgun", "5d6", 2, "Shoulder Arms", ["shotgunShell", "shotgunSlug"], "DV Shotgun"),
-              "Popup Net Launcher": ("shotgun", "0", 1, "Shoulder Arms", ["shotgunSlug"], "DV Shotgun (Slug)")}
+              "Popup Net Launcher": ("shotgun", "0", 1, "Shoulder Arms", ["shotgunSlug"], "DV Shotgun (Slug)"),
+              # "One-handed launcher, 1 grenade": the Weapons chapter's Grenade Launcher, one in the tube.
+              "Popup Grenade Launcher": ("grenadeLauncher", "6d6", 1, "Heavy Weapons", ["grenade"], "DV Grenade Launcher"),
+              # "One-shot palm launcher: Rocket Launcher or Grenade Launcher by ammo": a Grenade Launcher until a rocket
+              # goes in (CYBER_GUN_BY_AMMO; Neon Hub's by-ammo.js rewrites it as it's loaded).
+              "Projectile Launch System": ("grenadeLauncher", "6d6", 1, "Heavy Weapons", ["grenade", "rocket"], "DV Grenade Launcher")}
+# Chrome that is one gun or another by what's loaded: the ammo's variety -> the weapon it then is (by-ammo.js).
+CYBER_GUN_BY_AMMO = {"Projectile Launch System": {
+    "grenade": {"weaponType": "grenadeLauncher", "damage": "6d6", "dvTable": "DV Grenade Launcher"},
+    "rocket": {"weaponType": "rocketLauncher", "damage": "8d6", "dvTable": "DV Rocket Launcher"}}}
 
 
 def cyber_gun(name):
@@ -1375,7 +1384,21 @@ CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave"}, "Sycust Fleshweave
                 "Dragoon Plating, Metalgear": {"sp": 18, "kind": "dragoon"}}
 CHROME_ARMOR_MODS = {("cyberware", "Rara Avis"): {"sp": 4, "firstFromFull": 1, "kinds": ["skinweave", "subdermal"]},
                      ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal"]},
-                     ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]}}
+                     ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]},
+                     # Ranged hits ablate 1 less: which hit is ranged is said by whoever applies the damage (Neon Combat
+                     # Manager, from the damage card). "Subdermal Armor; not Skinweave or Dragoon Plating".
+                     ("itemUpgrade", "RangeGuard"): {"lessRanged": 1, "kinds": ["subdermal", "plating"]},
+                     # Fire: halved at SP11 or lower, can't be set On Fire at SP12+ (read by Neon Combat Manager).
+                     ("itemUpgrade", "ThermaSkin"): {"therma": True, "kinds": ["subdermal", "plating"]}}
+# What adds slots to the deck a Cybersuite holds (deck-slots.js): Hardware-only as a Bodyweight Suit's is (and not on top
+# of one), or one for a Booster Program per piece.
+DECK_SLOTS = {("itemUpgrade", "Cogito Lattice"): {"hardware": 1, "asSuit": True}, ("cyberware", "Memory Boost"): {"booster": 1}}
+CYBERSUITES = set()  # the branded Cybersuites of the Netrunning chapter, by name (filled as they're read)
+# Chrome that holds a weapon its owner supplies (popup-mounts.js links one by flag: CPR installs no weapon in chrome).
+POPUP_MOUNTS = {"Popup Melee Weapon": {"kind": "melee", "limb": "arm"}, "Popup Melee Weapon (Cyberleg)": {"kind": "melee", "limb": "leg"},
+                "Popup Ranged Weapon": {"kind": "ranged", "limb": "arm"}, "Popup Ranged Weapon (Cyberleg)": {"kind": "ranged", "limb": "leg"}}
+# A Knee Mounting lets its leg mount take a one-handed Very Heavy Melee Weapon.
+POPUP_MOUNT_MODS = {"Knee Mounting": {"veryHeavy": True}}
 # Underbarrels that are a weapon of their own, as CPR's secondary weapon (its own Shotgun Underbarrel is one): the gun it
 # is, what it holds and how it fires. A net does no damage.
 UNDERBARREL_GUNS = {
@@ -1422,6 +1445,27 @@ def install_plans():
     stamp("cyberware", CHROME_ARMOR, "chromeArmor")
     for (type_, name), value in CHROME_ARMOR_MODS.items():
         stamp(type_, {name: value}, "chromeArmorMod")
+    for (type_, name), value in DECK_SLOTS.items():
+        stamp(type_, {name: value}, "deckSlots")
+    stamp("cyberware", CYBER_GUN_BY_AMMO, "byAmmo")
+    stamp("cyberware", POPUP_MOUNTS, "popupMount")
+    stamp("itemUpgrade", POPUP_MOUNT_MODS, "popupMountMod")
+    # A Cybersuite: the chrome that holds the deck (the generic one, and the branded ones of the Netrunning chapter).
+    for doc in ITEMS.values():
+        if doc["type"] == "cyberware" and (doc["name"].lower().startswith("cybersuite") or doc["name"] in CYBERSUITES):
+            doc["flags"][MOD]["cybersuite"] = True
+    # Launch Capacity Override: its launcher holds 5 (CPR's own magazine modifier on the upgrade: 4 on top of the one
+    # both launchers it fits hold).
+    lco = ITEMS.get(("itemUpgrade", "launch capacity override"))
+    if lco:
+        lco["system"].setdefault("modifiers", {})["magazine"] = {"type": "modifier", "value": 4, "isSituational": False, "onByDefault": False}
+    else:
+        NOTES.append("Launch Capacity Override is not in the catalog")
+    # A Memory Boost takes a Neural Link slot and holds no chrome: the slot it gives is its deck's (deck-slots.js).
+    mb = ITEMS.get(("cyberware", "memory boost"))
+    if mb:
+        mb["system"].update({"isFoundational": False, "size": 1})
+        mb["system"]["installedItems"].update({"allowedTypes": ["itemUpgrade"], "slots": 0})
     for name, options in BUILT_INS.items():
         for o in options:
             if ("cyberware", o.lower()) not in ITEMS:
@@ -2132,6 +2176,7 @@ def route(ev):
     if h0 == "Cybersuite":
         for r in rows:
             d = rowdict(header, r)
+            CYBERSUITES.add(plain(d["Cybersuite"]))
             cyber(d["Cybersuite"], "neuralWare", "hospital", d["Cost"], {"static": 7, "roll": "2d6"}, "1",
                   f"{d['Perk']} **Built-in quickhacks:** {d['Built-in quickhacks']}. Takes 1 Neural Link slot; needs a Neuroport.", ("Netrunning", "Cybersuites"), tag=tag)
         return

@@ -13,20 +13,24 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * On top of that armor item:
  * - what changes its SP: a Para Bellum fitted to the chrome (+1), Rara Avis (+4);
  * - what changes how it ablates: Nano-Plating and SkinProtect (1 less each time), Rara Avis (the first
- *   ablation from full takes 1 more);
+ *   ablation from full takes 1 more), RangeGuard (1 less from a ranged hit that isn't acid: Cyberpunk RED's
+ *   ablation doesn't say what hit, so whoever applies the damage says it first, see `hit`);
+ * - what it does about fire (a ThermaSkin: halved at SP11 or lower, can't be set On Fire at SP12+): only said
+ *   here (`fire`), for whoever knows that damage is fire;
  * - for other modules: repair it to full, and a named temporary SP bonus that isn't ablated away.
  *
  * What reads plain data is pure (the tests import it).
  */
 export const CHROME_ARMOR_SETTING = "chromeArmorMigration";
-export const CHROME_ARMOR_VERSION = 1;
+/** 2: the armor items learn what a RangeGuard or a ThermaSkin on their chrome does. */
+export const CHROME_ARMOR_VERSION = 2;
 /** Chrome flag: { sp, kind, less? }: it's armor. */
 export const SOURCE_FLAG = "chromeArmor";
-/** Chrome or Enhancement flag: { sp?, less?, firstFromFull?, kinds }: it changes the armor of chrome of those kinds. */
+/** Chrome or Enhancement flag: { sp?, less?, lessRanged?, firstFromFull?, therma?, kinds }: it changes the armor of chrome of those kinds. */
 export const MOD_FLAG = "chromeArmorMod";
 /** Armor flag: the id of the chrome it stands for. */
 export const OF_FLAG = "chromeArmorOf";
-/** Armor flag: { sp, less, firstExtra }: what it was made with (its SP without temporary bonuses). */
+/** Armor flag: { sp, less, firstExtra, lessRanged?, therma? }: what it was made with (its SP without temporary bonuses). */
 export const STATE_FLAG = "chromeArmorState";
 /** Armor flag: { key: sp }: temporary SP bonuses. */
 export const BONUS_FLAG = "chromeArmorBonus";
@@ -47,8 +51,14 @@ export const CHROME_ARMOR = {
 export const CHROME_ARMOR_MODS = {
   "rara avis": { sp: 4, firstFromFull: 1, kinds: ["skinweave", "subdermal"] },
   "para bellum": { sp: 1, kinds: ["skinweave", "subdermal"] },
-  skinprotect: { less: 1, kinds: ["skinweave"] }
+  skinprotect: { less: 1, kinds: ["skinweave"] },
+  rangeguard: { lessRanged: 1, kinds: ["subdermal", "plating"] },
+  thermaskin: { therma: true, kinds: ["subdermal", "plating"] }
 };
+/** A ThermaSkin keeps fire from catching on armor of this SP or more; below it, fire damage is halved. */
+export const THERMA_SP = 12;
+/** How long what was said of a hit stands, when nobody takes it back. */
+const HIT_MS = 10000;
 
 const norm = (s) => String(s ?? "").replace(/[‘’`]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const idOf = (i) => i?.id ?? i?._id;
@@ -83,7 +93,7 @@ export function inBody(id, items = [], body = [], depth = 0) {
  * The armor items a character's chrome calls for, pure.
  * @param {Iterable<object>} items - their items ({ id, name, type, img, flags, system })
  * @param {string[]} body - the chrome installed in them (actor.system.installedItems.list)
- * @returns {{ source: string, name: string, img: string, sp: number, less: number, firstExtra: number }[]}
+ * @returns {{ source: string, name: string, img: string, sp: number, less: number, firstExtra: number, lessRanged?: number, therma?: boolean }[]}
  */
 export function companionPlan(items = [], body = []) {
   const list = [...items];
@@ -96,6 +106,8 @@ export function companionPlan(items = [], body = []) {
     p.sp += Number(mod.sp) || 0;
     p.less += Number(mod.less) || 0;
     p.firstExtra += Number(mod.firstFromFull) || 0;
+    if (Number(mod.lessRanged)) p.lessRanged = (p.lessRanged || 0) + Number(mod.lessRanged);
+    if (mod.therma) p.therma = true;
   };
   const fitted = new Set();
   // What's fitted to the chrome itself (a Para Bellum, SkinProtect) works on that piece.
@@ -128,8 +140,16 @@ export function companionData(plan, name = plan.name) {
       price: { market: 0 }, installedItems: { allowed: false, allowedTypes: ["itemUpgrade"], list: [], slots: 0, usedSlots: 0 },
       concealable: { concealable: false, isConcealed: false }
     },
-    flags: { [MODULE_ID]: { [OF_FLAG]: plan.source, [STATE_FLAG]: { sp: plan.sp, less: plan.less, firstExtra: plan.firstExtra } } }
+    flags: { [MODULE_ID]: { [OF_FLAG]: plan.source, [STATE_FLAG]: stateOf(plan) } }
   };
+}
+
+/** What an armor item keeps of its plan (the two newer rules only where the chrome has them). */
+export function stateOf(plan) {
+  const st = { sp: plan.sp, less: plan.less, firstExtra: plan.firstExtra };
+  if (plan.lessRanged) st.lessRanged = plan.lessRanged;
+  if (plan.therma) st.therma = true;
+  return st;
 }
 
 /**
@@ -159,7 +179,8 @@ export function companionChanges(items = [], body = []) {
       if ((Number(place.sp) || 0) !== sp) u[`system.${loc}Location.sp`] = sp;
       if ((Number(place.ablation) || 0) > sp) u[`system.${loc}Location.ablation`] = sp;
     }
-    if (st.sp !== plan.sp || (Number(st.less) || 0) !== plan.less || (Number(st.firstExtra) || 0) !== plan.firstExtra) u[`flags.${MODULE_ID}.${STATE_FLAG}`] = { sp: plan.sp, less: plan.less, firstExtra: plan.firstExtra };
+    if (st.sp !== plan.sp || (Number(st.less) || 0) !== plan.less || (Number(st.firstExtra) || 0) !== plan.firstExtra
+      || (Number(st.lessRanged) || 0) !== (plan.lessRanged || 0) || !!st.therma !== !!plan.therma) u[`flags.${MODULE_ID}.${STATE_FLAG}`] = stateOf(plan);
     if (Object.keys(u).length) out.update.push({ _id: idOf(armor), ...u });
   }
   // A mook written up with its chrome's armor as an armor item of that name already has it.
@@ -185,6 +206,18 @@ export function chromeAblation(was, next, { less = 0, firstExtra = 0, sp = Infin
   return Math.min(a + step, Math.max(a, Number(sp) || 0));
 }
 
+/**
+ * What a ThermaSkin does about fire for armor of this SP (the chrome's own, with what's fitted to it; not what
+ * ablation left): "immune" (can't be set On Fire) from SP12, "halve" (fire damage halved) below it.
+ */
+export const thermaRule = (sp) => ((Number(sp) || 0) >= THERMA_SP ? "immune" : "halve");
+
+/** The ablation rule for one write: the armor's own, with a RangeGuard's 1 less when the hit is ranged and not acid. */
+export function hitRule(st = {}, hit = null) {
+  const ranged = !!hit?.ranged && !hit?.acid ? Number(st.lessRanged) || 0 : 0;
+  return { less: (Number(st.less) || 0) + ranged, firstExtra: Number(st.firstExtra) || 0, ranged };
+}
+
 /** A piece of chrome armor's SP now: { head, body } (after ablation). */
 export function companionSp(armor) {
   const out = {};
@@ -198,8 +231,12 @@ export function companionSp(armor) {
 const plain = (i) => ({ id: i.id, name: i.name, type: i.type, img: i.img, flags: i.flags, system: i.system });
 const TRACK = { body: "currentArmorBody", head: "currentArmorHead" };
 
+const keyOf = (actor) => actor?.uuid ?? actor?.id ?? null;
+
 export const ChromeArmor = {
   _busy: new Map(),
+  /** actor -> { ranged, acid, used, at }: what's known of the hit being applied to them (see `hit`). */
+  _hits: new Map(),
 
   init() {
     game.settings.register(MODULE_ID, CHROME_ARMOR_SETTING, { scope: "world", config: false, type: Number, default: 0 });
@@ -236,7 +273,9 @@ export const ChromeArmor = {
   ablate(item, changes) {
     if (item?.type !== "armor" || !flagsOf(item)[OF_FLAG]) return false;
     const st = flagsOf(item)[STATE_FLAG] ?? {};
-    if (!st.less && !st.firstExtra) return false;
+    const hit = this.hitFor(item.parent);
+    const rule = hitRule(st, hit);
+    if (!rule.less && !rule.firstExtra) return false;
     let changed = false;
     for (const loc of LOCATIONS) {
       const part = `${loc}Location`;
@@ -247,13 +286,58 @@ export const ChromeArmor = {
       // What it had before this write: CPR changes the item's own data before it sends the update.
       const was = item._source?.system?.[part]?.ablation ?? item.system?.[part]?.ablation ?? 0;
       const sp = Number(changes?.[`system.${part}.sp`] ?? nested?.sp ?? item.system?.[part]?.sp) || 0;
-      const want = chromeAblation(was, next, { ...st, sp });
+      const want = chromeAblation(was, next, { less: rule.less, firstExtra: rule.firstExtra, sp });
+      // A RangeGuard took its 1 off (and not only what the armor always takes off).
+      if (hit && rule.ranged && Number(next) > Number(was) && want < chromeAblation(was, next, { less: rule.less - rule.ranged, firstExtra: rule.firstExtra, sp })) hit.used += 1;
       if (want === Number(next)) continue;
       if (changes[flat] !== undefined) changes[flat] = want;
       else nested.ablation = want;
       changed = true;
     }
     return changed;
+  },
+
+  /**
+   * Say what the damage about to be applied to a character is, so their chrome armor's ablation can go by it
+   * (a RangeGuard: 1 less from a ranged hit that isn't acid). Cyberpunk RED ablates armor without saying what
+   * hit, so only damage applied by something that says so counts: Neon Combat Manager does, for damage applied
+   * from one of its damage cards or areas. Call `done()` on what comes back once the damage is applied; `used`
+   * on it is how many ablations a RangeGuard cut short meanwhile.
+   * @param {Actor} actor
+   * @param {{ ranged?: boolean, acid?: boolean }} what
+   * @returns {{ ranged: boolean, acid: boolean, used: number, done: () => void }}
+   */
+  hit(actor, { ranged = false, acid = false } = {}) {
+    const key = keyOf(actor);
+    const rec = { ranged: !!ranged, acid: !!acid, used: 0, at: Date.now(), done: () => { if (this._hits.get(key) === rec) this._hits.delete(key); } };
+    if (key) this._hits.set(key, rec);
+    return rec;
+  },
+
+  /** What was said of the hit being applied to a character, or null (nothing said, or said too long ago). */
+  hitFor(actor) {
+    const key = keyOf(actor);
+    const rec = key ? this._hits.get(key) : null;
+    if (!rec) return null;
+    if (Date.now() - rec.at > HIT_MS) {
+      this._hits.delete(key);
+      return null;
+    }
+    return rec;
+  },
+
+  /** Does a character's worn chrome armor cut a ranged hit's ablation (a RangeGuard)? By how much. */
+  rangedLess(actor) {
+    return this.companions(actor).filter((a) => a.system?.equipped === "equipped").reduce((n, a) => Math.max(n, Number(flagsOf(a)[STATE_FLAG]?.lessRanged) || 0), 0);
+  },
+
+  /**
+   * What a character's chrome armor does about fire (a ThermaSkin): "immune" (they can't be set On Fire; fire
+   * weapons still hurt), "halve" (fire damage to them is halved), or null. By the armor's SP as built, not as ablated.
+   */
+  fire(actor) {
+    const rules = this.companions(actor).filter((a) => a.system?.equipped === "equipped" && flagsOf(a)[STATE_FLAG]?.therma).map((a) => thermaRule(flagsOf(a)[STATE_FLAG].sp));
+    return rules.includes("immune") ? "immune" : rules.includes("halve") ? "halve" : null;
   },
 
   /** A character's chrome armor items. */

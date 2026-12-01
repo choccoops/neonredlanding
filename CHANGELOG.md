@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.36.0
+
+The six entries 1.35.0 left out. With Neon Combat Manager 1.77.0 and Neon At Home 1.20.0. Untested at a live table.
+
+- **The Popup Grenade Launcher and Projectile Launch System are weapons** the sheet can load and fire. The Projectile
+  Launch System becomes a rocket launcher while a rocket is loaded. **Launch Capacity Override** raises either one's
+  magazine to 5.
+- **A Memory Boost and a Cogito Lattice give the deck a slot.** Cyberpunk RED lets a Program sit inside cyberware but
+  never runs it from there, so the Memory Boost no longer holds the Program itself: with a Cybersuite installed, each
+  Memory Boost adds one slot to the deck for a Booster, and a Cogito Lattice adds one for Hardware (not with a
+  Bodyweight Suit). The slot goes when the chrome does. A notice says so when the slot holds something else.
+- **Popup weapon mounts hold a weapon.** Cyberpunk RED can't install a weapon into anything, so the mount is linked
+  to a carried weapon: fitting a Popup Melee or Ranged Weapon mount (arm or leg) asks which one. The weapon becomes
+  concealable, can't be set to Owned while it's in the mount, and is let go when the mount comes out. Melee mounts
+  take one-handed Light to Heavy weapons (Very Heavy with a Knee Mounting); ranged mounts take one-handed guns.
+- **RangeGuard and ThermaSkin** are rules on skin armor: 1 less ablation from ranged hits, and fire halved below SP12
+  or no catching fire from SP12 (Neon Combat Manager tells which hits are ranged or fire).
+
 ## 1.35.0
 
 The Item Compendium's upgrades and chrome do what their entries say. With Neon Combat Manager 1.76.0 this automates

@@ -1378,10 +1378,17 @@ CONDITIONAL_EFFECTS = {"Dense Marrow": {"body": 13, "fbc": True}, "Heavy Subderm
                        "N-Tech Barrage Cyberarm": {"body": 9}, "Neo-Soviet Cyberarm": {"body": 8},
                        "Needle Leg": {"skill": {"name": "Athletics", "base": 13}}}
 # Chrome that is armor (chrome-armor.js makes a worn armor item of it while it's installed), and what changes that armor.
-CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave"}, "Sycust Fleshweave": {"sp": 7, "kind": "skinweave"},
-                "Subdermal Armor": {"sp": 11, "kind": "subdermal"}, "Nano-Plating": {"sp": 12, "kind": "subdermal", "less": 1},
-                "Heavy Subdermal Plating": {"sp": 13, "kind": "plating"}, "Dragoon Plating": {"sp": 15, "kind": "dragoon"},
-                "Dragoon Plating, Metalgear": {"sp": 18, "kind": "dragoon"}}
+# "repair": how it mends itself (chrome-repair.js): "healing" 1 SP a day of natural healing, "day" 1 SP every day,
+# "quiet" 1 SP at the end of a day it lost none. A Sycust Fleshweave mends in ten minutes' rest instead.
+CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave", "repair": "healing"}, "Sycust Fleshweave": {"sp": 7, "kind": "skinweave"},
+                "Subdermal Armor": {"sp": 11, "kind": "subdermal", "repair": "healing"},
+                "Nano-Plating": {"sp": 12, "kind": "subdermal", "less": 1, "repair": "quiet"},
+                "Heavy Subdermal Plating": {"sp": 13, "kind": "plating", "repair": "healing"},
+                "Dragoon Plating": {"sp": 15, "kind": "dragoon", "repair": "day"},
+                "Dragoon Plating, Metalgear": {"sp": 18, "kind": "dragoon", "repair": "day"}}
+# Chrome that adds to what chrome armor mends by itself: Chitin whenever it does, a Universal Booster for Skinweave and
+# Subdermal Armor on a day of natural healing.
+CHROME_REPAIR = {"Chitin": {"add": 1}, "Universal Booster": {"add": 1, "on": ["healing"], "kinds": ["skinweave", "subdermal"]}}
 CHROME_ARMOR_MODS = {("cyberware", "Rara Avis"): {"sp": 4, "firstFromFull": 1, "kinds": ["skinweave", "subdermal"]},
                      ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal"]},
                      ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]},
@@ -1443,6 +1450,7 @@ def install_plans():
     stamp("cyberware", BUILT_INS, "builtIns")
     stamp("cyberware", CONDITIONAL_EFFECTS, "effectUnless")
     stamp("cyberware", CHROME_ARMOR, "chromeArmor")
+    stamp("cyberware", CHROME_REPAIR, "chromeArmorRepair")
     for (type_, name), value in CHROME_ARMOR_MODS.items():
         stamp(type_, {name: value}, "chromeArmorMod")
     for (type_, name), value in DECK_SLOTS.items():

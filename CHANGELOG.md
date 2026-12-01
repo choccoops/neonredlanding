@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.37.0
+
+- **Skin armor mends itself by the day.** When a day passes on the calendar a character lives by (or at world-time
+  midnight without calendars), their skin armor regains SP once per piece: Skin Weave, Subdermal Armor and Heavy
+  Subdermal Plating 1 for a day of natural healing; Dragoon Plating 1 a day; Nano-Plating 1 at the end of a day it
+  lost none. Chitin adds 1 to each; a Universal Booster adds 1 to Skin Weave and Subdermal Armor. The GM gets a
+  whispered card of what was restored.
+- **What counts as a day of natural healing** is a new world setting: every calendar day unless Mortally Wounded
+  (the default), or only days of Rest in Neon At Home's downtime.
+
 ## 1.36.0
 
 The six entries 1.35.0 left out. With Neon Combat Manager 1.77.0 and Neon At Home 1.20.0. Untested at a live table.

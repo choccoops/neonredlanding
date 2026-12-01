@@ -24,7 +24,7 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 export const CHROME_ARMOR_SETTING = "chromeArmorMigration";
 /** 2: the armor items learn what a RangeGuard or a ThermaSkin on their chrome does. */
 export const CHROME_ARMOR_VERSION = 2;
-/** Chrome flag: { sp, kind, less? }: it's armor. */
+/** Chrome flag: { sp, kind, less?, repair? }: it's armor (`repair`: how it mends itself, see chrome-repair.js). */
 export const SOURCE_FLAG = "chromeArmor";
 /** Chrome or Enhancement flag: { sp?, less?, lessRanged?, firstFromFull?, therma?, kinds }: it changes the armor of chrome of those kinds. */
 export const MOD_FLAG = "chromeArmorMod";
@@ -38,14 +38,14 @@ const LOCATIONS = ["body", "head"];
 
 /** The book's armor chrome by name, for copies made before they carried the flag and for CPR's own (a test keeps this in step with the pack). */
 export const CHROME_ARMOR = {
-  "skin weave": { sp: 7, kind: "skinweave" },
-  skinweave: { sp: 7, kind: "skinweave" },
+  "skin weave": { sp: 7, kind: "skinweave", repair: "healing" },
+  skinweave: { sp: 7, kind: "skinweave", repair: "healing" },
   "sycust fleshweave": { sp: 7, kind: "skinweave" },
-  "subdermal armor": { sp: 11, kind: "subdermal" },
-  "nano-plating": { sp: 12, kind: "subdermal", less: 1 },
-  "heavy subdermal plating": { sp: 13, kind: "plating" },
-  "dragoon plating": { sp: 15, kind: "dragoon" },
-  "dragoon plating, metalgear": { sp: 18, kind: "dragoon" }
+  "subdermal armor": { sp: 11, kind: "subdermal", repair: "healing" },
+  "nano-plating": { sp: 12, kind: "subdermal", less: 1, repair: "quiet" },
+  "heavy subdermal plating": { sp: 13, kind: "plating", repair: "healing" },
+  "dragoon plating": { sp: 15, kind: "dragoon", repair: "day" },
+  "dragoon plating, metalgear": { sp: 18, kind: "dragoon", repair: "day" }
 };
 /** What changes that armor, by name (a name that starts with one of these). */
 export const CHROME_ARMOR_MODS = {

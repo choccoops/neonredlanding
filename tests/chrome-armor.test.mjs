@@ -63,7 +63,7 @@ test("in the pack: seven pieces are armor, five things change it, and the tables
     assert.equal(Number(said?.[1]), d.flags[MOD].chromeArmor.sp, d.name);
     assert.deepEqual(A.chromeArmorOf({ type: "cyberware", name: d.name, flags: {} }), d.flags[MOD].chromeArmor, `${d.name}: an older copy`);
   }
-  assert.deepEqual(A.chromeArmorOf({ type: "cyberware", name: "Skin Weave", flags: {} }), { sp: 7, kind: "skinweave" }, "CPR's own Skin Weave, by its name");
+  assert.deepEqual(A.chromeArmorOf({ type: "cyberware", name: "Skin Weave", flags: {} }), { sp: 7, kind: "skinweave", repair: "healing" }, "CPR's own Skin Weave, by its name");
   assert.deepEqual(named("Rara Avis").flags[MOD].chromeArmorMod, { sp: 4, firstFromFull: 1, kinds: ["skinweave", "subdermal"] });
   assert.deepEqual(named("Para Bellum (SP 12 or lower / SP 13 or higher)", "itemUpgrade").flags[MOD].chromeArmorMod, { sp: 1, kinds: ["skinweave", "subdermal"] });
   assert.deepEqual(named("SkinProtect", "itemUpgrade").flags[MOD].chromeArmorMod, { less: 1, kinds: ["skinweave"] });

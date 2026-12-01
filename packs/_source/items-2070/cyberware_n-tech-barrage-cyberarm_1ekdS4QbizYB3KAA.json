@@ -48,7 +48,86 @@
     "revealed": true,
     "favorite": false
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "YEgahOPj8WKIy60z",
+      "_key": "!items.effects!1ekdS4QbizYB3KAA.YEgahOPj8WKIy60z",
+      "name": "N-Tech Barrage Cyberarm",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "system.stats.move.value",
+          "mode": 2,
+          "value": "-1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "stat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": false,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "_id": "UsBHgnPBzBHynjkD",
+      "_key": "!items.effects!1ekdS4QbizYB3KAA.UsBHgnPBzBHynjkD",
+      "name": "N-Tech Barrage Cyberarm (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.allActionsHands",
+          "mode": 2,
+          "value": "-1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "misc"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -59,6 +138,12 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
+      },
+      "builtIns": [
+        "Projectile Launch System"
+      ],
+      "effectUnless": {
+        "body": 9
       }
     }
   },

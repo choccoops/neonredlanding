@@ -2496,7 +2496,47 @@
       "BuiltIn": "{weapon} already has {mod} built in, so another one changes nothing. It stays out.",
       "OneAutofire": "{weapon} already has {other}. One Autofire attachment at a time: take it out before {mod} goes in.",
       "OnePerGun": "{weapon} already has {mod}. It's one per gun.",
-      "Legacy": "{mod} is the book's summary entry and changes nothing on {weapon}. Install the barrel, choke, limbs or tube for it from Neon Hub's Range Table Modifications folder instead."
+      "Legacy": "{mod} is the book's summary entry and changes nothing on {weapon}. Install the barrel, choke, limbs or tube for it from Neon Hub's Range Table Modifications folder instead.",
+      "CapNoRow": "{mod} stays out of {weapon}: the Capacity Chart has no row for that kind of weapon.",
+      "CapBattery": "{mod} stays out of {weapon}: it runs on a battery, not a magazine. An Expanded Battery is the one for it.",
+      "CapNotBattery": "{mod} stays out of {weapon}: it's for weapons that run on a battery.",
+      "CapOne": "{weapon} already has {other}. One capacity attachment per weapon: {mod} stays out.",
+      "NeedsRebuild": "{mod} works on a Rebuild fitted to the weapon, and {weapon} has none. It stays out."
+    },
+    "HostMods": {
+      "Fixed": "Neon Hub: {count} characters' weapons, magazines and armor were brought up to what's fitted to them.",
+      "Misfit": "{mod} is in {weapon} but changes nothing on it: it's made for another kind of weapon.",
+      "RangeTitle": "{weapon}: which handle?",
+      "RangeHint": "A Melee Range Modification is cut to one handle. Which one does {weapon} get? (Throwing and Chain are for Light and Medium weapons only.)",
+      "Range": {
+        "throwing": "Throwing Handle",
+        "short": "Short",
+        "long": "Long (4 m)",
+        "veryLong": "Very Long (6 m)",
+        "chain": "Chain (10 m)"
+      }
+    },
+    "ArmorMods": {
+      "ThirdPlates": "{armor} already has two sets of Superheavy Plates, and more do nothing. {mod} stays out.",
+      "NeuralOver": "{link} now has fewer option slots than are in use: the helmet with the Neuro-port is off.",
+      "WeaveTitle": "{mod}: which STAT?",
+      "WeaveHint": "{mod} cuts the armor penalty to one STAT by 2. Which one?",
+      "Stat": {
+        "ref": "REF",
+        "dex": "DEX",
+        "move": "MOVE"
+      }
+    },
+    "BuiltIns": {
+      "Fixed": "Neon Hub: {count} options that come fixed in a piece of chrome were added to the characters who have that chrome."
+    },
+    "ChromeArmor": {
+      "Name": "{chrome} (armor)",
+      "Fixed": "Neon Hub: {count} characters with armor chrome installed (Skin Weave, Subdermal Armor, plating) now have it as a worn armor item, so it soaks damage and ablates."
+    },
+    "FitNotices": {
+      "Enhancements": "{chrome} now holds {count} upgrades ({names}). A piece of chrome has one Enhancement slot, shared with its Operating System.",
+      "Rail": "{item} went into {weapon}, but its own slots are full: the slot a Compatibility Rail adds only holds a scope."
     },
     "Companion": {
       "Module": {

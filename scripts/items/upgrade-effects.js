@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../constants.js";
 import { Compat } from "../compat.js";
 import { listChange } from "./holders.js";
+import { ConditionalEffects } from "./conditional-effects.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -28,7 +29,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * What reads plain data is pure (the tests import it).
  */
 export const EFFECTS_SETTING = "upgradeEffectsMigration";
-export const EFFECTS_VERSION = 1;
+/** 2: install-plan flags, the penalties that wait on a threshold, and the pieces that became weapons. */
+export const EFFECTS_VERSION = 2;
 const ITEMS_PACK = `${MODULE_ID}.items-2070`;
 const WRAPPED = Symbol.for(`${MODULE_ID}.upgradeEffects`);
 const TYPES = new Set(["itemUpgrade", "cyberware"]);
@@ -170,7 +172,44 @@ export function upgradeFix(copy, model) {
       }
     }
   }
+  // What Neon Hub does with the piece when it's fitted (its install plan), and a gun the compendium's now is.
+  for (const flag of PLAN_FLAGS) {
+    const want = model.flags?.[MODULE_ID]?.[flag];
+    if (want !== undefined && copy.flags[MODULE_ID][flag] === undefined) update[`flags.${MODULE_ID}.${flag}`] = want;
+  }
+  Object.assign(update, weaponFix(copy, model));
   return Object.keys(update).length || toggle.length || add.length ? { update, toggle, add } : null;
+}
+
+/** The flags an install plan reads (capacity-mods.js, host-mods.js, armor-mods.js, built-ins.js, conditional-effects.js, chrome-armor.js). */
+export const PLAN_FLAGS = ["capacityMod", "hostMod", "armorMod", "builtIns", "effectUnless", "chromeArmor", "chromeArmorMod"];
+const GUN_FIELDS = ["weaponType", "weaponSkill", "isRanged", "damage", "rof", "ammoVariety", "usesType", "dvTable", "fireModes"];
+
+/**
+ * A copy of chrome or of an underbarrel the compendium now ships as a weapon (a Popup Shotgun, a Micromissile
+ * Underbarrel), and which isn't one yet: the weapon's numbers, pure. Nothing for a copy that's already a weapon.
+ */
+export function weaponFix(copy, model) {
+  const ms = model?.system ?? {};
+  const cs = copy?.system ?? {};
+  const chrome = copy?.type === "cyberware" && !!ms.isWeapon && !cs.isWeapon;
+  const under = copy?.type === "itemUpgrade" && !!ms.modifiers?.secondaryWeapon?.configured && !cs.modifiers?.secondaryWeapon?.configured;
+  if (!chrome && !under) return {};
+  const out = {};
+  for (const f of GUN_FIELDS) if (ms[f] !== undefined) out[`system.${f}`] = ms[f];
+  if (ms.magazine) out["system.magazine"] = { value: 0, max: Number(ms.magazine.max) || 0, ammoData: null };
+  const types = [...(cs.installedItems?.allowedTypes ?? [])];
+  if (chrome) {
+    out["system.isWeapon"] = true;
+    if (ms.concealable) out["system.concealable"] = { ...ms.concealable };
+    if ((ms.installedItems?.allowedTypes ?? []).includes("ammo") && !types.includes("ammo")) out["system.installedItems.allowedTypes"] = [...types, "ammo"];
+  } else {
+    out["system.modifiers.secondaryWeapon"] = { configured: true };
+    out["system.installedItems.allowed"] = true;
+    if (!types.includes("ammo")) out["system.installedItems.allowedTypes"] = [...types.filter((t) => t !== "itemUpgrade"), "ammo"];
+    if ((Number(cs.installedItems?.slots) || 0) < (Number(ms.installedItems?.slots) || 0)) out["system.installedItems.slots"] = ms.installedItems.slots;
+  }
+  return out;
 }
 
 const plain = (i) => ({ id: i.id, _id: i.id, name: i.name, type: i.type, system: i.system, flags: i.flags, effects: [...(i.effects ?? [])].map((e) => ({ _id: e.id, name: e.name, disabled: !!e.disabled })) });
@@ -256,7 +295,9 @@ export const UpgradeEffects = {
     const actor = item.actor ?? item.parent;
     if (!actor?.items) return false;
     const body = actor.system?.installedItems?.list;
-    return heldBack(item, actor.items, Array.isArray(body) ? body : null);
+    if (heldBack(item, actor.items, Array.isArray(body) ? body : null)) return true;
+    // An Enhancement that takes the edge off its piece's penalty: not while that penalty is waived (BODY 14+, a full conversion).
+    return !!item.flags?.[MODULE_ID]?.needsHostEffect && ConditionalEffects.met(hostOf(item.id, actor.items), actor);
   },
 
   async ready() {

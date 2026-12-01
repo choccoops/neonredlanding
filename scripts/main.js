@@ -51,6 +51,13 @@ import { RideEffects } from "./items/ride-effects.js";
 import { RideMounts } from "./items/ride-mounts.js";
 import { Holders } from "./items/holders.js";
 import { UpgradeEffects } from "./items/upgrade-effects.js";
+import { Capacity, capacityRow } from "./items/capacity-mods.js";
+import { HostMods } from "./items/host-mods.js";
+import { ArmorMods } from "./items/armor-mods.js";
+import { BuiltIns } from "./items/built-ins.js";
+import { ConditionalEffects } from "./items/conditional-effects.js";
+import { ChromeArmor } from "./items/chrome-armor.js";
+import { FitNotices } from "./items/fit-notices.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -91,10 +98,16 @@ Hooks.once("init", () => {
   RideMounts.init();
   Holders.init();
   UpgradeEffects.init();
+  ArmorMods.init();
+  BuiltIns.init();
+  ChromeArmor.init();
+  FitNotices.init(); // after the hooks that refuse things, so it only speaks of what went in
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
   UpgradeEffects.patch();
+  ConditionalEffects.patch();
+  ArmorMods.patch();
   HubHover.init();
 
   Compat.loadTemplates([
@@ -363,6 +376,50 @@ Hooks.once("init", () => {
       fixHolders: () => Holders.migrate(),
       /** GM: bring the world's copies of the compendium's upgrades and chrome up to date: effects on while fitted, and the effects and fixed numbers the compendium's items now carry (it runs by itself once). Returns the count. */
       fixUpgradeEffects: () => UpgradeEffects.migrate(),
+      /**
+       * Install plans: what fitting an attachment or upgrade writes.
+       * fixInstallPlans(): GM, bring every character's weapons, capacity attachments, Rebuilds and Neural Links to what
+       * is fitted now (it runs by itself once). Returns how many characters changed.
+       * capacity.sync(actor): the magazine number on that character's capacity attachments (Capacity Chart value while in
+       * a weapon, 0 loose); capacity.row(weapon, { battery }): { row } or { reason } from the chart.
+       * hostMods.apply(weapon): rewrite the weapon from its attachments (damage dice, ROF, hands, concealable), keeping
+       * its own numbers in flags.cpr-neon-hub.hostBase; hostMods.pickMeleeRange(upgrade, option?): ask (or set) the handle
+       * of a fitted Melee Range Modification: "throwing", "short", "long", "veryLong" or "chain".
+       */
+      fixInstallPlans: () => WeaponMods.migrate(),
+      capacity: { sync: (actor) => Capacity.sync(actor), row: (weapon, options) => capacityRow(weapon, options) },
+      hostMods: { apply: (weapon) => HostMods.apply(weapon), pickMeleeRange: (upgrade, option = null) => HostMods.pickMeleeRange(upgrade, option) },
+      /**
+       * Armor upgrades and the armor penalty. armorPenalty(actor): { ref, dex, move }, each a positive number: the
+       * penalty CPR applies to that STAT with what's fitted to the armor worn (the same as
+       * Math.abs(actor.getArmorPenaltyMods(stat)) for each). armorMods.pickStat(upgrade, stat?): ask (or set) the STAT a
+       * fitted Combat Weave is cut for.
+       */
+      armorPenalty: (actor) => ArmorMods.penalties(actor),
+      armorMods: { pickStat: (upgrade, stat = null) => ArmorMods.pickStat(upgrade, stat), syncNeural: (actor) => ArmorMods.syncNeural(actor) },
+      /** GM: give chrome that comes with fixed options its options, on every character (it runs by itself once). Returns the count. */
+      fixBuiltIns: () => BuiltIns.migrate(),
+      builtIns: { add: (item) => BuiltIns.add(item) },
+      /** Does this piece of chrome's owner meet the threshold that switches its penalty off (BODY, a full conversion, a Skill Base)? */
+      conditionMet: (item) => ConditionalEffects.met(item),
+      /**
+       * Armor that is chrome (Skin Weave, Subdermal Armor, plating): a worn armor item per installed piece, flagged
+       * flags.cpr-neon-hub.chromeArmorOf = the chrome's id.
+       * chromeArmor.sp(actor): { head, body }, the best SP it gives now (after ablation, with temporary bonuses);
+       * chromeArmor.companions(actor): the armor items; chromeArmor.sync(actor): make them match the chrome installed;
+       * chromeArmor.repair(actor, { source?, amount? }): give SP back (all of it without an amount; `source` a chrome id
+       * or name), returns how many armor items changed;
+       * chromeArmor.bonus(actor, key, sp, { source? }): a named temporary SP bonus that is never ablated away (0 removes it);
+       * fixChromeArmor(): GM, every character in the world (it runs by itself once).
+       */
+      chromeArmor: {
+        sp: (actor) => ChromeArmor.sp(actor),
+        companions: (actor) => ChromeArmor.companions(actor),
+        sync: (actor) => ChromeArmor.sync(actor),
+        repair: (actor, options) => ChromeArmor.repair(actor, options),
+        bonus: (actor, key, sp, options) => ChromeArmor.bonus(actor, key, sp, options)
+      },
+      fixChromeArmor: () => ChromeArmor.migrate(),
       /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
       refitRides: () => RideUpgrades.refit(),
       /**
@@ -405,7 +462,11 @@ Hooks.once("ready", () => {
   HubSocket.init();
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
   Holders.ready().catch((err) => console.warn(`${MODULE_ID} | holder attachments`, err));
-  UpgradeEffects.ready().catch((err) => console.warn(`${MODULE_ID} | upgrade effects`, err));
+  // In turn: the copies' flags and effects first, then what reads them.
+  UpgradeEffects.ready().catch((err) => console.warn(`${MODULE_ID} | upgrade effects`, err))
+    .then(() => WeaponMods.ready()).catch((err) => console.warn(`${MODULE_ID} | install plans`, err))
+    .then(() => BuiltIns.ready()).catch((err) => console.warn(`${MODULE_ID} | built-in options`, err))
+    .then(() => ChromeArmor.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome armor`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();

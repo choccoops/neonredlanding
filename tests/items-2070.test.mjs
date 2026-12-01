@@ -464,7 +464,14 @@ test("weapons: an EQ class is Excellent, every gun has a Skill, and a melee weap
 
 test("chrome that is a weapon is one on the sheet: Mantis Blade, Gorilla Arm, Wolvers and the rest", () => {
   const chrome = (name) => items.docs.find((d) => d.type === "cyberware" && d.name === name);
-  assert.equal(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 18);
+  assert.equal(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 20);
+  // Two of them are guns: a Popup Shotgun and a Popup Net Launcher, loaded like any other (CPR installs the ammo in them).
+  assert.deepEqual(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon && d.system.isRanged && !d.system.isFoundational).map((d) => d.name).sort(), ["Popup Net Launcher", "Popup Shotgun"]);
+  assert.deepEqual([chrome("Popup Shotgun").system.weaponType, chrome("Popup Shotgun").system.damage, chrome("Popup Shotgun").system.magazine.max, chrome("Popup Shotgun").system.dvTable,
+    chrome("Popup Shotgun").system.ammoVariety], ["shotgun", "5d6", 2, "DV Shotgun", ["shotgunShell", "shotgunSlug"]]);
+  assert.deepEqual([chrome("Popup Net Launcher").system.damage, chrome("Popup Net Launcher").system.magazine.max, chrome("Popup Net Launcher").system.dvTable, chrome("Popup Net Launcher").system.weaponSkill],
+    ["0", 1, "DV Shotgun (Slug)", "Shoulder Arms"]);
+  for (const n of ["Popup Shotgun", "Popup Net Launcher"]) assert.ok(chrome(n).system.installedItems.allowedTypes.includes("ammo"), n);
   assert.deepEqual([chrome("Mantis Blade").system.weaponType, chrome("Mantis Blade").system.damage, chrome("Mantis Blade").system.rof,
     chrome("Mantis Blade").system.quality, chrome("Mantis Blade").system.attackmod], ["heavyMelee", "3d6", 2, "excellent", 1]);
   assert.equal(chrome("Gorilla Arm").system.weaponSkill, "Brawling");

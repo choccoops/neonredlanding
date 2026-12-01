@@ -366,6 +366,11 @@ FIXED_EFFECTS = {
     "Immovable Force": {"situational": {"bonuses.autofire": 1}},  # on top of its Shock Absorber's own +1
     "Kairos 6-M": {"situational": {"bonuses.pickLock": 2, "bonuses.tactics": 2, "bonuses.perception": 2}},
     "Neo-Soviet Cyberarm": {"situational": {"bonuses.allActionsHands": -1}},
+    # A penalty that only bites below a threshold (CONDITIONAL_EFFECTS): the effect is here, Neon Hub holds it back.
+    "Dense Marrow": {"always": {"system.stats.ref.value": -1, "system.stats.dex.value": -1, "system.stats.move.value": -1}},
+    "Heavy Subdermal Plating": {"always": {"system.stats.ref.value": -2, "system.stats.dex.value": -2, "system.stats.move.value": -2}},
+    "N-Tech Barrage Cyberarm": {"always": {"system.stats.move.value": -1}, "situational": {"bonuses.allActionsHands": -1}},
+    "Needle Leg": {"always": {"system.stats.move.value": -1}},
     "Oracle Cybereyes": {"situational": {"bonuses.perception": 1}},
     "Remote Sync": {"situational": {"bonuses.electronicsAndSecurityTech": 2}},
     # Enhancements
@@ -998,6 +1003,19 @@ CYBER_WEAPONS = {"Big Knucks": ("medMelee", "2d6", 2, "Brawling", "standard"), "
                  "Wolvers": ("heavyMelee", "3d6", 2, "Melee Weapon", "standard")}
 
 
+# Chrome that is a gun: (class, damage, magazine, Skill, ammo, range table), from each entry's own words. A net does no damage.
+CYBER_GUNS = {"Popup Shotgun": ("shotgun", "5d6", 2, "Shoulder Arms", ["shotgunShell", "shotgunSlug"], "DV Shotgun"),
+              "Popup Net Launcher": ("shotgun", "0", 1, "Shoulder Arms", ["shotgunSlug"], "DV Shotgun (Slug)")}
+
+
+def cyber_gun(name):
+    wtype, dmg, mag, skill, ammo, table = CYBER_GUNS[name]
+    return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": True, "quality": "standard", "attackmod": 0,
+            "damage": dmg, "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": mag, "ammoData": None}, "ammoVariety": ammo, "usesType": "magazine",
+            "fireModes": {"autoFire": 0, "suppressiveFire": False}, "dvTable": table, "critFailEffect": "jammed", "unarmedAutomaticCalculation": False,
+            "concealable": {"concealable": True, "isConcealed": False}}
+
+
 def cyber_weapon(name):
     wtype, dmg, rof, skill, q = CYBER_WEAPONS[name]
     return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": False, "quality": q, "attackmod": 1 if q == "excellent" else 0,
@@ -1009,6 +1027,9 @@ def cyber_weapon(name):
 def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", extra=None):
     if plain(name) in CYBER_WEAPONS and not extra:
         extra = cyber_weapon(plain(name))
+    gun = plain(name) in CYBER_GUNS and not extra
+    if gun:
+        extra = cyber_gun(plain(name))
     slots = strip(slots)
     # A foundation says what it gives in its Slots column, or (a pair of eyes or legs sold as one) in its own words.
     gives = re.search(r"gives\s+(\d+)", slots) or re.search(r"\beach with (\d+) (?:option )?slots\b", effect)
@@ -1024,6 +1045,8 @@ def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", 
                                  "list": [], "slots": int(gives.group(1)) if gives else 0, "usedSlots": 0}}
     if extra:
         system.update(extra)
+    if gun:  # CPR loads a gun by installing its ammo in it
+        system["installedItems"]["allowedTypes"] = system["installedItems"]["allowedTypes"] + ["ammo"]
     return item("cyberware", name, system, para(inline(effect), f"<strong>Install:</strong> {inline(install.title())} • <strong>HL:</strong> {hlv['static']}{' (' + hlv['roll'] + ')' if hlv['roll'] not in ('', '0') else ''}"), path, src, tag)
 
 
@@ -1297,6 +1320,93 @@ def upgrade_numbers():
         for key, val in mods.items():
             val, tick = val if isinstance(val, tuple) else (val, None)
             out[key] = {"type": "modifier", "value": val, "isSituational": bool(tick), "onByDefault": False}
+
+
+# ------------------------------------------------------------------ install plans (Neon Hub's scripts/items/*-mods.js)
+# What Neon Hub does when one of these is fitted, as a flag on the item. Each script keeps the same table by name for
+# copies made before the flag; tests keep the two in step.
+# Capacity attachments: the Capacity Chart column a magazine reads (capacity-mods.js writes the number on install).
+CAPACITY_MODS = {"Extended Magazine": {"column": "extended"}, "Drum Magazine": {"column": "drum"}, "Belt Box": {"column": "beltBox"},
+                 "Backpack Magazine": {"column": "backpack"}, "Expanded Battery": {"column": "extended", "battery": True},
+                 "Kinetic Recycler": {"halve": True}}
+# Attachments that rewrite their weapon (host-mods.js): damage dice up to a cap, ROF, hands, concealable.
+HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fits": "bow"},
+             "Shotgun Rechamber": {"dice": {"add": 1, "max": 5}, "hands": 2, "fits": "shells"},
+             "Sniper Rifle Rechamber": {"dice": {"add": 1, "max": 6}, "fits": "sniperRifle"},
+             "Rapid Fire": {"rof": {"add": 1, "max": 2}},
+             "Sawn Off": {"concealable": True},
+             "Chainsaw Grip": {"hands": 2},
+             "Folding Structure": {"concealable": True, "notWith": ["drum magazine", "belt box"]},
+             "Melee Range Modification": {"meleeRange": True, "fits": "melee"},
+             "Rebuild Reduction": {"rebuildSize": 1}}
+# Armor upgrades that change the armor penalty per STAT, and the Neuro-port's slots (armor-mods.js).
+ARMOR_MODS = {"Ultralight Rebuild": {"all": -1}, "Improved Flexibility": {"zero": "dex"}, "Improved Mobility": {"zero": "move"},
+              "Improved Reflexes": {"zero": "ref"}, "Combat Weave": {"pick": -2}, "Superheavy Plates": {"plates": True},
+              "Neuro-port": {"neuralSlots": 2}}
+# Chrome that comes with options fixed in it, at no Humanity Loss and no slot (built-ins.js adds them when it lands on a
+# sheet). A piece sold as a pair gets one of each: the one item stands for both.
+BUILT_INS = {"Hausstock-W Arms": ["Gorilla Arm", "Reinforced Cyberlimb Upgrade"],
+             "Cockatrice Optics": ["Color Shift", "Image Enhance", "Low Light / Infrared / UV"],
+             "Oracle Cybereyes": ["Color Shift", "Image Enhance"],
+             "XtremSight": ["MicroOptics", "Opti-Zoom", "TeleOptics"],
+             "Rocklin Augmentics Skydrivers": ["Jump Booster"],
+             "Wyzard Romanova Cyberlegs": ["Talon Foot"],
+             "N-Tech Barrage Cyberarm": ["Projectile Launch System"],
+             "Neo-Soviet Cyberarm": ["Standard Hand"]}
+# Chrome whose effects are off while its owner meets a threshold (conditional-effects.js).
+CONDITIONAL_EFFECTS = {"Dense Marrow": {"body": 13, "fbc": True}, "Heavy Subdermal Plating": {"body": 14, "fbc": True},
+                       "N-Tech Barrage Cyberarm": {"body": 9}, "Neo-Soviet Cyberarm": {"body": 8},
+                       "Needle Leg": {"skill": {"name": "Athletics", "base": 13}}}
+# Chrome that is armor (chrome-armor.js makes a worn armor item of it while it's installed), and what changes that armor.
+CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave"}, "Sycust Fleshweave": {"sp": 7, "kind": "skinweave"},
+                "Subdermal Armor": {"sp": 11, "kind": "subdermal"}, "Nano-Plating": {"sp": 12, "kind": "subdermal", "less": 1},
+                "Heavy Subdermal Plating": {"sp": 13, "kind": "plating"}, "Dragoon Plating": {"sp": 15, "kind": "dragoon"},
+                "Dragoon Plating, Metalgear": {"sp": 18, "kind": "dragoon"}}
+CHROME_ARMOR_MODS = {("cyberware", "Rara Avis"): {"sp": 4, "firstFromFull": 1, "kinds": ["skinweave", "subdermal"]},
+                     ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal"]},
+                     ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]}}
+# Underbarrels that are a weapon of their own, as CPR's secondary weapon (its own Shotgun Underbarrel is one): the gun it
+# is, what it holds and how it fires. A net does no damage.
+UNDERBARREL_GUNS = {
+    "Micromissile Underbarrel": {"weaponType": "rocketLauncher", "weaponSkill": "Heavy Weapons", "damage": "5d6", "magazine": 3,
+                                 "ammoVariety": ["rocket"], "dvTable": "DV Missile Launcher"},
+    "NET Launcher Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Shoulder Arms", "damage": "0", "magazine": 2,
+                                 "ammoVariety": ["shotgunSlug"], "dvTable": "DV Shotgun (Slug)"},
+}
+
+
+def install_plans():
+    def stamp(type_, table, flag):
+        for name, value in table.items():
+            doc = ITEMS.get((type_, name.lower()))
+            if not doc:
+                NOTES.append(f"{flag}: not in the catalog: {name}")
+                continue
+            doc["flags"][MOD][flag] = value
+    stamp("itemUpgrade", CAPACITY_MODS, "capacityMod")
+    stamp("itemUpgrade", HOST_MODS, "hostMod")
+    stamp("itemUpgrade", ARMOR_MODS, "armorMod")
+    stamp("cyberware", BUILT_INS, "builtIns")
+    stamp("cyberware", CONDITIONAL_EFFECTS, "effectUnless")
+    stamp("cyberware", CHROME_ARMOR, "chromeArmor")
+    for (type_, name), value in CHROME_ARMOR_MODS.items():
+        stamp(type_, {name: value}, "chromeArmorMod")
+    for name, options in BUILT_INS.items():
+        for o in options:
+            if ("cyberware", o.lower()) not in ITEMS:
+                NOTES.append(f"builtIns: {name}'s {o} is not in the catalog")
+    for name, g in UNDERBARREL_GUNS.items():
+        doc = ITEMS.get(("itemUpgrade", name.lower()))
+        if not doc:
+            NOTES.append(f"underbarrel not in the catalog: {name}")
+            continue
+        doc["system"].update({
+            "weaponType": g["weaponType"], "weaponSkill": g["weaponSkill"], "damage": g["damage"], "rof": 1, "handsReq": 0, "isRanged": True,  # no hands of its own: CPR adds an underbarrel's to the gun's
+            "magazine": {"value": 0, "max": g["magazine"], "ammoData": None}, "ammoVariety": g["ammoVariety"], "usesType": "magazine",
+            "dvTable": g["dvTable"], "fireModes": {"autoFire": 0, "suppressiveFire": False}, "attackmod": 0, "critFailEffect": "jammed",
+            "unarmedAutomaticCalculation": False,
+            "installedItems": {"allowed": True, "allowedTypes": ["ammo"], "list": [], "slots": 3, "usedSlots": 0}})
+        doc["system"].setdefault("modifiers", {})["secondaryWeapon"] = {"configured": True}
 
 
 def rebuild_items():
@@ -2195,6 +2305,7 @@ def main():
     modular_weapons()
     holder_attachments()
     upgrade_numbers()
+    install_plans()
 
 
 # ------------------------------------------------------------------ grenades

@@ -45,6 +45,7 @@ test("in the pack: the numbers an upgrade adds are CPR's own upgrade modifiers",
   assert.deepEqual(mods("Kiroshi Premier Cybereye"), { slots: 1 });
   for (const d of items.filter((x) => x.type === "itemUpgrade")) {
     for (const [k, m] of Object.entries(d.system.modifiers ?? {})) {
+      if (k === "secondaryWeapon") continue; // an underbarrel that is a weapon of its own: CPR's switch, not a number
       assert.deepEqual(Object.keys(m).sort(), ["isSituational", "onByDefault", "type", "value"], `${d.name}: ${k}`);
       assert.ok(m.type === "modifier" && Number.isInteger(m.value) && m.value !== 0, `${d.name}: ${k}`);
       // CPR drops a minus on an attack or damage roll (getAllUpgradeMods); it only counts where CPR sums (slots, SP, shield HP).
@@ -311,6 +312,76 @@ test("a world's older copies: what they lack, and nothing taken off", () => {
   assert.equal(U.upgradeFix({ ...copy("Pain Editor", { effects: [] }), flags: {} }, model("Pain Editor")), null);
   assert.equal(U.upgradeFix(copy("Pain Editor", { effects: [], type: "gear" }), model("Pain Editor")), null);
   assert.equal(U.upgradeFix(null, model("Pain Editor")), null);
+});
+
+test("a world's older copies: the install plan the compendium's item now carries, and the pieces that became weapons", () => {
+  const model = (n, type) => structuredClone(named(n, type));
+  const copy = (n, type, system = null) => {
+    const d = model(n, type);
+    return { _id: "x", name: d.name, type: d.type, system: system ?? structuredClone(d.system), flags: { [MOD]: { source2070: d.flags[MOD].source2070 } }, effects: d.effects.map((e) => ({ _id: e._id, name: e.name, disabled: e.disabled })) };
+  };
+  assert.deepEqual(U.upgradeFix(copy("Drum Magazine"), model("Drum Magazine")).update, { [`flags.${MOD}.capacityMod`]: { column: "drum" } });
+  assert.deepEqual(U.upgradeFix(copy("Sawn Off"), model("Sawn Off")).update, { [`flags.${MOD}.hostMod`]: { concealable: true } });
+  assert.deepEqual(U.upgradeFix(copy("Improved Reflexes"), model("Improved Reflexes")).update, { [`flags.${MOD}.armorMod`]: { zero: "ref" } });
+  assert.deepEqual(U.upgradeFix(copy("Skin Weave", "cyberware"), model("Skin Weave", "cyberware")).update, { [`flags.${MOD}.chromeArmor`]: { sp: 7, kind: "skinweave" } });
+  assert.deepEqual(U.upgradeFix(copy("XtremSight", "cyberware"), model("XtremSight", "cyberware")).update, { [`flags.${MOD}.builtIns`]: ["MicroOptics", "Opti-Zoom", "TeleOptics"] });
+  // A piece whose penalty waits on a threshold: the threshold, and the penalty itself if the copy has none.
+  const marrow = copy("Dense Marrow", "cyberware");
+  marrow.effects = [];
+  const fix = U.upgradeFix(marrow, model("Dense Marrow", "cyberware"));
+  assert.deepEqual([fix.update, fix.add.map((e) => e.name)], [{ [`flags.${MOD}.effectUnless`]: { body: 13, fbc: true } }, ["Dense Marrow"]]);
+  for (const flag of U.PLAN_FLAGS) assert.ok(items.some((d) => d.flags?.[MOD]?.[flag] !== undefined), `the pack uses ${flag}`);
+
+  // A Popup Shotgun bought before it was a gun.
+  const old = model("Popup Shotgun", "cyberware").system;
+  const before = { type: old.type, size: old.size, isWeapon: false, concealable: { concealable: false, isConcealed: false }, installedItems: { allowed: true, allowedTypes: ["itemUpgrade"], list: [], slots: 0, usedSlots: 0 } };
+  assert.deepEqual(U.upgradeFix(copy("Popup Shotgun", "cyberware", before), model("Popup Shotgun", "cyberware")).update, {
+    "system.weaponType": "shotgun", "system.weaponSkill": "Shoulder Arms", "system.isRanged": true, "system.damage": "5d6", "system.rof": 1,
+    "system.ammoVariety": ["shotgunShell", "shotgunSlug"], "system.usesType": "magazine", "system.dvTable": "DV Shotgun", "system.fireModes": { autoFire: 0, suppressiveFire: false },
+    "system.magazine": { value: 0, max: 2, ammoData: null }, "system.isWeapon": true, "system.concealable": { concealable: true, isConcealed: false },
+    "system.installedItems.allowedTypes": ["itemUpgrade", "ammo"]
+  });
+  assert.equal(U.upgradeFix(copy("Popup Shotgun", "cyberware"), model("Popup Shotgun", "cyberware")), null, "as shipped: nothing to do");
+  assert.deepEqual(U.weaponFix(copy("Gorilla Arm", "cyberware"), model("Gorilla Arm", "cyberware")), {}, "already a weapon: its numbers are its owner's");
+  // An underbarrel bought before it was a weapon of its own.
+  const under = U.upgradeFix(copy("Micromissile Underbarrel", "itemUpgrade", { type: "weapon", size: 2 }), model("Micromissile Underbarrel"));
+  assert.deepEqual(under.update, {
+    "system.weaponType": "rocketLauncher", "system.weaponSkill": "Heavy Weapons", "system.isRanged": true, "system.damage": "5d6", "system.rof": 1,
+    "system.ammoVariety": ["rocket"], "system.usesType": "magazine", "system.dvTable": "DV Missile Launcher", "system.fireModes": { autoFire: 0, suppressiveFire: false },
+    "system.magazine": { value: 0, max: 3, ammoData: null }, "system.modifiers.secondaryWeapon": { configured: true }, "system.installedItems.allowed": true,
+    "system.installedItems.allowedTypes": ["ammo"], "system.installedItems.slots": 3
+  });
+  assert.equal(U.upgradeFix(copy("Micromissile Underbarrel"), model("Micromissile Underbarrel")), null);
+  assert.deepEqual(U.weaponFix(copy("Shotgun Underbarrel"), model("Shotgun Underbarrel")), {}, "the compendium's isn't one");
+});
+
+test("Hardpoint Bracing takes the edge off a penalty: not while the plating's own penalty is waived", () => {
+  const plating = structuredClone(named("Heavy Subdermal Plating", "cyberware"));
+  const bracing = structuredClone(named("Hardpoint Bracing", "itemUpgrade"));
+  const host = { ...plating, id: "p", system: { ...plating.system, installedItems: { list: ["b"] } }, areEffectsSuppressed: () => false };
+  const up = { ...bracing, id: "b" };
+  const who = (body) => {
+    const actor = { flags: {}, _source: { system: { stats: { body: { value: body } } } }, system: { installedItems: { list: ["p"] }, stats: {} }, items: [host, up], effects: [] };
+    host.parent = actor;
+    up.parent = actor;
+    return actor;
+  };
+  who(10);
+  assert.equal(U.UpgradeEffects.idle(up), false, "BODY 10: −2 from the plating, +1 back");
+  who(14);
+  assert.equal(U.UpgradeEffects.idle(up), true, "BODY 14: no penalty, so nothing to take the edge off");
+});
+
+test("in the pack: two underbarrels are weapons of their own, CPR's way", () => {
+  const net = named("NET Launcher Underbarrel", "itemUpgrade").system;
+  const missile = named("Micromissile Underbarrel", "itemUpgrade").system;
+  assert.deepEqual(items.filter((d) => d.system?.modifiers?.secondaryWeapon?.configured).map((d) => d.name).sort(), ["Micromissile Underbarrel", "NET Launcher Underbarrel"]);
+  assert.deepEqual([missile.weaponType, missile.weaponSkill, missile.damage, missile.magazine.max, missile.dvTable, missile.ammoVariety, missile.isRanged], ["rocketLauncher", "Heavy Weapons", "5d6", 3, "DV Missile Launcher", ["rocket"], true]);
+  assert.deepEqual([net.weaponType, net.weaponSkill, net.damage, net.magazine.max, net.dvTable, net.ammoVariety], ["shotgun", "Shoulder Arms", "0", 2, "DV Shotgun (Slug)", ["shotgunSlug"]]);
+  for (const s of [net, missile]) {
+    assert.equal(s.handsReq, 0, "CPR adds an underbarrel's hands to the gun's own");
+    assert.deepEqual([s.installedItems.allowed, s.installedItems.allowedTypes, s.size], [true, ["ammo"], 2], "loaded by installing its ammo; still 2 slots on the gun");
+  }
 });
 
 test("the fix-up: once per world on the GM's client, and not through CPR's own Item#update", async () => {

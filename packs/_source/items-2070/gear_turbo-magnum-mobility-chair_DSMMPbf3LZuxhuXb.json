@@ -3,7 +3,7 @@
   "_key": "!items!DSMMPbf3LZuxhuXb",
   "name": "Turbo Magnum Mobility Chair",
   "type": "gear",
-  "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Gear.svg",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
   "folder": "bEvpdA3flDtopwEp",
   "sort": 11240,
   "system": {
@@ -12,7 +12,7 @@
     },
     "amount": 1,
     "equipped": "owned",
-    "usage": "carried",
+    "usage": "equipped",
     "brand": "",
     "concealable": {
       "concealable": false,
@@ -20,7 +20,7 @@
     },
     "isElectronic": true,
     "description": {
-      "value": "<p>A powered chair you can ride while you dive (MOVE 4, someone else steering). Runs 30 minutes on a 20eb battery when it isn't plugged in.</p><p><strong>Cost:</strong> 2,500eb (V. Expensive)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 4 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
+      "value": "<p>Also a Mercurius Cyberchair (base MOVE 5; a free hand or a neural link to drive it), so you can dive on the move. Runs 30 minutes on a 20eb battery when it isn't plugged in.</p><p><strong>Cost:</strong> 2,500eb (V. Expensive)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 4 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -29,7 +29,47 @@
     "revealed": true,
     "favorite": false
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "ncTZMcG66wowlxNh",
+      "_key": "!items.effects!DSMMPbf3LZuxhuXb.ncTZMcG66wowlxNh",
+      "name": "Turbo Magnum Mobility Chair",
+      "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "system.stats.move.value",
+          "mode": 5,
+          "value": "5",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "stat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": false,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -47,6 +87,9 @@
         "slots": 1,
         "decks": 1,
         "special": "turboMagnum"
+      },
+      "cyberchair": {
+        "move": 5
       }
     }
   },

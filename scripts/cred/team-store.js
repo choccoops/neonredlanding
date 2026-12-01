@@ -5,9 +5,11 @@ import { CalendarStore } from "../calendar/cal-store.js";
 import { dayNumber } from "../calendar/cal-dates.js";
 import { LS_FLAG, normalizeLifestyle } from "../lifestyle/ls-data.js";
 import { ERAS, DEFAULT_ERA } from "../lifestyle/ls-2070.js";
+import { styleOf } from "../fashion/fashion-data.js";
 import {
   TEAM_JOBS, DRONES, HIRING_FEE, REPLACEMENT_LOYALTY, LOYALTY_DEEDS, backupAt, backupCall, changeLoyalty, endSession, freeSlots, hireStats,
-  loyaltySave, normalizeRoster, perkChange, perkItemPlan, replacement, teamworkAt, trimRoster, dronesAllowed, statRow
+  loyaltySave, normalizeRoster, perkChange, perkItemPlan, replacement, teamworkAt, trimRoster, dronesAllowed, statRow,
+  SIGNING_BONUS, clothesPlan, normalizeIssue
 } from "./team-data.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -15,8 +17,19 @@ const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 
 /** Actor flag: an Exec's Team Members ({ members: [] }, see team-data.js). */
 export const TEAM_FLAG = "team";
-/** Item flag on a Lifestyle item the corp provides: { key: the perk's, faction }. It goes back alone when the perk does. */
+/**
+ * Item flag on what the corp provides (a Lifestyle item, a piece of the signing bonus): { key: the perk's, faction,
+ * piece: a signing-bonus piece's clothing type }. It goes back alone when the perk does.
+ */
 export const PERK_FLAG = "corpPerk";
+/**
+ * Actor flag: the signing bonus as handed out ({ faction, pieces, own: the pieces they already had }), so a piece
+ * sold or lost isn't handed out twice.
+ */
+export const ISSUE_FLAG = "signingBonus";
+/** Item flag on 2070s clothing: { style, faction? } (fashion-data.js). */
+const FASHION_FLAG = "fashion";
+const FASHION_PACK = `${MODULE_ID}.fashion-2070`;
 /** Actor flag on a Team Member's actor: { job|drone, exec: the Exec's uuid, slot }; `returned` once they're back with HR. */
 export const MEMBER_FLAG = "teamMember";
 export const RETURNED_FLAG = "returnedToHR";
@@ -66,11 +79,45 @@ export const TeamStore = {
     return normalizeRoster(flagOf(actor, TEAM_FLAG) ?? {});
   },
 
-  /** The Lifestyle items the corp provides to a character: [{ id, key, kind, name }]. */
+  /**
+   * What the corp provides to a character: [{ id, key, kind, name, piece }]. `kind`: "housing" or "health" (a
+   * Lifestyle item), or "clothes" (a piece of the signing bonus, with its `piece`).
+   */
   perkItems(actor) {
-    return [...(actor?.items ?? [])].filter((i) => flagOf(i, PERK_FLAG)).map((i) => ({
-      id: i.id ?? i._id, key: flagOf(i, PERK_FLAG).key, kind: flagOf(i, LS_FLAG)?.category === "health" ? "health" : "housing", name: i.name
-    }));
+    return [...(actor?.items ?? [])].filter((i) => flagOf(i, PERK_FLAG)).map((i) => {
+      const perk = flagOf(i, PERK_FLAG);
+      const clothes = perk.key === SIGNING_BONUS.key;
+      return {
+        id: i.id ?? i._id, key: perk.key, name: i.name,
+        kind: clothes ? "clothes" : flagOf(i, LS_FLAG)?.category === "health" ? "health" : "housing",
+        piece: clothes ? perk.piece ?? i.system?.type ?? null : null
+      };
+    });
+  },
+
+  /** The signing bonus as it was handed out to a character ({ faction, pieces, own }), or null if it never was. */
+  signingBonus(actor) {
+    return normalizeIssue(flagOf(actor, ISSUE_FLAG));
+  },
+
+  /**
+   * The signing bonus's pieces a character has of their own: clothing of its style and that kind, worn or just
+   * owned, that the corp didn't hand out (bought, or added by hand before the corp's came off the shelf).
+   */
+  ownClothes(actor) {
+    const mine = [...(actor?.items ?? [])].filter((i) => i.type === "clothing" && !flagOf(i, PERK_FLAG) && styleOf(i.system ?? {}, flagOf(i, FASHION_FLAG) ?? {}) === SIGNING_BONUS.style);
+    return SIGNING_BONUS.pieces.filter((piece) => mine.some((i) => i.system?.type === piece));
+  },
+
+  /**
+   * Where a character's signing bonus stands: the corp's clothes on the sheet (`on`), the pieces handed out and
+   * since sold or gone (`gone`), the ones never handed out (`due`), and the ones that are their own (`own`:
+   * never the corp's, never taken back).
+   */
+  clothes(actor, rank) {
+    const on = this.perkItems(actor).filter((p) => p.kind === "clothes");
+    const plan = clothesPlan(on, rank, this.signingBonus(actor), this.ownClothes(actor));
+    return { on, gone: plan.gone, due: plan.add, own: plan.own };
   },
 
   /** Role items an earlier version kept the Rank on, still on this sheet. */
@@ -113,7 +160,14 @@ export const TeamStore = {
     const line = (perk, way) => {
       const name = L(`NEONHUB.Role.Perk.${perk.key}.Name`);
       let how = L(`NEONHUB.Role.Perk.${perk.key}.${way}`);
-      if (perk.kind === "housing" || perk.kind === "health") {
+      if (perk.kind === "clothes") {
+        // Handed out or taken back here. What they sold or lost in between is let go: there's nothing to take.
+        const done = (way === "Gain" ? items.added : items.removed).filter((x) => x.key === perk.key);
+        const own = way === "Gain" && items.own.length ? L("NEONHUB.Role.Card.ClothesOwn", { pieces: items.own.map((p) => L(`NEONHUB.Role.Piece.${p}`)).join(", ") }) : "";
+        if (done.length) how = L(way === "Gain" ? "NEONHUB.Role.Card.ClothesHanded" : "NEONHUB.Role.Card.ClothesTaken", { items: done.map((x) => x.name).join(", ") });
+        else if (way === "Lose" && items.wasIssued) how = L("NEONHUB.Role.Card.ClothesNone");
+        if (own) how = done.length || !items.byHand.includes(perk) ? [done.length ? how : "", own].filter(Boolean).join(" ") : `${how} ${own}`;
+      } else if (perk.kind === "housing" || perk.kind === "health") {
         const done = way === "Gain" ? items.added.find((a) => a.key === perk.key) : items.removed.find((r) => r.key === perk.key);
         // Handed out or taken back here; a perk a later one already replaced has nothing to show.
         if (done) how = L(way === "Gain" ? "NEONHUB.Role.Card.Handed" : "NEONHUB.Role.Card.TakenBack", { item: done.name });
@@ -191,12 +245,14 @@ export const TeamStore = {
    * GM: make a character's corporate Lifestyle items match a Teamwork Rank. Only items this put there are ever
    * removed: what the character rents or pays for themselves is left exactly as it is.
    * @param {number|null} choice - which of a perk's items to hand out (Rank 10: the McMansion or the Penthouse)
-   * @returns {{ added: object[], removed: object[], byHand: object[] }}
+   * @returns {{ added: object[], removed: object[], byHand: object[], gone: string[], own: string[], wasIssued: boolean }}
+   *   `gone`: signing-bonus pieces that were handed out and are no longer on the sheet (let go, never handed out again);
+   *   `own`: pieces not handed out because the character has their own
    */
   async syncPerkItems(actor, rank, faction, { choice = 0 } = {}) {
     const have = this.perkItems(actor);
     const plan = perkItemPlan(have, rank);
-    const out = { added: [], removed: have.filter((h) => plan.remove.includes(h.id)), byHand: [] };
+    const out = { added: [], removed: have.filter((h) => plan.remove.includes(h.id)), byHand: [], gone: [], own: [], wasIssued: false };
     if (plan.remove.length) await actor.deleteEmbeddedDocuments("Item", plan.remove);
     for (const perk of plan.add) {
       const names = perk.items.length > 1 ? [perk.items[choice] ?? perk.items[0], ...perk.items] : perk.items;
@@ -208,6 +264,80 @@ export const TeamStore = {
       const [made] = await actor.createEmbeddedDocuments("Item", [this.perkItemData(source, perk, faction, today(actor))]);
       out.added.push({ key: perk.key, kind: perk.kind, name: made?.name ?? source.name, id: made?.id ?? made?._id });
     }
+    await this._syncClothes(actor, rank, faction, have.filter((h) => h.kind === "clothes"), out);
+    return out;
+  },
+
+  /* ---------------------------------------- */
+  /*  The signing bonus                       */
+  /* ---------------------------------------- */
+
+  /**
+   * The Fashion (2070s) pack's piece of a style and kind of clothing (null: this world's pack hasn't got it).
+   * Found by what it is, never by its name: its 2070 style (its flag, else its classic style's heir) and its
+   * clothing type. A faction's colors or uniform of that style isn't it.
+   */
+  async _fashionItem(style, piece) {
+    const pack = game.packs?.get(FASHION_PACK);
+    if (!pack) return null;
+    const index = [...(await pack.getIndex({ fields: ["system.type", "system.style", `flags.${MODULE_ID}.${FASHION_FLAG}`] }))];
+    const entry = index.find((e) => {
+      const f = e.flags?.[MODULE_ID]?.[FASHION_FLAG] ?? {};
+      return e.type === "clothing" && !f.faction && e.system?.type === piece && styleOf(e.system ?? {}, f) === style;
+    });
+    return entry ? pack.getDocument(entry._id) : null;
+  },
+
+  /** The corp's copy of a piece of clothing: worn, free, and marked as the corp's so it goes back when the job does. */
+  clothesItemData(source, perk, faction, piece) {
+    const data = typeof source.toObject === "function" ? source.toObject() : JSON.parse(JSON.stringify(source));
+    for (const k of ["_id", "_key", "folder", "sort", "ownership"]) delete data[k];
+    data.system = { ...(data.system ?? {}), equipped: "equipped", price: { ...(data.system?.price ?? {}), market: 0 } };
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), [PERK_FLAG]: { key: perk.key, faction: faction?.id ?? null, piece } } };
+    return data;
+  },
+
+  /**
+   * Make the signing bonus match a Rank (clothesPlan): hand out the pieces never handed out, worn and free; take
+   * back what's left of it when the job ends. Only items this put there are ever removed, and a piece the
+   * character sold or lost is noted (`out.gone`), never handed out again and never chased. A piece they already
+   * have of their own isn't handed out (`out.own`): it stays theirs, on the record too.
+   */
+  async _syncClothes(actor, rank, faction, have, out) {
+    const perk = SIGNING_BONUS;
+    const issued = this.signingBonus(actor);
+    const plan = clothesPlan(have, rank, issued, this.ownClothes(actor));
+    out.wasIssued = !!issued;
+    out.gone = plan.gone;
+    out.own = plan.own;
+    if (plan.remove.length) {
+      await actor.deleteEmbeddedDocuments("Item", plan.remove);
+      out.removed.push(...have.filter((h) => plan.remove.includes(h.id)));
+    }
+    // Out of the job: the record goes too, so being hired again brings a new set.
+    if (rank < perk.rank) {
+      if (issued) await actor.update({ [`flags.${MODULE_ID}.${ISSUE_FLAG}`]: null });
+      return out;
+    }
+    const record = (pieces) => actor.update({ [`flags.${MODULE_ID}.${ISSUE_FLAG}`]: { faction: issued?.faction ?? faction?.id ?? null, pieces: [...(issued?.pieces ?? []), ...pieces], own: plan.own } });
+    const ownChanged = plan.own.join() !== (issued?.own ?? []).join();
+    if (!plan.add.length) {
+      if (ownChanged) await record([]);
+      return out;
+    }
+    const data = [];
+    for (const piece of plan.add) {
+      const source = await this._fashionItem(perk.style, piece);
+      if (source) data.push({ piece, source, item: this.clothesItemData(source, perk, faction, piece) });
+    }
+    if (data.length < plan.add.length) out.byHand.push(perk);
+    if (!data.length) {
+      if (ownChanged && issued) await record([]);
+      return out;
+    }
+    const made = await actor.createEmbeddedDocuments("Item", data.map((d) => d.item));
+    data.forEach((d, i) => out.added.push({ key: perk.key, kind: perk.kind, piece: d.piece, name: made?.[i]?.name ?? d.source.name, id: made?.[i]?.id ?? made?.[i]?._id }));
+    await record(data.map((d) => d.piece));
     return out;
   },
 
@@ -222,7 +352,10 @@ export const TeamStore = {
     return this.syncPerkItems(actor, role.rank, role.faction, { choice: (at + 1) % perk.items.length });
   },
 
-  /** GM: put right whatever a Rank gives that isn't there (a world from before this, a perk item deleted by hand). */
+  /**
+   * GM: put right whatever a Rank gives that isn't there (a world from before this, a perk item deleted by hand).
+   * The signing bonus is the exception: it comes once, and a piece that was handed out and is gone stays gone.
+   */
   async sync(actor, role) {
     gmOnly();
     const rank = role?.role === "exec" ? role.rank : 0;

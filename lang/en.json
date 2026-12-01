@@ -2721,6 +2721,12 @@
       }
     },
     "Role": {
+      "Piece": {
+        "jacket": "jacket",
+        "top": "top",
+        "bottoms": "bottoms",
+        "footwear": "footwear"
+      },
       "Title": "Role Perks",
       "Kicker": "Earned Role",
       "Short": {
@@ -2755,7 +2761,7 @@
       "Stray": "They still hold corporate perks or Team Members from a job they no longer have.",
       "StrayFix": "Send it all back",
       "Sync": "Apply what the Rank gives",
-      "SyncTip": "Hand out any corporate housing or cover the Rank gives that isn't on the sheet, take back what it no longer gives, and cut the team to its slots. Nothing the character pays for themselves is touched.",
+      "SyncTip": "Hand out any corporate housing or cover the Rank gives that isn't on the sheet, and the signing bonus if it never was (less any piece they already have of their own), take back what the Rank no longer gives, and cut the team to its slots. A signing-bonus piece that was sold or lost isn't handed out again. Nothing the character pays for themselves is touched.",
       "Synced": "{added} handed out, {removed} taken back, {byHand} to do by hand.",
       "Missing": "A perk this Rank gives isn't on the sheet. Use \"Apply what the Rank gives\", or set it up by hand.",
       "Fell": "Fell from Rank {from} to Rank {to}: what's marked Lost went with it.",
@@ -2769,14 +2775,18 @@
         "Applied": "On the Lifestyle sheet as a corporate perk: {item}, at no cost.",
         "ByHand": "Set up by hand: nothing on the sheet stands for it.",
         "Replaced": "Replaced by a higher Rank's.",
+        "Clothes": "On the sheet as a corporate perk, worn, at no cost: {items}.",
+        "ClothesGone": "Handed out and no longer on the sheet: {pieces}. Sold or lost, and let go; people at the office noticed.",
+        "ClothesOwn": "Their own, not the corp's: {pieces}.",
+        "ClothesDue": "Not handed out yet: {pieces}.",
         "Answers": "This is who comes now."
       },
       "Perk": {
         "clothes": {
           "Name": "Signing bonus",
           "Text": "A Neo-Militarism jacket, top, bottom and footwear. Selling them gets noticed.",
-          "Gain": "Add the four Neo-Militarism pieces to the sheet by hand.",
-          "Lose": "The corp wants its clothes back: take the four pieces off the sheet by hand."
+          "Gain": "The Fashion (2070s) compendium's Neo-Militarism pieces aren't in this world: add the four to the sheet by hand.",
+          "Lose": "The corp wants its clothes back: if any were added by hand, take them off the sheet."
         },
         "conapt": {
           "Name": "Corporate Conapt",
@@ -2957,6 +2967,10 @@
         "Lost": "Gone with the Rank",
         "Handed": "{item} is on their Lifestyle as a corporate perk, at no cost.",
         "TakenBack": "{item} is off their Lifestyle.",
+        "ClothesHanded": "On the sheet as a corporate perk, worn, at no cost: {items}.",
+        "ClothesTaken": "Back to the corp: {items}. The clothes they bought themselves are untouched.",
+        "ClothesNone": "None of the corp's clothes were left on the sheet to take back.",
+        "ClothesOwn": "They already have their own, so the corp hands out none: {pieces}.",
         "Superseded": "A higher Rank's perk already covers it.",
         "BackTo": "Back on their Lifestyle from the Rank below: {items}.",
         "BackToHR": "Back to HR: {names}. Their sheets stay in the world, off the team.",

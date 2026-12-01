@@ -77,7 +77,8 @@ test("Active Effects use CPR's own keys and switch on the way CPR expects", () =
       assert.equal(new Set(keys).size, keys.length, `${e.name}: one change per key`);
       e.changes.forEach((c, i) => {
         assert.match(c.key, /^(system\.stats\.(int|ref|dex|tech|cool|will|move|body)\.value|system\.stats\.emp\.max|bonuses\.[a-zA-Z]+)$/, `${e.name}: ${c.key}`);
-        assert.ok([2, 4].includes(c.mode) && Number.isInteger(Number(c.value)), `${e.name}: ${c.key} ${c.value}`);
+        // added to (2) or a floor under (4) the stat; a Cyberchair's MOVE alone replaces it (5), as the system's own chairs do
+        assert.ok([2, 4, ...(d.flags["cpr-neon-hub"].cyberchair ? [5] : [])].includes(c.mode) && Number.isInteger(Number(c.value)), `${e.name}: ${c.key} ${c.value}`);
         assert.ok(["stat", "skill", "combat", "netrun", "misc", "role"].includes(flags.cats[i]), `${e.name}: category`);
         assert.equal(flags.cats[i] === "stat", c.key.startsWith("system.stats."), `${e.name}: ${c.key} category`);
         // CPR never offers a stat as a tick-box; an Initiative bonus that depends on the moment stays at the table.
@@ -564,4 +565,26 @@ test("Deep Dive gear: the rigs carry their numbers, the old chair and the Drug L
   for (const gone of ["Netrunning Chair", "Metal Pot", "High School Chemistry Kit", "Standard Chemistry Kit", "Biotechnica Mobile Lab Tower", "Chemical Simplifier",
     "Fabrication Station", "Distillation Station", "Synthesis ingredients", "Drug recipe"]) assert.equal(named(gone).length, 0, `${gone} is gone`);
   assert.ok(!items.folders.some((f) => f.name === "Drug Lab"), "and so is its folder");
+});
+
+test("Cyberchairs: gear that sets MOVE to 5 while equipped, as the system's own; the Turbo Magnum is one too", () => {
+  const chair = (name) => items.docs.find((d) => d.type === "gear" && d.name === name);
+  for (const [name, cost] of [["Mercurius Cyberchair", 100], ["Spider Cyberchair", 1000], ["Turbo Magnum Mobility Chair", 2500]]) {
+    const d = chair(name);
+    assert.ok(d, name);
+    assert.deepEqual([d.system.price.market, d.system.usage, d.system.equipped], [cost, "equipped", "owned"], name);
+    assert.equal(d.img, "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg", name);
+    assert.equal(d.effects.length, 1, name);
+    const fx = d.effects[0];
+    assert.deepEqual(fx.changes, [{ key: "system.stats.move.value", mode: 5, value: "5", priority: null }], `${name}: MOVE is set to 5, not added to`);
+    assert.deepEqual([fx.transfer, fx.disabled, fx.flags["cyberpunk-red-core"].changes.cats], [true, false, { 0: "stat" }], name);
+    assert.equal(fx._key, `!items.effects!${d._id}.${fx._id}`, name);
+    assert.deepEqual(d.flags["cpr-neon-hub"].cyberchair, { move: 5 }, name);
+  }
+  // the Spider's cyberlimb options are text: Cyberpunk RED can't install chrome into gear
+  const spider = chair("Spider Cyberchair");
+  assert.match(spider.system.description.value, /4 cyberlimb options/);
+  assert.ok(!spider.system.installedItems && !spider.flags["cpr-neon-hub"].holder);
+  assert.match(chair("Turbo Magnum Mobility Chair").system.description.value, /Mercurius Cyberchair/);
+  assert.equal(chair("Turbo Magnum Mobility Chair").flags["cpr-neon-hub"].diveRig.special, "turboMagnum", "and still a Deep Dive rig");
 });

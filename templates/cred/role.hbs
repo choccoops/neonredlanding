@@ -89,7 +89,7 @@
               {{#if next}}<span class="nh-cal-tag is-next">{{localize "NEONHUB.Role.Next"}}</span>{{/if}}
               {{#if lost}}<span class="nh-cal-tag is-warn">{{localize "NEONHUB.Role.LostTag"}}</span>{{/if}}
               <p>{{text}}</p>
-              {{#if state}}<small class="{{#if missing}}is-warn{{/if}}"><i class="fa-solid fa-circle-info"></i> {{state}}</small>{{/if}}
+              {{#if state}}<small class="{{#if warn}}is-warn{{/if}}"><i class="fa-solid fa-circle-info"></i> {{state}}</small>{{/if}}
               {{#if canSwap}}<button type="button" class="nh-cal-chip" data-action="swapHousing"><i class="fa-solid fa-right-left"></i> {{localize "NEONHUB.Role.Swap"}}</button>{{/if}}
             </div>
           </li>

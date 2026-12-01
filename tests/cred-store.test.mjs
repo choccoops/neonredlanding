@@ -71,7 +71,7 @@ const packOf = (dir) => {
   const docs = fs.readdirSync(path.join(packRoot, dir)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(packRoot, dir, f), "utf8"))).filter((d) => d.type);
   return { getIndex: async () => docs, getDocument: async (id) => { const d = docs.find((x) => x._id === id); return d && { ...d, toObject: () => structuredClone(d) }; } };
 };
-const packs = { "cpr-neon-hub.lifestyle-2070": packOf("lifestyle-2070"), "cpr-neon-hub.mooks-2070": packOf("mooks-2070") };
+const packs = { "cpr-neon-hub.lifestyle-2070": packOf("lifestyle-2070"), "cpr-neon-hub.mooks-2070": packOf("mooks-2070"), "cpr-neon-hub.fashion-2070": packOf("fashion-2070") };
 globalThis.ChatMessage = { create: async (m) => chat.push(m), getSpeaker: () => ({}) };
 const users = [gm, player];
 globalThis.game = {
@@ -167,12 +167,27 @@ test("calling Backup: 1d10 at or under the Rank, 1d6 Rounds, a 6 brings the next
 test("an Exec's perks follow their Standing: corporate housing and cover handed out and taken back, their own left alone", async () => {
   const exec = makeActor("e", "Evelyn", [{ id: "own-home", name: "Studio Apartment", type: "gear", system: { equipped: "equipped" }, flags: { "cpr-neon-hub": { lifestyle: { category: "housing", monthly: 1500 } } } }]);
   actors.push(exec);
-  const corp = (name) => exec.items.filter((i) => i.flags["cpr-neon-hub"]?.corpPerk).map((i) => i.name).sort().join(", ") === name;
+  // their own clothes, bought before the job: never the corp's to touch (a Neo-Militarism cap, a Kitsch jacket)
+  exec.items.push({ id: "own-cap", name: "Peaked Cap", type: "clothing", system: { type: "hats", style: "businesswear", equipped: "equipped", price: { market: 500 } }, flags: { "cpr-neon-hub": { fashion: { style: "neoMilitarism" } } } });
+  exec.items.push({ id: "own-jacket", name: "Chrome-Trim Bomber", type: "clothing", system: { type: "jacket", style: "genericChic", equipped: "owned", price: { market: 50 } }, flags: {} });
+  const corp = (name) => exec.items.filter((i) => i.flags["cpr-neon-hub"]?.corpPerk && i.type !== "clothing").map((i) => i.name).sort().join(", ") === name;
+  const suit = () => exec.items.filter((i) => i.flags["cpr-neon-hub"]?.corpPerk?.key === "clothes");
   await CredStore.adjust(exec, "militech", 1);
   await CredStore.join(exec, "militech");
   assert.deepEqual(CredStore.earnedRole(exec), { role: "exec", faction: { id: "militech", name: "Militech", kind: "corp" }, rank: 1 });
   assert.deepEqual(CredStore.roles(exec), ["Exec"]);
-  assert.ok(chat.at(-1).content.includes("Role.Perk.clothes.Name") && chat.at(-1).content.includes("Role.Perk.clothes.Gain"), "Rank 1: the clothes, by hand");
+  // Rank 1: the signing bonus, the Fashion (2070s) pack's four Neo-Militarism pieces, worn, free and marked as the corp's
+  assert.ok(chat.at(-1).content.includes("Role.Perk.clothes.Name") && chat.at(-1).content.includes("Role.Card.ClothesHanded"));
+  assert.deepEqual(suit().map((i) => i.system.type), ["jacket", "top", "bottoms", "footwear"]);
+  assert.ok(suit().every((i) => !i.flags["cpr-neon-hub"].fashion.faction), "the style's own pieces, not a corp's uniform of that style");
+  for (const i of suit()) {
+    assert.deepEqual([i.type, i.system.equipped, i.system.price.market, i.system.style, i.flags["cpr-neon-hub"].fashion.style], ["clothing", "equipped", 0, "businesswear", "neoMilitarism"], i.name);
+    assert.deepEqual(i.flags["cpr-neon-hub"].corpPerk, { key: "clothes", faction: "militech", piece: i.system.type });
+    assert.ok(!("_id" in i) && !("folder" in i), "a copy, not the compendium's own");
+  }
+  assert.deepEqual(TeamStore.signingBonus(exec), { faction: "militech", pieces: ["jacket", "top", "bottoms", "footwear"], own: [] });
+  assert.deepEqual((({ on, gone, due, own }) => [on.length, gone, due, own])(TeamStore.clothes(exec, 1)), [4, [], [], []]);
+  assert.deepEqual((({ equipped, price }) => [equipped, price.market])(exec.items.find((i) => i.id === "own-jacket").system), ["owned", 50], "their own jacket is as it was");
   assert.ok(corp(""));
   await CredStore.adjust(exec, "militech", 1);
   assert.ok(corp("Corporate Conapt"), "Rank 2");
@@ -193,16 +208,99 @@ test("an Exec's perks follow their Standing: corporate housing and cover handed 
   await CredStore.adjust(exec, "militech", 0, { set: 6 });
   assert.ok(corp("Corporate Conapt, Trauma Team Silver"), "down to Rank 6: back to the conapt and Silver");
   assert.ok(chat.some((m) => m.content.includes("Role.Card.Lost") && m.content.includes("Role.Card.BackTo")));
-  // a perk item deleted by hand is put back on request; nothing else is touched
-  await exec.deleteEmbeddedDocuments("Item", [exec.items.find((i) => i.name === "Trauma Team Silver").id]);
+  assert.equal(suit().length, 4, "the clothes stay through every Rank");
+  // a perk item deleted by hand is put back on request; nothing else is touched. A piece of the signing bonus
+  // that was sold isn't: it's let go, and the tracker says so
+  await exec.deleteEmbeddedDocuments("Item", [exec.items.find((i) => i.name === "Trauma Team Silver").id, suit().find((i) => i.system.type === "footwear").id]);
+  assert.deepEqual((({ on, gone, due }) => [on.length, gone, due])(TeamStore.clothes(exec, 6)), [3, ["footwear"], []]);
   const fixed = await TeamStore.sync(exec, CredStore.earnedRole(exec));
   assert.deepEqual(fixed.added.map((a) => a.name), ["Trauma Team Silver"]);
+  assert.deepEqual([fixed.gone, fixed.byHand, suit().length], [["footwear"], [], 3]);
   // fired: everything the corp gave goes, and their own home stays
   chat.length = 0;
   await CredStore.adjust(exec, "militech", 0, { set: 0 });
   assert.equal(CredStore.earnedRole(exec), null);
-  assert.deepEqual(exec.items.map((i) => i.name), ["Studio Apartment"]);
-  assert.ok(chat.some((m) => m.content.includes("Role.Card.Fired")));
+  assert.deepEqual(exec.items.map((i) => i.id), ["own-home", "own-cap", "own-jacket"], "the three pieces left went back; what they bought didn't");
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.Fired")) && chat.some((m) => m.content.includes("Role.Card.ClothesTaken")));
+  assert.equal(TeamStore.signingBonus(exec), null, "and the record with them");
+});
+
+test("the signing bonus for an Exec from before it, in a world without the pack, and after selling all of it", async () => {
+  // an Exec made before the clothes were handed out: nothing on the sheet, no record
+  const old = makeActor("o", "Old Hand");
+  actors.push(old);
+  old.flags["cpr-neon-hub"] = { cred: { member: "militech", standing: { militech: { value: 4 } } } };
+  const role = { role: "exec", faction: { id: "militech", name: "Militech", kind: "corp" }, rank: 4 };
+  assert.deepEqual(TeamStore.clothes(old, 4).due, ["jacket", "top", "bottoms", "footwear"]);
+  const out = await TeamStore.sync(old, role);
+  assert.deepEqual(out.added.filter((a) => a.key === "clothes").map((a) => a.piece), ["jacket", "top", "bottoms", "footwear"], "\"Apply what the Rank gives\" hands them out");
+  assert.equal((await TeamStore.sync(old, role)).added.length, 0, "once");
+  // sold, all four: nothing is put back, and there's nothing to take when the job ends
+  await old.deleteEmbeddedDocuments("Item", old.items.filter((i) => i.type === "clothing").map((i) => i.id));
+  assert.deepEqual((await TeamStore.sync(old, role)).gone, ["jacket", "top", "bottoms", "footwear"]);
+  assert.equal(old.items.filter((i) => i.type === "clothing").length, 0);
+  chat.length = 0;
+  await TeamStore.rankChanged(old, role.faction, 4, 0);
+  assert.ok(chat.at(-1).content.includes("Role.Card.ClothesNone"));
+  assert.equal(TeamStore.signingBonus(old), null);
+  // hired again: a new set
+  await TeamStore.rankChanged(old, role.faction, 0, 1);
+  assert.equal(old.items.filter((i) => i.flags["cpr-neon-hub"]?.corpPerk?.key === "clothes").length, 4);
+  await TeamStore.rankChanged(old, role.faction, 1, 0);
+  // a world whose Fashion pack isn't there: the card says to do it by hand, and the button will try again
+  const items = packs["cpr-neon-hub.fashion-2070"];
+  delete packs["cpr-neon-hub.fashion-2070"];
+  chat.length = 0;
+  const none = await TeamStore.rankChanged(old, role.faction, 0, 1);
+  assert.deepEqual([none.items.added.length, none.items.byHand.map((p) => p.key), TeamStore.signingBonus(old)], [0, ["clothes"], null]);
+  assert.ok(chat.at(-1).content.includes("Role.Perk.clothes.Gain"));
+  packs["cpr-neon-hub.fashion-2070"] = items;
+  assert.equal((await TeamStore.sync(old, { ...role, rank: 1 })).added.length, 4);
+  await TeamStore.rankChanged(old, role.faction, 1, 0);
+  assert.equal(old.items.length, 0);
+  // a piece renamed in the pack still resolves: it's found by its style and kind, not its name
+  const coat = (await items.getIndex()).find((d) => d.type === "clothing" && d.system.type === "jacket" && d.flags["cpr-neon-hub"].fashion.style === "neoMilitarism" && !d.flags["cpr-neon-hub"].fashion.faction);
+  const was = coat.name;
+  coat.name = "Boardroom Greatcoat";
+  assert.equal((await TeamStore._fashionItem("neoMilitarism", "jacket")).name, "Boardroom Greatcoat");
+  coat.name = was;
+  actors.splice(actors.indexOf(old), 1);
+});
+
+test("the signing bonus leaves out what an Exec already has of their own, and never takes that back", async () => {
+  // an Exec who added a jacket and boots by hand, as the Rank 1 card used to say: one by its 2070 flag, one a classic Businesswear piece
+  const own = makeActor("h", "By Hand", [
+    { id: "my-coat", name: "Structured Command Coat", type: "clothing", system: { type: "jacket", style: "businesswear", equipped: "equipped", price: { market: 500 } }, flags: { "cpr-neon-hub": { fashion: { style: "neoMilitarism" } } } },
+    { id: "my-boots", name: "Businesswear Footwear", type: "clothing", system: { type: "footwear", style: "businesswear", equipped: "owned", price: { market: 500 } }, flags: {} },
+    { id: "my-tee", name: "Holo-Print Tee", type: "clothing", system: { type: "top", style: "genericChic", equipped: "equipped", price: { market: 20 } }, flags: {} }
+  ]);
+  actors.push(own);
+  const role = { role: "exec", faction: { id: "militech", name: "Militech", kind: "corp" }, rank: 3 };
+  assert.deepEqual(TeamStore.ownClothes(own), ["jacket", "footwear"], "worn or just owned; a Kitsch top isn't a Neo-Militarism one");
+  assert.deepEqual((({ due, own: o }) => [due, o])(TeamStore.clothes(own, 3)), [["top", "bottoms"], ["jacket", "footwear"]]);
+  const out = await TeamStore.sync(own, role);
+  assert.deepEqual([out.added.filter((a) => a.key === "clothes").map((a) => a.piece), out.own], [["top", "bottoms"], ["jacket", "footwear"]], "only the two they lack");
+  assert.deepEqual(TeamStore.signingBonus(own), { faction: "militech", pieces: ["top", "bottoms"], own: ["jacket", "footwear"] });
+  assert.deepEqual((({ on, gone, due, own: o }) => [on.length, gone, due, o])(TeamStore.clothes(own, 3)), [2, [], [], ["jacket", "footwear"]]);
+  // they sell their own boots: still theirs to have sold, and the corp doesn't step in
+  await own.deleteEmbeddedDocuments("Item", ["my-boots"]);
+  const again = await TeamStore.sync(own, role);
+  assert.deepEqual([again.added, again.gone, again.own], [[], [], ["jacket", "footwear"]]);
+  // fired: the corp's two go back, their own coat and tee stay exactly as they were
+  chat.length = 0;
+  await TeamStore.rankChanged(own, role.faction, 3, 0);
+  assert.deepEqual(own.items.map((i) => [i.id, i.system.equipped, i.system.price.market]), [["my-coat", "equipped", 500], ["my-tee", "equipped", 20]]);
+  assert.equal(TeamStore.signingBonus(own), null);
+  // all four their own on the day they sign: nothing handed out, and the card says why
+  own.items.push(...["top", "bottoms", "footwear"].map((type) => ({ id: `my-${type}`, name: type, type: "clothing", system: { type, style: "businesswear", equipped: "owned", price: { market: 50 } }, flags: {} })));
+  chat.length = 0;
+  const hired = await TeamStore.rankChanged(own, role.faction, 0, 1);
+  assert.deepEqual([hired.items.added, hired.items.byHand, hired.items.own], [[], [], ["jacket", "top", "bottoms", "footwear"]]);
+  assert.ok(chat.at(-1).content.includes("Role.Card.ClothesOwn") && !chat.at(-1).content.includes("Role.Perk.clothes.Gain"));
+  assert.deepEqual(TeamStore.signingBonus(own), { faction: "militech", pieces: [], own: ["jacket", "top", "bottoms", "footwear"] });
+  await TeamStore.rankChanged(own, role.faction, 1, 0);
+  assert.equal(own.items.length, 5, "nothing of theirs was taken");
+  actors.splice(actors.indexOf(own), 1);
 });
 
 test("Team Members: slots by Rank, hired with shown dice from the job's sheet, Loyalty, HR's replacement, back to HR", async () => {

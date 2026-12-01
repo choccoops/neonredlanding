@@ -33,12 +33,16 @@ export const sameRole = (a, b) => (!a && !b) || (!!a && !!b && a.role === b.role
 /* ------------------------------------------ */
 
 /**
- * The Teamwork Perks table, by Rank. `kind`: "byHand" (the card says what to do), "housing" and "health"
- * (a Lifestyle item, in `item`, handed out as a corporate perk; a later one of the same kind replaces it),
- * "member" (a Team Member slot), "drones" (Team Members may be Drones).
+ * The Teamwork Perks table, by Rank. `kind`: "clothes" (the signing bonus: one clothing item of `style` for each
+ * of `pieces`, from the Fashion (2070s) pack, handed out once), "housing" and "health" (a Lifestyle
+ * item, in `items`, handed out as a corporate perk; a later one of the same kind replaces it), "member" (a Team
+ * Member slot), "drones" (Team Members may be Drones).
+ *
+ * The signing bonus's pieces are CPR's clothing types: the book's "top, bottom and footwear" are the Fashion
+ * grid's Top, Bottoms and Footwear.
  */
 export const TEAMWORK_PERKS = [
-  { rank: 1, key: "clothes", kind: "byHand" },
+  { rank: 1, key: "clothes", kind: "clothes", style: "neoMilitarism", pieces: ["jacket", "top", "bottoms", "footwear"] },
   { rank: 2, key: "conapt", kind: "housing", items: ["Corporate Conapt"] },
   { rank: 3, key: "member1", kind: "member" },
   { rank: 4, key: "drones", kind: "drones" },
@@ -87,6 +91,7 @@ export function perkChange(from, to) {
  * @returns {{ add: object[], remove: string[] }} perks whose item is to be handed out, ids of items to take back
  */
 export function perkItemPlan(have = [], rank = 0) {
+  have = have.filter((h) => h.key !== SIGNING_BONUS.key); // the clothes have their own plan
   const now = teamworkAt(rank);
   const want = [now.housing, now.health].filter(Boolean);
   const keep = new Set();
@@ -97,6 +102,47 @@ export function perkItemPlan(have = [], rank = 0) {
     else add.push(perk);
   }
   return { add, remove: have.filter((h) => !keep.has(h.id)).map((h) => h.id) };
+}
+
+/** The Rank 1 perk: the clothes the corp puts its new hire in. */
+export const SIGNING_BONUS = TEAMWORK_PERKS.find((p) => p.kind === "clothes");
+
+/**
+ * What a character's record says of their signing bonus ({ faction, pieces: the ones handed out, own: the ones
+ * they already had and so were never handed }), or null if it never was. Anything unreadable is null.
+ */
+export function normalizeIssue(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.pieces)) return null;
+  const pieces = SIGNING_BONUS.pieces.filter((p) => raw.pieces.includes(p));
+  const own = SIGNING_BONUS.pieces.filter((p) => Array.isArray(raw.own) && raw.own.includes(p) && !pieces.includes(p));
+  return { faction: typeof raw.faction === "string" ? raw.faction : null, pieces, own };
+}
+
+/**
+ * What to do about the signing bonus so it matches a Rank, pure. It is handed out once: a piece that was handed
+ * out and is no longer on the sheet (sold, given away, deleted) is `gone`, and isn't handed out again. A piece
+ * the character already has of their own (the same style and kind of clothing) isn't handed out at all: it is
+ * `own`, theirs, and stays so on the record whatever they do with it later. When the job ends, whatever is left
+ * of the corp's goes back.
+ * @param {{ id: string, piece: string }[]} have - the corp's clothes on the sheet
+ * @param {number} rank
+ * @param {{ pieces: string[], own?: string[] }|null} issued - their record (normalizeIssue)
+ * @param {string[]} owned - pieces they have of their own right now
+ * @returns {{ add: string[], remove: string[], gone: string[], own: string[] }} pieces to hand out, ids to take
+ *   back, pieces let go, pieces that are their own
+ */
+export function clothesPlan(have = [], rank = 0, issued = null, owned = []) {
+  if ((Number(rank) || 0) < SIGNING_BONUS.rank) return { add: [], remove: have.map((h) => h.id), gone: [], own: [] };
+  const on = new Set(have.map((h) => h.piece));
+  const given = new Set(issued?.pieces ?? []);
+  const theirs = new Set([...(issued?.own ?? []), ...owned]);
+  const open = SIGNING_BONUS.pieces.filter((p) => !on.has(p) && !given.has(p));
+  return {
+    add: open.filter((p) => !theirs.has(p)),
+    remove: [],
+    gone: SIGNING_BONUS.pieces.filter((p) => !on.has(p) && given.has(p)),
+    own: open.filter((p) => theirs.has(p))
+  };
 }
 
 /* ------------------------------------------ */

@@ -114,6 +114,8 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const now = teamworkAt(role.rank);
     const items = TeamStore.perkItems(actor);
     const roster = TeamStore.roster(actor);
+    const clothes = TeamStore.clothes(actor, role.rank);
+    const pieces = (list) => list.map((piece) => L(`NEONHUB.Role.Piece.${piece}`)).join(", ");
     context.ladder = TEAMWORK_PERKS.map((p) => {
       const held = p.rank <= role.rank;
       const item = items.find((i) => i.key === p.key);
@@ -122,11 +124,23 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const inForce = !live || now[p.kind]?.key === p.key;
       let state = "";
       if (held && live) state = !inForce ? L("NEONHUB.Role.State.Replaced") : item ? L("NEONHUB.Role.State.Applied", { item: item.name }) : L("NEONHUB.Role.State.ByHand");
-      else if (held && p.kind === "byHand") state = L("NEONHUB.Role.State.ByHand");
+      // The signing bonus: what's on the sheet, what was handed out and has since been sold or lost (let go,
+      // only noted), what is their own (never the corp's), and what was never handed out (a world from before
+      // this: the button hands it out).
+      const due = held && p.kind === "clothes" && clothes.due.length > 0;
+      const gone = held && p.kind === "clothes" && clothes.gone.length > 0;
+      if (held && p.kind === "clothes") {
+        state = [
+          clothes.on.length ? L("NEONHUB.Role.State.Clothes", { items: clothes.on.map((c) => c.name).join(", ") }) : "",
+          gone ? L("NEONHUB.Role.State.ClothesGone", { pieces: pieces(clothes.gone) }) : "",
+          clothes.own.length ? L("NEONHUB.Role.State.ClothesOwn", { pieces: pieces(clothes.own) }) : "",
+          due ? L("NEONHUB.Role.State.ClothesDue", { pieces: pieces(clothes.due) }) : ""
+        ].filter(Boolean).join(" ");
+      }
       return {
         rank: p.rank, name: L(`NEONHUB.Role.Perk.${p.key}.Name`), text: L(`NEONHUB.Role.Perk.${p.key}.Text`), held, next: p.rank === role.rank + 1,
         lost: !held && p.rank <= fell,
-        state, missing: held && live && inForce && !item, canSwap: isGM && held && inForce && !!item && p.items?.length > 1
+        state, missing: (held && live && inForce && !item) || due, warn: (held && live && inForce && !item) || due || gone, canSwap: isGM && held && inForce && !!item && p.items?.length > 1
       };
     });
     context.missing = isGM && context.ladder.some((p) => p.missing);

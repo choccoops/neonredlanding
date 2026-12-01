@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.39.0
+
+- **An Exec's signing bonus is handed out.** At Teamwork 1 the four Neo-Militarism pieces (jacket, top, bottoms,
+  footwear) come from the Fashion pack, worn, free and marked as the corp's; only those go back if the character is
+  fired. A piece the character already owns in that style isn't issued, shows as their own, and is never taken back.
+- **The Fashion pack is held to the book's price grid** by a test: every style and piece, once, at the book's price.
+- **Cyberchairs.** The Mercurius and Spider Cyberchairs are in the item pack: base MOVE 5 while used. The Turbo Magnum
+  Mobility Chair is also a Mercurius, and has the same effect.
+
 ## 1.38.0
 
 The Role and Deep Diving revisions to the rulebook, in the module. With Neon At Home 1.22.0 and Neon Combat Manager

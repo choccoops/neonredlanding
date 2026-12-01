@@ -1192,6 +1192,21 @@ def core_vehicle_upgrades():
             item("itemUpgrade", name, system, desc, ("Vehicles & Upgrades", "Vehicle Upgrades"), tag="CORE")
 
 
+# Attachments that hold other things: what goes in, and how many slots of it.
+HOLDERS = {"variable scope mount": ("scope", ["itemUpgrade"], 3), "magrail kit": ("oneSlot", ["itemUpgrade"], 2), "smart scope": ("cybereyeOption", ["cyberware"], 2)}
+
+
+def holder_attachments():
+    """A Variable Scope Mount takes scopes, a Magrail Kit 1-slot attachments, a Smart Scope cybereye options: give each its own slots."""
+    for name, (only, types, slots) in HOLDERS.items():
+        doc = ITEMS.get(("itemUpgrade", name))
+        if not doc:
+            NOTES.append(f"holder attachment not in the catalog: {name}")
+            continue
+        doc["system"]["installedItems"] = {"allowed": True, "allowedTypes": types, "list": [], "slots": slots, "usedSlots": 0}
+        doc["flags"][MOD]["holder"] = {"only": only, "slots": slots}
+
+
 def rebuild_items():
     """The three Rebuilds as attachments to carry and fit (a RED-era gun's conversion, a modular gun's type): 1,000eb and 2 slots each."""
     for t in TYPES_2070:
@@ -2081,6 +2096,7 @@ def main():
     fit_vehicles()
     rebuild_items()
     modular_weapons()
+    holder_attachments()
 
 
 # ------------------------------------------------------------------ grenades

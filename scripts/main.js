@@ -49,6 +49,7 @@ import { RideUpgrades } from "./items/ride-upgrades.js";
 import { Modular } from "./items/modular.js";
 import { RideEffects } from "./items/ride-effects.js";
 import { RideMounts } from "./items/ride-mounts.js";
+import { Holders } from "./items/holders.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -87,6 +88,7 @@ Hooks.once("init", () => {
   Modular.init();
   RideEffects.init();
   RideMounts.init();
+  Holders.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
@@ -354,6 +356,8 @@ Hooks.once("init", () => {
       weaponMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade), burstRounds, shellAutofire },
       /** GM: open every piece of chrome in the world to upgrades again (it runs by itself once). Returns the count. */
       fixChromeSlots: () => ChromeSlots.migrate(),
+      /** GM: give every Variable Scope Mount, Magrail Kit and Smart Scope in the world its slots (it runs by itself once). Returns the count. */
+      fixHolders: () => Holders.migrate(),
       /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
       refitRides: () => RideUpgrades.refit(),
       /**
@@ -395,6 +399,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   HubSocket.init();
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
+  Holders.ready().catch((err) => console.warn(`${MODULE_ID} | holder attachments`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();

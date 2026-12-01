@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.34.0
+
+- **A Variable Scope Mount holds scopes.** Its entry says it adds 3 slots for scopes only, and it added none. It now
+  has 3 slots of its own: open the mount's sheet (or its installed-items control) and fit scopes and sights into it,
+  and they don't use the weapon's slots. Anything that isn't a scope or sight is kept out, with a message. Neon Combat
+  Manager already reads a scope fitted inside a mount for the Scope action.
+- **A Magrail Kit and a Smart Scope work the same way.** The kit has 2 slots for 1-slot attachments that don't change
+  capacity; the Smart Scope holds 2 Cybereye Options.
+- Copies of all three already in your world (on sheets, on unlinked tokens, in the Items sidebar) are given their slots
+  the first time a GM loads it. `api.items.fixHolders()` runs it again.
+
 ## 1.33.0
 
 - **The Militech Stalker comes with a Sniping Scope.** All three qualities have one built in: it takes no slot (the

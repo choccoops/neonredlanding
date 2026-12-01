@@ -2474,7 +2474,7 @@
       }
     },
     {
-      "name": "Skinweave",
+      "name": "Skin Weave",
       "type": "armor",
       "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/skin_weave.svg",
       "system": {
@@ -2498,8 +2498,8 @@
         },
         "equipped": "equipped"
       },
-      "_id": "tjD1NpsPBOkUyWDL",
-      "_key": "!actors.items!2Y2UXN51n7cfofMz.tjD1NpsPBOkUyWDL",
+      "_id": "daApH9BZxm6Jxe8m",
+      "_key": "!actors.items!2Y2UXN51n7cfofMz.daApH9BZxm6Jxe8m",
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3360,7 +3360,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
-          }
+          },
+          "cybersuite": true
         }
       }
     },
@@ -3411,7 +3412,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!2Y2UXN51n7cfofMz.uvhPa3RfiLdeOWR9.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3648,6 +3689,11 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "chromeArmor": {
+            "sp": 7,
+            "kind": "skinweave",
+            "repair": "healing"
           }
         }
       }

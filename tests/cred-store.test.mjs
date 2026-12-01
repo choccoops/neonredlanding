@@ -7,16 +7,25 @@ const settings = new Map();
 const chat = [];
 const gm = { id: "gm", isGM: true, name: "GM", active: true };
 const player = { id: "p1", isGM: false, name: "Pat", active: true };
+const world = []; // actors made in play (Team Members)
 const makeActor = (id, name, items = []) => ({
-  id, uuid: `Actor.${id}`, name, img: `${id}.webp`, type: "character", hasPlayerOwner: true,
-  system: { reputation: { value: 2, transactions: [] }, stats: { cool: { value: 6 } } },
+  id, uuid: `Actor.${id}`, name, img: `${id}.webp`, type: "character", hasPlayerOwner: true, isOwner: true, flags: {},
+  system: { reputation: { value: 2, transactions: [] }, stats: { cool: { value: 6 } }, wealth: { value: 1000, transactions: [] } },
   items,
   testUserPermission: (u) => u.isGM || (u.id === "p1" && id === "v"),
   async update(data) {
-    for (const [k, v] of Object.entries(data)) k.split(".").reduce((o, p, i, a) => (i === a.length - 1 ? (o[p] = v) : o[p]), this);
+    for (const [k, v] of Object.entries(data)) k.split(".").reduce((o, p, i, a) => (i === a.length - 1 ? (o[p] = v) : (o[p] ??= {})), this);
+  },
+  async createEmbeddedDocuments(type, list) {
+    const made = list.map((d) => ({ ...structuredClone(d), id: `item${++n}` }));
+    this.items.push(...made);
+    return made;
+  },
+  async deleteEmbeddedDocuments(type, ids) {
+    for (const id of ids) this.items.splice(this.items.findIndex((i) => i.id === id), 1);
   }
 });
-const ganger = { type: "role", name: "Ganger", system: { rank: 0 }, async update(d) { this.system.rank = d["system.rank"]; } };
+const ganger = { id: "oldrole", type: "role", name: "Ganger", system: { rank: 0 }, async update(d) { this.system.rank = d["system.rank"]; } };
 const v = makeActor("v", "V", [ganger]);
 const jackie = makeActor("j", "Jackie");
 const actors = [v, jackie];
@@ -27,28 +36,61 @@ globalThis.foundry = {
     randomID: () => `id${++n}`,
     deepClone: (o) => structuredClone(o),
     getProperty: (o, k) => k.split(".").reduce((x, p) => x?.[p], o),
+    mergeObject: (a, b) => {
+      const merge = (x, y) => { for (const [k, v] of Object.entries(y)) x[k] = v && typeof v === "object" && !Array.isArray(v) ? merge(x[k] ?? {}, v) : v; return x; };
+      return merge(a, b);
+    },
     hasProperty: (o, k) => k.split(".").reduce((x, p) => x?.[p], o) !== undefined
   }
 };
 globalThis.Handlebars = { escapeExpression: (s) => String(s) };
-globalThis.Hooks = { callAll() {}, on() {} };
-globalThis.ChatMessage = { create: async (m) => chat.push(m) };
+const hooks = [];
+globalThis.Hooks = { callAll: (...args) => hooks.push(args), on() {} };
+// Dice: each roll takes the next number queued.
+const dice = [];
+globalThis.Roll = class {
+  constructor(formula) { this.formula = formula; }
+  async evaluate() { this.total = dice.shift() + (/\+ 1$/.test(this.formula) ? 1 : 0); return this; }
+  async toMessage(m) { chat.push({ ...m, roll: this.formula, total: this.total }); }
+};
+globalThis.ui = { notifications: { info() {}, warn() {} } };
+globalThis.fromUuid = async (uuid) => world.find((a) => a.uuid === uuid) ?? null;
+globalThis.Actor = {
+  createDocuments: async (list) => list.map((d) => {
+    const a = { ...structuredClone(d), id: `npc${++n}`, async update(data) { for (const [k, v] of Object.entries(data)) k.split(".").reduce((o, p, i, arr) => (i === arr.length - 1 ? (o[p] = v) : (o[p] ??= {})), this); } };
+    a.uuid = `Actor.${a.id}`;
+    world.push(a);
+    return a;
+  })
+};
+// The two compendia the perks draw on, as the real packs' documents.
+const fs = await import("node:fs");
+const path = await import("node:path");
+const packRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../packs/_source");
+const packOf = (dir) => {
+  const docs = fs.readdirSync(path.join(packRoot, dir)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(packRoot, dir, f), "utf8"))).filter((d) => d.type);
+  return { getIndex: async () => docs, getDocument: async (id) => { const d = docs.find((x) => x._id === id); return d && { ...d, toObject: () => structuredClone(d) }; } };
+};
+const packs = { "cpr-neon-hub.lifestyle-2070": packOf("lifestyle-2070"), "cpr-neon-hub.mooks-2070": packOf("mooks-2070") };
+globalThis.ChatMessage = { create: async (m) => chat.push(m), getSpeaker: () => ({}) };
 const users = [gm, player];
 globalThis.game = {
   user: gm,
   users: Object.assign(users, { activeGM: gm }),
   actors,
   journal: [],
+  packs: { get: (id) => packs[id] ?? null },
   socket: { on() {}, emit() {} },
   i18n: { localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d)}`, has: () => false },
   settings: {
     register() {},
-    get: (mod, key) => settings.get(key) ?? ({ credAnnounce: true, credShowCrew: false, credPlayersBonds: false, calendars: [] }[key]),
+    get: (mod, key) => settings.get(key) ?? ({ credAnnounce: true, credShowCrew: false, credPlayersBonds: false, calendars: [], lifestyleEra: "2070" }[key]),
     set: async (mod, key, value) => settings.set(key, structuredClone(value))
   }
 };
 
 const { CredStore } = await import("../scripts/cred/cred-store.js");
+const { TeamStore } = await import("../scripts/cred/team-store.js");
 
 test("a GM deed moves Standing, drops the rivals ticked, and tells the player on a new band", async () => {
   chat.length = 0;
@@ -61,23 +103,172 @@ test("a GM deed moves Standing, drops the rivals ticked, and tells the player on
   assert.equal(CredStore.person(v).log[0].key, "mox");
 });
 
-test("joining at +1: the Ganger rank is the Standing, and falling to 0 patches them out", async () => {
+test("joining at +1: the Ganger's Rank is the Standing, kept here and never on a Role item; 0 patches them out", async () => {
+  CredStore.watchRoles();
+  hooks.length = 0;
   await CredStore.adjust(v, "tyger-claws", 2);
+  assert.equal(CredStore.earnedRole(v), null, "Standing alone is no Role: they have to be taken on");
+  chat.length = 0;
   await CredStore.join(v, "tyger-claws");
   assert.equal(CredStore.person(v).member, "tyger-claws");
-  assert.equal(ganger.system.rank, 5);
+  assert.deepEqual(CredStore.earnedRole(v), { role: "ganger", faction: { id: "tyger-claws", name: "Tyger Claws", kind: "gang" }, rank: 5 });
+  assert.ok(chat.at(-1).content.includes("Role.Card.BackupRank") && chat.at(-1).content.includes("Role.Backup.enforcers"), "a card names who answers at Rank 5");
+  assert.deepEqual(chat.at(-1).whisper.sort(), ["gm", "p1"]);
+  // every client hears it once the record lands (here: by hand, the mock has no settings onChange)
+  CredStore._rolesChanged();
+  const heard = hooks.filter((h) => h[0] === "cpr-neon-hub.earnedRoleChanged");
+  assert.equal(heard.length, 1);
+  assert.deepEqual([heard[0][1], heard[0][2].rank, heard[0][3]], [v, 5, null]);
   await assert.rejects(() => CredStore.join(v, "arasaka"), /OneOnly|NotJoinable|TooLow/);
   await CredStore.adjust(v, "tyger-claws", 2);
-  assert.equal(ganger.system.rank, 7);
+  assert.equal(CredStore.earnedRole(v).rank, 7);
+  assert.ok(chat.some((m) => m.content.includes("Role.Backup.heavies")));
   await CredStore.adjust(v, "tyger-claws", 0, { set: 3 });
   assert.equal(CredStore.person(v).member, "tyger-claws", "+3 is a member under the Standing rule");
-  assert.equal(ganger.system.rank, 3);
+  assert.equal(CredStore.earnedRole(v).rank, 3);
+  chat.length = 0;
   await CredStore.adjust(v, "tyger-claws", 0, { set: 1 });
-  assert.equal(ganger.system.rank, 1);
+  assert.equal(CredStore.earnedRole(v).rank, 1);
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.BackupSame")), "Rank 3 to 1: the same kids answer");
+  // the Roles the rest of Neon Hub reads: the sheet's own, and the earned one from here
+  assert.deepEqual(CredStore.roles(v), ["Ganger"]);
   await CredStore.adjust(v, "tyger-claws", -1);
   assert.equal(CredStore.person(v).member, null);
-  assert.equal(ganger.system.rank, 1, "the Role item is left for the table to take away");
+  assert.equal(CredStore.earnedRole(v), null);
+  assert.deepEqual(CredStore.roles(v), [], "the old Role item on the sheet counts for nothing");
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.BackupOut")));
   assert.ok(chat.at(-1).content.includes("Card.Out.gang"));
+  // the Role item an earlier version wrote the Rank on: never written, never deleted, only offered for removal
+  assert.equal(ganger.system.rank, 0);
+  assert.deepEqual(TeamStore.oldRoleItems(v).map((i) => i.name), ["Ganger"]);
+  assert.equal(await TeamStore.removeOldRoles(v), 1);
+  assert.equal(v.items.length, 0);
+});
+
+test("calling Backup: 1d10 at or under the Rank, 1d6 Rounds, a 6 brings the next tier", async () => {
+  await CredStore.adjust(jackie, "valentinos", 4);
+  await CredStore.join(jackie, "valentinos");
+  const role = CredStore.earnedRole(jackie);
+  chat.length = 0;
+  dice.push(5);
+  assert.equal((await TeamStore.callBackup(jackie, role)).success, false);
+  assert.ok(chat[0].flavor.includes("Backup.Nobody") && chat[0].roll === "1d10");
+  dice.push(4, 3);
+  const came = await TeamStore.callBackup(jackie, role);
+  assert.deepEqual([came.success, came.rounds, came.tier.key, came.stepped], [true, 3, "soldiers", false]);
+  assert.deepEqual(chat.slice(-2).map((m) => m.roll), ["1d10", "1d6"], "both dice are shown");
+  dice.push(1, 6);
+  assert.deepEqual((({ tier, stepped }) => [tier.key, stepped])(await TeamStore.callBackup(jackie, role)), ["enforcers", true]);
+  await assert.rejects(() => TeamStore.callBackup(v, CredStore.earnedRole(v)), /NotGanger/);
+  await CredStore.leave(jackie);
+  await CredStore.adjust(jackie, "valentinos", 0, { set: 0 });
+});
+
+test("an Exec's perks follow their Standing: corporate housing and cover handed out and taken back, their own left alone", async () => {
+  const exec = makeActor("e", "Evelyn", [{ id: "own-home", name: "Studio Apartment", type: "gear", system: { equipped: "equipped" }, flags: { "cpr-neon-hub": { lifestyle: { category: "housing", monthly: 1500 } } } }]);
+  actors.push(exec);
+  const corp = (name) => exec.items.filter((i) => i.flags["cpr-neon-hub"]?.corpPerk).map((i) => i.name).sort().join(", ") === name;
+  await CredStore.adjust(exec, "militech", 1);
+  await CredStore.join(exec, "militech");
+  assert.deepEqual(CredStore.earnedRole(exec), { role: "exec", faction: { id: "militech", name: "Militech", kind: "corp" }, rank: 1 });
+  assert.deepEqual(CredStore.roles(exec), ["Exec"]);
+  assert.ok(chat.at(-1).content.includes("Role.Perk.clothes.Name") && chat.at(-1).content.includes("Role.Perk.clothes.Gain"), "Rank 1: the clothes, by hand");
+  assert.ok(corp(""));
+  await CredStore.adjust(exec, "militech", 1);
+  assert.ok(corp("Corporate Conapt"), "Rank 2");
+  const conapt = exec.items.find((i) => i.name === "Corporate Conapt");
+  assert.deepEqual([conapt.system.equipped, conapt.flags["cpr-neon-hub"].lifestyle.perk, conapt.flags["cpr-neon-hub"].corpPerk], ["equipped", true, { key: "conapt", faction: "militech" }]);
+  assert.ok(chat.at(-1).content.includes("Role.Card.Handed"));
+  await CredStore.adjust(exec, "militech", 0, { set: 8 });
+  assert.ok(corp("North Oak Estate House, Trauma Team Executive"), "Rank 8: the house replaced the conapt, Executive replaced Silver");
+  const plan = exec.items.find((i) => i.name === "Trauma Team Executive").flags["cpr-neon-hub"].lifestyle;
+  assert.deepEqual([plan.perk, plan.minTier], [true, 0], "paid by the corp, whatever their own Lifestyle");
+  const house = exec.items.find((i) => i.name === "North Oak Estate House").flags["cpr-neon-hub"].lifestyle;
+  assert.deepEqual([house.perk, house.owned, house.upfront, house.buyPrice], [true, false, 0, 0], "the corp's, not theirs to own or sell");
+  await CredStore.adjust(exec, "militech", 0, { set: 10 });
+  assert.ok(corp("North Oak Estate McMansion, Trauma Team Executive"));
+  await TeamStore.swapHousing(exec, CredStore.earnedRole(exec));
+  assert.ok(corp("Luxury Penthouse, Trauma Team Executive"), "Rank 10: one or the other");
+  chat.length = 0;
+  await CredStore.adjust(exec, "militech", 0, { set: 6 });
+  assert.ok(corp("Corporate Conapt, Trauma Team Silver"), "down to Rank 6: back to the conapt and Silver");
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.Lost") && m.content.includes("Role.Card.BackTo")));
+  // a perk item deleted by hand is put back on request; nothing else is touched
+  await exec.deleteEmbeddedDocuments("Item", [exec.items.find((i) => i.name === "Trauma Team Silver").id]);
+  const fixed = await TeamStore.sync(exec, CredStore.earnedRole(exec));
+  assert.deepEqual(fixed.added.map((a) => a.name), ["Trauma Team Silver"]);
+  // fired: everything the corp gave goes, and their own home stays
+  chat.length = 0;
+  await CredStore.adjust(exec, "militech", 0, { set: 0 });
+  assert.equal(CredStore.earnedRole(exec), null);
+  assert.deepEqual(exec.items.map((i) => i.name), ["Studio Apartment"]);
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.Fired")));
+});
+
+test("Team Members: slots by Rank, hired with shown dice from the job's sheet, Loyalty, HR's replacement, back to HR", async () => {
+  const exec = actors.get("e");
+  await CredStore.adjust(exec, "militech", 0, { set: 2 });
+  await CredStore.join(exec, "militech");
+  let role = CredStore.earnedRole(exec);
+  await assert.rejects(() => TeamStore.hire(exec, role, { job: "bodyguard" }), /NoSlot/, "no slot before Teamwork 3");
+  await CredStore.adjust(exec, "militech", 0, { set: 5 });
+  role = CredStore.earnedRole(exec);
+  chat.length = 0;
+  dice.push(3, 4); // STAT row 3, Loyalty 1d6+1 = 5
+  const guard = await TeamStore.hire(exec, role, { job: "bodyguard", cover: "trainer", name: "Mr. Hands" });
+  assert.deepEqual(chat.filter((m) => m.roll).map((m) => [m.roll, m.total]), [["1d6", 3], ["1d6 + 1", 5]], "both rolls are in chat");
+  assert.deepEqual([guard.kind, guard.job, guard.cover, guard.row, guard.loyalty, guard.name], ["person", "bodyguard", "trainer", 3, 5, "Mr. Hands"]);
+  const sheet = world.find((a) => a.uuid === guard.actor);
+  assert.equal(sheet.type, "mook");
+  assert.deepEqual(["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"].map((k) => sheet.system.stats[k].value), [4, 8, 5, 3, 7, 8, 6, 6, 3], "the book's third Bodyguard row");
+  assert.deepEqual(sheet.system.derivedStats.hp, { value: 45, max: 45 });
+  assert.ok(sheet.items.some((i) => i.name === "Subdermal Armor") && sheet.items.some((i) => i.name === "Light Armorjack (Body)"), "the job's package came with the sheet");
+  assert.deepEqual(sheet.ownership, { default: 0 }, "the GM's to run");
+  assert.equal(sheet.flags["cpr-neon-hub"].teamMember.exec, exec.uuid);
+  // Loyalty: the table's deeds, no cap during a session, 10 between them, -1 for a session it never rose
+  assert.deepEqual(await TeamStore.loyalty(exec, guard.id, { deed: "riskHarm" }), { from: 5, to: 13 });
+  dice.push(6);
+  assert.equal((await TeamStore.save(exec, guard.id)).result, "done", "1d6 under Loyalty");
+  assert.equal(chat.at(-1).roll, "1d6");
+  await TeamStore.endSession(exec);
+  assert.deepEqual((({ loyalty, gained }) => [loyalty, gained])(TeamStore.roster(exec).members[0]), [10, false]);
+  await TeamStore.endSession(exec);
+  assert.equal(TeamStore.roster(exec).members[0].loyalty, 9, "a whole session without gaining any");
+  // a company Drone in the second slot (Teamwork 4 and up): the pack's sheet, no Loyalty
+  const drone = await TeamStore.hireDrone(exec, role, { drone: "combat" });
+  assert.equal(world.find((a) => a.uuid === drone.actor).flags["cpr-neon-hub"].companyDrone.id, "combat");
+  assert.equal(drone.loyalty, undefined);
+  await assert.rejects(() => TeamStore.hire(exec, role, { job: "driver" }), /NoSlot/, "two slots at Teamwork 5");
+  await assert.rejects(() => TeamStore.save(exec, drone.id), /NoMember/, "a Drone makes no Loyalty Save");
+  // the Workstation picks from the people, never the Drone
+  assert.deepEqual(TeamStore.people([exec]).map((x) => x.name), ["Mr. Hands"]);
+  // betrayal and loss: at 0 or below they turn; below 0 at the session's end they're gone and HR owes a replacement
+  await TeamStore.loyalty(exec, guard.id, { delta: -10 });
+  dice.push(1);
+  assert.equal((await TeamStore.save(exec, guard.id)).result, "betrays");
+  await TeamStore.endSession(exec);
+  assert.equal(TeamStore.roster(exec).members[0].lost, true);
+  assert.equal(sheet.flags["cpr-neon-hub"].returnedToHR, true, "their sheet stays in the world, marked");
+  assert.equal(world.includes(sheet), true);
+  dice.push(1); // the replacement's STAT row; Loyalty isn't rolled
+  const before = exec.system.wealth.value;
+  const next = await TeamStore.replace(exec, role, guard.id);
+  assert.deepEqual([next.job, next.cover, next.row, next.loyalty, next.lost], ["bodyguard", "trainer", 1, 1, false]);
+  assert.equal(exec.system.wealth.value, before - 200, "the hiring fee");
+  assert.notEqual(next.actor, guard.actor, "a new person, a new sheet");
+  // Rank drops below 4: the Drone goes back; below 3: so does the last slot. Nobody's sheet is deleted.
+  chat.length = 0;
+  await CredStore.adjust(exec, "militech", 0, { set: 3 });
+  assert.deepEqual(TeamStore.roster(exec).members.map((m) => m.kind), ["person"]);
+  assert.ok(chat.some((m) => m.content.includes("Role.Card.BackToHR")));
+  assert.equal(world.find((a) => a.uuid === drone.actor).flags["cpr-neon-hub"].returnedToHR, true);
+  await CredStore.adjust(exec, "militech", 0, { set: 2 });
+  assert.deepEqual(TeamStore.roster(exec).members, []);
+  assert.equal(world.length, 3, "three sheets were made, and all three are still there");
+  // a player can't run the team
+  game.user = player;
+  await assert.rejects(() => TeamStore.hire(exec, role, { job: "driver" }), /GMOnly/);
+  game.user = gm;
 });
 
 test("Heat and Reputation", async () => {
@@ -110,7 +301,7 @@ test("mutual relationships are mirrored, hidden ones stay the GM's", async () =>
 test("players see their own characters unless the crew is shared", () => {
   assert.deepEqual(CredStore.characters(player).map((a) => a.name), ["V"]);
   settings.set("credShowCrew", true);
-  assert.deepEqual(CredStore.characters(player).map((a) => a.name), ["Jackie", "V"]);
+  assert.deepEqual(CredStore.characters(player).map((a) => a.name), ["Evelyn", "Jackie", "V"]);
 });
 
 test("factions: a lower cap brings Standing down; removing one clears it everywhere", async () => {

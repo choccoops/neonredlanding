@@ -107,6 +107,12 @@
           <span class="nh-hint">{{#if isGM}}{{localize (concat "NEONHUB.HQ.LinkHint." focus.linkKind)}}{{else}}{{localize "NEONHUB.HQ.NoLink"}}{{/if}}</span>
           {{/if}}
         </div>
+        {{#if focus.teamChoices}}{{#if isGM}}
+        <select data-path="improvements.workstation.link" aria-label="{{focus.linkLabel}}">
+          <option value="">{{localize "NEONHUB.HQ.NoLink"}}</option>
+          {{#each focus.teamChoices}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        {{/if}}{{/if}}
         {{/if}}
 
         {{#if isGM}}

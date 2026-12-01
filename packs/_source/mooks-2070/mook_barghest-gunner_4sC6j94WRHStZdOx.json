@@ -73,7 +73,7 @@
       "description": "<p>A giant in superheavy armor with a gun to match, milspec chrome and ex-special-forces training. Short of a tank, among the toughest things in Night City.</p><p><em>Barghest:</em> Kurt Hansen's militia, the deserter army that holds Dogtown.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
       "alias": "",
       "history": "",
-      "notes": "<p><strong>Threat:</strong> Hardened Boss • <strong>Reputation:</strong> 4 • <strong>Facedown #:</strong> 10 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>With gear or role bonuses: Athletics 18 (13), Brawling 18 (13), Evasion 18 (13), Stealth 12 (7)</p><p>Melee SP (head/body): 7/8</p>"
+      "notes": "<p><strong>Threat:</strong> Hardened Boss • <strong>Reputation:</strong> 4 • <strong>Facedown #:</strong> 10 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>With gear or role bonuses: Athletics 18 (13), Brawling 18 (13), Evasion 18 (13), Stealth 12 (7)</p><p>Melee SP (head/body): 7/8</p><p>Grafted Muscle and Bone Lace: its BODY effect is off, since Implanted Linear Frame ∑ (Sigma) already makes BODY the 12 the stat block gives.</p>"
     }
   },
   "items": [
@@ -3309,7 +3309,7 @@
               "priority": null
             }
           ],
-          "disabled": false,
+          "disabled": true,
           "transfer": true,
           "origin": null,
           "duration": {},
@@ -3626,7 +3626,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!4sC6j94WRHStZdOx.MWhnNTx9lOYe1K2D.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

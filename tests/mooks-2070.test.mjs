@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { companionChanges } from "../scripts/items/chrome-armor.js";
+import { statWith, unlessMet, unlessOf } from "../scripts/items/conditional-effects.js";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const dir = path.join(root, "packs/_source/mooks-2070");
@@ -10,10 +12,33 @@ const all = docs.filter((d) => d.type === "mook");
 const mooks = all.filter((d) => d.flags["cpr-neon-hub"]?.mook2070);
 const drones = all.filter((d) => d.flags["cpr-neon-hub"]?.drone2070);
 const company = all.filter((d) => d.flags["cpr-neon-hub"]?.companyDrone); // an Exec's Drone Team Members (Core Rules ch.04)
+const team = all.filter((d) => d.flags["cpr-neon-hub"]?.teamMember); // an Exec's Team Members, one per job (Core Rules ch.04)
 const folders = docs.filter((d) => d._key?.startsWith("!folders!"));
 const file = (src) => path.join(root, src.replace("modules/cpr-neon-hub/", ""));
 const own = (m) => !!m.flags["cpr-neon-hub"].mook2070.own; // Neon Hub's own stat blocks (data/mooks_own.json)
 const NAMED = ["Kurt Hansen", "Melissa Rory", "Sandayu Oda", "Sasquatch"];
+const blocks = [...JSON.parse(readFileSync(path.join(root, "tools/gen/data/mooks.json"), "utf8")),
+  ...JSON.parse(readFileSync(path.join(root, "tools/gen/data/mooks_own.json"), "utf8")).mooks];
+const STATS = ["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"];
+
+/**
+ * A mook's STATs as it plays: its own numbers with its items' effects, the way Cyberpunk RED and Neon Hub apply them
+ * (an effect counts while it's on, its item is in use, and a penalty that waits on a threshold isn't met).
+ */
+function played(m) {
+  const held = new Set([...(m.system.installedItems?.list ?? []), ...m.items.flatMap((i) => i.system.installedItems?.list ?? [])]);
+  const off = (i) => (i.system.usage === "installed" ? !held.has(i._id) : i.system.usage === "equipped" ? i.system.equipped !== "equipped"
+    : i.system.usage === "carried" ? i.system.equipped === "owned" : false);
+  const changes = (key, skip = () => false) => m.items.filter((i) => !off(i) && !skip(i)).flatMap((i) => (i.effects ?? []).filter((e) => !e.disabled)
+    .flatMap((e) => e.changes.filter((c, n) => c.key === key && !e.flags?.["cyberpunk-red-core"]?.changes?.situational?.[n]?.isSituational)));
+  const stat = (k, skip) => statWith(m.system.stats[k]?.value ?? 0, changes(`system.stats.${k}.value`, skip));
+  const skillBase = (name) => {
+    const s = m.items.find((i) => i.type === "skill" && i.name.toLowerCase() === name.toLowerCase());
+    return s ? stat(s.system.stat, (i) => !!unlessOf(i) && (!!unlessOf(i).skill || met(i))) + s.system.level : 0;
+  };
+  const met = (i) => !!unlessOf(i) && unlessMet(unlessOf(i), { fbc: false, body: stat("body", (x) => !!unlessOf(x)), skillBase });
+  return Object.fromEntries(STATS.map((k) => [k, stat(k, met)]));
+}
 
 test("the Mook Pack has Corgo's 128 mooks in 20 factions, Neon Hub's own 8 in 2 more, the 29 drones and the 4 company Drones", () => {
   assert.equal(mooks.length, 136);
@@ -21,8 +46,9 @@ test("the Mook Pack has Corgo's 128 mooks in 20 factions, Neon Hub's own 8 in 2 
   assert.deepEqual([...new Set(mooks.filter(own).map((m) => m.flags["cpr-neon-hub"].mook2070.faction))].sort(), ["Combat Cab", "REO Meatwagon"]);
   assert.equal(drones.length, 29);
   assert.equal(company.length, 4);
-  assert.equal(all.length, mooks.length + drones.length + company.length);
-  assert.equal(folders.length, 24);
+  assert.equal(team.length, 5);
+  assert.equal(all.length, mooks.length + drones.length + company.length + team.length);
+  assert.equal(folders.length, 25);
   for (const m of all) assert.ok(folders.some((f) => f._id === m.folder), `${m.name} is in a folder`);
   assert.equal(new Set(all.map((m) => m.name)).size, all.length, "names are unique");
 });
@@ -158,8 +184,52 @@ const catalog = new Map(readdirSync(path.join(root, "packs/_source/items-2070"))
 const attacks = (m) => m.items.filter((i) => i.type === "weapon" || i.system.isWeapon);
 const attackBase = (m, w) => {
   const skill = m.items.find((i) => i.type === "skill" && i.name === w.system.weaponSkill);
-  return m.system.stats[skill.system.stat].value + skill.system.level + (w.system.attackmod || 0);
+  return played(m)[skill.system.stat] + skill.system.level + (w.system.attackmod || 0);
 };
+
+test("a mook plays with its stat block's numbers: STATs with its chrome's effects on, HP, SP and Skill Bases", () => {
+  const bySlug = new Map(blocks.map((b) => [b.slug, b]));
+  let moved = 0;
+  for (const m of mooks) {
+    const b = bySlug.get(m.flags["cpr-neon-hub"].mook2070.slug);
+    assert.ok(b, `${m.name} has a stat block`);
+    const s = played(m);
+    const printed = b.layout === "full" ? Object.fromEntries(STATS.map((k) => [k, b.stats[k] ?? 0]))
+      : { int: 0, ref: b.stats.init ?? 0, dex: 0, tech: 0, cool: b.stats.cool ?? 0, will: 0, move: b.stats.move ?? 0, body: b.ds, emp: 0 };
+    assert.deepEqual(s, printed, m.name);
+    if (STATS.some((k) => m.system.stats[k].value !== s[k])) moved += 1;
+    assert.equal(m.system.derivedStats.hp.max, b.hp, `${m.name}: HP`);
+    for (const loc of ["head", "body"]) {
+      const worn = b.armor[loc]?.type && b.armor[loc].type !== "None" ? b.armor[loc].sp || 0 : 0;
+      const sp = Math.max(0, ...m.items.filter((i) => i.type === "armor" && i.system.equipped === "equipped" && i.system[`is${loc === "head" ? "Head" : "Body"}Location`])
+        .map((i) => i.system[`${loc}Location`].sp));
+      assert.equal(sp, worn, `${m.name}: ${loc} SP`);
+    }
+    for (const sk of b.skills.filter((x) => !/GM's Choice/.test(x.name))) {
+      const item = m.items.find((i) => i.type === "skill" && i.name === sk.name);
+      if (item) assert.equal(s[item.system.stat] + item.system.level, sk.base, `${m.name}: ${sk.name}`);
+    }
+  }
+  assert.ok(moved >= 15, `${moved} mooks store a STAT their chrome's effects bring back to the printed number`);
+  // Kurt Hansen's Heavy Subdermal Plating: below BODY 14 its -2 REF, DEX and MOVE is on, and his block's 8s are what's left.
+  const kurt = mooks.find((m) => m.name === "Kurt Hansen");
+  assert.deepEqual([kurt.system.stats.ref.value, kurt.system.stats.body.value, played(kurt).ref, played(kurt).body], [10, 8, 8, 10]);
+  // A Linear Frame sets BODY and Grafted Muscle would add to it: the frame's number is the block's, so the +2 is off.
+  const heavy = mooks.find((m) => m.name === "MAX-TAC Heavy");
+  assert.equal(heavy.items.find((i) => i.name === "Grafted Muscle and Bone Lace").effects[0].disabled, true);
+  assert.match(heavy.system.information.notes, /BODY effect is off/);
+});
+
+test("armor that is chrome is worn once: the mook's own armor item has the chrome's name, so Neon Hub adds no second one", () => {
+  let n = 0;
+  // (a Team Member is built as a character is, not from a stat block: a Bodyguard's Subdermal Armor gets its armor item on import)
+  for (const m of all.filter((x) => !x.flags["cpr-neon-hub"].teamMember)) {
+    const res = companionChanges(m.items.map((i) => ({ ...i, id: i._id })), m.system.installedItems.list);
+    assert.deepEqual(res.create.map((p) => p.name), [], m.name);
+    n += m.items.some((i) => i.type === "cyberware" && i.flags["cpr-neon-hub"]?.chromeArmor) ? 1 : 0;
+  }
+  assert.ok(n >= 30, `${n} mooks have armor chrome`);
+});
 
 test("every weapon attacks with a Skill its mook has", () => {
   for (const m of all) {
@@ -176,7 +246,12 @@ test("an item a mook shares with the Item Compendium is that item: its name, its
       if (!src) continue;
       shared += 1;
       if ((i.system.quality ?? "") === (src.system.quality ?? "")) assert.equal(i.img, src.img, `${m.name}: ${i.name}`);
-      assert.deepEqual(i.flags["cpr-neon-hub"]?.source2070, src.flags["cpr-neon-hub"]?.source2070, `${m.name}: ${i.name}`);
+      assert.deepEqual(i.flags["cpr-neon-hub"], src.flags["cpr-neon-hub"], `${m.name}: ${i.name}`);
+      // its effects are the catalog's (the pack as it is now), on or off as the catalog has them unless the notes say why not
+      const fx = (d) => (d.effects ?? []).map((e) => [e.name, e.changes]);
+      assert.deepEqual(fx(i), fx(src), `${m.name}: ${i.name} effects`);
+      assert.equal(i.system.usage, src.system.usage, `${m.name}: ${i.name} usage`);
+      if ((i.effects ?? []).some((e, n) => e.disabled !== src.effects[n].disabled)) assert.match(m.system.information.notes, /effect is off/, `${m.name}: ${i.name}`);
     }
     for (const i of m.items.filter((x) => x.type === "weapon")) assert.ok(existsSync(file(i.img)) || i.img.startsWith("systems/"), `${m.name}: ${i.img}`);
   }
@@ -256,4 +331,44 @@ test("nothing a mook carries is left without an item, bar the GM's own picks and
   for (const n of ["Aldecaldos Nomad", "Aldecaldos Gunslinger", "Wraiths Bane"]) assert.deepEqual(ride(n), ['Brennan Apollo "Harriet"'], n);
   assert.equal(mooks.filter((m) => m.items.some((i) => i.type === "vehicle")).length, 4);
   assert.match(notes(mooks.find((m) => m.name === "Aldecaldos Gunslinger")), /Ride \(.+\): Brennan Apollo "Harriet" \(add NOS\)/);
+});
+
+test("Team Members: one actor per job, the book's first STAT row, package Skills as levels, company issue", async () => {
+  const { TEAM_JOBS, JOBS, STATS: ORDER, statRow, hpOf, skillLevel } = await import("../scripts/cred/team-data.js");
+  const data = JSON.parse(readFileSync(path.join(root, "tools/gen/data/team.json"), "utf8"));
+  assert.deepEqual(team.map((m) => m.flags["cpr-neon-hub"].teamMember.job).sort(), [...JOBS].sort());
+  for (const m of team) {
+    const job = m.flags["cpr-neon-hub"].teamMember.job;
+    // the generator's table and the module's are the same table
+    assert.deepEqual(data.jobs[job].rows, TEAM_JOBS[job].rows, job);
+    assert.deepEqual(data.jobs[job].skills, TEAM_JOBS[job].skills, job);
+    assert.equal(data.jobs[job].interface, TEAM_JOBS[job].interface, job);
+    const row = statRow(job, 1);
+    for (const k of ORDER) assert.equal(m.system.stats[k].value, row[k], `${m.name}: ${k}`);
+    assert.deepEqual(played(m), row, `${m.name}: no chrome here changes a STAT`);
+    assert.equal(m.system.derivedStats.hp.max, hpOf(row), m.name);
+    for (const s of m.items.filter((i) => i.type === "skill")) assert.equal(s.system.level, skillLevel(job, s.name, s.system.basic), `${m.name}: ${s.name}`);
+    for (const n of Object.keys(TEAM_JOBS[job].skills)) assert.ok(m.items.some((i) => i.type === "skill" && i.name === n), `${m.name} has ${n}`);
+    assert.deepEqual(m.items.filter((i) => i.type === "armor").map((i) => [i.name, i.system.equipped]).sort(),
+      [["Light Armorjack (Body)", "equipped"], ["Light Armorjack (Head)", "equipped"]], m.name);
+    assert.ok(m.items.some((i) => i.type === "weapon" && i.name === "Very Heavy Pistol" && i.system.weaponSkill === "Handgun"), m.name);
+    assert.ok(m.items.some((i) => i.name === "Neuroport"), m.name);
+    assert.equal(m.prototypeToken.actorLink, true, "a hired person is one person");
+    for (const i of m.items.filter((x) => x.type !== "skill" && !x.system.core && x.name !== "Brawling")) {
+      assert.ok(catalog.has(`${i.type}|${i.name}`), `${m.name}: ${i.name} is the Item Compendium's`);
+    }
+  }
+  const has = (job, ...names) => {
+    const m = team.find((x) => x.flags["cpr-neon-hub"].teamMember.job === job);
+    for (const n of names) assert.ok(m.items.some((i) => i.name === n), `${job}: ${n}`);
+    return m;
+  };
+  has("bodyguard", "Enhanced Antibodies", "Subdermal Armor", "Homing Tracer (implant)", "Basic Ammunition (Very Heavy Pistol)");
+  has("covertOp", "Cybereye", "Low Light / Infrared / UV", "Color Shift", "Cyberarm", "Grapple Hand", "Popup Ranged Weapon", "Realskinn™ Covering");
+  has("driver", "Radar/Sonar Implant", "Homing Tracer (implant)", "Radar Detector (implant)", "Compact Groundcar");
+  const runner = has("netrunner", "Cybersuite", "Pain Editor", "Cyberdeck");
+  const deck = runner.items.find((i) => i.type === "cyberdeck");
+  assert.deepEqual(deck.system.installedItems.list.map((id) => runner.items.find((i) => i._id === id).name), ["Scannerz", "Short Circuit", "Overheat", "Sword", "Armor"]);
+  assert.match(runner.system.information.notes, /Interface 2/);
+  has("technician", "Tool Hand", "Bug Detector (implant)", "Audio Recorder (implant)");
 });

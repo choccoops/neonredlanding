@@ -16,9 +16,9 @@ const { deepClone, mergeObject } = foundry.utils;
 export const HQ_COST = 40;
 
 export const IMPROVEMENTS = {
-  evidenceWall: { icon: "fa-solid fa-diagram-project", roles: ["Lawman"], upgradeRoles: ["Lawman", "Media"] },
+  evidenceWall: { icon: "fa-solid fa-diagram-project", roles: ["Ganger", "Lawman"], upgradeRoles: ["Ganger", "Lawman", "Media"] },
   garage: { icon: "fa-solid fa-warehouse", roles: [], upgradeRoles: ["Nomad"], link: "vehicle" },
-  lockup: { icon: "fa-solid fa-handcuffs", roles: [], upgradeRoles: ["Lawman"] },
+  lockup: { icon: "fa-solid fa-handcuffs", roles: [], upgradeRoles: ["Ganger", "Lawman"] },
   lounge: { icon: "fa-solid fa-martini-glass", roles: ["Fixer"], upgradeRoles: ["Fixer", "Media"] },
   medbay: { icon: "fa-solid fa-kit-medical", roles: ["Medtech"], upgradeRoles: ["Medtech"], crewWide: true },
   moraleBoost: { icon: "fa-solid fa-champagne-glasses", roles: [], upgradeRoles: [], crewWide: true, maxUpgrades: 10 },

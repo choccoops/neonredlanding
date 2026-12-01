@@ -1,0 +1,492 @@
+{
+ "_about": "An Exec's Team Members (2070 Core Rules ch.04, Team Member STATs and Packages), built as mook actors by tools/gen/mooks2070.py: one per job, on the job's first STAT row. Neon Hub copies the job's actor when an Exec hires and writes the rolled row over it (scripts/cred/team-data.js holds the same rows and Skill levels; a test keeps the two and the book in step). Every Basic Skill is at +2; everyone wears Light Armorjack and carries a Very Heavy Pistol.",
+ "basic": 2,
+ "text": [
+  "A company-issue Team Member for an Exec (Teamwork 3 and up): hired, rolled and tracked from the Exec's Role Perks window in Neon Hub.",
+  "They never improve their Skills, heal as player characters do, are run by the GM, and wear nothing heavier than Light Armorjack: company policy."
+ ],
+ "jobs": {
+  "bodyguard": {
+   "name": "Team Member: Bodyguard",
+   "cover": [
+    "escort",
+    "trainer"
+   ],
+   "rows": [
+    [
+     3,
+     7,
+     7,
+     4,
+     7,
+     6,
+     4,
+     8,
+     4
+    ],
+    [
+     5,
+     8,
+     6,
+     2,
+     7,
+     8,
+     4,
+     8,
+     2
+    ],
+    [
+     4,
+     8,
+     5,
+     3,
+     7,
+     8,
+     6,
+     6,
+     3
+    ],
+    [
+     4,
+     7,
+     8,
+     4,
+     7,
+     7,
+     4,
+     7,
+     2
+    ],
+    [
+     3,
+     8,
+     5,
+     2,
+     8,
+     7,
+     4,
+     6,
+     7
+    ],
+    [
+     5,
+     7,
+     7,
+     2,
+     7,
+     6,
+     5,
+     7,
+     4
+    ]
+   ],
+   "skills": {
+    "Athletics": 4,
+    "Evasion": 4,
+    "Interrogation": 4,
+    "Perception": 4,
+    "Resist Torture/Drugs": 4,
+    "Tactics": 4,
+    "Handgun": 6,
+    "Brawling": 6
+   },
+   "cyber": [
+    "Neuroport",
+    "Enhanced Antibodies",
+    "Subdermal Armor"
+   ],
+   "gear": [
+    "Homing Tracer",
+    "Basic Very Heavy Pistol Ammunition x50"
+   ]
+  },
+  "covertOp": {
+   "name": "Team Member: Covert Op",
+   "cover": [
+    "assistant",
+    "stylist"
+   ],
+   "rows": [
+    [
+     4,
+     8,
+     5,
+     4,
+     6,
+     8,
+     5,
+     7,
+     3
+    ],
+    [
+     3,
+     8,
+     6,
+     2,
+     8,
+     6,
+     6,
+     6,
+     5
+    ],
+    [
+     6,
+     7,
+     5,
+     5,
+     7,
+     6,
+     3,
+     7,
+     4
+    ],
+    [
+     5,
+     6,
+     5,
+     3,
+     6,
+     8,
+     7,
+     6,
+     4
+    ],
+    [
+     3,
+     8,
+     4,
+     4,
+     8,
+     7,
+     4,
+     8,
+     4
+    ],
+    [
+     5,
+     8,
+     3,
+     7,
+     7,
+     8,
+     3,
+     6,
+     3
+    ]
+   ],
+   "skills": {
+    "Bribery": 4,
+    "Bureaucracy": 4,
+    "Business": 4,
+    "Evasion": 4,
+    "Human Perception": 4,
+    "Pick Lock": 4,
+    "Streetwise": 4,
+    "Trading": 4,
+    "Wardrobe & Style": 4,
+    "Handgun": 6,
+    "Stealth": 6
+   },
+   "cyber": [
+    "Neuroport",
+    "Cybereye (w/ Low Light / Infrared / UV, Color Shift) x2",
+    "Cyberarm (w/ Grapple Hand, Popup Ranged Weapon, Realskinn™ Covering)"
+   ],
+   "gear": [
+    "Basic Very Heavy Pistol Ammunition x50"
+   ],
+   "note": "The Cyberarm's Popup Ranged Weapon holds a Very Heavy Pistol too: attack with the one on the sheet for either."
+  },
+  "driver": {
+   "name": "Team Member: Driver",
+   "cover": [
+    "valet",
+    "chauffeur"
+   ],
+   "rows": [
+    [
+     5,
+     8,
+     6,
+     4,
+     6,
+     5,
+     6,
+     5,
+     5
+    ],
+    [
+     5,
+     7,
+     7,
+     5,
+     5,
+     7,
+     4,
+     7,
+     3
+    ],
+    [
+     6,
+     8,
+     8,
+     4,
+     7,
+     4,
+     5,
+     6,
+     2
+    ],
+    [
+     8,
+     7,
+     4,
+     5,
+     4,
+     7,
+     5,
+     6,
+     4
+    ],
+    [
+     7,
+     8,
+     3,
+     5,
+     7,
+     6,
+     4,
+     6,
+     4
+    ],
+    [
+     6,
+     8,
+     6,
+     6,
+     8,
+     5,
+     3,
+     5,
+     3
+    ]
+   ],
+   "skills": {
+    "Brawling": 4,
+    "Endurance": 4,
+    "Evasion": 4,
+    "Land Vehicle Tech": 4,
+    "Sea Vehicle Tech": 4,
+    "Pilot Air Vehicle": 4,
+    "Pilot Sea Vehicle": 4,
+    "Stealth": 4,
+    "Tracking": 4,
+    "Drive Land Vehicle": 6,
+    "Handgun": 6
+   },
+   "cyber": [
+    "Neuroport",
+    "Radar/Sonar Implant"
+   ],
+   "gear": [
+    "Homing Tracer",
+    "Radar Detector",
+    "Compact Groundcar (w/ Seating Upgrade)"
+   ]
+  },
+  "netrunner": {
+   "name": "Team Member: Netrunner",
+   "cover": [
+    "IT engineer",
+    "researcher"
+   ],
+   "interface": 2,
+   "rows": [
+    [
+     6,
+     7,
+     8,
+     7,
+     5,
+     4,
+     5,
+     5,
+     3
+    ],
+    [
+     7,
+     8,
+     4,
+     6,
+     8,
+     3,
+     4,
+     6,
+     4
+    ],
+    [
+     5,
+     6,
+     8,
+     8,
+     6,
+     6,
+     4,
+     4,
+     3
+    ],
+    [
+     7,
+     8,
+     5,
+     6,
+     4,
+     4,
+     6,
+     5,
+     5
+    ],
+    [
+     5,
+     8,
+     8,
+     5,
+     5,
+     3,
+     6,
+     4,
+     6
+    ],
+    [
+     8,
+     7,
+     6,
+     6,
+     4,
+     7,
+     4,
+     4,
+     4
+    ]
+   ],
+   "skills": {
+    "Basic Tech": 4,
+    "Cryptography": 4,
+    "Cybertech": 4,
+    "Education": 4,
+    "Electronics/Security Tech": 4,
+    "Forgery": 4,
+    "Library Search": 4,
+    "Handgun": 4,
+    "Stealth": 4
+   },
+   "cyber": [
+    "Neuroport (w/ Neuroport Cyberdeck Port [w/ Cyberdeck])",
+    "Pain Editor"
+   ],
+   "gear": [],
+   "deck": [
+    "Cyberdeck",
+    [
+     "Scannerz",
+     "Short Circuit",
+     "Overheat",
+     "Sword",
+     "Armor"
+    ]
+   ]
+  },
+  "technician": {
+   "name": "Team Member: Technician",
+   "cover": [
+    "IT engineer",
+    "intern"
+   ],
+   "rows": [
+    [
+     8,
+     8,
+     5,
+     7,
+     3,
+     4,
+     4,
+     5,
+     6
+    ],
+    [
+     8,
+     7,
+     6,
+     8,
+     3,
+     5,
+     5,
+     4,
+     4
+    ],
+    [
+     8,
+     6,
+     5,
+     8,
+     4,
+     3,
+     3,
+     7,
+     6
+    ],
+    [
+     8,
+     8,
+     5,
+     7,
+     4,
+     4,
+     4,
+     5,
+     5
+    ],
+    [
+     7,
+     7,
+     3,
+     7,
+     5,
+     3,
+     6,
+     6,
+     3
+    ],
+    [
+     7,
+     8,
+     5,
+     8,
+     6,
+     3,
+     3,
+     5,
+     5
+    ]
+   ],
+   "skills": {
+    "Education": 4,
+    "Handgun": 4,
+    "Weaponstech": 4,
+    "Basic Tech": 6,
+    "Cybertech": 6,
+    "Electronics/Security Tech": 6
+   },
+   "cyber": [
+    "Neuroport",
+    "Cyberarm (w/ Tool Hand)"
+   ],
+   "gear": [
+    "Bug Detector",
+    "Audio Recorder"
+   ],
+   "note": "The Tool Hand sits in a Cyberarm (it needs one)."
+  }
+ }
+}

@@ -39,6 +39,8 @@ import { ScreamOps } from "./journal/scream-ops.js";
 import { WorldOps } from "./journal/world-ops.js";
 import { CredStore } from "./cred/cred-store.js";
 import { CredApp } from "./cred/cred-app.js";
+import { EarnedRoleApp } from "./cred/role-app.js";
+import { TeamStore } from "./cred/team-store.js";
 import { FashionOps } from "./fashion/fashion-ops.js";
 import { FashionApp } from "./fashion/fashion-app.js";
 import { DISTRICTS } from "./fashion/fashion-data.js";
@@ -93,6 +95,7 @@ Hooks.once("init", () => {
   JournalTakeover.register();
   ScreamOps.register();
   CredStore.register();
+  TeamStore.register();
   FashionOps.init();
   Items2070.register();
   WeaponMods.init();
@@ -142,6 +145,7 @@ Hooks.once("init", () => {
     `${TEMPLATE_PATH}/journal/profile.hbs`,
     `${TEMPLATE_PATH}/journal/diary.hbs`,
     `${TEMPLATE_PATH}/cred/cred.hbs`,
+    `${TEMPLATE_PATH}/cred/role.hbs`,
     `${TEMPLATE_PATH}/fashion/fashion.hbs`
   ]);
 
@@ -354,6 +358,13 @@ Hooks.once("init", () => {
      * adjust(actor, factionId, delta, { reason, set, rivals, tell }), adjustHeat(actor, delta, { reason, set, tell }),
      * adjustReputation(actor, delta, reason), join(actor, factionId), leave(actor): the GM's.
      * Hook on every client: cpr-neon-hub.credChanged.
+     *
+     * The earned Roles (Ganger, Exec) are kept here, not on a Cyberpunk RED Role item: earnedRole(actor) gives
+     * { role: "ganger"|"exec", faction: { id, name, kind }, rank } or null, the Rank being the Standing with the gang or
+     * corp the character is a member of; roles(actor) their starting Roles from the sheet plus that one ("Ganger", "Exec").
+     * Hook on every client when it changes: cpr-neon-hub.earnedRoleChanged (actor, role|null, before|null).
+     * openEarnedRole(actor): the Role Perks window (the Rank's perks, an Exec's Team Members, a Ganger's Backup);
+     * team(actor): an Exec's Team Members; callBackup(actor): a Ganger's Backup roll, in chat.
      */
     cred: {
       open: (actor = null) => CredApp.open(actor),
@@ -362,6 +373,14 @@ Hooks.once("init", () => {
       standing: (actor, factionId) => CredStore.standing(actor, factionId),
       heat: (actor) => CredStore.heat(actor),
       member: (actor) => CredStore.person(actor).member,
+      earnedRole: (actor) => CredStore.earnedRole(actor),
+      roles: (actor) => CredStore.roles(actor),
+      openEarnedRole: (actor = null) => EarnedRoleApp.open(actor),
+      team: (actor) => TeamStore.roster(actor).members,
+      callBackup: async (actor) => {
+        const a = typeof actor === "string" ? await fromUuid(actor) : actor;
+        return TeamStore.callBackup(a, CredStore.earnedRole(a));
+      },
       relationships: (actor) => CredStore.person(actor).bonds.filter((b) => game.user.isGM || !b.hidden),
       adjust: (actor, factionId, delta, options) => CredStore.adjust(actor, factionId, delta, options),
       adjustHeat: (actor, delta, options) => CredStore.adjustHeat(actor, delta, options),
@@ -538,12 +557,15 @@ Hooks.once("init", () => {
     /** Troubleshooting: the lit button images loaded on this client and the button under the pointer. */
     hoverStatus: () => HubHover.status(),
 
-    apps: { HubEditor, HQApp, LifestyleApp, LifestyleItemConfig, CalendarApp, SkipTimeApp, NeonJournal, CredApp, FashionApp }
+    apps: { HubEditor, HQApp, LifestyleApp, LifestyleItemConfig, CalendarApp, SkipTimeApp, NeonJournal, CredApp, EarnedRoleApp, FashionApp }
   };
 });
 
 Hooks.once("ready", () => {
   HubSocket.init();
+  CredStore.watchRoles();
+  // Ganger and Exec moved off the Role item: say so once, and name who still carries one (nothing is removed).
+  TeamStore.ready(CredStore.characters().filter((a) => CredStore.earnedRole(a))).catch((err) => console.warn(`${MODULE_ID} | earned Roles`, err));
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
   Holders.ready().catch((err) => console.warn(`${MODULE_ID} | holder attachments`, err));
   // In turn: the copies' flags and effects first, then what reads them.
@@ -592,12 +614,16 @@ Hooks.on(`${MODULE_ID}.hqChanged`, () => {
 Hooks.on(`${MODULE_ID}.lifestyleChanged`, () => LifestyleApp.refresh());
 Hooks.on(`${MODULE_ID}.credChanged`, () => {
   CredApp.refresh();
+  EarnedRoleApp.refresh();
+  HQApp.refreshAll();
   FashionApp.refresh();
 });
 // Style Check follows what characters wear and who's on the scene.
 for (const hook of ["createItem", "updateItem", "deleteItem"]) {
   Hooks.on(hook, (item) => {
     if (item.parent instanceof Actor && ["clothing", "cyberware", "weapon", "armor", "skill"].includes(item.type)) FashionApp.refreshFor(item.parent);
+    // Role Perks shows the corp's housing and cover, and any Role item an earlier version left behind.
+    if (item.parent instanceof Actor && (item.type === "role" || item.flags?.[MODULE_ID]?.corpPerk)) EarnedRoleApp.refresh();
   });
 }
 for (const hook of ["createToken", "deleteToken", "canvasReady"]) Hooks.on(hook, () => FashionApp.refreshFor(null));
@@ -696,6 +722,8 @@ Hooks.on("updateActor", (actor) => {
   LifestyleApp.refreshFor(actor);
   // Reputation lives on the character; Street Cred shows it.
   if (actor.type === "character") CredApp.refresh();
+  // An Exec's team is a flag on the character, a member's name and face their own actor's.
+  if (actor.type === "character" || actor.flags?.[MODULE_ID]?.teamMember) EarnedRoleApp.refresh();
   FashionApp.refreshFor(actor);
 });
 
@@ -771,6 +799,7 @@ Hooks.on("renderActorDirectory", (app, html) => {
   }
   if (game.user.isGM || CredStore.characters().length) {
     addHeaderButton(html, { cls: "neon-hub-cred", icon: "fa-solid fa-ranking-star", label: L("NEONHUB.Cred.Title"), onClick: () => CredApp.open() });
+    addHeaderButton(html, { cls: "neon-hub-role", icon: "fa-solid fa-id-badge", label: L("NEONHUB.Role.Title"), onClick: () => EarnedRoleApp.open() });
     addHeaderButton(html, { cls: "neon-hub-fashion", icon: "fa-solid fa-shirt", label: L("NEONHUB.Fashion.Title"), onClick: () => FashionApp.open() });
   }
 });
@@ -787,6 +816,7 @@ Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
   const actor = sheet.actor ?? sheet.document;
   if (!lifestyleForActor(actor)) return;
   buttons.unshift({ label: "NEONHUB.Fashion.Short", class: "neon-hub-fashion", icon: "fa-solid fa-shirt", onclick: () => FashionApp.open(actor) });
+  buttons.unshift({ label: "NEONHUB.Role.Short.Button", class: "neon-hub-role", icon: "fa-solid fa-id-badge", onclick: () => EarnedRoleApp.open(actor) });
   buttons.unshift({ label: "NEONHUB.Cred.Short", class: "neon-hub-cred", icon: "fa-solid fa-ranking-star", onclick: () => CredApp.open(actor) });
   buttons.unshift({ label: "NEONHUB.Lifestyle.Title", class: "neon-hub-lifestyle", icon: "fa-solid fa-wallet", onclick: () => LifestyleApp.open(actor) });
 });
@@ -799,6 +829,7 @@ Hooks.on("getItemSheetHeaderButtons", (sheet, buttons) => {
 Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
   if (!lifestyleForActor(sheet.document)) return;
   controls.unshift({ label: "NEONHUB.Fashion.Short", icon: "fa-solid fa-shirt", action: "neonHubFashion", onClick: () => FashionApp.open(sheet.document) });
+  controls.unshift({ label: "NEONHUB.Role.Short.Button", icon: "fa-solid fa-id-badge", action: "neonHubRole", onClick: () => EarnedRoleApp.open(sheet.document) });
   controls.unshift({ label: "NEONHUB.Cred.Short", icon: "fa-solid fa-ranking-star", action: "neonHubCred", onClick: () => CredApp.open(sheet.document) });
   controls.unshift({ label: "NEONHUB.Lifestyle.Title", icon: "fa-solid fa-wallet", action: "neonHubLifestyle", onClick: () => LifestyleApp.open(sheet.document) });
 });

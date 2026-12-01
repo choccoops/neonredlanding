@@ -1,6 +1,8 @@
 import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js";
 import { Compat } from "../compat.js";
 import { CPR } from "../cpr.js";
+import { CredStore } from "../cred/cred-store.js";
+import { TeamStore } from "../cred/team-store.js";
 import {
   HQStore, IMPROVEMENTS, HQ_COST, MORALE_LEVELS, DIVE_SUITE_TIERS, newHQ, purchaseBlocker, upgradeBlocker, maxUpgrades,
   beds, monthlyRent, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, logEntry
@@ -107,10 +109,13 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const theme = THEMES[hq.theme] ?? THEMES[DEFAULT_THEME];
 
     const crew = [];
+    this._crewActors = [];
     for (const uuid of hq.crew) {
       const actor = await fromUuid(uuid).catch(() => null);
+      if (actor) this._crewActors.push(actor);
+      // Starting Roles from the sheet; Ganger and Exec from Street Cred's record (no Role item).
       crew.push(actor
-        ? { uuid, name: actor.name, img: actor.img, roles: CPR.roles(actor), wealth: CPR.hasWealth(actor) ? eb(CPR.getWealth(actor)) : null, missing: false }
+        ? { uuid, name: actor.name, img: actor.img, roles: CredStore.roles(actor), wealth: CPR.hasWealth(actor) ? eb(CPR.getWealth(actor)) : null, missing: false }
         : { uuid, name: L("NEONHUB.HQ.MissingActor"), img: "icons/svg/mystery-man.svg", roles: [], missing: true });
     }
     const crewByRole = (roles) => crew.filter((c) => c.roles.some((r) => roles.includes(r))).map((c) => c.name);
@@ -216,6 +221,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
       linkKind: def.link ?? null,
       linkLabel: def.link ? L(`NEONHUB.HQ.Link.${def.link}`) : null,
       link,
+      // The Improved Team Member is one of the people on a crew Exec's team (Role Perks), never a Drone.
+      teamChoices: def.link === "teamMember" ? this.#teamChoices(imp.link) : null,
       isMorale: key === "moraleBoost",
       isRent: key === "rentReduction"
     };
@@ -272,6 +279,17 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     await HQStore.save(hq);
   }
 
+  /** The people on the crew's Execs' teams, for the Workstation: [{ uuid, label, selected }]. A link from before the roster stays listed. */
+  #teamChoices(current) {
+    const people = TeamStore.people(this._crewActors ?? []).map((p) => ({ uuid: p.uuid, label: `${p.name} (${p.exec})`, selected: p.uuid === current }));
+    if (current && !people.some((p) => p.selected)) {
+      let doc = null;
+      try { doc = fromUuidSync(current); } catch { /* ignore */ }
+      people.unshift({ uuid: current, label: L("NEONHUB.HQ.TeamOffRoster", { name: doc?.name ?? L("NEONHUB.HQ.MissingLink") }), selected: true });
+    }
+    return people;
+  }
+
   async #onDropCrew(ev) {
     ev.preventDefault();
     const data = Compat.getDragEventData(ev);
@@ -299,6 +317,10 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     // An Exec's company Drone holds a Team Member slot but earns no IP: it can't be the Improved Team Member.
     if (def.link === "teamMember" && doc.flags?.[MODULE_ID]?.companyDrone) return ui.notifications.warn(L("NEONHUB.HQ.DroneTeamMember", { name: doc.name }));
     const hq = this.hq;
+    if (def.link === "teamMember") {
+      const crew = (await Promise.all(hq.crew.map((u) => fromUuid(u).catch(() => null)))).filter(Boolean);
+      if (!TeamStore.people(crew).some((p) => p.uuid === doc.uuid)) return ui.notifications.warn(L("NEONHUB.HQ.TeamNotOnRoster", { name: doc.name }));
+    }
     hq.improvements[this.focus].link = doc.uuid;
     await HQStore.save(hq);
   }

@@ -11,10 +11,10 @@
         "value": 0
       },
       "ref": {
-        "value": 6
+        "value": 8
       },
       "dex": {
-        "value": 0
+        "value": 2
       },
       "tech": {
         "value": 0
@@ -26,10 +26,10 @@
         "value": 0
       },
       "move": {
-        "value": 6
+        "value": 8
       },
       "body": {
-        "value": 13
+        "value": 11
       },
       "luck": {
         "value": 0,
@@ -2515,12 +2515,12 @@
       }
     },
     {
-      "name": "Heavy Subdermal",
+      "name": "Heavy Subdermal Plating",
       "type": "armor",
       "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/subdermal_armor.svg",
       "system": {
         "description": {
-          "value": ""
+          "value": "<p><strong>Animals Thickskull:</strong> Heavy Subdermal</p>"
         },
         "price": {
           "market": 0
@@ -2539,8 +2539,8 @@
         },
         "equipped": "equipped"
       },
-      "_id": "oeI3BnPTgqC195Lj",
-      "_key": "!actors.items!DgvdmyJ4qb61qOaj.oeI3BnPTgqC195Lj",
+      "_id": "FarITEvMlpYV1asb",
+      "_key": "!actors.items!DgvdmyJ4qb61qOaj.FarITEvMlpYV1asb",
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3034,7 +3034,69 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "O2CBd5q2O0VE624t",
+          "_key": "!actors.items.effects!DgvdmyJ4qb61qOaj.z8CL7NBG1atzicOV.O2CBd5q2O0VE624t",
+          "name": "Heavy Subdermal Plating",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.dex.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.ref.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat",
+                  "1": "stat",
+                  "2": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "1": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "2": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3045,6 +3107,15 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "body": 14,
+            "fbc": true
+          },
+          "chromeArmor": {
+            "sp": 13,
+            "kind": "plating",
+            "repair": "healing"
           }
         }
       }

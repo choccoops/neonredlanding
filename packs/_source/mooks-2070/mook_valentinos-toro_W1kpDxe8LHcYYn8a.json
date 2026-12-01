@@ -11,10 +11,10 @@
         "value": 0
       },
       "ref": {
-        "value": 6
+        "value": 8
       },
       "dex": {
-        "value": 0
+        "value": 2
       },
       "tech": {
         "value": 0
@@ -26,10 +26,10 @@
         "value": 0
       },
       "move": {
-        "value": 6
+        "value": 8
       },
       "body": {
-        "value": 9
+        "value": 7
       },
       "luck": {
         "value": 0,
@@ -2589,12 +2589,12 @@
       "_key": "!actors.items!W1kpDxe8LHcYYn8a.CN6zD5CRhDDg55Um"
     },
     {
-      "name": "Heavy Subdermal",
+      "name": "Heavy Subdermal Plating",
       "type": "armor",
       "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/subdermal_armor.svg",
       "system": {
         "description": {
-          "value": ""
+          "value": "<p><strong>Valentino Toro:</strong> Heavy Subdermal</p>"
         },
         "price": {
           "market": 0
@@ -2613,8 +2613,8 @@
         },
         "equipped": "equipped"
       },
-      "_id": "aRu3lCZL5x2v7c3E",
-      "_key": "!actors.items!W1kpDxe8LHcYYn8a.aRu3lCZL5x2v7c3E",
+      "_id": "y1Pt6SGCpVzB2KXG",
+      "_key": "!actors.items!W1kpDxe8LHcYYn8a.y1Pt6SGCpVzB2KXG",
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3121,7 +3121,69 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "O2CBd5q2O0VE624t",
+          "_key": "!actors.items.effects!W1kpDxe8LHcYYn8a.8YmOM4kw3cWyLkJe.O2CBd5q2O0VE624t",
+          "name": "Heavy Subdermal Plating",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "system.stats.dex.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.move.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            },
+            {
+              "key": "system.stats.ref.value",
+              "mode": 2,
+              "value": "-2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "stat",
+                  "1": "stat",
+                  "2": "stat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "1": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "2": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -3132,6 +3194,15 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          },
+          "effectUnless": {
+            "body": 14,
+            "fbc": true
+          },
+          "chromeArmor": {
+            "sp": 13,
+            "kind": "plating",
+            "repair": "healing"
           }
         }
       }
@@ -3249,7 +3320,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!W1kpDxe8LHcYYn8a.cG7QpdvPz7xw7GbO.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

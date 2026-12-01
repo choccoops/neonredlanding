@@ -1390,7 +1390,7 @@ CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave", "repair": "healing"
 # Subdermal Armor on a day of natural healing.
 CHROME_REPAIR = {"Chitin": {"add": 1}, "Universal Booster": {"add": 1, "on": ["healing"], "kinds": ["skinweave", "subdermal"]}}
 CHROME_ARMOR_MODS = {("cyberware", "Rara Avis"): {"sp": 4, "firstFromFull": 1, "kinds": ["skinweave", "subdermal"]},
-                     ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal"]},
+                     ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal", "plating"]},
                      ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]},
                      # Ranged hits ablate 1 less: which hit is ranged is said by whoever applies the damage (Neon Combat
                      # Manager, from the damage card). "Subdermal Armor; not Skinweave or Dragoon Plating".

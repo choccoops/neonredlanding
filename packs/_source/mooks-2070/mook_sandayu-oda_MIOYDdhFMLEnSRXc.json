@@ -29,7 +29,7 @@
         "value": 9
       },
       "body": {
-        "value": 10
+        "value": 8
       },
       "luck": {
         "value": 0,
@@ -606,7 +606,7 @@
         },
         "difficulty": "typical",
         "favorite": false,
-        "level": 9,
+        "level": 6,
         "skillType": "generic",
         "source": {
           "book": "Core",
@@ -1150,7 +1150,7 @@
         },
         "difficulty": "typical",
         "favorite": false,
-        "level": 10,
+        "level": 7,
         "skillType": "generic",
         "source": {
           "book": "Core",
@@ -4681,9 +4681,50 @@
           "page": 0
         },
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "usage": "installed"
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "0wonWmTiXn4sYl82",
+          "_key": "!actors.items.effects!MIOYDdhFMLEnSRXc.vuJyok6UYVUMi2fn.0wonWmTiXn4sYl82",
+          "name": "Epimorphic Skeleton",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.maxHp",
+              "mode": 2,
+              "value": "5",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "combat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -4694,7 +4735,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
-          }
+          },
+          "fittedEffects": true
         }
       }
     },
@@ -4939,7 +4981,47 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "dosRVKwNpLMdljSR",
+          "_key": "!actors.items.effects!MIOYDdhFMLEnSRXc.erZHmTnlV7ufbdQa.dosRVKwNpLMdljSR",
+          "name": "Pain Editor",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.hasPainSuppression",
+              "mode": 2,
+              "value": "1",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "misc"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {

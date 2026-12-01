@@ -6,6 +6,8 @@ import {
   normalizeState, normalizePerson, normalizeFaction, normalizeBond, changeStanding, changeHeat, joinProblem, coolingDue,
   rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt
 } from "./cred-data.js";
+import { earnedRole, sameRole } from "./team-data.js";
+import { TeamStore } from "./team-store.js";
 
 const { deepClone } = foundry.utils;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -16,8 +18,8 @@ export const CRED_CREW_SETTING = "credShowCrew";
 export const CRED_BONDS_SETTING = "credPlayersBonds";
 export const CRED_ANNOUNCE_SETTING = "credAnnounce";
 
-/** The earned Role a faction kind makes you, by the CPR role item's name. */
-const EARNED_ROLE = { gang: "Ganger", corp: "Exec" };
+/** Hook on every client when a character's earned Role changes: (actor, role|null, before|null). */
+export const ROLE_HOOK = `${MODULE_ID}.earnedRoleChanged`;
 
 /** World actor for a uuid. */
 export function actorOf(uuid) {
@@ -53,7 +55,10 @@ export const CredStore = {
       config: false,
       type: Object,
       default: {},
-      onChange: () => Hooks.callAll(`${MODULE_ID}.credChanged`)
+      onChange: () => {
+        this._rolesChanged();
+        Hooks.callAll(`${MODULE_ID}.credChanged`);
+      }
     });
     game.settings.register(MODULE_ID, CRED_CREW_SETTING, {
       name: "NEONHUB.Cred.Settings.Crew",
@@ -107,6 +112,59 @@ export const CredStore = {
   person(actor) {
     const uuid = typeof actor === "string" ? actor : actor?.uuid;
     return this.state().people[uuid] ?? normalizePerson({});
+  },
+
+  /**
+   * A character's earned Role, from this record alone: the gang or corp they're a member of makes them a Ganger
+   * or an Exec, and the Rank is their Standing with it. No Role item is read or written.
+   * @returns {{ role: "ganger"|"exec", faction: { id, name, kind }, rank: number }|null}
+   */
+  earnedRole(actor) {
+    const s = this.state();
+    const uuid = typeof actor === "string" ? actor : actor?.uuid;
+    return earnedRole(s.people[uuid] ?? normalizePerson({}), s.factions);
+  },
+
+  /**
+   * The Roles a character counts as having: their starting Roles from the Cyberpunk RED sheet, and the earned one
+   * from here. A Role item named Exec or Ganger left on a sheet by an earlier version counts for nothing.
+   * A Ganger also answers to "Lawman" (the Core Role theirs replaces, which the HQ's rooms were first written for).
+   */
+  roles(actor) {
+    const own = CPR.roles(actor).filter((r) => r !== "Exec");
+    const earned = this.earnedRole(actor);
+    if (earned?.role === "exec") own.push("Exec");
+    if (earned?.role === "ganger") own.push("Ganger");
+    return own;
+  },
+
+  /** Every character's earned Role as it was last seen here, to tell what changed. */
+  _roles: null,
+
+  _roleMap() {
+    const s = this.state();
+    const map = new Map();
+    for (const [uuid, p] of Object.entries(s.people)) {
+      const r = earnedRole(p, s.factions);
+      if (r) map.set(uuid, r);
+    }
+    return map;
+  },
+
+  /** Start watching (once the world's data is readable). */
+  watchRoles() {
+    this._roles = this._roleMap();
+  },
+
+  /** The record changed: call the hook for every character whose earned Role did. */
+  _rolesChanged() {
+    const before = this._roles ?? new Map();
+    const now = this._roleMap();
+    this._roles = now;
+    for (const uuid of new Set([...before.keys(), ...now.keys()])) {
+      if (sameRole(before.get(uuid) ?? null, now.get(uuid) ?? null)) continue;
+      Hooks.callAll(ROLE_HOOK, actorOf(uuid), now.get(uuid) ?? null, before.get(uuid) ?? null);
+    }
   },
 
   /** Standing with a faction (0 if never met). */
@@ -195,7 +253,8 @@ export const CredStore = {
   },
 
   async _afterStanding(actor, { faction, from, to, crossed, patchedOut, canJoin }, { reason, tell }) {
-    if (this.person(actor).member === faction.id) await this._syncRole(actor, faction, to);
+    // The earned Role's Rank is the Standing: what the Rank gives moves with it (out: everything goes).
+    if (patchedOut || this.person(actor).member === faction.id) await this._rank(actor, faction, rankAt(from), patchedOut ? 0 : rankAt(to), reason);
     if (patchedOut) {
       await this._card(actor, {
         icon: "fa-solid fa-user-slash",
@@ -253,12 +312,12 @@ export const CredStore = {
       if (problem) throw new Error(L(`NEONHUB.Cred.Error.${problem}`, { name: faction?.name ?? "", at: signed(JOIN_AT) }));
       const value = this.standing(actor, factionId);
       await this._writePerson(actor, (p) => logged({ ...p, member: faction.id }, { what: "join", key: faction.id, name: faction.name, from: value, to: value, by: game.user.name, at: Date.now(), date: today(actor) }));
-      await this._syncRole(actor, faction, value);
       await this._card(actor, {
         icon: "fa-solid fa-user-plus",
         title: L(`NEONHUB.Cred.Card.In.${faction.kind}`, { name: faction.name }),
         body: L(`NEONHUB.Cred.Card.InBody.${faction.kind}`, { name: actor.name, rank: value })
       }, true);
+      await this._rank(actor, faction, 0, rankAt(value));
     });
   },
 
@@ -270,6 +329,7 @@ export const CredStore = {
       if (!person.member) return;
       const value = this.standing(actor, person.member);
       await this._writePerson(actor, (p) => logged({ ...p, member: null }, { what: "leave", key: person.member, name: faction?.name ?? person.member, from: value, to: value, by: game.user.name, at: Date.now(), date: today(actor) }));
+      if (faction) await this._rank(actor, faction, rankAt(value), 0);
     });
   },
 
@@ -296,18 +356,13 @@ export const CredStore = {
     return rivalsOf(this.state(), this.faction(factionId));
   },
 
-  /** The earned Role's rank follows Standing, when the character has a Ganger or Exec role item. */
-  async _syncRole(actor, faction, value) {
-    const name = EARNED_ROLE[faction.kind];
-    const role = name && actor.items.find((i) => i.type === "role" && i.name.toLowerCase() === name.toLowerCase());
-    if (!role) return;
-    const rank = rankAt(value);
-    if (!rank) return; // patched out: the Role item is the table's to take away
-    if (Number(role.system?.rank) === rank) return;
+  /** A member's Rank moved (0: not a member): what it gives is handed out or taken back, with a card. Never fails the Standing change. */
+  async _rank(actor, faction, from, to, reason = "") {
+    if (from === to) return;
     try {
-      await role.update({ "system.rank": rank });
+      await TeamStore.rankChanged(actor, faction, from, to, { reason });
     } catch (err) {
-      console.warn(`${MODULE_ID} | couldn't set ${actor.name}'s ${name} rank`, err);
+      console.warn(`${MODULE_ID} | ${actor.name}: what Rank ${to} with ${faction.name} gives wasn't applied`, err);
     }
   },
 
@@ -329,15 +384,24 @@ export const CredStore = {
   },
 
   removeFaction(id) {
-    return this.serial(() => this._write((s) => {
-      s.factions = s.factions.filter((f) => f.id !== id);
-      for (const f of s.factions) f.rivals = f.rivals.filter((r) => r !== id);
-      for (const p of Object.values(s.people)) {
-        delete p.standing[id];
-        if (p.member === id) p.member = null;
+    return this.serial(async () => {
+      const gone = this.faction(id);
+      const members = Object.entries(this.state().people).filter(([, p]) => p.member === id).map(([uuid, p]) => [uuid, rankAt(p.standing[id]?.value ?? 0)]);
+      await this._write((s) => {
+        s.factions = s.factions.filter((f) => f.id !== id);
+        for (const f of s.factions) f.rivals = f.rivals.filter((r) => r !== id);
+        for (const p of Object.values(s.people)) {
+          delete p.standing[id];
+          if (p.member === id) p.member = null;
+        }
+        return s;
+      });
+      // Its members are out with it: what their Rank gave goes back.
+      for (const [uuid, rank] of members) {
+        const actor = actorOf(uuid);
+        if (actor && gone) await this._rank(actor, gone, rank, 0);
       }
-      return s;
-    }));
+    });
   },
 
   /** GM: bring back the Players' Board's factions (keeping every Standing for the ones that stay). */

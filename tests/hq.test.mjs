@@ -44,6 +44,9 @@ test("the Rocker: the system's Rockerboy role item is the same Role", () => {
   assert.equal(roleNamed("Ganger"), null);
   assert.deepEqual(IMPROVEMENTS.studio.roles, ["Rocker"]);
   assert.deepEqual(IMPROVEMENTS.studio.upgradeRoles, ["Rocker"]);
+  // Ganger and Exec aren't Role items: the rooms that serve them go by the names Street Cred's record gives (CredStore.roles).
+  assert.ok(IMPROVEMENTS.evidenceWall.roles.includes("Ganger") && IMPROVEMENTS.lockup.upgradeRoles.includes("Ganger"));
+  assert.deepEqual(IMPROVEMENTS.workstation.roles, ["Exec"]);
 });
 
 test("an HQ saved before the Deep Dive Suite gets it, unbought", () => {

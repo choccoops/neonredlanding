@@ -3,6 +3,7 @@ import { Compat } from "../compat.js";
 import { SECTIONS, GIG_STATUSES, LORE_TYPES, objectiveGroups, progress, unpaid, storyGroups } from "./journal-data.js";
 import { WorldOps } from "./world-ops.js";
 import { CPR } from "../cpr.js";
+import { CredStore } from "../cred/cred-store.js";
 import { JournalStore, actorOf } from "./journal-store.js";
 import { GigOps } from "./gig-ops.js";
 import { Records } from "./records.js";
@@ -365,7 +366,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
           name: actor?.name ?? page.parent.name,
           img: actor?.img ?? "",
           uuid: actor?.uuid ?? "",
-          roles: actor ? CPR.roles(actor).join(", ") : "",
+          roles: actor ? CredStore.roles(actor).join(", ") : "",
           notes: await enrich(profile.notes)
         }
       };

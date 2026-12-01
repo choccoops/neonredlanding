@@ -163,7 +163,8 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
       bondStep: CredApp.#onBondStep,
       removeBond: CredApp.#onRemoveBond,
       openTarget: CredApp.#onOpenTarget,
-      setBar: CredApp.#onSetBar
+      setBar: CredApp.#onSetBar,
+      rolePerks: CredApp.#onRolePerks
     }
   };
 
@@ -225,6 +226,7 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     context.heat = { value: signed(heat), key: heatBand(heat), label: L(`NEONHUB.Cred.Heat.${heatBand(heat)}`), does: L(`NEONHUB.Cred.HeatDoes.${heatBand(heat)}`), bar: barOf(heat), hot: heat > 0 };
     context.member = member ? {
       id: member.id,
+      perks: L(`NEONHUB.Role.Open.${member.kind}`),
       text: L(`NEONHUB.Cred.MemberOf.${member.kind}`, { name: member.name, rank: rankAt(person.standing[member.id]?.value ?? 0) })
     } : null;
 
@@ -358,6 +360,11 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.actorUuid = target.dataset.uuid;
     if (this.tab === "board") this.tab = "factions";
     this.render();
+  }
+
+  /** Everything the membership gives is in its own window. */
+  static #onRolePerks() {
+    game.modules.get(MODULE_ID)?.api?.cred?.openEarnedRole?.(this.actor);
   }
 
   static #onTab(event, target) {

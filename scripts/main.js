@@ -57,6 +57,7 @@ import { ArmorMods } from "./items/armor-mods.js";
 import { BuiltIns } from "./items/built-ins.js";
 import { ConditionalEffects } from "./items/conditional-effects.js";
 import { ChromeArmor } from "./items/chrome-armor.js";
+import { ChromeRepair, repairPlan } from "./items/chrome-repair.js";
 import { FitNotices } from "./items/fit-notices.js";
 import { ByAmmo } from "./items/by-ammo.js";
 import { DeckSlots } from "./items/deck-slots.js";
@@ -105,6 +106,7 @@ Hooks.once("init", () => {
   ArmorMods.init();
   BuiltIns.init();
   ChromeArmor.init();
+  ChromeRepair.init({ calendars: { all: () => CalendarStore.all(), forActor: (actor) => CalendarStore.forActor(actor) } });
   ByAmmo.init();
   DeckSlots.init();
   PopupMounts.init();
@@ -441,7 +443,15 @@ Hooks.once("init", () => {
         bonus: (actor, key, sp, options) => ChromeArmor.bonus(actor, key, sp, options),
         hit: (actor, what) => ChromeArmor.hit(actor, what),
         rangedLess: (actor) => ChromeArmor.rangedLess(actor),
-        fire: (actor) => ChromeArmor.fire(actor)
+        fire: (actor) => ChromeArmor.fire(actor),
+        /**
+         * Armor chrome mends itself as days pass on its bearer's calendar (chrome-repair.js). selfRepair(actor): what
+         * each piece mends a day, [{ source, name, kind, rule: "healing" | "day" | "quiet", amount, with }];
+         * healed(actor, days): days of natural healing another module ran (a Rest), counted only where the world's
+         * setting says days of rest are the ones that count; it answers what was mended.
+         */
+        selfRepair: (actor) => repairPlan([...(actor?.items ?? [])], actor?.system?.installedItems?.list ?? []),
+        healed: (actor, days = 1) => ChromeRepair.healed(actor, days)
       },
       fixChromeArmor: () => ChromeArmor.migrate(),
       /**
@@ -517,6 +527,7 @@ Hooks.once("ready", () => {
     .then(() => WeaponMods.ready()).catch((err) => console.warn(`${MODULE_ID} | install plans`, err))
     .then(() => BuiltIns.ready()).catch((err) => console.warn(`${MODULE_ID} | built-in options`, err))
     .then(() => ChromeArmor.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome armor`, err))
+    .then(() => ChromeRepair.ready())
     .then(() => DeckSlots.ready()).catch((err) => console.warn(`${MODULE_ID} | deck slots`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();

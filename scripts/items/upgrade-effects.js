@@ -36,8 +36,10 @@ export const EFFECTS_SETTING = "upgradeEffectsMigration";
  * 3: TeleOptics' tick-box goes, chrome that is a gun takes ammo, the other underbarrels are weapons, shields have 4 slots.
  * 4: a Popup Grenade Launcher and a Projectile Launch System are guns, a Launch Capacity Override's 5, and the plans for
  *    RangeGuard, ThermaSkin, Cogito Lattice, Memory Boost and the popup weapon mounts.
+ * 5: what Chitin and a Universal Booster add to chrome armor's own mending (chrome-repair.js). How each piece of armor
+ *    chrome mends is read off a copy's name where its flag doesn't say, so nothing is rewritten for that.
  */
-export const EFFECTS_VERSION = 4;
+export const EFFECTS_VERSION = 5;
 /** A shield's upgrade slots (Core Rules Ch12; Cyberpunk RED's own default is 3). */
 export const SHIELD_SLOTS = 4;
 /**
@@ -219,8 +221,8 @@ export function shieldSlotsFix(copy) {
   return Object.keys(out).length ? out : null;
 }
 
-/** The flags an install plan reads (capacity-mods.js, host-mods.js, armor-mods.js, built-ins.js, conditional-effects.js, chrome-armor.js, by-ammo.js, deck-slots.js, popup-mounts.js). */
-export const PLAN_FLAGS = ["capacityMod", "hostMod", "armorMod", "builtIns", "effectUnless", "chromeArmor", "chromeArmorMod", "burstMod", "underbarrel",
+/** The flags an install plan reads (capacity-mods.js, host-mods.js, armor-mods.js, built-ins.js, conditional-effects.js, chrome-armor.js, chrome-repair.js, by-ammo.js, deck-slots.js, popup-mounts.js). */
+export const PLAN_FLAGS = ["capacityMod", "hostMod", "armorMod", "builtIns", "effectUnless", "chromeArmor", "chromeArmorMod", "chromeArmorRepair", "burstMod", "underbarrel",
   "byAmmo", "deckSlots", "cybersuite", "popupMount", "popupMountMod"];
 const GUN_FIELDS = ["weaponType", "weaponSkill", "isRanged", "damage", "rof", "ammoVariety", "usesType", "dvTable", "fireModes"];
 

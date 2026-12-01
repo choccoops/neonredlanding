@@ -324,7 +324,8 @@ test("a world's older copies: the install plan the compendium's item now carries
   assert.deepEqual(U.upgradeFix(copy("Drum Magazine"), model("Drum Magazine")).update, { [`flags.${MOD}.capacityMod`]: { column: "drum" } });
   assert.deepEqual(U.upgradeFix(copy("Sawn Off"), model("Sawn Off")).update, { [`flags.${MOD}.hostMod`]: { concealable: true } });
   assert.deepEqual(U.upgradeFix(copy("Improved Reflexes"), model("Improved Reflexes")).update, { [`flags.${MOD}.armorMod`]: { zero: "ref" } });
-  assert.deepEqual(U.upgradeFix(copy("Skin Weave", "cyberware"), model("Skin Weave", "cyberware")).update, { [`flags.${MOD}.chromeArmor`]: { sp: 7, kind: "skinweave" } });
+  assert.deepEqual(U.upgradeFix(copy("Skin Weave", "cyberware"), model("Skin Weave", "cyberware")).update, { [`flags.${MOD}.chromeArmor`]: { sp: 7, kind: "skinweave", repair: "healing" } });
+  assert.deepEqual(U.upgradeFix(copy("Chitin", "cyberware"), model("Chitin", "cyberware")).update, { [`flags.${MOD}.chromeArmorRepair`]: { add: 1 } });
   assert.deepEqual(U.upgradeFix(copy("XtremSight", "cyberware"), model("XtremSight", "cyberware")).update, { [`flags.${MOD}.builtIns`]: ["MicroOptics", "Opti-Zoom", "TeleOptics"] });
   // A piece whose penalty waits on a threshold: the threshold, and the penalty itself if the copy has none.
   const marrow = copy("Dense Marrow", "cyberware");

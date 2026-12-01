@@ -53,7 +53,7 @@ function actorWith(body, ...list) {
 }
 const sps = (actor) => A.ChromeArmor.companions(actor).map((a) => [a.name, a.system.bodyLocation.sp, a.system.headLocation.sp]);
 
-test("in the pack: seven pieces are armor, three things change it, and the tables by name say the same", () => {
+test("in the pack: seven pieces are armor, five things change it, and the tables by name say the same", () => {
   const flagged = Object.fromEntries(items.filter((d) => d.flags?.[MOD]?.chromeArmor).map((d) => [d.name, d.flags[MOD].chromeArmor.sp]));
   assert.deepEqual(flagged, { "Dragoon Plating": 15, "Dragoon Plating, Metalgear": 18, "Heavy Subdermal Plating": 13, "Nano-Plating": 12, "Skin Weave": 7, "Subdermal Armor": 11, "Sycust Fleshweave": 7 });
   for (const d of items.filter((x) => x.flags?.[MOD]?.chromeArmor)) {
@@ -68,9 +68,74 @@ test("in the pack: seven pieces are armor, three things change it, and the table
   assert.deepEqual(named("Para Bellum (SP 12 or lower / SP 13 or higher)", "itemUpgrade").flags[MOD].chromeArmorMod, { sp: 1, kinds: ["skinweave", "subdermal"] });
   assert.deepEqual(named("SkinProtect", "itemUpgrade").flags[MOD].chromeArmorMod, { less: 1, kinds: ["skinweave"] });
   assert.deepEqual(A.chromeArmorModOf({ type: "itemUpgrade", name: "Para Bellum (SP 12 or lower / SP 13 or higher)", flags: {} }), A.CHROME_ARMOR_MODS["para bellum"]);
-  assert.equal(items.filter((d) => d.flags?.[MOD]?.chromeArmorMod).length, 3);
+  assert.deepEqual(named("RangeGuard", "itemUpgrade").flags[MOD].chromeArmorMod, { lessRanged: 1, kinds: ["subdermal", "plating"] });
+  assert.deepEqual(named("ThermaSkin", "itemUpgrade").flags[MOD].chromeArmorMod, { therma: true, kinds: ["subdermal", "plating"] });
+  for (const n of ["RangeGuard", "ThermaSkin"]) assert.deepEqual(A.chromeArmorModOf({ type: "itemUpgrade", name: n, flags: {} }), named(n, "itemUpgrade").flags[MOD].chromeArmorMod, `${n}: an older copy`);
+  assert.equal(items.filter((d) => d.flags?.[MOD]?.chromeArmorMod).length, 5);
   assert.equal(A.chromeArmorOf(named("Chitin")), null);
-  assert.equal(A.chromeArmorModOf(named("RangeGuard", "itemUpgrade")), null, "ranged hits can't be told apart when armor is ablated");
+});
+
+test("RangeGuard and ThermaSkin: on Subdermal Armor and plating, not on Skin Weave or Dragoon Plating", () => {
+  const rg = piece("rg", "RangeGuard", "itemUpgrade");
+  const ts = piece("ts", "ThermaSkin", "itemUpgrade");
+  const pb = piece("pb", "Para Bellum (SP 12 or lower / SP 13 or higher)", "itemUpgrade");
+  const plan = (host, ...ups) => A.companionPlan([piece("h", host, "cyberware", ups.map((u) => u.id)), ...ups], ["h"])[0];
+  assert.deepEqual([plan("Subdermal Armor", rg).lessRanged, plan("Heavy Subdermal Plating", rg).lessRanged], [1, 1]);
+  assert.deepEqual([plan("Skin Weave", rg).lessRanged, plan("Dragoon Plating", rg).lessRanged], [undefined, undefined]);
+  assert.equal(plan("Subdermal Armor", rg).less, 0, "every other hit ablates in full");
+  assert.deepEqual(A.stateOf(plan("Subdermal Armor")), { sp: 11, less: 0, firstExtra: 0 }, "armor without either keeps the state it had");
+  assert.deepEqual(A.stateOf(plan("Subdermal Armor", rg, ts)), { sp: 11, less: 0, firstExtra: 0, lessRanged: 1, therma: true });
+  // A ranged hit that isn't acid: 1 less. Melee, acid, or nothing said: in full.
+  assert.deepEqual(A.hitRule({ less: 0, lessRanged: 1 }, { ranged: true }), { less: 1, firstExtra: 0, ranged: 1 });
+  assert.equal(A.hitRule({ less: 0, lessRanged: 1 }, { ranged: true, acid: true }).less, 0);
+  assert.equal(A.hitRule({ less: 0, lessRanged: 1 }, { ranged: false }).less, 0);
+  assert.equal(A.hitRule({ less: 0, lessRanged: 1 }, null).less, 0);
+  assert.equal(A.hitRule({ less: 1, lessRanged: 1 }, { ranged: true }).less, 2, "on top of a Nano-Plating's own");
+  // ThermaSkin goes by the armor's SP as built: 11 halves, 12 (a Para Bellum, a Nano-Plating) can't catch fire.
+  assert.deepEqual([A.thermaRule(11), A.thermaRule(12), A.thermaRule(13)], ["halve", "immune", "immune"]);
+  assert.equal(A.thermaRule(plan("Subdermal Armor", ts).sp), "halve");
+  assert.equal(A.thermaRule(plan("Subdermal Armor", ts, pb).sp), "immune");
+  assert.equal(A.thermaRule(plan("Heavy Subdermal Plating", ts).sp), "immune");
+});
+
+test("on a character: a ranged hit said beforehand ablates a RangeGuard's armor 1 less, and a ThermaSkin's rule is told", async () => {
+  const rg = piece("rg", "RangeGuard", "itemUpgrade");
+  const ts = piece("ts", "ThermaSkin", "itemUpgrade");
+  const actor = actorWith(["sub"], piece("sub", "Subdermal Armor", "cyberware", ["rg", "ts"]), rg, ts);
+  await A.ChromeArmor.sync(actor);
+  const [armor] = A.ChromeArmor.companions(actor);
+  assert.deepEqual(armor.flags[MOD].chromeArmorState, { sp: 11, less: 0, firstExtra: 0, lessRanged: 1, therma: true });
+  assert.equal(A.ChromeArmor.rangedLess(actor), 1);
+  assert.equal(A.ChromeArmor.fire(actor), "halve");
+  const write = (ablation) => {
+    const changes = { system: { bodyLocation: { ablation }, headLocation: { ablation: 0 } } };
+    for (const fn of hooks.preUpdateItem) assert.equal(fn(armor, changes, {}, "gm"), true, "the write goes through");
+    return changes.system.bodyLocation.ablation;
+  };
+  assert.equal(write(1), 1, "nothing said of the hit: in full");
+  const hit = A.ChromeArmor.hit(actor, { ranged: true });
+  assert.equal(write(1), 0, "a ranged hit: 1 less");
+  assert.equal(hit.used, 1);
+  hit.done();
+  assert.equal(write(1), 1, "taken back once the damage is applied");
+  const melee = A.ChromeArmor.hit(actor, { ranged: false });
+  assert.equal(write(1), 1);
+  assert.equal(melee.used, 0);
+  melee.done();
+  const acid = A.ChromeArmor.hit(actor, { ranged: true, acid: true });
+  assert.equal(write(1), 1, "acid ablates in full");
+  acid.done();
+  // An older armor item (made before the rule) learns it on the next sync.
+  armor.flags[MOD].chromeArmorState = { sp: 11, less: 0, firstExtra: 0 };
+  assert.equal(A.ChromeArmor.fire(actor), null);
+  await A.ChromeArmor.sync(actor);
+  assert.equal(A.ChromeArmor.fire(actor), "halve");
+  // SP12 with a Para Bellum: fire can't catch.
+  const pb = piece("pb", "Para Bellum (SP 12 or lower / SP 13 or higher)", "itemUpgrade");
+  actor.list.push(pb);
+  actor.items.get("sub").system.installedItems.list.push("pb");
+  await A.ChromeArmor.sync(actor);
+  assert.equal(A.ChromeArmor.fire(actor), "immune");
 });
 
 test("what armor a character's chrome calls for", () => {

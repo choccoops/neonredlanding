@@ -21,22 +21,48 @@
     "usage": "installed",
     "brand": "",
     "core": false,
-    "isWeapon": false,
+    "isWeapon": true,
     "isElectronic": true,
     "concealable": {
-      "concealable": false,
+      "concealable": true,
       "isConcealed": false
     },
     "providesHardening": false,
     "installedItems": {
       "allowed": true,
       "allowedTypes": [
-        "itemUpgrade"
+        "itemUpgrade",
+        "ammo"
       ],
       "list": [],
       "slots": 0,
       "usedSlots": 0
     },
+    "weaponSkill": "Heavy Weapons",
+    "weaponType": "grenadeLauncher",
+    "isRanged": true,
+    "quality": "standard",
+    "attackmod": 0,
+    "damage": "6d6",
+    "rof": 1,
+    "handsReq": 1,
+    "magazine": {
+      "value": 0,
+      "max": 1,
+      "ammoData": null
+    },
+    "ammoVariety": [
+      "grenade",
+      "rocket"
+    ],
+    "usesType": "magazine",
+    "fireModes": {
+      "autoFire": 0,
+      "suppressiveFire": false
+    },
+    "dvTable": "DV Grenade Launcher",
+    "critFailEffect": "jammed",
+    "unarmedAutomaticCalculation": false,
     "description": {
       "value": "<p>Cyberarm Option, Borgware. One-shot palm launcher: Rocket Launcher or Grenade Launcher by ammo. Smart Rebuild only. Concealed, free to pop.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 14 (4d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
     },
@@ -58,6 +84,18 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
+      },
+      "byAmmo": {
+        "grenade": {
+          "weaponType": "grenadeLauncher",
+          "damage": "6d6",
+          "dvTable": "DV Grenade Launcher"
+        },
+        "rocket": {
+          "weaponType": "rocketLauncher",
+          "damage": "8d6",
+          "dvTable": "DV Rocket Launcher"
+        }
       }
     }
   },

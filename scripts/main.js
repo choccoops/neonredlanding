@@ -58,6 +58,9 @@ import { BuiltIns } from "./items/built-ins.js";
 import { ConditionalEffects } from "./items/conditional-effects.js";
 import { ChromeArmor } from "./items/chrome-armor.js";
 import { FitNotices } from "./items/fit-notices.js";
+import { ByAmmo } from "./items/by-ammo.js";
+import { DeckSlots } from "./items/deck-slots.js";
+import { PopupMounts } from "./items/popup-mounts.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, burstFireExtra, shellAutofire } from "./items/burst-rounds.js";
 import { Variants, variantOf } from "./items/variants.js";
@@ -102,6 +105,9 @@ Hooks.once("init", () => {
   ArmorMods.init();
   BuiltIns.init();
   ChromeArmor.init();
+  ByAmmo.init();
+  DeckSlots.init();
+  PopupMounts.init();
   Variants.init();
   FitNotices.init(); // after the hooks that refuse things, so it only speaks of what went in
   MookRides.init();
@@ -421,6 +427,10 @@ Hooks.once("init", () => {
        * chromeArmor.repair(actor, { source?, amount? }): give SP back (all of it without an amount; `source` a chrome id
        * or name), returns how many armor items changed;
        * chromeArmor.bonus(actor, key, sp, { source? }): a named temporary SP bonus that is never ablated away (0 removes it);
+       * chromeArmor.hit(actor, { ranged, acid }): say what the damage about to be applied is (a RangeGuard takes 1 off a
+       * ranged, non-acid hit's ablation); returns { used, done() }: call done() after, `used` counts the ablations it cut;
+       * chromeArmor.rangedLess(actor): how much a RangeGuard would take off; chromeArmor.fire(actor): "immune" | "halve" |
+       * null, a ThermaSkin's rule by its armor's SP (12 or more: can't be set On Fire; less: fire damage halved);
        * fixChromeArmor(): GM, every character in the world (it runs by itself once).
        */
       chromeArmor: {
@@ -428,9 +438,38 @@ Hooks.once("init", () => {
         companions: (actor) => ChromeArmor.companions(actor),
         sync: (actor) => ChromeArmor.sync(actor),
         repair: (actor, options) => ChromeArmor.repair(actor, options),
-        bonus: (actor, key, sp, options) => ChromeArmor.bonus(actor, key, sp, options)
+        bonus: (actor, key, sp, options) => ChromeArmor.bonus(actor, key, sp, options),
+        hit: (actor, what) => ChromeArmor.hit(actor, what),
+        rangedLess: (actor) => ChromeArmor.rangedLess(actor),
+        fire: (actor) => ChromeArmor.fire(actor)
       },
       fixChromeArmor: () => ChromeArmor.migrate(),
+      /**
+       * Chrome that adds slots to the deck in a Cybersuite (a Cogito Lattice: one Hardware slot, as a Bodyweight Suit's
+       * and not with one; a Memory Boost: one for a Booster Program each). The slots go on the running deck's own count
+       * and are noted in its flags.cpr-neon-hub.deckSlotsAdded.
+       * deckSlots.of(actor): { hardware, booster, total, sources, suite, suit }; deckSlots.sync(actor): make the deck match;
+       * fixDeckSlots(): GM, every character (it runs by itself once).
+       */
+      deckSlots: { of: (actor) => DeckSlots.of(actor), sync: (actor) => DeckSlots.sync(actor) },
+      fixDeckSlots: () => DeckSlots.migrate(),
+      /**
+       * Popup Melee / Ranged Weapon mounts (cyberarm and cyberleg): chrome that holds a weapon its owner carries, linked
+       * by flags (the mount's flags.cpr-neon-hub.popup = the weapon's id, the weapon's popupOf = the mount's).
+       * popupMounts.of(weapon): the installed mount it's in, or null; popupMounts.weapon(mount): the weapon it holds;
+       * popupMounts.mounts(actor): [{ mount, kind, limb, weapon }]; popupMounts.pick(mount): ask which carried weapon
+       * goes in; popupMounts.link(mount, weapon, { force }) / unlink(mount); popupMounts.tidy(actor): drop links that
+       * no longer hold.
+       */
+      popupMounts: {
+        of: (weapon) => PopupMounts.of(weapon),
+        weapon: (mount) => PopupMounts.weapon(mount),
+        mounts: (actor) => PopupMounts.mounts(actor),
+        pick: (mount, options) => PopupMounts.pick(mount, options),
+        link: (mount, weapon, options) => PopupMounts.link(mount, weapon, options),
+        unlink: (mount) => PopupMounts.unlink(mount),
+        tidy: (actor) => PopupMounts.tidy(actor)
+      },
       /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
       refitRides: () => RideUpgrades.refit(),
       /**
@@ -477,7 +516,8 @@ Hooks.once("ready", () => {
   UpgradeEffects.ready().catch((err) => console.warn(`${MODULE_ID} | upgrade effects`, err))
     .then(() => WeaponMods.ready()).catch((err) => console.warn(`${MODULE_ID} | install plans`, err))
     .then(() => BuiltIns.ready()).catch((err) => console.warn(`${MODULE_ID} | built-in options`, err))
-    .then(() => ChromeArmor.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome armor`, err));
+    .then(() => ChromeArmor.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome armor`, err))
+    .then(() => DeckSlots.ready()).catch((err) => console.warn(`${MODULE_ID} | deck slots`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();

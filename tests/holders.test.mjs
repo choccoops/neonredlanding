@@ -45,6 +45,55 @@ test("what goes into which", () => {
   assert.equal(H.fitsHolder("cybereyeOption", named("Sniping Scope")), false);
 });
 
+test("a Chipware Link: one socket, for a Memory Chip or a Skill Chip", () => {
+  const link = named("Chipware Link");
+  assert.deepEqual(link.system.installedItems, { allowed: true, allowedTypes: ["cyberware"], list: [], slots: 1, usedSlots: 0 });
+  assert.deepEqual(link.flags[MOD].holder, { only: "chip", slots: 1 });
+  assert.deepEqual(H.holderOf({ type: "itemUpgrade", name: "Chipware Link", flags: {} }), { only: "chip", types: ["cyberware"], slots: 1 }, "an older copy, by name");
+  for (const n of ["Memory Chip (chip)", "Skill Chip"]) {
+    assert.equal(H.fitsHolder("chip", named(n)), true, n);
+    assert.equal(named(n).system.size, 1, `${n} fills the socket`);
+  }
+  for (const n of ["Chipware Socket", "Translation Chip", "Poser Chip", "Sniping Scope", "Kerenzikov"]) if (named(n)) assert.equal(H.fitsHolder("chip", named(n)), false, n);
+  const chip = { id: "c", ...named("Skill Chip") };
+  const socket = { id: "k", ...named("Chipware Socket") };
+  const held = { ...link, parent: { items: new Map([["c", chip], ["k", socket]]) } };
+  const changes = { system: { installedItems: { list: ["c", "k"], usedSlots: 2 } } };
+  notes.length = 0;
+  hooks.preUpdateItem(held, changes);
+  assert.deepEqual(changes.system.installedItems, { list: ["c"], usedSlots: 1 });
+  assert.match(notes[0], /Holders\.Only\.chip/);
+});
+
+test("Custom-Fitted Magrails: on an Exotic weapon, its Magrail Kit takes attachments of any size", () => {
+  const kit = { id: "kit", ...named("Magrail Kit") };
+  const custom = { id: "cf", ...named("Custom-Fitted Magrails") };
+  const big = { id: "big", ...named("Power Rebuild") };
+  assert.ok(big.system.size > 1 && H.isCustomFitted(custom) && !H.isCustomFitted(kit));
+  const weapon = (cls, list) => ({ id: "w", type: "weapon", name: "Gun", system: { description: { value: `<p><strong>Class:</strong> ${cls}</p>` }, installedItems: { list } } });
+  const exotic = weapon("Exotic Very Heavy Pistol", ["kit", "cf"]);
+  assert.equal(H.anySize(kit, [exotic, kit, custom, big]), true);
+  assert.equal(H.anySize(kit, [weapon("Exotic Very Heavy Pistol", ["kit"]), kit, custom, big]), false, "the mod isn't fitted");
+  assert.equal(H.anySize(kit, [weapon("Assault Rifle", ["kit", "cf"]), kit, custom, big]), false, "not an Exotic");
+  assert.equal(H.anySize(kit, [kit, custom, big]), false, "the kit is loose");
+  const inKit = { ...kit, system: { ...kit.system, installedItems: { ...kit.system.installedItems, list: ["cf"] } } };
+  assert.equal(H.anySize(inKit, [weapon("Exotic Shotgun", ["kit"]), inKit, custom]), true, "or fitted in the kit itself");
+  assert.equal(H.anySize({ id: "m", ...named("Variable Scope Mount") }, [weapon("Exotic Shotgun", ["m", "cf"]), custom]), false, "only a Magrail Kit");
+  assert.equal(H.fitsHolder("oneSlot", big), false);
+  assert.equal(H.fitsHolder("oneSlot", big, { anySize: true }), true);
+  assert.equal(H.fitsHolder("oneSlot", named("Extended Magazine"), { anySize: true }), false, "still nothing that changes capacity");
+  assert.equal(H.fitsHolder("oneSlot", custom), true, "the mod itself goes in a kit");
+  // On a sheet.
+  const run = (gun) => {
+    const parent = { items: new Map([["w", gun], ["kit", kit], ["cf", custom], ["big", big]]) };
+    const changes = { system: { installedItems: { list: ["big"], usedSlots: big.system.size } } };
+    hooks.preUpdateItem({ ...kit, parent }, changes);
+    return changes.system.installedItems.list;
+  };
+  assert.deepEqual(run(exotic), ["big"]);
+  assert.deepEqual(run(weapon("Assault Rifle", ["kit", "cf"])), []);
+});
+
 test("an older copy is given its slots; what doesn't belong is kept out when it's installed", async () => {
   const old = { type: "itemUpgrade", name: "Variable Scope Mount", flags: {}, system: { installedItems: { allowed: false, allowedTypes: ["itemUpgrade"], list: [], slots: 0, usedSlots: 0 } }, updateSource(u) { this.sourced = u; } };
   assert.deepEqual(H.holderFix(old), { "system.installedItems.allowed": true, "system.installedItems.slots": 3 });

@@ -210,6 +210,23 @@ test("Titanic Hull by rooms, a Stalwart Shell on the armor, and a suit's cyberwa
   const changes = { system: { bodyLocation: { ablation: 3 }, headLocation: { ablation: 1 } } };
   assert.equal(hooks.preUpdateItem(armor, changes), true, "the write goes on");
   assert.deepEqual([changes.system.bodyLocation.ablation, changes.system.headLocation.ablation], [2, 0], "1 less each");
+  // Cyberpunk RED's own ablation (_ablateArmor) changes item.system before it sends the update: what the armor had
+  // before is what's stored, and the update may come flat.
+  armor._source = { system: { bodyLocation: { ablation: 2 }, headLocation: { ablation: 0 } } };
+  armor.system.bodyLocation.ablation = 4;
+  armor.system.headLocation.ablation = 1;
+  const cpr = { system: { bodyLocation: { sp: 13, ablation: 4 }, headLocation: { sp: 13, ablation: 1 } } };
+  assert.equal(R.RideEffects.ablate(armor, cpr), true);
+  assert.deepEqual([cpr.system.bodyLocation.ablation, cpr.system.headLocation.ablation], [3, 0], "2 more is 1 more; the first point is soaked");
+  const flat = { "system.bodyLocation.ablation": 4 };
+  hooks.preUpdateItem(armor, flat);
+  assert.deepEqual(flat, { "system.bodyLocation.ablation": 3 });
+  const undo = { system: { bodyLocation: { ablation: 1 } } };
+  assert.equal(R.RideEffects.ablate(armor, undo), false, "an ablation taken back goes back in full");
+  assert.equal(undo.system.bodyLocation.ablation, 1);
+  assert.equal(R.RideEffects.ablate(armor, { name: "x" }), false);
+  armor.system.bodyLocation.ablation = 2;
+  armor.system.headLocation.ablation = 0;
   // Without the Shell mounted, or on any other armor, nothing changes.
   delete items.find((i) => i.name === "Stalwart Shell").flags[VAS].mounted;
   const plainChange = { system: { bodyLocation: { ablation: 3 } } };

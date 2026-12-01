@@ -59,7 +59,8 @@ import { ConditionalEffects } from "./items/conditional-effects.js";
 import { ChromeArmor } from "./items/chrome-armor.js";
 import { FitNotices } from "./items/fit-notices.js";
 import { MookRides } from "./items/mook-rides.js";
-import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
+import { BurstRounds, burstRounds, burstFireExtra, shellAutofire } from "./items/burst-rounds.js";
+import { Variants, variantOf } from "./items/variants.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -101,6 +102,7 @@ Hooks.once("init", () => {
   ArmorMods.init();
   BuiltIns.init();
   ChromeArmor.init();
+  Variants.init();
   FitNotices.init(); // after the hooks that refuse things, so it only speaks of what went in
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
@@ -360,7 +362,9 @@ Hooks.once("init", () => {
      * useDvTables(true|false): GM, point CPR's DV tables at the 2070 range tables or back at its own.
      * rangeMods.check(weapon, upgrade): why a Range Table Modification or Autofire attachment can't go in that weapon
      * (a message), or null. weaponMods.check is the same call. weaponMods.burstRounds(weapon, mode, upgrades, ammoVariety):
-     * the rounds its Autofire or Suppressive Fire spends; weaponMods.shellAutofire(upgrades, ammoVariety): the control
+     * the rounds its Autofire or Suppressive Fire spends (a fifth argument, the ids of the weapon's switches that are on,
+     * doubles a Heavy Barrel's); weaponMods.burstFireExtra(upgrades, switches): the rounds a Burst Mod Internals adds to a
+     * Single Shot; weaponMods.shellAutofire(upgrades, ammoVariety): the control
      * group's shell rule ({ shells, shellDodge }) or null.
      * fixChromeSlots(): GM, switch on "installed items" on every piece of chrome in the world (Neon Hub's, or CPR's by name), so Operating Systems
      * and Enhancements go in (run once by itself after updating).
@@ -369,7 +373,14 @@ Hooks.once("init", () => {
       useDvTables: (on = true) => Items2070.useDvTables(on),
       usingDvTables: () => Items2070.usingDvTables,
       rangeMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade) },
-      weaponMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade), burstRounds, shellAutofire },
+      weaponMods: { check: (weapon, upgrade) => WeaponMods.check(weapon, upgrade), burstRounds, burstFireExtra, shellAutofire },
+      /**
+       * Upgrades that are several in one entry (Burst Mod Internals, Bladesmith, Modified Plating, Nanoweave Rebuild,
+       * Monoblade Rebuild, Weapon Tuning). variants.of(upgrade): the choice made (flags.cpr-neon-hub.variant, or the one
+       * option its name keeps), or null. variants.pick(upgrade, value?): ask (or set) it, and write what it changes;
+       * Weapon Tuning's value is its four choices in row order, e.g. "dmgminus slot dmgplus reload".
+       */
+      variants: { of: (upgrade) => variantOf(upgrade), pick: (upgrade, value = null) => Variants.pick(upgrade, value) },
       /** GM: open every piece of chrome in the world to upgrades again (it runs by itself once). Returns the count. */
       fixChromeSlots: () => ChromeSlots.migrate(),
       /** GM: give every Variable Scope Mount, Magrail Kit and Smart Scope in the world its slots (it runs by itself once). Returns the count. */

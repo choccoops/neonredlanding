@@ -20,7 +20,9 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  *     the edge off its piece's penalty (Hardpoint Bracing), while that piece has no effect on;
  *   - copies already in a world are brought up to date once per EFFECTS_VERSION: usage, the
  *     effects' on/off, and whatever effects or fixed numbers the compendium's item now has and the
- *     copy lacks (chrome's included). Nothing is taken off a copy.
+ *     copy lacks (chrome's included). Nothing is taken off a copy, but an effect the compendium's
+ *     item gave up because something else now adds it (RETIRED: TeleOptics' +1 at 51 m, which Neon
+ *     Combat Manager adds by the distance), and only while it's still as the compendium made it.
  * - A shield's HP. CPR shows a shield's maximum with its upgrades (`modifiers.shieldHp`) but only
  *   gives the points on a Repair: fitting Better Coverage to a whole shield left it 10 of 15. The
  *   shield's HP now moves with its maximum as an upgrade goes on or off, keeping the damage it has
@@ -29,8 +31,18 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * What reads plain data is pure (the tests import it).
  */
 export const EFFECTS_SETTING = "upgradeEffectsMigration";
-/** 2: install-plan flags, the penalties that wait on a threshold, and the pieces that became weapons. */
-export const EFFECTS_VERSION = 2;
+/**
+ * 2: install-plan flags, the penalties that wait on a threshold, and the pieces that became weapons.
+ * 3: TeleOptics' tick-box goes, chrome that is a gun takes ammo, the other underbarrels are weapons, shields have 4 slots.
+ */
+export const EFFECTS_VERSION = 3;
+/** A shield's upgrade slots (Core Rules Ch12; Cyberpunk RED's own default is 3). */
+export const SHIELD_SLOTS = 4;
+/**
+ * Effects the compendium's item no longer has, by item name: [effect name, the only keys it may change]. A copy's
+ * effect of that name goes when it changes nothing else (one edited by hand stays).
+ */
+export const RETIRED = { teleoptics: [["teleoptics (situational)", ["bonuses.singleShot"]]] };
 const ITEMS_PACK = `${MODULE_ID}.items-2070`;
 const WRAPPED = Symbol.for(`${MODULE_ID}.upgradeEffects`);
 const TYPES = new Set(["itemUpgrade", "cyberware"]);
@@ -143,8 +155,9 @@ const isSwitch = (e) => /\(active\)\s*$/i.test(String(e?.name ?? ""));
  * What a world's copy of a compendium upgrade or piece of chrome lacks, pure.
  * @param {object} copy - { _id, name, type, system, flags, effects: [{ _id, name, disabled }] }
  * @param {object} model - the compendium's item of that name and type, as plain data
- * @returns {{ update: object, toggle: object[], add: object[] }|null} an item update ({ path: value }), effects to
- *   switch on or off ({ _id, disabled }), effects to add; null when it's up to date or isn't one of ours
+ * @returns {{ update: object, toggle: object[], add: object[], drop: string[] }|null} an item update ({ path: value }),
+ *   effects to switch on or off ({ _id, disabled }), effects to add, ids of effects to remove (RETIRED); null when
+ *   it's up to date or isn't one of ours
  */
 export function upgradeFix(copy, model) {
   if (!copy || !model || !TYPES.has(copy.type) || copy.type !== model.type || !copy.flags?.[MODULE_ID]?.source2070) return null;
@@ -152,6 +165,12 @@ export function upgradeFix(copy, model) {
   const toggle = [];
   const mine = new Map([...(copy.effects ?? [])].map((e) => [norm(e.name), e]));
   const add = [...(model.effects ?? [])].filter((e) => !mine.has(norm(e.name))).map(({ _key, ...e }) => e);
+  const theirs = new Set([...(model.effects ?? [])].map((e) => norm(e.name)));
+  const drop = [];
+  for (const [name, keys] of RETIRED[norm(copy.name)] ?? []) {
+    const own = mine.get(name);
+    if (own && !theirs.has(name) && [...(own.changes ?? [])].every((c) => keys.includes(c.key))) drop.push(own._id);
+  }
   if (copy.type === "itemUpgrade") {
     // The numbers the compendium's upgrade carries and the copy has none for (a number set by hand stays).
     for (const [key, m] of Object.entries(model.system?.modifiers ?? {})) {
@@ -178,11 +197,28 @@ export function upgradeFix(copy, model) {
     if (want !== undefined && copy.flags[MODULE_ID][flag] === undefined) update[`flags.${MODULE_ID}.${flag}`] = want;
   }
   Object.assign(update, weaponFix(copy, model));
-  return Object.keys(update).length || toggle.length || add.length ? { update, toggle, add } : null;
+  // Chrome that is a gun loads by having its ammo installed in it (CPR's canInstallItems goes by allowedTypes).
+  const types = copy.system?.installedItems?.allowedTypes ?? [];
+  if (copy.type === "cyberware" && copy.system?.isWeapon && copy.system?.isRanged && (model.system?.installedItems?.allowedTypes ?? []).includes("ammo")
+    && !types.includes("ammo") && update["system.installedItems.allowedTypes"] === undefined) update["system.installedItems.allowedTypes"] = [...types, "ammo"];
+  // An underbarrel made a weapon before it had no hands of its own (CPR adds an underbarrel's to the gun's).
+  if (copy.type === "itemUpgrade" && model.system?.modifiers?.secondaryWeapon?.configured && model.system?.handsReq === 0
+    && copy.system?.modifiers?.secondaryWeapon?.configured && Number(copy.system?.handsReq) > 0) update["system.handsReq"] = 0;
+  return Object.keys(update).length || toggle.length || add.length || drop.length ? { update, toggle, add, drop } : null;
+}
+
+/** A world's copy of one of the compendium's shields with fewer upgrade slots than a shield has: the update, or null. */
+export function shieldSlotsFix(copy) {
+  if (copy?.type !== "armor" || !copy.system?.isShield || !copy.flags?.[MODULE_ID]?.source2070) return null;
+  const ii = copy.system?.installedItems ?? {};
+  const out = {};
+  if ((Number(ii.slots) || 0) < SHIELD_SLOTS) out["system.installedItems.slots"] = SHIELD_SLOTS;
+  if (ii.allowed === false) out["system.installedItems.allowed"] = true;
+  return Object.keys(out).length ? out : null;
 }
 
 /** The flags an install plan reads (capacity-mods.js, host-mods.js, armor-mods.js, built-ins.js, conditional-effects.js, chrome-armor.js). */
-export const PLAN_FLAGS = ["capacityMod", "hostMod", "armorMod", "builtIns", "effectUnless", "chromeArmor", "chromeArmorMod"];
+export const PLAN_FLAGS = ["capacityMod", "hostMod", "armorMod", "builtIns", "effectUnless", "chromeArmor", "chromeArmorMod", "burstMod", "underbarrel"];
 const GUN_FIELDS = ["weaponType", "weaponSkill", "isRanged", "damage", "rof", "ammoVariety", "usesType", "dvTable", "fireModes"];
 
 /**
@@ -205,6 +241,7 @@ export function weaponFix(copy, model) {
     if ((ms.installedItems?.allowedTypes ?? []).includes("ammo") && !types.includes("ammo")) out["system.installedItems.allowedTypes"] = [...types, "ammo"];
   } else {
     out["system.modifiers.secondaryWeapon"] = { configured: true };
+    if (ms.handsReq !== undefined) out["system.handsReq"] = ms.handsReq;
     out["system.installedItems.allowed"] = true;
     if (!types.includes("ammo")) out["system.installedItems.allowedTypes"] = [...types.filter((t) => t !== "itemUpgrade"), "ammo"];
     if ((Number(cs.installedItems?.slots) || 0) < (Number(ms.installedItems?.slots) || 0)) out["system.installedItems.slots"] = ms.installedItems.slots;
@@ -212,7 +249,7 @@ export function weaponFix(copy, model) {
   return out;
 }
 
-const plain = (i) => ({ id: i.id, _id: i.id, name: i.name, type: i.type, system: i.system, flags: i.flags, effects: [...(i.effects ?? [])].map((e) => ({ _id: e.id, name: e.name, disabled: !!e.disabled })) });
+const plain = (i) => ({ id: i.id, _id: i.id, name: i.name, type: i.type, system: i.system, flags: i.flags, effects: [...(i.effects ?? [])].map((e) => ({ _id: e.id, name: e.name, disabled: !!e.disabled, changes: [...(e.changes ?? [])] })) });
 
 export const UpgradeEffects = {
   init() {
@@ -328,6 +365,12 @@ export const UpgradeEffects = {
       return models.get(key);
     };
     const fixOne = async (item) => {
+      const slots = shieldSlotsFix(item);
+      if (slots) {
+        if (item.parent) await item.parent.updateEmbeddedDocuments("Item", [{ _id: item.id, ...slots }]);
+        else await item.constructor.updateDocuments([{ _id: item.id, ...slots }]);
+        return true;
+      }
       if (!TYPES.has(item.type) || !item.flags?.[MODULE_ID]?.source2070) return false;
       const fix = upgradeFix(plain(item), await modelFor(item));
       if (!fix) return false;
@@ -337,6 +380,7 @@ export const UpgradeEffects = {
       }
       if (fix.toggle.length) await item.updateEmbeddedDocuments("ActiveEffect", fix.toggle);
       if (fix.add.length) await item.createEmbeddedDocuments("ActiveEffect", fix.add);
+      if (fix.drop.length) await item.deleteEmbeddedDocuments("ActiveEffect", fix.drop);
       return true;
     };
     let n = 0;

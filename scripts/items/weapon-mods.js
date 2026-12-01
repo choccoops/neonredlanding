@@ -5,6 +5,9 @@ import { DELETE, plan, rangeSets, baseTable } from "./range-mods.js";
 import { autofirePlan, autofireTableOf } from "./autofire-mods.js";
 import { capacityPlan, capacityModOf, Capacity } from "./capacity-mods.js";
 import { hostPlan, hostModOf, isRebuild, HostMods } from "./host-mods.js";
+import { switchesOn, SWITCH_HOOK } from "./switches.js";
+import { hostSkillOf, Underbarrels } from "./underbarrels.js";
+import { Variants } from "./variants.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -55,19 +58,19 @@ const resolverFor = (weapon, extra = null) => (id) => (extra?.id === id ? extra 
  * Every plan for a new install list: the range table first, then Autofire, capacity attachments and what
  * rewrites the weapon itself, each on what the one before left in.
  */
-export function weaponPlan(weapon, list, resolve) {
+export function weaponPlan(weapon, list, resolve, switches = null) {
   const range = plan(weapon, list, resolve);
   const auto = autofirePlan(weapon, range.list, resolve, baseTable(weapon));
   const cap = capacityPlan(weapon, auto.list, resolve);
-  const host = hostPlan(weapon, cap.list, resolve);
+  const host = hostPlan(weapon, cap.list, resolve, switches);
   return {
     list: host.list, refused: [...range.refused, ...auto.refused, ...cap.refused, ...host.refused], legacy: range.legacy, misfits: host.misfits,
     sets: { ...rangeSets(range), ...auto.sets, ...host.sets }
   };
 }
 
-/** Does this attachment need something written after the weapon's own update (its magazine number, a Rebuild's size, a handle picked)? */
-const follows = (item) => !!capacityModOf(item) || !!hostModOf(item) || isRebuild(item);
+/** Does this attachment need something written after the weapon's own update (its magazine number, a Rebuild's size, a handle picked, the gun's Skill)? */
+const follows = (item) => !!capacityModOf(item) || !!hostModOf(item) || isRebuild(item) || hostSkillOf(item);
 
 /**
  * What Neon Hub's weapon upgrades change on the weapon itself, so CPR's attack, its Autofire switch, DV
@@ -77,7 +80,8 @@ const follows = (item) => !!capacityModOf(item) || !!hostModOf(item) || isRebuil
  * only in weapons they fit.
  */
 export const PLANS_SETTING = "installPlansMigration";
-export const PLANS_VERSION = 1;
+/** 2: an underbarrel fired with its gun's own Skill gets that Skill. */
+export const PLANS_VERSION = 2;
 
 export const WeaponMods = {
   init() {
@@ -91,6 +95,24 @@ export const WeaponMods = {
     Hooks.on("deleteItem", (item, options, userId) => {
       if (userId === game.user.id) this.onDelete(item).catch((err) => console.warn(`${MODULE_ID} | weapon upgrade restore failed`, err));
     });
+    // A weapon's switch flipped in Neon Combat Manager (a Folding Structure folded or unfolded).
+    Hooks.on(SWITCH_HOOK, (actor, item, id, on) => {
+      HostMods.onSwitch(actor, item, id, on).catch((err) => console.warn(`${MODULE_ID} | weapon switch`, err));
+    });
+    // An option picked on a fitted attachment (Burst Mod Internals) may change the weapon.
+    Variants.reapply = (weapon) => this.reapply(weapon);
+  },
+
+  /** Write every plan's changes for the weapon as it's fitted now (after an attachment's option was picked). */
+  async reapply(weapon) {
+    const actor = weapon?.parent;
+    if (weapon?.type !== "weapon") return false;
+    const res = weaponPlan(weapon, [...(weapon.system?.installedItems?.list ?? [])], resolverFor(weapon), switchesOn(actor, weapon.id));
+    if (!Object.keys(res.sets).length) return false;
+    const update = writeSets({ _id: weapon.id }, res.sets);
+    if (actor) await actor.updateEmbeddedDocuments("Item", [update], { [DONE]: true });
+    else await weapon.update(update, { [DONE]: true });
+    return true;
   },
 
   async ready() {
@@ -116,6 +138,7 @@ export const WeaponMods = {
         let changed = (await Capacity.sync(actor)) > 0;
         for (const w of [...(actor.items ?? [])].filter((i) => i.type === "weapon" && (i.system?.installedItems?.list ?? []).length)) changed = (await HostMods.apply(w)) || changed;
         changed = (await HostMods.syncRebuilds(actor)) > 0 || changed;
+        changed = (await Underbarrels.sync(actor)) > 0 || changed;
         changed = (await ArmorMods.syncNeural(actor)) || changed;
         if (changed) n++;
       } catch (err) {
@@ -129,7 +152,7 @@ export const WeaponMods = {
   check(weapon, upgrade) {
     const list = [...(weapon?.system?.installedItems?.list ?? [])];
     if (!weapon || !upgrade || list.includes(upgrade.id)) return null;
-    const res = weaponPlan(weapon, [...list, upgrade.id], resolverFor(weapon, upgrade));
+    const res = weaponPlan(weapon, [...list, upgrade.id], resolverFor(weapon, upgrade), switchesOn(weapon.parent, weapon.id));
     return res.refused.length ? this.message(weapon, res.refused[0]) : null;
   },
 
@@ -143,7 +166,7 @@ export const WeaponMods = {
     if (item.type !== "weapon" || options?.[DONE]) return;
     const change = listChange(changes);
     if (!change) return;
-    const res = weaponPlan(item, change.list, resolverFor(item));
+    const res = weaponPlan(item, change.list, resolverFor(item), switchesOn(item.parent, item.id));
     if (res.refused.length) {
       change.set(res.list);
       // Refused items give their slots back (most of these have none; a Conversion Kit does).
@@ -165,6 +188,7 @@ export const WeaponMods = {
   async onUpdate(item, changes, options) {
     if (item.type !== "weapon" || !item.parent?.items || !options?.[FOLLOW]) return;
     await Capacity.sync(item.parent);
+    await Underbarrels.sync(item.parent);
     await HostMods.after(item);
   },
 
@@ -178,7 +202,7 @@ export const WeaponMods = {
     const holders = upgrade.parent ? [...upgrade.parent.items] : [...(game.items ?? [])];
     for (const w of holders.filter((i) => i.type === "weapon" && (i.system?.installedItems?.list ?? []).includes(upgrade.id))) {
       const list = w.system.installedItems.list.filter((id) => id !== upgrade.id);
-      const res = weaponPlan(w, list, resolverFor(w, upgrade));
+      const res = weaponPlan(w, list, resolverFor(w, upgrade), switchesOn(w.parent, w.id));
       if (!Object.keys(res.sets).length) continue;
       const update = writeSets({ _id: w.id, "system.installedItems.list": list }, res.sets);
       if (w.parent) await w.parent.updateEmbeddedDocuments("Item", [update], { [DONE]: true });

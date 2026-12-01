@@ -119,6 +119,49 @@ test("the Rechambers, Rapid Fire, a Sawn Off, a Chainsaw Grip, a Folding Structu
   assert.deepEqual(writeSets({ "system.installedItems.list": [] }, { "system.rof": 1, [`${BASE}.rof`]: DELETE }), { "system.installedItems.list": [], "system.rof": 1, [`flags.${MOD}.hostBase.-=rof`]: null });
 });
 
+test("a Folding Structure waits on its weapon's switch: concealable while folded, and rewritten when it's flipped", async () => {
+  const NCM = "cpr-neon-combat-manager";
+  const S = await import("../scripts/items/switches.js");
+  assert.deepEqual(named("Folding Structure", "itemUpgrade").flags[MOD].hostMod, { concealable: true, switch: "folded", notWith: ["drum magazine", "belt box"] });
+  assert.deepEqual(S.switchIds({ [NCM]: { arsenal: { g: { sw: { folded: true, deployed: false, padded: { combat: "c", round: 2 } } } } } }, "g"), ["folded", "padded"]);
+  assert.deepEqual(S.switchIds({ [NCM]: { arsenal: { g: { sw: { folded: true } } } } }, "g", { folded: false, heavy: true }), ["heavy"], "the hook's word over the flag's");
+  assert.deepEqual(S.switchIds({}, "g"), []);
+  assert.equal(S.switchesOn({ flags: {} }, "g"), null, "nothing keeps switches here");
+
+  const fold = up("f", "Folding Structure");
+  const rifle = gun("g", "Assault Rifle");
+  const sets = (weapon, switches, ...ups) => H.hostPlan(weapon, ups.map((u) => u.id), resolver(...ups), switches).sets;
+  assert.deepEqual(sets(rifle, [], fold), {}, "fitted, unfolded: as the rifle is");
+  assert.deepEqual(sets(rifle, ["folded"], fold), { "system.concealable.concealable": true, [`${BASE}.concealable`]: false });
+  assert.deepEqual(sets(rifle, ["folded"], fold, up("d", "Drum Magazine")), {}, "not with a Drum, folded or not");
+  assert.deepEqual(sets(rifle, null, fold), { "system.concealable.concealable": true, [`${BASE}.concealable`]: false }, "no switches in this world: fitted is folded");
+  const folded = apply(rifle, sets(rifle, ["folded"], fold), ["f"]);
+  assert.deepEqual(sets(folded, [], fold), { "system.concealable.concealable": false, [`${BASE}`]: DELETE }, "unfolded again: the rifle's own");
+  // A copy flagged before the switch existed still waits on it; a Sawn Off never does.
+  const older = up("f", "Folding Structure", { hostMod: { concealable: true, notWith: ["drum magazine", "belt box"] } });
+  assert.equal(H.hostModOf(older).switch, "folded");
+  assert.deepEqual(sets(rifle, [], older), {});
+  assert.deepEqual(sets(gun("g", "Shotgun"), [], up("s", "Sawn Off")), { "system.concealable.concealable": true, [`${BASE}.concealable`]: false });
+
+  // Neon Combat Manager's hook, on a sheet.
+  game.modules = { get: (id) => (id === NCM ? { active: true } : null) };
+  const sent = [];
+  const actor = { isOwner: true, flags: {}, items: new Map(), async updateEmbeddedDocuments(type, updates, options) { sent.push([updates, options]); } };
+  const held = { ...rifle, system: { ...rifle.system, installedItems: { ...rifle.system.installedItems, list: ["f"] } }, parent: actor };
+  actor.items.set("g", held).set("f", fold);
+  const flip = hooks["cpr-neon-combat-manager.weaponSwitch"][0];
+  assert.equal(typeof flip, "function");
+  assert.equal(await H.HostMods.onSwitch(actor, held, "folded", true), true);
+  assert.deepEqual(sent[0][0], [{ _id: "g", "system.concealable.concealable": true, [`${BASE}.concealable`]: false }]);
+  assert.equal(await H.HostMods.onSwitch(actor, held, "deployed", true), false, "a switch nothing here waits on");
+  assert.equal(await H.HostMods.onSwitch({ ...actor, isOwner: false }, held, "folded", true), false);
+  // Unfolded in the flags, the weapon's own update (another attachment going in) doesn't make it concealable.
+  const changes = { system: { installedItems: { list: ["f"] } } };
+  WeaponMods.onPreUpdate({ ...held, system: { ...held.system, installedItems: { ...held.system.installedItems, list: [] } } }, changes, {});
+  assert.equal(changes.system.concealable, undefined);
+  delete game.modules;
+});
+
 test("a Melee Range Modification: nothing until its handle is picked, then what that handle does", async () => {
   const sword = { id: "w", type: "weapon", name: "Sword", flags: {}, system: { weaponType: "heavyMelee", isRanged: false, damage: "3d6", rof: 2, handsReq: 1, dvTable: "", concealable: { concealable: true }, installedItems: { list: [] } } };
   const knife = { ...sword, system: { ...sword.system, weaponType: "lightMelee" } };

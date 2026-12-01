@@ -382,6 +382,9 @@ FIXED_EFFECTS = {
     "Independent Tracking": {"situational": {"bonuses.perceptionSight": 1}},
     "Latency Trim": {"situational": {"bonuses.evasion": 1}},
 }
+# Chrome whose bonus something else adds by itself, so it carries no effect: TeleOptics' +1 to Single and Aimed Shots from
+# 51 m is Neon Combat Manager's, by the distance to the target (a tick-box beside it would count it twice).
+NO_EFFECTS = {"TeleOptics"}
 # An Enhancement that takes the edge off its piece's own penalty: its effect only counts while that piece's is on.
 NEEDS_HOST_EFFECT = {"Hardpoint Bracing"}
 TICK_ATTACKS = {"bonuses.melee", "bonuses.ranged", "bonuses.aimedShot", "bonuses.singleShot"}
@@ -406,7 +409,7 @@ def _drug_primary(text):
 def effects_for(doc, desc, path):
     """(usage, [ActiveEffect]) for an item, from its own text. Mechanics the sheet can't hold stay in the text."""
     type_, name, sysd = doc["type"], doc["name"], doc["system"]
-    if type_ not in USAGE or name.startswith("ACPA "):
+    if type_ not in USAGE or name.startswith("ACPA ") or name in NO_EFFECTS:
         return None, []
     if type_ == "itemUpgrade" and sysd.get("type") not in ("cyberware", "armor", "clothing", "gear"):
         return None, []  # weapon, vehicle and deck upgrades improve the item, not the person
@@ -941,12 +944,17 @@ def add_armor(row, header, path, tag):
     return out
 
 
+SHIELD_SLOTS = 4
+
+
 def add_shield(row, header, path, tag):
     d = rowdict(header, row)
     hp = num(d.get("HP"))
     system = {"price": {"market": price(d.get("Cost"))}, "isShield": True, "isBodyLocation": False, "isHeadLocation": False, "penalty": 0,
               "shieldHitPoints": {"value": hp, "max": hp}, "bodyLocation": {"sp": 0, "ablation": 0}, "headLocation": {"sp": 0, "ablation": 0},
-              "equipped": "owned", "usage": "equipped", "brand": "", "concealable": {"concealable": False, "isConcealed": False}}
+              "equipped": "owned", "usage": "equipped", "brand": "", "concealable": {"concealable": False, "isConcealed": False},
+              # A shield has 4 upgrade slots (Core Rules Ch12, Carry & Upgrade Slots; CPR's own default is 3).
+              "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": SHIELD_SLOTS, "usedSlots": 0}}
     return item("armor", d[header[0]], system, para(inline(d.get("Effect"))), path, tag=tag, img=f"{SYS}/armor/bullet_proof_shield.svg")
 
 
@@ -1045,7 +1053,7 @@ def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", 
                                  "list": [], "slots": int(gives.group(1)) if gives else 0, "usedSlots": 0}}
     if extra:
         system.update(extra)
-    if gun:  # CPR loads a gun by installing its ammo in it
+    if gun or (extra and extra.get("isRanged")):  # CPR loads a gun by installing its ammo in it
         system["installedItems"]["allowedTypes"] = system["installedItems"]["allowedTypes"] + ["ammo"]
     return item("cyberware", name, system, para(inline(effect), f"<strong>Install:</strong> {inline(install.title())} • <strong>HL:</strong> {hlv['static']}{' (' + hlv['roll'] + ')' if hlv['roll'] not in ('', '0') else ''}"), path, src, tag)
 
@@ -1279,11 +1287,13 @@ def core_vehicle_upgrades():
 
 
 # Attachments that hold other things: what goes in, and how many slots of it.
-HOLDERS = {"variable scope mount": ("scope", ["itemUpgrade"], 3), "magrail kit": ("oneSlot", ["itemUpgrade"], 2), "smart scope": ("cybereyeOption", ["cyberware"], 2)}
+HOLDERS = {"variable scope mount": ("scope", ["itemUpgrade"], 3), "magrail kit": ("oneSlot", ["itemUpgrade"], 2), "smart scope": ("cybereyeOption", ["cyberware"], 2),
+           "chipware link": ("chip", ["cyberware"], 1)}
 
 
 def holder_attachments():
-    """A Variable Scope Mount takes scopes, a Magrail Kit 1-slot attachments, a Smart Scope cybereye options: give each its own slots."""
+    """A Variable Scope Mount takes scopes, a Magrail Kit 1-slot attachments, a Smart Scope cybereye options, a Chipware
+    Link one Memory or Skill Chip: give each its own slots."""
     for name, (only, types, slots) in HOLDERS.items():
         doc = ITEMS.get(("itemUpgrade", name))
         if not doc:
@@ -1336,7 +1346,8 @@ HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fi
              "Rapid Fire": {"rof": {"add": 1, "max": 2}},
              "Sawn Off": {"concealable": True},
              "Chainsaw Grip": {"hands": 2},
-             "Folding Structure": {"concealable": True, "notWith": ["drum magazine", "belt box"]},
+             # Concealable while folded: Neon Combat Manager's "folded" switch on the weapon (fitted is enough without it).
+             "Folding Structure": {"concealable": True, "switch": "folded", "notWith": ["drum magazine", "belt box"]},
              "Melee Range Modification": {"meleeRange": True, "fits": "melee"},
              "Rebuild Reduction": {"rebuildSize": 1}}
 # Armor upgrades that change the armor penalty per STAT, and the Neuro-port's slots (armor-mods.js).
@@ -1372,6 +1383,26 @@ UNDERBARREL_GUNS = {
                                  "ammoVariety": ["rocket"], "dvTable": "DV Missile Launcher"},
     "NET Launcher Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Shoulder Arms", "damage": "0", "magazine": 2,
                                  "ammoVariety": ["shotgunSlug"], "dvTable": "DV Shotgun (Slug)"},
+    # The Shotgun, Grenade Launcher and Bow / Crossbow of the Weapons chapter, with what the underbarrel's entry says it holds.
+    "Shotgun Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Shoulder Arms", "damage": "5d6", "magazine": 2,
+                            "ammoVariety": ["shotgunShell", "shotgunSlug"], "dvTable": "DV Shotgun"},
+    "Grenade Launcher Underbarrel": {"weaponType": "grenadeLauncher", "weaponSkill": "Heavy Weapons", "damage": "6d6", "magazine": 1,
+                                     "ammoVariety": ["grenade"], "dvTable": "DV Grenade Launcher"},
+    "Crossbow Underbarrel": {"weaponType": "bow", "weaponSkill": "Archery", "damage": "4d6", "magazine": 1,
+                             "ammoVariety": ["arrow"], "dvTable": "DV Bow"},
+    # A Flamethrower that isn't the Crisp-ER fires as a Shotgun with Heavy Weapons and loads only Incendiary Shotgun
+    # Shells (Weapons, Flamethrowers; Core Rules Ch07: 3d6).
+    "Flamethrower Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Heavy Weapons", "damage": "3d6", "magazine": 2,
+                                 "ammoVariety": ["shotgunShell"], "dvTable": "DV Shotgun"},
+    # Battery weapons "fired with the gun's own Skill": the Skill here is the Microwaver's and Shrieker's own, and Neon
+    # Hub's underbarrels.js writes the gun's once it's fitted (hostSkill). The 2070 books have no Stun Gun of their own:
+    # its damage and class are Cyberpunk RED's (an Exotic Heavy Pistol, 3d6).
+    "Microwaver Underbarrel": {"weaponType": "vHeavyPistol", "weaponSkill": "Handgun", "damage": "0", "magazine": 4,
+                               "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
+    "Shrieker Underbarrel": {"weaponType": "vHeavyPistol", "weaponSkill": "Handgun", "damage": "0", "magazine": 4,
+                             "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
+    "Stun Gun Underbarrel": {"weaponType": "heavyPistol", "weaponSkill": "Handgun", "damage": "3d6", "magazine": 4,
+                             "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
 }
 
 
@@ -1407,6 +1438,8 @@ def install_plans():
             "unarmedAutomaticCalculation": False,
             "installedItems": {"allowed": True, "allowedTypes": ["ammo"], "list": [], "slots": 3, "usedSlots": 0}})
         doc["system"].setdefault("modifiers", {})["secondaryWeapon"] = {"configured": True}
+        if g.get("hostSkill"):
+            doc["flags"][MOD]["underbarrel"] = {"hostSkill": True}
 
 
 def rebuild_items():
@@ -1671,6 +1704,10 @@ BURST_MODS = {
     "Efficient Autosear": {"tenTo": 6},
     "Superior Autosear": {"twentyPlus": True},
     "Burst Governor": {"less": 5, "min": 5},
+    # A Single Shot as Burst Fire spends 2 more: always for the Fixed option, else while the weapon's "burst" switch is on.
+    "Burst Mod Internals (Bimodal / Fixed / Selective)": {"burstFire": 2, "switch": "burst"},
+    # Autofire spends double while the weapon's "heavy" switch is on (Neon Combat Manager's).
+    "Heavy Barrel": {"switchDouble": "heavy"},
 }
 
 
@@ -2306,6 +2343,7 @@ def main():
     holder_attachments()
     upgrade_numbers()
     install_plans()
+    net_slug()  # after everything, so the items before it keep their place in the pack
 
 
 # ------------------------------------------------------------------ grenades
@@ -2393,6 +2431,20 @@ def special_ammo():
     for doc in ITEMS.values():
         if doc["type"] == "ammo" and doc["system"]["type"] == "basic" and not re.search(r"\bbasic\b", doc["name"], re.I):
             doc["system"]["type"] = "special"
+
+
+def net_slug():
+    """The Net Slug a NET Launcher Underbarrel and a Popup Net Launcher fire (their entries: 50eb each, no damage, no
+    ablation, no crits, max 25m): a slug to load, so CPR's Load and Reload work on them."""
+    item("ammo", "Net Slug",
+         {"variety": "shotgunSlug", "type": "special", "amount": 1, "price": {"market": 50}, "ablationValue": 0,
+          "concealable": {"concealable": True, "isConcealed": False},
+          "overrides": {"autofire": {"minimum": 0, "mode": "none", "value": 0}, "damage": {"minimum": "", "mode": "set", "value": "0"}}},
+         para("The net a NET Launcher Underbarrel or a Popup Net Launcher fires: no damage, no ablation, no Critical Injuries, 25m at most. "
+              "A hit nets the target (one net per target): no Move Action, no two-handed weapons, −2 to physical Actions. The net has 15 HP, "
+              "and shots from outside hit net and target alike. Escape: DV13 Contortionist from inside, or DV13 Brawling by anyone.",
+              "<strong>Cost:</strong> 50eb each"),
+         ("Ammo & Explosives", "Ammunition"))
 
 
 def write(pack, docs, folders):

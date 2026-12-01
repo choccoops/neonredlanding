@@ -1,0 +1,60 @@
+{
+  "_id": "yn90NYgwrWC8gbX2",
+  "_key": "!items!yn90NYgwrWC8gbX2",
+  "name": "Net Slug",
+  "type": "ammo",
+  "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+  "folder": "4bVCa1Ea8VQyABKL",
+  "sort": 20600,
+  "system": {
+    "variety": "shotgunSlug",
+    "type": "special",
+    "amount": 1,
+    "price": {
+      "market": 50
+    },
+    "ablationValue": 0,
+    "concealable": {
+      "concealable": true,
+      "isConcealed": false
+    },
+    "overrides": {
+      "autofire": {
+        "minimum": 0,
+        "mode": "none",
+        "value": 0
+      },
+      "damage": {
+        "minimum": "",
+        "mode": "set",
+        "value": "0"
+      }
+    },
+    "description": {
+      "value": "<p>The net a NET Launcher Underbarrel or a Popup Net Launcher fires: no damage, no ablation, no Critical Injuries, 25m at most. A hit nets the target (one net per target): no Move Action, no two-handed weapons, −2 to physical Actions. The net has 15 HP, and shots from outside hit net and target alike. Escape: DV13 Contortionist from inside, or DV13 Brawling by anyone.</p><p><strong>Cost:</strong> 50eb each</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Ammo & Explosives"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

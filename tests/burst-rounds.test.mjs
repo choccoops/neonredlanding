@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.foundry = { utils: { getProperty: (o, k) => k.split(".").reduce((x, p) => x?.[p], o) } };
-const { BurstRounds, BURST_BY_NAME, burstRounds, shellAutofire, cardRounds, shotRounds } = await import("../scripts/items/burst-rounds.js");
+const { BurstRounds, BURST_BY_NAME, burstRounds, burstFireExtra, shellAutofire, cardRounds, shotRounds } = await import("../scripts/items/burst-rounds.js");
 
 const MOD = "cpr-neon-hub";
 const up = (name) => ({ id: name, type: "itemUpgrade", name, system: {}, flags: { [MOD]: { burstMod: BURST_BY_NAME[name] } } });
@@ -43,6 +43,65 @@ test("the Burst Governor: 5 fewer in both modes, to no fewer than 5, after every
   assert.equal(burstRounds(ar, "autofire", [gov, up("Efficient Autosear")]), 5, "6, then down to the minimum");
   assert.equal(burstRounds(shotgun, "autofire", [gov, up("Shotgun Automatic Control Group")], "shotgunSlug"), 4, "a 4-slug burst doesn't go up to 5");
   assert.equal(burstRounds(shotgun, "autofire", [gov, up("Shotgun Automatic Control Group")], "shotgunShell"), 4, "the shell attack isn't a burst");
+});
+
+test("a Heavy Barrel: Autofire spends double while its switch is on", () => {
+  const heavy = up("Heavy Barrel");
+  assert.equal(burstRounds(ar, "autofire", [heavy]), 10, "off: as the gun");
+  assert.equal(burstRounds(ar, "autofire", [heavy], "", ["heavy"]), 20);
+  assert.equal(burstRounds(ar, "suppressive", [heavy], "", ["heavy"]), 10, "Autofire only");
+  assert.equal(burstRounds(ar, "autofire", [], "", ["heavy"]), 10, "a switch with no barrel");
+  assert.equal(burstRounds(ar, "autofire", [heavy, up("Burst Governor")], "", ["heavy"]), 10, "5, doubled");
+  assert.equal(burstRounds(hmg, "autofire", [heavy, up("Superior Autosear")], "", ["heavy", "deployed"]), 20, "20 halved, doubled");
+  assert.equal(burstRounds(ar, "autofire", [{ type: "itemUpgrade", name: "Heavy Barrel", system: {}, flags: {} }], "", ["heavy"]), 20, "an older copy, by name");
+});
+
+test("Burst Mod Internals: Burst Fire spends 2 more, every shot for Fixed, on its switch otherwise", () => {
+  const NAME = "Burst Mod Internals (Bimodal / Fixed / Selective)";
+  const mod = (variant) => ({ ...up(NAME), flags: { [MOD]: { burstMod: BURST_BY_NAME[NAME], ...(variant ? { variant } : {}) } } });
+  assert.deepEqual(BURST_BY_NAME[NAME], { burstFire: 2, switch: "burst" });
+  assert.equal(burstFireExtra([mod("fixed")]), 2, "Fixed fires bursts only");
+  assert.equal(burstFireExtra([mod("bimodal")]), 0);
+  assert.equal(burstFireExtra([mod("bimodal")], ["burst"]), 2);
+  assert.equal(burstFireExtra([mod("selective")], ["heavy"]), 0);
+  assert.equal(burstFireExtra([mod(null)], ["burst"]), 2, "not picked yet: on its switch");
+  assert.equal(burstFireExtra([mod(null)]), 0);
+  assert.equal(burstFireExtra([up("Gatling Barrel")], ["burst"]), 0);
+  assert.equal(burstFireExtra([{ type: "itemUpgrade", name: "Burst Mod Internals (Fixed)", system: {}, flags: { [MOD]: { burstMod: { burstFire: 2 } } } }]), 2, "a copy renamed for its option");
+  const gun = (text) => ({ type: "weapon", system: { description: { value: `<p>${text}</p>` } }, flags: {} });
+  assert.equal(shotRounds(gun("Nothing special."), 9, { extra: 2 }), 3);
+  assert.equal(shotRounds(gun("Nothing special."), 3, { extra: 2 }), 3);
+  assert.equal(shotRounds(gun("Nothing special."), 2, { extra: 2 }), 2, "short: a normal shot that empties the magazine");
+  assert.equal(shotRounds(gun("Nothing special."), 1, { extra: 2 }), 1);
+  assert.equal(shotRounds(gun("Nothing special."), 0, { extra: 2 }), 1, "empty: Cyberpunk RED's own check refuses it");
+  const burst = gun("Single Shot fires a 3-round burst (or empties the magazine).");
+  assert.equal(shotRounds(burst, 12, { extra: 2 }), 5, "on a gun that already fires bursts, the 2 add on");
+  assert.equal(shotRounds(burst, 4, { extra: 2 }), 4);
+  const strict = gun("Every shot is a 2-round burst; it won't fire with fewer than 2 left.");
+  assert.equal(shotRounds(strict, 9, { extra: 2 }), 4);
+  assert.equal(shotRounds(strict, 1, { extra: 2 }), 2, "its own burst still refuses");
+  assert.equal(shotRounds(gun("An Aimed Shot fires 2 rounds for +1d6 (6d6)."), 9, { aimed: true, extra: 2 }), 4);
+
+  // Through the wrap, with Neon Combat Manager's switches on the actor.
+  const NCM = "cpr-neon-combat-manager";
+  globalThis.game = { modules: { get: (id) => (id === NCM ? { active: true } : null) } };
+  const proto = { loadMixins() { this.bulletConsumption = (roll) => (roll.auto ? 10 : 1); } };
+  BurstRounds.patch(proto);
+  const fitted = { b: { ...mod("bimodal"), id: "b" }, h: { ...up("Heavy Barrel"), id: "h" } };
+  const actor = { flags: { "cyberpunk-red-core": { "firetype-g": "autofire" }, [NCM]: { arsenal: { g: { sw: {} } } } }, items: { get: (id) => fitted[id] } };
+  const item = Object.assign(Object.create(proto), ar, { id: "g", actor, system: { ...ar.system, magazine: { value: 25 }, installedItems: { list: ["b", "h"] } } });
+  item.loadMixins();
+  assert.deepEqual([item.bulletConsumption({ auto: false }), item.bulletConsumption({ auto: true })], [1, 10], "both switches off");
+  actor.flags[NCM].arsenal.g.sw = { burst: true, heavy: true };
+  assert.deepEqual([item.bulletConsumption({ auto: false }), item.bulletConsumption({ auto: true })], [3, 20]);
+  actor.flags[NCM].arsenal.other = actor.flags[NCM].arsenal.g;
+  delete actor.flags[NCM].arsenal.g;
+  assert.deepEqual([item.bulletConsumption({ auto: false }), item.bulletConsumption({ auto: true })], [1, 10], "another weapon's switches");
+  fitted.b = { ...mod("fixed"), id: "b" };
+  assert.equal(item.bulletConsumption({ auto: false }), 3, "Fixed: every shot");
+  item.system.magazine.value = 2;
+  assert.equal(item.bulletConsumption({ auto: false }), 2);
+  delete globalThis.game;
 });
 
 test("the patch: CPR's own count, replaced each time the item's mixins load", () => {

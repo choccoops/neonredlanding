@@ -82,7 +82,8 @@ test("in the pack: chrome's effects, with CPR's keys", () => {
   assert.equal(named("Medtool Cyberfinger").system.isWeapon, true, "still the Light Melee Weapon it is");
   assert.deepEqual(fx("Visual Cortex Support"), { "Visual Cortex Support (situational)": { perceptionSight: "1?" } });
   assert.deepEqual(fx("Opti-Zoom"), { "Opti-Zoom (situational)": { singleShot: "1?" } }, "CPR adds Single Shot's to Aimed Shots too");
-  assert.deepEqual(fx("TeleOptics"), { "TeleOptics (situational)": { singleShot: "1?" } });
+  assert.deepEqual(fx("TeleOptics"), {}, "its +1 from 51 m is Neon Combat Manager's, by the distance: no tick-box beside it");
+  assert.deepEqual(fx("XtremSight"), {}, "its Opti-Zoom and TeleOptics are options fixed in it");
   assert.deepEqual(fx("Stabber"), { "Stabber (situational)": { melee: "1?", aimedShot: "2?" } });
   assert.deepEqual(fx("Immovable Force"), { "Immovable Force (situational)": { autofire: "1?" } });
   assert.deepEqual(fx("Shock Absorber"), { "Shock Absorber (situational)": { autofire: "1?" } }, "the +1 it adds to");
@@ -288,7 +289,7 @@ test("a world's older copies: what they lack, and nothing taken off", () => {
   const pad = copy("Plate Padding");
   pad.system.usage = "toggled";
   pad.effects[0].disabled = true;
-  assert.deepEqual(U.upgradeFix(pad, model("Plate Padding")), { update: { [`flags.${MOD}.fittedEffects`]: true, "system.usage": "installed" }, toggle: [{ _id: pad.effects[0]._id, disabled: false }], add: [] });
+  assert.deepEqual(U.upgradeFix(pad, model("Plate Padding")), { update: { [`flags.${MOD}.fittedEffects`]: true, "system.usage": "installed" }, toggle: [{ _id: pad.effects[0]._id, disabled: false }], add: [], drop: [] });
   // An Operating System's switch is left as it was; Reflex-Plus's old always-on effect stays (off), its switch arrives.
   const falcon = copy("Militech ‘Falcon’ OS");
   falcon.system.usage = "toggled";
@@ -348,11 +349,50 @@ test("a world's older copies: the install plan the compendium's item now carries
   assert.deepEqual(under.update, {
     "system.weaponType": "rocketLauncher", "system.weaponSkill": "Heavy Weapons", "system.isRanged": true, "system.damage": "5d6", "system.rof": 1,
     "system.ammoVariety": ["rocket"], "system.usesType": "magazine", "system.dvTable": "DV Missile Launcher", "system.fireModes": { autoFire: 0, suppressiveFire: false },
-    "system.magazine": { value: 0, max: 3, ammoData: null }, "system.modifiers.secondaryWeapon": { configured: true }, "system.installedItems.allowed": true,
+    "system.magazine": { value: 0, max: 3, ammoData: null }, "system.modifiers.secondaryWeapon": { configured: true }, "system.handsReq": 0, "system.installedItems.allowed": true,
     "system.installedItems.allowedTypes": ["ammo"], "system.installedItems.slots": 3
   });
   assert.equal(U.upgradeFix(copy("Micromissile Underbarrel"), model("Micromissile Underbarrel")), null);
-  assert.deepEqual(U.weaponFix(copy("Shotgun Underbarrel"), model("Shotgun Underbarrel")), {}, "the compendium's isn't one");
+  assert.deepEqual(U.weaponFix(copy("Grapple Gun Underbarrel"), model("Grapple Gun Underbarrel")), {}, "the compendium's isn't one");
+  // One made a weapon while it still asked for a hand of its own.
+  const handed = copy("Micromissile Underbarrel");
+  handed.flags = model("Micromissile Underbarrel").flags;
+  handed.system.handsReq = 1;
+  assert.deepEqual(U.upgradeFix(handed, model("Micromissile Underbarrel")).update, { "system.handsReq": 0 });
+  // A battery underbarrel: the weapon it is, and that it's fired with its gun's own Skill.
+  const waver = U.upgradeFix(copy("Microwaver Underbarrel", "itemUpgrade", { type: "weapon", size: 2 }), model("Microwaver Underbarrel")).update;
+  assert.deepEqual([waver[`flags.${MOD}.underbarrel`], waver["system.ammoVariety"], waver["system.magazine"].max, waver["system.handsReq"]], [{ hostSkill: true }, ["battery"], 4, 0]);
+});
+
+test("a world's older copies: TeleOptics' tick-box goes, a gun arm takes ammo, a shield has 4 slots", () => {
+  const model = (n, type) => structuredClone(named(n, type));
+  const tele = model("TeleOptics", "cyberware");
+  const effect = (changes) => ({ _id: "fx", name: "TeleOptics (situational)", disabled: false, changes });
+  const copy = (effects) => ({ _id: "x", name: tele.name, type: tele.type, system: structuredClone(tele.system), flags: { [MOD]: { source2070: {} } }, effects });
+  assert.deepEqual(U.upgradeFix(copy([effect([{ key: "bonuses.singleShot", value: "1" }])]), tele), { update: {}, toggle: [], add: [], drop: ["fx"] });
+  assert.equal(U.upgradeFix(copy([effect([{ key: "bonuses.singleShot", value: "1" }, { key: "bonuses.perception", value: "1" }])]), tele), null, "one its owner added to stays");
+  assert.equal(U.upgradeFix(copy([{ _id: "own", name: "Zoom", disabled: false, changes: [{ key: "bonuses.singleShot", value: "1" }] }]), tele), null, "and one of another name");
+  assert.equal(U.upgradeFix(copy([]), tele), null);
+  const zoom = model("Opti-Zoom", "cyberware");
+  assert.equal(U.upgradeFix({ _id: "x", name: zoom.name, type: zoom.type, system: zoom.system, flags: { [MOD]: { source2070: {} } }, effects: zoom.effects.map((e) => ({ _id: e._id, name: e.name, disabled: false, changes: e.changes })) }, zoom), null, "Opti-Zoom keeps its tick-box");
+
+  // The Arc-Thrower: a gun since it was made, but nothing could be loaded into it.
+  const arc = model("Radline Blitzkrieg Arc-Thrower Cyberarm", "cyberware");
+  assert.deepEqual([arc.system.isWeapon, arc.system.isRanged, arc.system.installedItems.allowedTypes, arc.system.magazine.max], [true, true, ["cyberware", "itemUpgrade", "ammo"], 32]);
+  const old = { _id: "x", name: arc.name, type: arc.type, system: { ...structuredClone(arc.system), installedItems: { ...arc.system.installedItems, allowedTypes: ["cyberware", "itemUpgrade"] } }, flags: { [MOD]: { source2070: {} } }, effects: [] };
+  assert.deepEqual(U.upgradeFix(old, arc).update, { "system.installedItems.allowedTypes": ["cyberware", "itemUpgrade", "ammo"] });
+  for (const d of items.filter((i) => i.type === "cyberware" && i.system.isWeapon && i.system.isRanged)) assert.ok(d.system.installedItems.allowedTypes.includes("ammo"), `${d.name} can be loaded`);
+
+  // Shields: 4 upgrade slots (Core Rules Ch12), in the pack and on copies.
+  const shields = items.filter((d) => d.type === "armor" && d.system.isShield);
+  assert.deepEqual(shields.map((d) => d.name).sort(), ["Bulletproof Shield", "Gun Shield (Heavy)", "Gun Shield (Light)", "Gun Shield (Medium)"]);
+  for (const d of shields) assert.deepEqual([d.system.installedItems.allowed, d.system.installedItems.allowedTypes, d.system.installedItems.slots], [true, ["itemUpgrade"], U.SHIELD_SLOTS], d.name);
+  const shield = (slots, flags = { [MOD]: { source2070: {} } }) => ({ type: "armor", system: { isShield: true, installedItems: { allowed: true, slots } }, flags });
+  assert.deepEqual(U.shieldSlotsFix(shield(3)), { "system.installedItems.slots": 4 });
+  assert.equal(U.shieldSlotsFix(shield(4)), null);
+  assert.equal(U.shieldSlotsFix(shield(6)), null, "more, set by hand, stays");
+  assert.equal(U.shieldSlotsFix(shield(3, {})), null, "not the compendium's");
+  assert.equal(U.shieldSlotsFix({ type: "armor", system: { isShield: false, installedItems: { slots: 3 } }, flags: { [MOD]: { source2070: {} } } }), null);
 });
 
 test("Hardpoint Bracing takes the edge off a penalty: not while the plating's own penalty is waived", () => {
@@ -372,10 +412,37 @@ test("Hardpoint Bracing takes the edge off a penalty: not while the plating's ow
   assert.equal(U.UpgradeEffects.idle(up), true, "BODY 14: no penalty, so nothing to take the edge off");
 });
 
-test("in the pack: two underbarrels are weapons of their own, CPR's way", () => {
+test("in the pack: the underbarrels that are a weapon are weapons of their own, CPR's way", () => {
   const net = named("NET Launcher Underbarrel", "itemUpgrade").system;
   const missile = named("Micromissile Underbarrel", "itemUpgrade").system;
-  assert.deepEqual(items.filter((d) => d.system?.modifiers?.secondaryWeapon?.configured).map((d) => d.name).sort(), ["Micromissile Underbarrel", "NET Launcher Underbarrel"]);
+  const guns = items.filter((d) => d.system?.modifiers?.secondaryWeapon?.configured);
+  assert.deepEqual(guns.map((d) => d.name).sort(), ["Crossbow Underbarrel", "Flamethrower Underbarrel", "Grenade Launcher Underbarrel", "Micromissile Underbarrel",
+    "Microwaver Underbarrel", "NET Launcher Underbarrel", "Shotgun Underbarrel", "Shrieker Underbarrel", "Stun Gun Underbarrel"]);
+  assert.equal(named("Grapple Gun Underbarrel", "itemUpgrade").system.modifiers?.secondaryWeapon?.configured ?? false, false, "a Grapple Gun isn't a weapon");
+  const line = (n) => {
+    const s = named(n, "itemUpgrade").system;
+    return [s.weaponType, s.weaponSkill, s.damage, s.magazine.max, s.dvTable, s.ammoVariety];
+  };
+  assert.deepEqual(line("Shotgun Underbarrel"), ["shotgun", "Shoulder Arms", "5d6", 2, "DV Shotgun", ["shotgunShell", "shotgunSlug"]]);
+  assert.deepEqual(line("Grenade Launcher Underbarrel"), ["grenadeLauncher", "Heavy Weapons", "6d6", 1, "DV Grenade Launcher", ["grenade"]]);
+  assert.deepEqual(line("Crossbow Underbarrel"), ["bow", "Archery", "4d6", 1, "DV Bow", ["arrow"]]);
+  assert.deepEqual(line("Flamethrower Underbarrel"), ["shotgun", "Heavy Weapons", "3d6", 2, "DV Shotgun", ["shotgunShell"]], "a Shotgun fired with Heavy Weapons, Incendiary Shells only");
+  assert.deepEqual(line("Microwaver Underbarrel"), ["vHeavyPistol", "Handgun", "0", 4, "DV Pistol", ["battery"]]);
+  assert.deepEqual(line("Shrieker Underbarrel"), ["vHeavyPistol", "Handgun", "0", 4, "DV Pistol", ["battery"]]);
+  assert.deepEqual(line("Stun Gun Underbarrel"), ["heavyPistol", "Handgun", "3d6", 4, "DV Pistol", ["battery"]]);
+  // The generic weapons each one doubles as, where the pack has it: same class, damage and range table.
+  for (const [under, gun] of [["Shotgun Underbarrel", "Shotgun"], ["Grenade Launcher Underbarrel", "Grenade Launcher"], ["Crossbow Underbarrel", "Bow / Crossbow"], ["Microwaver Underbarrel", "Microwaver"], ["Shrieker Underbarrel", "Shrieker"]]) {
+    const [u, g] = [named(under, "itemUpgrade").system, named(gun, "weapon").system];
+    assert.deepEqual([u.weaponType, u.damage, u.dvTable], [g.weaponType, g.damage, g.dvTable], under);
+  }
+  for (const d of guns) {
+    assert.equal(d.system.handsReq, 0, d.name);
+    assert.deepEqual([d.system.installedItems.allowed, d.system.installedItems.allowedTypes, d.system.size, d.system.isRanged, d.system.rof], [true, ["ammo"], 2, true, 1], d.name);
+  }
+  // The net they fire is in the pack, to load.
+  const slug = named("Net Slug", "ammo").system;
+  assert.deepEqual([slug.variety, slug.price.market, slug.amount, slug.ablationValue, slug.overrides.damage], ["shotgunSlug", 50, 1, 0, { minimum: "", mode: "set", value: "0" }]);
+  assert.ok(named("Popup Net Launcher", "cyberware").system.ammoVariety.includes(slug.variety) && net.ammoVariety.includes(slug.variety));
   assert.deepEqual([missile.weaponType, missile.weaponSkill, missile.damage, missile.magazine.max, missile.dvTable, missile.ammoVariety, missile.isRanged], ["rocketLauncher", "Heavy Weapons", "5d6", 3, "DV Missile Launcher", ["rocket"], true]);
   assert.deepEqual([net.weaponType, net.weaponSkill, net.damage, net.magazine.max, net.dvTable, net.ammoVariety], ["shotgun", "Shoulder Arms", "0", 2, "DV Shotgun (Slug)", ["shotgunSlug"]]);
   for (const s of [net, missile]) {

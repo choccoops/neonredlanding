@@ -2,6 +2,7 @@ import { MODULE_ID } from "../constants.js";
 import { Compat } from "../compat.js";
 import { DELETE, flagsOf } from "./range-mods.js";
 import { writeSets } from "./weapon-mods.js";
+import { switchesOn } from "./switches.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -13,6 +14,10 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * weapon's own numbers are saved on it (flags.cpr-neon-hub.hostBase) the first time one changes them, and put
  * back when the last attachment that changed them comes out. A Rebuild Reduction makes the Rebuild beside it a
  * 1-slot attachment while it's in.
+ *
+ * A Folding Structure only makes its weapon concealable while it's folded: that's a switch Neon Combat Manager
+ * keeps on the weapon ("folded", see switches.js), and the weapon is rewritten when it's flipped. Where nothing
+ * keeps switches, fitted is folded.
  *
  * What reads plain data is pure (the tests import it).
  */
@@ -36,7 +41,7 @@ export const HOST_MODS = {
   "rapid fire": { rof: { add: 1, max: 2 } },
   "sawn off": { concealable: true },
   "chainsaw grip": { hands: 2 },
-  "folding structure": { concealable: true, notWith: ["drum magazine", "belt box"] },
+  "folding structure": { concealable: true, switch: "folded", notWith: ["drum magazine", "belt box"] },
   "melee range modification": { meleeRange: true, fits: "melee" },
   "rebuild reduction": { rebuildSize: 1 }
 };
@@ -57,8 +62,10 @@ const read = (weapon, field) => FIELDS[field].split(".").reduce((o, k) => o?.[k]
 /** What an upgrade does to its weapon ({ dice, rof, hands, concealable, meleeRange, rebuildSize, fits, name }), or null. */
 export function hostModOf(upgrade) {
   if (upgrade?.type !== "itemUpgrade") return null;
-  const flag = flagsOf(upgrade)[HOST_FLAG] ?? HOST_MODS[norm(upgrade.name)];
-  return flag ? { ...flag, name: upgrade.name, option: flagsOf(upgrade)[RANGE_OPTION] ?? null } : null;
+  const byName = HOST_MODS[norm(upgrade.name)];
+  const flag = flagsOf(upgrade)[HOST_FLAG] ?? byName;
+  // A copy flagged before its attachment waited on a switch still does.
+  return flag ? { ...(byName?.switch ? { switch: byName.switch } : {}), ...flag, name: upgrade.name, option: flagsOf(upgrade)[RANGE_OPTION] ?? null } : null;
 }
 
 /** Is this one of the Rebuilds (Power, Smart, Tech)? */
@@ -101,8 +108,9 @@ export function hostBase(weapon, field) {
 /**
  * What an install-list change does to the weapon itself, like the range plan: { list, refused, sets, misfits }.
  * `sets` are update paths (DELETE removes a flag); `misfits` are attachments that are in but change nothing here.
+ * `switches`: the ids of the weapon's switches that are on (switches.js), or null where nothing keeps switches.
  */
-export function hostPlan(weapon, list, resolve) {
+export function hostPlan(weapon, list, resolve, switches = null) {
   const before = new Set(weapon.system?.installedItems?.list ?? []);
   const out = { list: [...list], refused: [], sets: {}, misfits: [] };
   let items = list.map((id) => ({ id, item: resolve(id) })).map((e) => ({ ...e, mod: hostModOf(e.item) }));
@@ -124,7 +132,8 @@ export function hostPlan(weapon, list, resolve) {
     if (mod.dice) want.damage = addDice(want.damage, mod.dice);
     if (mod.rof) want.rof = Math.max(Number(want.rof) || 0, Math.min(mod.rof.max, (Number(want.rof) || 0) + mod.rof.add));
     if (mod.hands) want.handsReq = Math.max(Number(want.handsReq) || 0, mod.hands);
-    if (mod.concealable && !(mod.notWith ?? []).some((n) => names.has(n))) want.concealable = true;
+    const folded = !mod.switch || switches === null || switches.includes(mod.switch);
+    if (mod.concealable && folded && !(mod.notWith ?? []).some((n) => names.has(n))) want.concealable = true;
   }
   // A long handle wins over anything that would make the weapon concealable.
   for (const { mod } of items) {
@@ -210,11 +219,14 @@ export const HostMods = {
     return updates.length;
   },
 
-  /** Write what the weapon's attachments make of it now (after a handle was picked, or to repair one). */
-  async apply(weapon) {
+  /**
+   * Write what the weapon's attachments make of it now (after a handle was picked or a switch flipped, or to repair one).
+   * `flipped`: { id: on } for a switch that was just flipped.
+   */
+  async apply(weapon, flipped = null) {
     const actor = weapon?.parent;
     const resolve = (id) => actor?.items?.get(id) ?? game.items?.get(id) ?? null;
-    const res = hostPlan(weapon, [...(weapon.system?.installedItems?.list ?? [])], resolve);
+    const res = hostPlan(weapon, [...(weapon.system?.installedItems?.list ?? [])], resolve, switchesOn(actor, weapon.id, flipped));
     if (!Object.keys(res.sets).length) return false;
     const update = writeSets({ _id: weapon.id }, res.sets);
     if (actor) await actor.updateEmbeddedDocuments("Item", [update], { [this.DONE]: true });
@@ -242,5 +254,12 @@ export const HostMods = {
     await upgrade.update({ [`flags.${MODULE_ID}.${RANGE_OPTION}`]: picked });
     await this.apply(weapon);
     return picked;
+  },
+
+  /** One of a weapon's switches was flipped (Neon Combat Manager's hook): rewrite the weapon if an attachment waits on it. */
+  async onSwitch(actor, weapon, id, on) {
+    if (weapon?.type !== "weapon" || !actor?.isOwner) return false;
+    const waits = (weapon.system?.installedItems?.list ?? []).some((x) => hostModOf(actor.items?.get(x))?.switch === id);
+    return waits ? this.apply(weapon, { [id]: !!on }) : false;
   }
 };

@@ -208,13 +208,10 @@ export const RideEffects = {
     Hooks.on("createActor", (actor) => this.fits(actor) && this.queue(actor));
     // A Stalwart Shell: every ablation of the vehicle's own armor is 1 less.
     Hooks.on("preUpdateItem", (item, changes) => {
-      const actor = item?.parent;
-      if (item?.type !== "armor" || !this.fits(actor)) return true;
-      const items = [...(actor.items ?? [])].map(plain);
-      if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return true;
-      for (const part of ["bodyLocation", "headLocation"]) {
-        const next = changes?.system?.[part]?.ablation;
-        if (next !== undefined) changes.system[part].ablation = lessAblation(item.system?.[part]?.ablation ?? 0, next);
+      try {
+        this.ablate(item, changes);
+      } catch (err) {
+        console.warn(`${MODULE_ID} | vehicle upgrade effects`, err);
       }
       return true;
     });
@@ -223,6 +220,33 @@ export const RideEffects = {
       if (item.type !== "cyberware" || changed?.flags?.[VAS_ID] === undefined || !isSuit(item.parent)) return;
       this.syncChrome(item).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
     });
+  },
+
+  /**
+   * A vehicle's own armor is being ablated with a Stalwart Shell mounted: 1 less, written into the same update.
+   * What it had before comes from the item's stored data: Cyberpunk RED's _ablateArmor changes item.system itself
+   * before it sends the update, so that already holds the new number.
+   * @returns {boolean} whether the update was changed
+   */
+  ablate(item, changes) {
+    const actor = item?.parent;
+    if (item?.type !== "armor" || !this.fits(actor)) return false;
+    const items = [...(actor.items ?? [])].map(plain);
+    if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return false;
+    let changed = false;
+    for (const part of ["bodyLocation", "headLocation"]) {
+      const flat = `system.${part}.ablation`;
+      const nested = changes?.system?.[part];
+      const next = changes?.[flat] ?? nested?.ablation;
+      if (next === undefined || next === null) continue;
+      const was = item._source?.system?.[part]?.ablation ?? item.system?.[part]?.ablation ?? 0;
+      const want = lessAblation(was, next);
+      if (want === Number(next)) continue;
+      if (changes[flat] !== undefined) changes[flat] = want;
+      else nested.ablation = want;
+      changed = true;
+    }
+    return changed;
   },
 
   /** GM: a suit's cyberware is installed (its effects on, its weapons live) while the sheet has it installed. */

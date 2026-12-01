@@ -27,7 +27,16 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "cyberware"
+      ],
+      "list": [],
+      "slots": 1,
+      "usedSlots": 0
+    }
   },
   "effects": [],
   "flags": {
@@ -40,6 +49,10 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Attachments & Mods"
+      },
+      "holder": {
+        "only": "chip",
+        "slots": 1
       }
     }
   },

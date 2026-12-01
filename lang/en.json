@@ -2456,7 +2456,8 @@
       "Only": {
         "scope": "{holder} takes scopes and sights only: {item} isn't one.",
         "oneSlot": "{holder} takes 1-slot attachments that don't change capacity: {item} isn't one.",
-        "cybereyeOption": "{holder} holds Cybereye Options only: {item} isn't one."
+        "cybereyeOption": "{holder} holds Cybereye Options only: {item} isn't one.",
+        "chip": "{holder} has one socket for a Memory Chip or a Skill Chip: {item} isn't one."
       }
     },
     "UpgradeEffects": {
@@ -2525,6 +2526,41 @@
         "ref": "REF",
         "dex": "DEX",
         "move": "MOVE"
+      }
+    },
+    "Variants": {
+      "Title": "{mod}: which one?",
+      "Confirm": "Set",
+      "Hint": {
+        "burstMod": "{mod} is one of three. Fixed fires bursts only. Bimodal fires single shots or bursts, and loses Autofire and Suppressive Fire. Selective keeps every mode and adds Burst Fire.",
+        "bladesmith": "{mod} is one edge of five. Which one was this blade given?",
+        "modifiedPlating": "{mod} is one plating of three. Which one is on this piece?",
+        "nanoweave": "{mod} is one weave of three. Which one is this armor?",
+        "monoblade": "{mod} comes in three grades. Which one is this blade?",
+        "weaponTuning": "{mod} takes one choice in each row. +1 slot and +3 damage are written on the weapon's sheet; the rest is yours to apply (or Neon Combat Manager's)."
+      },
+      "Row": {
+        "accuracy": "Accuracy",
+        "ergonomics": "Ergonomics",
+        "power": "Power",
+        "weight": "Weight"
+      },
+      "Option": {
+        "burstMod": { "fixed": "Fixed", "bimodal": "Bimodal", "selective": "Selective" },
+        "bladesmith": { "barbed": "Barbed", "guided": "Guided", "serrated": "Serrated", "sharpened": "Sharpened", "volatile": "Volatile" },
+        "modifiedPlating": { "electric": "Electric", "thermal": "Thermal", "toxic": "Toxic" },
+        "nanoweave": { "insulated": "Insulated", "multilayered": "Multilayered", "padded": "Padded" },
+        "monoblade": { "basic": "Basic", "tuned": "Tuned", "perfected": "Perfected" },
+        "weaponTuning": {
+          "dmgminus": "−3 damage",
+          "hitminus": "−1 to attacks",
+          "slot": "+1 attachment slot",
+          "hitplus": "+1 to attacks",
+          "dmgplus": "+3 damage",
+          "ablation": "Ablates 1 more SP",
+          "reload": "Reloading takes 1 more Action",
+          "heavy": "−1 REF, DEX and MOVE while held"
+        }
       }
     },
     "BuiltIns": {

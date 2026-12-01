@@ -47,7 +47,47 @@
     "revealed": true,
     "favorite": false
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "UgSpkQSIE4B006Af",
+      "_key": "!items.effects!5RQy9qMUjhhF1Ont.UgSpkQSIE4B006Af",
+      "name": "Immovable Force (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.autofire",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "skill"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {

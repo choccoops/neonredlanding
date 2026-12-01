@@ -14,8 +14,9 @@ const ARMOR_IMG = "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.s
  * - SP: Armored Chassis 13, Light Armored Chassis 10, Cycle Armor 7 (the highest counts); Bulwark
  *   Armor +2 each. It lives where Cyberpunk RED reads SP from: the vehicle's own armor item, kept
  *   at that number, so damage applied to the vehicle is soaked by it.
- * - MOVE: Improved Engine by the vehicle's full SDP (+10 to 50 SDP, +5 to 100, +2 above); each
- *   Bulwark Armor past the first -5, never under 8.
+ * - MOVE: Improved Engine by the vehicle's full SDP (+10 to 50 SDP, +5 to 100, +2 above), twice
+ *   that when it's Turbocharged (a Tech's invention for it); each Bulwark Armor past the first -5,
+ *   never under 8.
  * - Seats: Seating Upgrade +2 each, Extended Seat +1, on the last seat that isn't the driver's.
  * - Glass: Bulletproof Glass 15 HP a seat, 30 with two (a trike's, 7).
  * - Ablation: with a Stalwart Shell mounted, each ablation of the vehicle's armor is 1 less.
@@ -24,8 +25,12 @@ const ARMOR_IMG = "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.s
  *
  * The vehicle's numbers with nothing mounted are kept on it (`vehicle2070.base`), worked back from
  * what it had when first seen, so a model's printed stats come out the same with its listed
- * upgrades on. What reads plain data is pure (the tests import it).
+ * upgrades on. A base worked out before an upgrade counted (`vehicle2070.baseV` under BASE_VERSION)
+ * is brought up to date the same way, so the vehicle's numbers stay as they were.
+ * What reads plain data is pure (the tests import it).
  */
+/** How a kept base was worked out. 2: Turbocharged counted (before, a Turbocharged engine's doubled MOVE was left in the base). */
+export const BASE_VERSION = 2;
 const norm = (s) => String(s ?? "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /** Each upgrade that changes a number: what it adds. */
@@ -37,6 +42,7 @@ export const EFFECTS = {
   "cycle armor": { armor: 7 },
   "bulwark armor": { sp: 2, bulwark: 1 },
   "improved engine": { engine: 1 },
+  "turbocharged": { turbo: 1 },
   "seating upgrade": { seats: 2 },
   "extended seat": { seats: 1 },
   "bulletproof glass": { glass: 1 },
@@ -60,7 +66,7 @@ export const engineMove = (sdp) => (sdp <= 50 ? 10 : sdp <= 100 ? 5 : 2);
 
 /** What a set of mounted upgrades adds up to. */
 export function tally(names = []) {
-  const t = { sdp: 0, armor: 0, sp: 0, bulwark: 0, engine: 0, seats: 0, glass: 0, trikeGlass: 0, titanic: 0, rooms: 0, stalwart: 0 };
+  const t = { sdp: 0, armor: 0, sp: 0, bulwark: 0, engine: 0, turbo: 0, seats: 0, glass: 0, trikeGlass: 0, titanic: 0, rooms: 0, stalwart: 0 };
   for (const n of names) {
     const e = effectOf(n);
     if (!e) continue;
@@ -69,6 +75,7 @@ export function tally(names = []) {
     t.sp += e.sp ?? 0;
     t.bulwark += e.bulwark ?? 0;
     t.engine = Math.max(t.engine, e.engine ?? 0);
+    t.turbo = Math.max(t.turbo, e.turbo ?? 0);
     t.seats += e.seats ?? 0;
     t.glass += e.glass ?? 0;
     t.trikeGlass = Math.max(t.trikeGlass, e.trikeGlass ?? 0);
@@ -77,6 +84,21 @@ export function tally(names = []) {
     t.stalwart = Math.max(t.stalwart, e.stalwart ?? 0);
   }
   return t;
+}
+
+/** What the engine adds to MOVE: an Improved Engine's bonus, doubled when it's Turbocharged (which is nothing without one). */
+export const engineBonus = (t, sdp) => (t.engine ? engineMove(sdp) * (t.turbo ? 2 : 1) : 0);
+
+/**
+ * A base kept before Turbocharged counted, brought up to date: the doubled half of the engine's MOVE
+ * was left in it, and comes out. `names`: what was mounted when the vehicle's numbers were last right.
+ * @returns {object|null} the base to keep, or null when it's current (or nothing changes)
+ */
+export function baseAt(base, version, names = []) {
+  if (!base || (Number(version) || 1) >= BASE_VERSION) return null;
+  const t = tally(names);
+  if (!t.engine || !t.turbo) return null;
+  return { ...base, move: Math.max(0, (Number(base.move) || 0) - engineMove(stats(base, names).sdp)) };
 }
 
 /** How thick the glass is: 30 with two installs, 15 with one, a trike's 7, else none. */
@@ -92,7 +114,7 @@ export function stats(base, names = []) {
   const t = tally(names);
   const sdp = Math.max(1, (Number(base?.sdp) || 0) + t.sdp + hullSdp(t, base?.rooms));
   const sp = Math.max(Number(base?.sp) || 0, t.armor) + t.sp;
-  let move = (Number(base?.move) || 0) + (t.engine ? engineMove(sdp) : 0);
+  let move = (Number(base?.move) || 0) + engineBonus(t, sdp);
   if (t.bulwark > 1) move = Math.max(Math.min(move, 8), move - 5 * (t.bulwark - 1));
   return { sdp, sp, move, seats: Math.max(1, (Number(base?.seats) || 1) + t.seats), glass: glassOf(t) };
 }
@@ -108,7 +130,7 @@ export function baseFrom(now, names = []) {
   const spNow = Math.max(0, (Number(now?.sp) || 0) - t.sp);
   // A chassis gives a floor, not a sum: what the vehicle had of its own only shows when it's more.
   const sp = t.armor && spNow <= t.armor ? 0 : spNow;
-  const move = Math.max(0, (Number(now?.move) || 0) - (t.engine ? engineMove(sdpNow) : 0) + (t.bulwark > 1 ? 5 * (t.bulwark - 1) : 0));
+  const move = Math.max(0, (Number(now?.move) || 0) - engineBonus(t, sdpNow) + (t.bulwark > 1 ? 5 * (t.bulwark - 1) : 0));
   return { sdp, sp, move, seats: Math.max(1, (Number(now?.seats) || 1) - t.seats), ...(Number(now?.rooms) > 0 ? { rooms: Number(now.rooms) } : {}) };
 }
 
@@ -186,13 +208,10 @@ export const RideEffects = {
     Hooks.on("createActor", (actor) => this.fits(actor) && this.queue(actor));
     // A Stalwart Shell: every ablation of the vehicle's own armor is 1 less.
     Hooks.on("preUpdateItem", (item, changes) => {
-      const actor = item?.parent;
-      if (item?.type !== "armor" || !this.fits(actor)) return true;
-      const items = [...(actor.items ?? [])].map(plain);
-      if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return true;
-      for (const part of ["bodyLocation", "headLocation"]) {
-        const next = changes?.system?.[part]?.ablation;
-        if (next !== undefined) changes.system[part].ablation = lessAblation(item.system?.[part]?.ablation ?? 0, next);
+      try {
+        this.ablate(item, changes);
+      } catch (err) {
+        console.warn(`${MODULE_ID} | vehicle upgrade effects`, err);
       }
       return true;
     });
@@ -201,6 +220,33 @@ export const RideEffects = {
       if (item.type !== "cyberware" || changed?.flags?.[VAS_ID] === undefined || !isSuit(item.parent)) return;
       this.syncChrome(item).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
     });
+  },
+
+  /**
+   * A vehicle's own armor is being ablated with a Stalwart Shell mounted: 1 less, written into the same update.
+   * What it had before comes from the item's stored data: Cyberpunk RED's _ablateArmor changes item.system itself
+   * before it sends the update, so that already holds the new number.
+   * @returns {boolean} whether the update was changed
+   */
+  ablate(item, changes) {
+    const actor = item?.parent;
+    if (item?.type !== "armor" || !this.fits(actor)) return false;
+    const items = [...(actor.items ?? [])].map(plain);
+    if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return false;
+    let changed = false;
+    for (const part of ["bodyLocation", "headLocation"]) {
+      const flat = `system.${part}.ablation`;
+      const nested = changes?.system?.[part];
+      const next = changes?.[flat] ?? nested?.ablation;
+      if (next === undefined || next === null) continue;
+      const was = item._source?.system?.[part]?.ablation ?? item.system?.[part]?.ablation ?? 0;
+      const want = lessAblation(was, next);
+      if (want === Number(next)) continue;
+      if (changes[flat] !== undefined) changes[flat] = want;
+      else nested.ablation = want;
+      changed = true;
+    }
+    return changed;
   },
 
   /** GM: a suit's cyberware is installed (its effects on, its weapons live) while the sheet has it installed. */
@@ -221,7 +267,9 @@ export const RideEffects = {
     if (Compat.activeGM?.id !== game.user.id) return 0;
     let n = 0;
     for (const actor of this.vehicles()) {
-      if (actor.flags[MODULE_ID].vehicle2070.base) continue;
+      const kept = actor.flags[MODULE_ID].vehicle2070;
+      // Seen before, and its base is current (or nothing it has mounted is counted differently now).
+      if (kept.base && !baseAt(kept.base, kept.baseV, mountedNames([...(actor.items ?? [])].map(plain)))) continue;
       try {
         await this.sync(actor);
         n++;
@@ -256,7 +304,7 @@ export const RideEffects = {
   async ensureBase(actor, names = null) {
     if (!this.fits(actor) || actor.flags[MODULE_ID].vehicle2070.base) return false;
     const mounted = names ?? mountedNames([...(actor.items ?? [])].map(plain));
-    await actor.update({ [`flags.${MODULE_ID}.vehicle2070.base`]: baseFrom(this.now(actor), mounted) });
+    await actor.update({ [`flags.${MODULE_ID}.vehicle2070.base`]: baseFrom(this.now(actor), mounted), [`flags.${MODULE_ID}.vehicle2070.baseV`]: BASE_VERSION });
     return true;
   },
 
@@ -285,9 +333,12 @@ export const RideEffects = {
   async sync(actor, { was = new Map(), gone = [] } = {}) {
     if (!this.fits(actor) || !game.user.isGM) return null;
     const items = [...(actor.items ?? [])].map(plain);
-    if (!actor.flags[MODULE_ID].vehicle2070.base) {
-      const before = items.filter((i) => i.type === "itemUpgrade" && (was.has(i.id) ? was.get(i.id) : i.flags?.[VAS_ID]?.mounted)).map((i) => i.name).concat(gone);
-      await this.ensureBase(actor, before);
+    const before = () => items.filter((i) => i.type === "itemUpgrade" && (was.has(i.id) ? was.get(i.id) : i.flags?.[VAS_ID]?.mounted)).map((i) => i.name).concat(gone);
+    const kept = actor.flags[MODULE_ID].vehicle2070;
+    if (!kept.base) await this.ensureBase(actor, before());
+    else if ((Number(kept.baseV) || 1) < BASE_VERSION) {
+      const fixed = baseAt(kept.base, kept.baseV, before());
+      await actor.update({ ...(fixed ? { [`flags.${MODULE_ID}.vehicle2070.base`]: fixed } : {}), [`flags.${MODULE_ID}.vehicle2070.baseV`]: BASE_VERSION });
     }
     const base = actor.flags[MODULE_ID].vehicle2070.base;
     const want = stats(base, mountedNames(items));
@@ -332,7 +383,8 @@ export const RideEffects = {
     const items = [...(actor.items ?? [])].map(plain);
     const mounted = mountedNames(items);
     const now = this.now(actor);
-    const base = actor.flags[MODULE_ID].vehicle2070.base ?? baseFrom(now, mounted);
+    const kept = actor.flags[MODULE_ID].vehicle2070;
+    const base = kept.base ? baseAt(kept.base, kept.baseV, mounted) ?? kept.base : baseFrom(now, mounted);
     return { base, now, want: stats(base, mounted), mounted };
   }
 };

@@ -27,7 +27,44 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "weaponType": "heavyPistol",
+    "weaponSkill": "Handgun",
+    "damage": "3d6",
+    "rof": 1,
+    "handsReq": 0,
+    "isRanged": true,
+    "magazine": {
+      "value": 0,
+      "max": 4,
+      "ammoData": null
+    },
+    "ammoVariety": [
+      "battery"
+    ],
+    "usesType": "magazine",
+    "dvTable": "DV Pistol",
+    "fireModes": {
+      "autoFire": 0,
+      "suppressiveFire": false
+    },
+    "attackmod": 0,
+    "critFailEffect": "jammed",
+    "unarmedAutomaticCalculation": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "ammo"
+      ],
+      "list": [],
+      "slots": 3,
+      "usedSlots": 0
+    },
+    "modifiers": {
+      "secondaryWeapon": {
+        "configured": true
+      }
+    }
   },
   "effects": [],
   "flags": {
@@ -40,6 +77,9 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Attachments & Mods"
+      },
+      "underbarrel": {
+        "hostSkill": true
       }
     }
   },

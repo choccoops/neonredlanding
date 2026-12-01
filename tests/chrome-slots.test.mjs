@@ -63,8 +63,10 @@ test("the compendium ships every piece of chrome open to upgrades, except Cyberf
 
 test("upgrades whose entry says the piece counts as Borgware carry the flag Neon At Home reads", () => {
   const flagged = load().filter((d) => d.flags?.[MOD]?.countsAsBorgware).map((d) => d.name).sort();
-  assert.deepEqual(flagged, ["Endo-Lace Bracing", "Firewall Port", "Militech 'Apogee' OS", "Militech ‘Baldur’ OS", "Militech ‘Falcon’ OS", "Painducer"]);
-  for (const d of load().filter((x) => x.flags?.[MOD]?.countsAsBorgware)) assert.match(d.system.description.value, /counts as Borgware/i);
+  assert.deepEqual(flagged, ["Endo-Lace Bracing", "Firewall Port", "Higurashi 20-13 Mantis Blades", "Militech 'Apogee' OS", "Militech ‘Baldur’ OS", "Militech ‘Falcon’ OS", "Painducer"]);
+  for (const d of load().filter((x) => x.flags?.[MOD]?.countsAsBorgware)) assert.match(d.system.description.value, /counts as (two )?Borgware/i);
+  // A pair sold as one item that "counts as two Borgware" says how many.
+  assert.deepEqual(load().filter((d) => d.flags?.[MOD]?.borgwareCount).map((d) => [d.name, d.flags[MOD].borgwareCount]), [["Higurashi 20-13 Mantis Blades", 2]]);
 });
 
 test("the fix-up: once per world on the GM's client, sheets, unlinked tokens and the sidebar; older copies are fixed as they arrive", async () => {

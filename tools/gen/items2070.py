@@ -289,12 +289,19 @@ def item(type_, name, system, desc, path, src="", tag="", img=None, flags=None, 
            "folder": folder("items-2070", path, COLORS.get(path[0])), "sort": len(ITEMS) * 10,
            "system": system, "effects": effects or [], "flags": {**MIGRATION, MOD: {"source2070": {"book": SOURCE, "chapter": path[0]}, **(flags or {})}},
            "ownership": {"default": 0}}
-    if type_ in ("cyberware", "itemUpgrade") and COUNTS_AS_BORGWARE.search(desc):
+    borg = COUNTS_AS_BORGWARE.search(desc) if type_ in ("cyberware", "itemUpgrade") else None
+    if borg:
         doc["flags"][MOD]["countsAsBorgware"] = True
+        if borg.group(1):
+            doc["flags"][MOD]["borgwareCount"] = 2  # a pair sold as one item: two pieces of Borgware
     if not effects and not skip_fx:
         usage, doc["effects"] = effects_for(doc, desc, path)
         if usage:
             system["usage"] = usage
+        if doc["effects"] and type_ == "itemUpgrade":
+            doc["flags"][MOD]["fittedEffects"] = True
+            if name in NEEDS_HOST_EFFECT:
+                doc["flags"][MOD]["needsHostEffect"] = True
     ITEMS[key] = doc
     return doc
 
@@ -313,7 +320,12 @@ SKILLS = ["Accounting", "Acting", "Air Vehicle Tech", "Animal Handling", "Archer
 COMBAT = {"Initiative": ("bonuses.initiative", "combat"), "Aimed Shots": ("bonuses.aimedShot", "combat"), "Aimed Shot": ("bonuses.aimedShot", "combat"),
           "Melee": ("bonuses.melee", "combat"), "Ranged": ("bonuses.ranged", "combat"), "Ranged Attacks": ("bonuses.ranged", "combat"),
           "Single Shot": ("bonuses.singleShot", "combat"), "Speed": ("bonuses.speed", "netrun"),
-          "everything": ("bonuses.allActions", "misc"), "all Actions": ("bonuses.allActions", "misc")}
+          "everything": ("bonuses.allActions", "misc"), "all Actions": ("bonuses.allActions", "misc"),
+          # The book's other wordings for the same bonuses. CPR adds Single Shot's to Single and Aimed Shots alike.
+          "melee attacks": ("bonuses.melee", "combat"), "Single and Aimed Shots": ("bonuses.singleShot", "combat"),
+          "sight-based Perception": ("bonuses.perceptionSight", "skill"),
+          # A Role Ability a piece of chrome adds to.
+          "Surgery": ("bonuses.surgery", "role")}
 
 
 def slugify(name):
@@ -330,17 +342,54 @@ TARGETS = {**{k: (f"system.stats.{v}.value", "stat") for k, v in STAT_KEYS.items
 _T = "|".join(re.escape(t) for t in sorted(TARGETS, key=len, reverse=True))
 _TLIST = rf"(?:{_T})(?![\w-])(?:\s*(?:,|/|\band\b|\bor\b|, and)\s*(?:{_T})(?![\w-]))*"
 TFIND = re.compile(rf"(?:{_T})(?![\w-])")
-BONUS_BEFORE = re.compile(rf"([+−-])(\d+)(?![\dd])\s+(?:to\s+)?(?:(?:all|your)\s+)?({_TLIST})(?:\s+Checks?)?")
+BONUS_BEFORE = re.compile(rf"([+−-])(\d+)(?![\dd])\s+(?:more\s+)?(?:(?:to|on)\s+)?(?:(?:all|your)\s+)?({_TLIST})(?:\s+Checks?)?")
 BONUS_AFTER = re.compile(rf"(?<![\w+−-])((?:{'|'.join(STAT_KEYS)})(?:\s*(?:,|/|and)\s*(?:{'|'.join(STAT_KEYS)}))*)\s+([+−-])(\d+)(?![\dd])(?!\s*(?:to|on)\b)")
 # Wording that makes a bonus depend on the moment: those become toggles (skills) or are left to the table.
 CONDITION = re.compile(r"\b(when|whenever|while|if|unless|against|without|with|once|until|instead|per|each|after|before|during|first|"
                        r"or more|installs?|by (?:sight|smell|hearing)|for (?:hearing|sight|smell)|for \w+ing|to (?!a max)\w+|in (?:any|a|the)\b|"
-                       r"on (?:a|an|the|Move)|vs\.?|only|next|about|through|inside|jacked|except|two-handed)\b", re.I)
+                       r"on (?:a|an|the|Move)|vs\.?|only|next|about|through|inside|jacked|except|two-handed|at \d+|within)\b", re.I)
 TIMED = re.compile(r"\b(activate[sd]?|as an Action|lasts|for (?:the first )?(?:\d+|one|two|three|1) (?:Rounds?|minutes?|hours?|Turns?)|for \d+ Rounds)\b", re.I)
 NOT_A_CONDITION = re.compile(r"\b(?:while (?:rezzed|worn|installed|running|it runs)|worn,?|installed,?)\b", re.I)
 WEAPON_SKILLS = {f"bonuses.{slugify(k)}" for k in ("Archery", "Autofire", "Brawling", "Handgun", "Heavy Weapons", "Martial Arts", "Melee Weapon", "Shoulder Arms")}
 USAGE = {"cyberware": "installed", "gear": "equipped", "weapon": "equipped", "armor": "equipped", "clothing": "equipped",
-         "drug": "snorted", "program": "rezzed", "itemUpgrade": "toggled"}
+         "drug": "snorted", "program": "rezzed", "itemUpgrade": "installed"}
+# An upgrade's effects count while it's fitted: CPR suppresses an "installed" item's effects until something holds it, and
+# Neon Hub (scripts/items/upgrade-effects.js) also while what holds it isn't worn or installed itself. So they ship switched
+# on, like chrome's. (They used to ship "toggled" and off, to be ticked by hand.)
+RUNNING = re.compile(r"\bwhile (?:it runs|it's running|running)\b", re.I)
+# What a piece does that its text doesn't put as "+N Skill": { bucket: { key: value } }, in place of what the text reads as.
+# "always" is on while installed; "situational" a tick-box on the rolls CPR offers it on; "default" a tick-box that starts
+# ticked (CPR adds those to rolls that have no tick-boxes, like Interface).
+FIXED_EFFECTS = {
+    # Cyberware
+    "C-Link Socket": {"default": {"bonuses.interface": 1}},
+    "Immovable Force": {"situational": {"bonuses.autofire": 1}},  # on top of its Shock Absorber's own +1
+    "Kairos 6-M": {"situational": {"bonuses.pickLock": 2, "bonuses.tactics": 2, "bonuses.perception": 2}},
+    "Neo-Soviet Cyberarm": {"situational": {"bonuses.allActionsHands": -1}},
+    # A penalty that only bites below a threshold (CONDITIONAL_EFFECTS): the effect is here, Neon Hub holds it back.
+    "Dense Marrow": {"always": {"system.stats.ref.value": -1, "system.stats.dex.value": -1, "system.stats.move.value": -1}},
+    "Heavy Subdermal Plating": {"always": {"system.stats.ref.value": -2, "system.stats.dex.value": -2, "system.stats.move.value": -2}},
+    "N-Tech Barrage Cyberarm": {"always": {"system.stats.move.value": -1}, "situational": {"bonuses.allActionsHands": -1}},
+    "Needle Leg": {"always": {"system.stats.move.value": -1}},
+    "Oracle Cybereyes": {"situational": {"bonuses.perception": 1}},
+    "Remote Sync": {"situational": {"bonuses.electronicsAndSecurityTech": 2}},
+    # Enhancements
+    "Clairvoyant Optics": {"situational": {"bonuses.perception": 1, "bonuses.lipReading": 1, "bonuses.concealOrRevealObject": 1}},
+    "Epimorphic Skeleton": {"always": {"bonuses.maxHp": 5}},
+    "Feedback Circuit": {"situational": {"bonuses.driveLandVehicle": 1, "bonuses.pilotAirVehicle": 1, "bonuses.pilotSeaVehicle": 1, "bonuses.ranged": 1}},
+    "Hardpoint Bracing": {"always": {"system.stats.ref.value": 1, "system.stats.dex.value": 1, "system.stats.move.value": 1}},
+    "Immune Primer": {"situational": {"bonuses.resistTortureOrDrugs": 2}},
+    "Independent Tracking": {"situational": {"bonuses.perceptionSight": 1}},
+    "Latency Trim": {"situational": {"bonuses.evasion": 1}},
+}
+# Chrome whose bonus something else adds by itself, so it carries no effect: TeleOptics' +1 to Single and Aimed Shots from
+# 51 m is Neon Combat Manager's, by the distance to the target (a tick-box beside it would count it twice).
+NO_EFFECTS = {"TeleOptics"}
+# An Enhancement that takes the edge off its piece's own penalty: its effect only counts while that piece's is on.
+NEEDS_HOST_EFFECT = {"Hardpoint Bracing"}
+TICK_ATTACKS = {"bonuses.melee", "bonuses.ranged", "bonuses.aimedShot", "bonuses.singleShot"}
+KEY_CATS = {**{k: c for k, c in TARGETS.values()}, "bonuses.maxHp": "combat", "bonuses.universalDamageReduction": "combat", "bonuses.autofire": "skill",
+            "bonuses.interface": "role", "bonuses.allActionsHands": "misc", "bonuses.hasPainSuppression": "misc", "bonuses.perceptionSight": "skill"}
 EFFECT_NOTES = []
 
 
@@ -360,7 +409,7 @@ def _drug_primary(text):
 def effects_for(doc, desc, path):
     """(usage, [ActiveEffect]) for an item, from its own text. Mechanics the sheet can't hold stay in the text."""
     type_, name, sysd = doc["type"], doc["name"], doc["system"]
-    if type_ not in USAGE or name.startswith("ACPA "):
+    if type_ not in USAGE or name.startswith("ACPA ") or name in NO_EFFECTS:
         return None, []
     if type_ == "itemUpgrade" and sysd.get("type") not in ("cyberware", "armor", "clothing", "gear"):
         return None, []  # weapon, vehicle and deck upgrades improve the item, not the person
@@ -369,14 +418,28 @@ def effects_for(doc, desc, path):
     text = _drug_primary(desc) if type_ == "drug" else desc
     if "at the table" in text:
         return None, []
-    always, timed, situational = {}, {}, {}
-    for clause in _clauses(text):
+    always, timed, situational, default_on = {}, {}, {}, set()
+    fixed = FIXED_EFFECTS.get(name)
+    for kind, changes in (fixed or {}).items():
+        bucket = always if kind == "always" else situational
+        for key, val in changes.items():
+            bucket[key] = (KEY_CATS[key], val, 2)
+            if kind == "default":
+                default_on.add(key)
+    for clause in ([] if fixed else _clauses(text)):
         # "REF, DEX and MOVE become 6 unless higher" and an implanted frame's "BODY becomes 14": a floor under the stat,
         # set before other chrome's penalties (priority 10, ahead of their ADDs at 20).
         if type_ == "cyberware" and not re.search(r"plugged in", clause):
             for m in re.finditer(rf"((?:{'|'.join(STAT_KEYS)})(?:\s*(?:,|and)\s*(?:{'|'.join(STAT_KEYS)}))*) becomes? (\d+)\b", clause):
                 for st in re.findall("|".join(STAT_KEYS), m.group(1)):
                     always[f"system.stats.{STAT_KEYS[st]}.value"] = ("stat", int(m.group(2)), 4, 10)
+        if type_ == "cyberware":
+            # Not put as "+N to a Skill": no −2 for being Seriously Wounded; damage that got through armor, N less.
+            if re.search(r"\bIgnore the Seriously Wounded Wound State\b", clause):
+                always["bonuses.hasPainSuppression"] = ("misc", 1, 2)
+            m = re.search(r"\bDamage after armor is (\d+) less\b", clause)
+            if m:
+                always["bonuses.universalDamageReduction"] = ("combat", int(m.group(1)), 2)
         if re.search(r"against (?:you|them)|no HP|without a dose|addicted|\banyone\b|to hear|\bdodging\b|\bbecomes?\b|\btargets?\b", clause, re.I):
             continue
         found = [(m, [(n, m.group(1), m.group(2)) for n in TFIND.findall(m.group(3))])
@@ -388,9 +451,14 @@ def effects_for(doc, desc, path):
         for m, targets in found:
             rest = clause[:m.start()] + " " + clause[m.end():]
             rest = re.sub(r"\((?:max|min|[^)]*at most|[^)]*a max)[^)]*\)|to a max of \d+|\(once\)", " ", rest)
+            # An Operating System's "while it runs" is a switch: only a program's or a worn thing's "while" is the item's own state.
+            running = type_ == "itemUpgrade" and RUNNING.search(rest)
             rest = NOT_A_CONDITION.sub(" ", rest)
-            timed_hit = TIMED.search(rest)
             cond = CONDITION.search(rest)
+            timed_hit = TIMED.search(rest) or (running and not cond)
+            # CPR adds a Single Shot bonus to Aimed Shots too: "+1 to Single Shot or Aimed Shot attacks" is the one bonus.
+            if {"Single Shot"} < {t[0] for t in targets} and all(t[1:] == targets[0][1:] for t in targets):
+                targets = [t for t in targets if not t[0].startswith("Aimed Shot")]
             for tname, sign, n in targets:
                 if tname == "BODY=":
                     always["system.stats.body.value"] = ("stat", int(n), 4)
@@ -402,21 +470,23 @@ def effects_for(doc, desc, path):
                     continue  # a weapon's own attack bonuses live on the weapon
                 if key == "bonuses.speed" and type_ != "program":
                     continue
+                if cat == "role" and type_ != "cyberware":
+                    continue  # a drug's "+1 to Surgery on you" is the surgeon's
                 val = int(n) * (-1 if sign in "−-" else 1)
                 if timed_hit:
                     bucket = timed
                 elif cond:
-                    if cat != "skill":
-                        continue
+                    if cat not in ("skill", "role") and not (key in TICK_ATTACKS and type_ in ("cyberware", "itemUpgrade")):
+                        continue  # CPR offers a tick-box for a Skill, a Role Ability or (chrome's) an attack; Initiative's stays at the table
                     bucket = situational
                 else:
                     bucket = always
                 old = bucket.get(key)
                 bucket[key] = (cat, (old[1] if old else 0) + val, 2)
     effects = []
-    for label, bucket, disabled, sit in ((name, always, type_ in ("drug", "itemUpgrade"), False),
+    for label, bucket, disabled, sit in ((name, always, type_ == "drug", False),
                                          (f"{name} (active)", timed, True, False),
-                                         (f"{name} (situational)", situational, type_ in ("drug", "itemUpgrade"), True)):
+                                         (f"{name} (situational)", situational, type_ == "drug", True)):
         if not bucket:
             continue
         eid = rid("effect", doc["_id"], label)
@@ -424,7 +494,7 @@ def effects_for(doc, desc, path):
         for i, (key, (cat, val, mode, *prio)) in enumerate(sorted(bucket.items())):
             changes.append({"key": key, "mode": mode, "value": str(val), "priority": prio[0] if prio else None})
             cats[str(i)] = cat
-            sits[str(i)] = {"isSituational": sit and cat == "skill", "onByDefault": False}
+            sits[str(i)] = {"isSituational": sit and cat != "stat", "onByDefault": sit and key in default_on}
         effects.append({"_id": eid, "_key": f"!items.effects!{doc['_id']}.{eid}", "name": label, "img": "icons/svg/aura.svg",
                         "type": "base", "system": {}, "changes": changes, "disabled": disabled, "transfer": True, "origin": None,
                         "duration": {}, "description": "", "statuses": [], "tint": "#ffffff", "sort": 0,
@@ -874,12 +944,17 @@ def add_armor(row, header, path, tag):
     return out
 
 
+SHIELD_SLOTS = 4
+
+
 def add_shield(row, header, path, tag):
     d = rowdict(header, row)
     hp = num(d.get("HP"))
     system = {"price": {"market": price(d.get("Cost"))}, "isShield": True, "isBodyLocation": False, "isHeadLocation": False, "penalty": 0,
               "shieldHitPoints": {"value": hp, "max": hp}, "bodyLocation": {"sp": 0, "ablation": 0}, "headLocation": {"sp": 0, "ablation": 0},
-              "equipped": "owned", "usage": "equipped", "brand": "", "concealable": {"concealable": False, "isConcealed": False}}
+              "equipped": "owned", "usage": "equipped", "brand": "", "concealable": {"concealable": False, "isConcealed": False},
+              # A shield has 4 upgrade slots (Core Rules Ch12, Carry & Upgrade Slots; CPR's own default is 3).
+              "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": SHIELD_SLOTS, "usedSlots": 0}}
     return item("armor", d[header[0]], system, para(inline(d.get("Effect"))), path, tag=tag, img=f"{SYS}/armor/bullet_proof_shield.svg")
 
 
@@ -919,7 +994,7 @@ def guess_cyber_type(name, effect, default):
 NO_ENHANCEMENT = re.compile(r"cyberfinger", re.I)
 # An Operating System or Enhancement whose entry says its piece counts as Borgware (Core Ch09: -4 Maximum Humanity in place
 # of -2), or a piece that says so of itself. Neon At Home reads the flag for the 2070 Maximum Humanity.
-COUNTS_AS_BORGWARE = re.compile(r"counts as Borgware", re.I)
+COUNTS_AS_BORGWARE = re.compile(r"counts as (?:(two) )?Borgware", re.I)
 
 
 # Chrome that is a melee weapon: on the sheet it attacks like one (CPR lists installed cyberware weapons in the Fight tab).
@@ -936,6 +1011,19 @@ CYBER_WEAPONS = {"Big Knucks": ("medMelee", "2d6", 2, "Brawling", "standard"), "
                  "Wolvers": ("heavyMelee", "3d6", 2, "Melee Weapon", "standard")}
 
 
+# Chrome that is a gun: (class, damage, magazine, Skill, ammo, range table), from each entry's own words. A net does no damage.
+CYBER_GUNS = {"Popup Shotgun": ("shotgun", "5d6", 2, "Shoulder Arms", ["shotgunShell", "shotgunSlug"], "DV Shotgun"),
+              "Popup Net Launcher": ("shotgun", "0", 1, "Shoulder Arms", ["shotgunSlug"], "DV Shotgun (Slug)")}
+
+
+def cyber_gun(name):
+    wtype, dmg, mag, skill, ammo, table = CYBER_GUNS[name]
+    return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": True, "quality": "standard", "attackmod": 0,
+            "damage": dmg, "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": mag, "ammoData": None}, "ammoVariety": ammo, "usesType": "magazine",
+            "fireModes": {"autoFire": 0, "suppressiveFire": False}, "dvTable": table, "critFailEffect": "jammed", "unarmedAutomaticCalculation": False,
+            "concealable": {"concealable": True, "isConcealed": False}}
+
+
 def cyber_weapon(name):
     wtype, dmg, rof, skill, q = CYBER_WEAPONS[name]
     return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": False, "quality": q, "attackmod": 1 if q == "excellent" else 0,
@@ -947,8 +1035,12 @@ def cyber_weapon(name):
 def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", extra=None):
     if plain(name) in CYBER_WEAPONS and not extra:
         extra = cyber_weapon(plain(name))
+    gun = plain(name) in CYBER_GUNS and not extra
+    if gun:
+        extra = cyber_gun(plain(name))
     slots = strip(slots)
-    gives = re.search(r"gives\s+(\d+)", slots)
+    # A foundation says what it gives in its Slots column, or (a pair of eyes or legs sold as one) in its own words.
+    gives = re.search(r"gives\s+(\d+)", slots) or re.search(r"\beach with (\d+) (?:option )?slots\b", effect)
     foundational = bool(gives) or effect.lower().startswith("foundation")
     system = {"type": ctype, "installLocation": install, "humanityLoss": hlv, "isFoundational": foundational,
               "size": 0 if foundational else max(0, num(slots, 1) if re.search(r"\d", slots) else 1),
@@ -961,6 +1053,8 @@ def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", 
                                  "list": [], "slots": int(gives.group(1)) if gives else 0, "usedSlots": 0}}
     if extra:
         system.update(extra)
+    if gun or (extra and extra.get("isRanged")):  # CPR loads a gun by installing its ammo in it
+        system["installedItems"]["allowedTypes"] = system["installedItems"]["allowedTypes"] + ["ammo"]
     return item("cyberware", name, system, para(inline(effect), f"<strong>Install:</strong> {inline(install.title())} • <strong>HL:</strong> {hlv['static']}{' (' + hlv['roll'] + ')' if hlv['roll'] not in ('', '0') else ''}"), path, src, tag)
 
 
@@ -1190,6 +1284,162 @@ def core_vehicle_upgrades():
                       "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False, "description": {"value": fix_text(desc)},
                       "source": {"book": "Core Rules (2070)", "page": 0}}
             item("itemUpgrade", name, system, desc, ("Vehicles & Upgrades", "Vehicle Upgrades"), tag="CORE")
+
+
+# Attachments that hold other things: what goes in, and how many slots of it.
+HOLDERS = {"variable scope mount": ("scope", ["itemUpgrade"], 3), "magrail kit": ("oneSlot", ["itemUpgrade"], 2), "smart scope": ("cybereyeOption", ["cyberware"], 2),
+           "chipware link": ("chip", ["cyberware"], 1)}
+
+
+def holder_attachments():
+    """A Variable Scope Mount takes scopes, a Magrail Kit 1-slot attachments, a Smart Scope cybereye options, a Chipware
+    Link one Memory or Skill Chip: give each its own slots."""
+    for name, (only, types, slots) in HOLDERS.items():
+        doc = ITEMS.get(("itemUpgrade", name))
+        if not doc:
+            NOTES.append(f"holder attachment not in the catalog: {name}")
+            continue
+        doc["system"]["installedItems"] = {"allowed": True, "allowedTypes": types, "list": [], "slots": slots, "usedSlots": 0}
+        doc["flags"][MOD]["holder"] = {"only": only, "slots": slots}
+
+
+# Fixed numbers an upgrade adds to what it's fitted to, as CPR's own upgrade modifiers: CPR counts slots, an armor's SP
+# when damage is applied, and a shield's HP on its sheet (Neon Hub's upgrade-effects.js moves the shield's HP as one goes
+# on or off; CPR only does on a Repair). A minus only works for these, summed by CPR: it drops one on an attack or damage roll.
+UPGRADE_MODS = {
+    # Armor & Shields
+    "Better Coverage": {"shieldHp": 5}, "Superdense Layer": {"shieldHp": 3}, "Brawler Style": {"shieldHp": -2},
+    "Carbon Plated": {"bodySp": 1, "headSp": 1},
+    "Superheavy Plates": {"bodySp": 3, "headSp": 3},  # its +1 to the armor penalty isn't a modifier CPR has
+    "Reactive Armor Panels": {"bodySp": 1},           # until the armor is next ablated: taken off by hand
+    # Attachments
+    "Compatibility Rail": {"slots": 1}, "Flared Magwell": {"slots": 1}, "Modular Rails": {"slots": 2},
+    "Rangefinder Scope": {"attackmod": (1, "situational")},  # a tick-box: Extra Time or a Complementary Check at 51m+
+    # Cyberware Enhancements
+    "Expanded Housing": {"slots": 1}, "ICE-Silo": {"slots": 2}, "Kiroshi Premier Cybereye": {"slots": 1},
+}
+
+
+def upgrade_numbers():
+    for name, mods in UPGRADE_MODS.items():
+        doc = ITEMS.get(("itemUpgrade", name.lower()))
+        if not doc:
+            NOTES.append(f"upgrade with fixed numbers not in the catalog: {name}")
+            continue
+        out = doc["system"].setdefault("modifiers", {})
+        for key, val in mods.items():
+            val, tick = val if isinstance(val, tuple) else (val, None)
+            out[key] = {"type": "modifier", "value": val, "isSituational": bool(tick), "onByDefault": False}
+
+
+# ------------------------------------------------------------------ install plans (Neon Hub's scripts/items/*-mods.js)
+# What Neon Hub does when one of these is fitted, as a flag on the item. Each script keeps the same table by name for
+# copies made before the flag; tests keep the two in step.
+# Capacity attachments: the Capacity Chart column a magazine reads (capacity-mods.js writes the number on install).
+CAPACITY_MODS = {"Extended Magazine": {"column": "extended"}, "Drum Magazine": {"column": "drum"}, "Belt Box": {"column": "beltBox"},
+                 "Backpack Magazine": {"column": "backpack"}, "Expanded Battery": {"column": "extended", "battery": True},
+                 "Kinetic Recycler": {"halve": True}}
+# Attachments that rewrite their weapon (host-mods.js): damage dice up to a cap, ROF, hands, concealable.
+HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fits": "bow"},
+             "Shotgun Rechamber": {"dice": {"add": 1, "max": 5}, "hands": 2, "fits": "shells"},
+             "Sniper Rifle Rechamber": {"dice": {"add": 1, "max": 6}, "fits": "sniperRifle"},
+             "Rapid Fire": {"rof": {"add": 1, "max": 2}},
+             "Sawn Off": {"concealable": True},
+             "Chainsaw Grip": {"hands": 2},
+             # Concealable while folded: Neon Combat Manager's "folded" switch on the weapon (fitted is enough without it).
+             "Folding Structure": {"concealable": True, "switch": "folded", "notWith": ["drum magazine", "belt box"]},
+             "Melee Range Modification": {"meleeRange": True, "fits": "melee"},
+             "Rebuild Reduction": {"rebuildSize": 1}}
+# Armor upgrades that change the armor penalty per STAT, and the Neuro-port's slots (armor-mods.js).
+ARMOR_MODS = {"Ultralight Rebuild": {"all": -1}, "Improved Flexibility": {"zero": "dex"}, "Improved Mobility": {"zero": "move"},
+              "Improved Reflexes": {"zero": "ref"}, "Combat Weave": {"pick": -2}, "Superheavy Plates": {"plates": True},
+              "Neuro-port": {"neuralSlots": 2}}
+# Chrome that comes with options fixed in it, at no Humanity Loss and no slot (built-ins.js adds them when it lands on a
+# sheet). A piece sold as a pair gets one of each: the one item stands for both.
+BUILT_INS = {"Hausstock-W Arms": ["Gorilla Arm", "Reinforced Cyberlimb Upgrade"],
+             "Cockatrice Optics": ["Color Shift", "Image Enhance", "Low Light / Infrared / UV"],
+             "Oracle Cybereyes": ["Color Shift", "Image Enhance"],
+             "XtremSight": ["MicroOptics", "Opti-Zoom", "TeleOptics"],
+             "Rocklin Augmentics Skydrivers": ["Jump Booster"],
+             "Wyzard Romanova Cyberlegs": ["Talon Foot"],
+             "N-Tech Barrage Cyberarm": ["Projectile Launch System"],
+             "Neo-Soviet Cyberarm": ["Standard Hand"]}
+# Chrome whose effects are off while its owner meets a threshold (conditional-effects.js).
+CONDITIONAL_EFFECTS = {"Dense Marrow": {"body": 13, "fbc": True}, "Heavy Subdermal Plating": {"body": 14, "fbc": True},
+                       "N-Tech Barrage Cyberarm": {"body": 9}, "Neo-Soviet Cyberarm": {"body": 8},
+                       "Needle Leg": {"skill": {"name": "Athletics", "base": 13}}}
+# Chrome that is armor (chrome-armor.js makes a worn armor item of it while it's installed), and what changes that armor.
+CHROME_ARMOR = {"Skin Weave": {"sp": 7, "kind": "skinweave"}, "Sycust Fleshweave": {"sp": 7, "kind": "skinweave"},
+                "Subdermal Armor": {"sp": 11, "kind": "subdermal"}, "Nano-Plating": {"sp": 12, "kind": "subdermal", "less": 1},
+                "Heavy Subdermal Plating": {"sp": 13, "kind": "plating"}, "Dragoon Plating": {"sp": 15, "kind": "dragoon"},
+                "Dragoon Plating, Metalgear": {"sp": 18, "kind": "dragoon"}}
+CHROME_ARMOR_MODS = {("cyberware", "Rara Avis"): {"sp": 4, "firstFromFull": 1, "kinds": ["skinweave", "subdermal"]},
+                     ("itemUpgrade", "Para Bellum (SP 12 or lower / SP 13 or higher)"): {"sp": 1, "kinds": ["skinweave", "subdermal"]},
+                     ("itemUpgrade", "SkinProtect"): {"less": 1, "kinds": ["skinweave"]}}
+# Underbarrels that are a weapon of their own, as CPR's secondary weapon (its own Shotgun Underbarrel is one): the gun it
+# is, what it holds and how it fires. A net does no damage.
+UNDERBARREL_GUNS = {
+    "Micromissile Underbarrel": {"weaponType": "rocketLauncher", "weaponSkill": "Heavy Weapons", "damage": "5d6", "magazine": 3,
+                                 "ammoVariety": ["rocket"], "dvTable": "DV Missile Launcher"},
+    "NET Launcher Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Shoulder Arms", "damage": "0", "magazine": 2,
+                                 "ammoVariety": ["shotgunSlug"], "dvTable": "DV Shotgun (Slug)"},
+    # The Shotgun, Grenade Launcher and Bow / Crossbow of the Weapons chapter, with what the underbarrel's entry says it holds.
+    "Shotgun Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Shoulder Arms", "damage": "5d6", "magazine": 2,
+                            "ammoVariety": ["shotgunShell", "shotgunSlug"], "dvTable": "DV Shotgun"},
+    "Grenade Launcher Underbarrel": {"weaponType": "grenadeLauncher", "weaponSkill": "Heavy Weapons", "damage": "6d6", "magazine": 1,
+                                     "ammoVariety": ["grenade"], "dvTable": "DV Grenade Launcher"},
+    "Crossbow Underbarrel": {"weaponType": "bow", "weaponSkill": "Archery", "damage": "4d6", "magazine": 1,
+                             "ammoVariety": ["arrow"], "dvTable": "DV Bow"},
+    # A Flamethrower that isn't the Crisp-ER fires as a Shotgun with Heavy Weapons and loads only Incendiary Shotgun
+    # Shells (Weapons, Flamethrowers; Core Rules Ch07: 3d6).
+    "Flamethrower Underbarrel": {"weaponType": "shotgun", "weaponSkill": "Heavy Weapons", "damage": "3d6", "magazine": 2,
+                                 "ammoVariety": ["shotgunShell"], "dvTable": "DV Shotgun"},
+    # Battery weapons "fired with the gun's own Skill": the Skill here is the Microwaver's and Shrieker's own, and Neon
+    # Hub's underbarrels.js writes the gun's once it's fitted (hostSkill). The 2070 books have no Stun Gun of their own:
+    # its damage and class are Cyberpunk RED's (an Exotic Heavy Pistol, 3d6).
+    "Microwaver Underbarrel": {"weaponType": "vHeavyPistol", "weaponSkill": "Handgun", "damage": "0", "magazine": 4,
+                               "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
+    "Shrieker Underbarrel": {"weaponType": "vHeavyPistol", "weaponSkill": "Handgun", "damage": "0", "magazine": 4,
+                             "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
+    "Stun Gun Underbarrel": {"weaponType": "heavyPistol", "weaponSkill": "Handgun", "damage": "3d6", "magazine": 4,
+                             "ammoVariety": ["battery"], "dvTable": "DV Pistol", "hostSkill": True},
+}
+
+
+def install_plans():
+    def stamp(type_, table, flag):
+        for name, value in table.items():
+            doc = ITEMS.get((type_, name.lower()))
+            if not doc:
+                NOTES.append(f"{flag}: not in the catalog: {name}")
+                continue
+            doc["flags"][MOD][flag] = value
+    stamp("itemUpgrade", CAPACITY_MODS, "capacityMod")
+    stamp("itemUpgrade", HOST_MODS, "hostMod")
+    stamp("itemUpgrade", ARMOR_MODS, "armorMod")
+    stamp("cyberware", BUILT_INS, "builtIns")
+    stamp("cyberware", CONDITIONAL_EFFECTS, "effectUnless")
+    stamp("cyberware", CHROME_ARMOR, "chromeArmor")
+    for (type_, name), value in CHROME_ARMOR_MODS.items():
+        stamp(type_, {name: value}, "chromeArmorMod")
+    for name, options in BUILT_INS.items():
+        for o in options:
+            if ("cyberware", o.lower()) not in ITEMS:
+                NOTES.append(f"builtIns: {name}'s {o} is not in the catalog")
+    for name, g in UNDERBARREL_GUNS.items():
+        doc = ITEMS.get(("itemUpgrade", name.lower()))
+        if not doc:
+            NOTES.append(f"underbarrel not in the catalog: {name}")
+            continue
+        doc["system"].update({
+            "weaponType": g["weaponType"], "weaponSkill": g["weaponSkill"], "damage": g["damage"], "rof": 1, "handsReq": 0, "isRanged": True,  # no hands of its own: CPR adds an underbarrel's to the gun's
+            "magazine": {"value": 0, "max": g["magazine"], "ammoData": None}, "ammoVariety": g["ammoVariety"], "usesType": "magazine",
+            "dvTable": g["dvTable"], "fireModes": {"autoFire": 0, "suppressiveFire": False}, "attackmod": 0, "critFailEffect": "jammed",
+            "unarmedAutomaticCalculation": False,
+            "installedItems": {"allowed": True, "allowedTypes": ["ammo"], "list": [], "slots": 3, "usedSlots": 0}})
+        doc["system"].setdefault("modifiers", {})["secondaryWeapon"] = {"configured": True}
+        if g.get("hostSkill"):
+            doc["flags"][MOD]["underbarrel"] = {"hostSkill": True}
 
 
 def rebuild_items():
@@ -1454,6 +1704,10 @@ BURST_MODS = {
     "Efficient Autosear": {"tenTo": 6},
     "Superior Autosear": {"twentyPlus": True},
     "Burst Governor": {"less": 5, "min": 5},
+    # A Single Shot as Burst Fire spends 2 more: always for the Fixed option, else while the weapon's "burst" switch is on.
+    "Burst Mod Internals (Bimodal / Fixed / Selective)": {"burstFire": 2, "switch": "burst"},
+    # Autofire spends double while the weapon's "heavy" switch is on (Neon Combat Manager's).
+    "Heavy Barrel": {"switchDouble": "heavy"},
 }
 
 
@@ -1746,8 +2000,13 @@ def route(ev):
             ws.pop("equipped", None)
             ws.pop("usage", None)
             ws.pop("installedItems", None)
-            cyber(w["name"], "cyberArm", "hospital", w.get("cost"), {"static": 7, "roll": "2d6"}, "0, gives 4",
-                  f"Foundation. {strip(w.get('special'))}", ("Cyberware", h1), tag=tag, extra={**ws, "isWeapon": True})
+            # A cyberarm that is a gun: a Cyberarm's HL and 4 option slots, unless its card says otherwise ("HL 14", "0 option slots").
+            special = strip(w.get("special"))
+            own_hl = re.search(r"\bHL (\d+)\b", special)
+            own_slots = re.search(r"\b(\d+) option slots?\b", special)
+            hlv = {"static": int(own_hl.group(1)), "roll": f"{int(own_hl.group(1)) * 2 // 7}d6"} if own_hl else {"static": 7, "roll": "2d6"}
+            cyber(w["name"], "cyberArm", "hospital", w.get("cost"), hlv, f"0, gives {own_slots.group(1) if own_slots else 4}",
+                  f"Foundation. {special}", ("Cyberware", h1), tag=tag, extra={**ws, "isWeapon": True})
             return
         top = "Iconics" if chapter == "Iconics" else "Vehicles & Upgrades" if chapter == "Vehicles" else "Gear & Goods" if chapter == "Gear & Goods" else "Weapons"
         add_card(ev, (top, h1 or "Other"))
@@ -2081,6 +2340,10 @@ def main():
     fit_vehicles()
     rebuild_items()
     modular_weapons()
+    holder_attachments()
+    upgrade_numbers()
+    install_plans()
+    net_slug()  # after everything, so the items before it keep their place in the pack
 
 
 # ------------------------------------------------------------------ grenades
@@ -2168,6 +2431,20 @@ def special_ammo():
     for doc in ITEMS.values():
         if doc["type"] == "ammo" and doc["system"]["type"] == "basic" and not re.search(r"\bbasic\b", doc["name"], re.I):
             doc["system"]["type"] = "special"
+
+
+def net_slug():
+    """The Net Slug a NET Launcher Underbarrel and a Popup Net Launcher fire (their entries: 50eb each, no damage, no
+    ablation, no crits, max 25m): a slug to load, so CPR's Load and Reload work on them."""
+    item("ammo", "Net Slug",
+         {"variety": "shotgunSlug", "type": "special", "amount": 1, "price": {"market": 50}, "ablationValue": 0,
+          "concealable": {"concealable": True, "isConcealed": False},
+          "overrides": {"autofire": {"minimum": 0, "mode": "none", "value": 0}, "damage": {"minimum": "", "mode": "set", "value": "0"}}},
+         para("The net a NET Launcher Underbarrel or a Popup Net Launcher fires: no damage, no ablation, no Critical Injuries, 25m at most. "
+              "A hit nets the target (one net per target): no Move Action, no two-handed weapons, −2 to physical Actions. The net has 15 HP, "
+              "and shots from outside hit net and target alike. Escape: DV13 Contortionist from inside, or DV13 Brawling by anyone.",
+              "<strong>Cost:</strong> 50eb each"),
+         ("Ammo & Explosives", "Ammunition"))
 
 
 def write(pack, docs, folders):

@@ -1,8 +1,13 @@
 import { MODULE_ID, SYSTEM_ID } from "../constants.js";
 import { flagsOf } from "./range-mods.js";
 import { AF, autofireTableOf } from "./autofire-mods.js";
+import { switchesOn } from "./switches.js";
+import { variantOf } from "./variants.js";
 
-/** Upgrade flag: what it does to a burst's rounds ({ slugs, shells, shellDodge }, { double }, { tenTo }, { twentyPlus }, { less, min }). */
+/**
+ * Upgrade flag: what it does to a burst's rounds ({ slugs, shells, shellDodge }, { double }, { tenTo }, { twentyPlus },
+ * { less, min }, { burstFire, switch } for Burst Mod Internals, { switchDouble } for a Heavy Barrel).
+ */
 export const BURST_FLAG = "burstMod";
 /** Weapon flag: the rounds its own Autofire and Suppressive Fire spend, when its card says (Cyberpunk RED spends 10). */
 export const ROUNDS_FLAG = "autofireRounds";
@@ -14,7 +19,9 @@ export const BURST_BY_NAME = {
   "Gatling Barrel": { double: true },
   "Efficient Autosear": { tenTo: 6 },
   "Superior Autosear": { twentyPlus: true },
-  "Burst Governor": { less: 5, min: 5 }
+  "Burst Governor": { less: 5, min: 5 },
+  "Burst Mod Internals (Bimodal / Fixed / Selective)": { burstFire: 2, switch: "burst" },
+  "Heavy Barrel": { switchDouble: "heavy" }
 };
 
 const cardText = (weapon) => String(weapon?.system?.description?.value ?? "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
@@ -35,13 +42,35 @@ export function cardRounds(weapon) {
   return { autofire: af ? Number(af[1]) : null, burst: burst && burst.rounds > 1 ? burst : null, aimed: aimed ? Number(aimed[1]) : null };
 }
 
-/** The rounds one Single Shot spends: a burst gun's count (what's left, when it fires short), else 1. */
-export function shotRounds(weapon, left = Infinity, { aimed = false } = {}) {
+/**
+ * The rounds one Single Shot spends: a burst gun's count (what's left, when it fires short), else 1.
+ * `extra`: the rounds a Burst Mod Internals' Burst Fire adds on top (see burstFireExtra). Short of those, it's the
+ * normal shot and whatever else is left: the magazine ends empty.
+ */
+export function shotRounds(weapon, left = Infinity, { aimed = false, extra = 0 } = {}) {
   const { burst, aimed: aimedRounds } = cardRounds(weapon);
+  const have = Number(left) || 0;
+  let n = 1;
   // "An Aimed Shot fires 2 rounds": it needs them all.
-  if (aimed && aimedRounds) return aimedRounds;
-  if (!burst) return 1;
-  return burst.short === "refuse" ? burst.rounds : Math.max(1, Math.min(burst.rounds, Number(left) || 0));
+  if (aimed && aimedRounds) n = aimedRounds;
+  else if (burst) n = burst.short === "refuse" ? burst.rounds : Math.max(1, Math.min(burst.rounds, have));
+  if (!(extra > 0)) return n;
+  return have >= n + extra ? n + extra : Math.max(n, have);
+}
+
+/**
+ * The rounds Burst Fire adds to a Single Shot with these upgrades (Burst Mod Internals: 2). The Fixed option only
+ * fires bursts, so it's every shot; Bimodal and Selective fire one while the weapon's "burst" switch is on.
+ * @param {object[]} upgrades - what's fitted
+ * @param {string[]} switches - the ids of the weapon's switches that are on
+ */
+export function burstFireExtra(upgrades = [], switches = []) {
+  for (const u of upgrades) {
+    const mod = burstModOf(u);
+    if (!mod?.burstFire) continue;
+    if (variantOf(u) === "fixed" || (switches ?? []).includes(mod.switch ?? "burst")) return Number(mod.burstFire) || 0;
+  }
+  return 0;
 }
 
 /** What an upgrade does to a burst's rounds, or null. */
@@ -58,10 +87,13 @@ export function burstModOf(upgrade) {
  * - Efficient Autosear: an Autofire that spends 10 spends 6 (not on machine guns).
  * - Superior Autosear: an Autofire that spends 20 spends 10; more than 20 is halved, rounding up.
  * - Burst Governor: 5 fewer, Autofire and Suppressive Fire, to no fewer than 5 (a burst already under 5 stays).
- * In that order: the gun's own count, the control group's slugs, the Gatling Barrel, the autosears, the governor.
+ * - Heavy Barrel: Autofire spends double while its switch is on ("heavy": the d10 in place of a damage die).
+ * In that order: the gun's own count, the control group's slugs, the Gatling Barrel, the autosears, the governor,
+ * the Heavy Barrel.
  * @param {"autofire"|"suppressive"} mode
+ * @param {string[]} switches - the ids of the weapon's switches that are on (Neon Combat Manager's)
  */
-export function burstRounds(weapon, mode, upgrades = [], ammoVariety = "") {
+export function burstRounds(weapon, mode, upgrades = [], ammoVariety = "", switches = []) {
   const mods = upgrades.map(burstModOf).filter(Boolean);
   const group = mods.find((m) => m.slugs || m.shells);
   if (mode === "autofire" && group?.shells && ammoVariety === "shotgunShell") return group.shells;
@@ -75,6 +107,7 @@ export function burstRounds(weapon, mode, upgrades = [], ammoVariety = "") {
   }
   const governor = mods.find((m) => m.less);
   if (governor && n > (governor.min ?? 0)) n = Math.max(governor.min ?? 0, n - governor.less);
+  if (mode === "autofire" && mods.some((m) => m.switchDouble && (switches ?? []).includes(m.switchDouble))) n *= 2;
   return n;
 }
 
@@ -104,7 +137,7 @@ export const BurstRounds = {
           // One shot: a burst gun spends its burst (Cyberpunk RED's own ammo check then refuses a gun that won't fire short).
           if (!(n > 1)) {
             try {
-              return n === 1 ? shotRounds(this, this.system?.magazine?.value, { aimed: /Aimed/.test(String(cprRoll?.constructor?.name ?? "")) }) : n;
+              return n === 1 ? shotRounds(this, this.system?.magazine?.value, { aimed: /Aimed/.test(String(cprRoll?.constructor?.name ?? "")), extra: BurstRounds.extra(this) }) : n;
             } catch (err) {
               console.warn(`${MODULE_ID} | burst rounds`, err);
               return n;
@@ -131,6 +164,13 @@ export const BurstRounds = {
     const mode = actor?.flags?.[SYSTEM_ID]?.[`firetype-${item.id}`] === "suppressive" ? "suppressive" : "autofire";
     const installed = (item.system?.installedItems?.list ?? []).map((id) => actor?.items?.get(id)).filter(Boolean);
     const ammo = installed.find((i) => i.type === "ammo");
-    return burstRounds(item, mode, installed.filter((i) => i.type === "itemUpgrade"), String(ammo?.system?.variety ?? ""));
+    return burstRounds(item, mode, installed.filter((i) => i.type === "itemUpgrade"), String(ammo?.system?.variety ?? ""), switchesOn(actor, item.id) ?? []);
+  },
+
+  /** The rounds Burst Fire adds to this item's Single Shot now (see burstFireExtra). */
+  extra(item) {
+    const actor = item.actor ?? item.parent;
+    const installed = (item.system?.installedItems?.list ?? []).map((id) => actor?.items?.get(id)).filter((i) => i?.type === "itemUpgrade");
+    return installed.length ? burstFireExtra(installed, switchesOn(actor, item.id) ?? []) : 0;
   }
 };

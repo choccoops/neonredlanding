@@ -9,7 +9,8 @@ globalThis.ui = { notifications: { warn: (m) => notes.push(["warn", m]), info: (
 globalThis.game = {
   user: { id: "me" },
   i18n: { localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d)}` },
-  items: { get: () => null }
+  items: { get: () => null },
+  settings: { register() {}, get: () => 0, set: async () => {} }
 };
 const { plan, rangeModOf, misfit } = await import("../scripts/items/range-mods.js");
 const { WeaponMods: RangeMods, writeInto } = await import("../scripts/items/weapon-mods.js");

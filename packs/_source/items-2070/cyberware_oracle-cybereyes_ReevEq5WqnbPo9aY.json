@@ -48,7 +48,47 @@
     "revealed": true,
     "favorite": false
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "kfZJcJOqFKixadKZ",
+      "_key": "!items.effects!ReevEq5WqnbPo9aY.kfZJcJOqFKixadKZ",
+      "name": "Oracle Cybereyes (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.perception",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "skill"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -59,7 +99,11 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
-      }
+      },
+      "builtIns": [
+        "Color Shift",
+        "Image Enhance"
+      ]
     }
   },
   "ownership": {

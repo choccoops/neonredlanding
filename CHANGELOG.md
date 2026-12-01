@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.35.0
+
+The Item Compendium's upgrades and chrome do what their entries say. With Neon Combat Manager 1.76.0 this automates
+most of the 232 entries an audit found were left to the table. Untested at a live table so far. A GM's first load
+updates the copies already in your world; three are left alone because changing them under installed chrome is
+unsafe: re-drag **Cockatrice Optics**, the **Arc-Thrower Cyberarm** and **Mantis Blades** from the compendium.
+
+- **An upgrade's effects are on while it is fitted.** They shipped switched off and had to be ticked by hand. They now
+  apply while the upgrade is fitted and its host is worn or installed, and stop when it comes out. The upgrade sheet's
+  usage list gains "Installed". Tick-box (situational) bonuses stay tick-boxes.
+- **Numbers on the sheet:** SP and shield HP from armor and shield upgrades (a shield's HP rises when fitted), slots
+  from Compatibility Rail, Flared Magwell, Modular Rails, Expanded Housing, ICE-Silo and Kiroshi Premier.
+- **New effects** on some twenty pieces of chrome and enhancements (Pain Editor, MicroWaldo, Chitin, Stabber, Opti-Zoom,
+  Kairos 6-M, Epimorphic Skeleton, Feedback Circuit and others).
+- **Magazines by weapon class.** Extended, Drum, Belt Box and Backpack magazines and the Expanded Battery add what the
+  Capacity Chart gives for the weapon they're fitted to; one per weapon; weapons with no row are refused. A Kinetic
+  Recycler halves the magazine.
+- **Attachments that rebuild the weapon** change its sheet and put it back when removed: Reinforced String, the Shotgun
+  and Sniper Rifle Rechambers, Rapid Fire, Sawn Off, Chainsaw Grip, Folding Structure (concealable while folded),
+  Melee Range Modification (asks which), Rebuild Reduction.
+- **Armor penalties per STAT:** Ultralight Rebuild, Improved Flexibility, Mobility and Reflexes, Combat Weave (asks
+  which STAT), Superheavy Plates. A Neuro-port helmet gives the Neural Link its slots while worn.
+- **Chrome arrives with its fixed options** installed at no Humanity Loss: Hausstock-W Arms, Cockatrice Optics, Oracle
+  Cybereyes, XtremSight, Skydrivers, Romanova Cyberlegs, N-Tech Barrage and Neo-Soviet Cyberarms.
+- **Penalties that stop at a threshold** (BODY, a Full Body Conversion, a Skill Base): Dense Marrow, Heavy Subdermal
+  Plating, Needle Leg, N-Tech Barrage, Neo-Soviet Cyberarm.
+- **Skin armor is armor.** Skin Weave, Subdermal Armor, Heavy Subdermal Plating, Nano-Plating, Sycust Fleshweave and
+  Dragoon Plating gave no SP. While installed each now has an armor item of its own, so the system soaks and ablates
+  with it (highest SP counts, all ablate together). Para Bellum, SkinProtect and Rara Avis change it.
+- **Underbarrels and popup guns are weapons** the sheet can load and fire: nine underbarrels, the Popup Shotgun and
+  Popup Net Launcher; a Net Slug is in the pack.
+- **Options are asked for** when fitting Burst Mod Internals, Weapon Tuning, Bladesmith, Modified Plating, Nanoweave
+  Rebuild, Monoblade Rebuild and Racing/Offroad Tires. Burst Mod Internals spends its rounds; a Heavy Barrel spends
+  double on Autofire while switched on.
+- **Holders:** a Chipware Link holds a chip; Custom-Fitted Magrails lets a Magrail Kit take larger attachments on an
+  Exotic.
+- **A notice, not a refusal,** when a second Enhancement goes into one piece of chrome or a non-scope into a
+  Compatibility Rail.
+- **Fixes:** Stalwart Shell never reduced ablation; the Arc-Thrower couldn't be loaded, had 4 slots and half its
+  Humanity Loss; shields have 4 upgrade slots; Mantis Blades count as two Borgware; Turbocharged doubles the engine
+  bonus.
+
+## 1.34.0
+
+- **A Variable Scope Mount holds scopes.** Its entry says it adds 3 slots for scopes only, and it added none. It now
+  has 3 slots of its own: open the mount's sheet (or its installed-items control) and fit scopes and sights into it,
+  and they don't use the weapon's slots. Anything that isn't a scope or sight is kept out, with a message. Neon Combat
+  Manager already reads a scope fitted inside a mount for the Scope action.
+- **A Magrail Kit and a Smart Scope work the same way.** The kit has 2 slots for 1-slot attachments that don't change
+  capacity; the Smart Scope holds 2 Cybereye Options.
+- Copies of all three already in your world (on sheets, on unlinked tokens, in the Items sidebar) are given their slots
+  the first time a GM loads it. `api.items.fixHolders()` runs it again.
+
 ## 1.33.0
 
 - **The Militech Stalker comes with a Sniping Scope.** All three qualities have one built in: it takes no slot (the

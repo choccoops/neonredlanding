@@ -36,6 +36,45 @@ test("what the upgrades add up to", () => {
   assert.equal(R.stats({ ...base, sdp: 120 }, ["Improved Engine", "Improved Engine"]).move, 22, "doesn't stack");
   assert.equal(R.stats(base, ["Armored Chassis", "Bulwark Armor", "Bulwark Armor"]).move, 15);
   assert.equal(R.stats({ ...base, move: 10 }, ["Bulwark Armor", "Bulwark Armor", "Bulwark Armor"]).move, 8);
+  // Turbocharged doubles the Improved Engine's bonus, and is nothing without one.
+  assert.deepEqual(R.effectOf("Turbocharged"), { turbo: 1 });
+  assert.equal(R.stats(base, ["Improved Engine", "Turbocharged"]).move, 40);
+  assert.equal(R.stats(base, ["Improved Engine", "Turbocharged", "Heavy Chassis"]).move, 30, "70 SDP: +5, doubled");
+  assert.equal(R.stats({ ...base, sdp: 120 }, ["Turbocharged", "Improved Engine"]).move, 24);
+  assert.equal(R.stats(base, ["Turbocharged"]).move, 20);
+  assert.equal(R.baseFrom({ sdp: 50, sp: 0, move: 40, seats: 4 }, ["Improved Engine", "Turbocharged"]).move, 20);
+});
+
+test("a base kept before Turbocharged counted is brought up to date, and the vehicle's MOVE stays as it was", async () => {
+  const old = { sdp: 50, sp: 0, move: 70, seats: 2 };
+  assert.deepEqual(R.baseAt(old, undefined, ["Improved Engine", "Turbocharged"]), { ...old, move: 60 });
+  assert.deepEqual(R.baseAt({ ...old, sdp: 100 }, 1, ["Improved Engine", "Turbocharged", "Heavy Chassis"]), { ...old, sdp: 100, move: 68 }, "120 SDP with the chassis: +2");
+  assert.equal(R.baseAt(old, undefined, ["Improved Engine"]), null, "nothing counted differently");
+  assert.equal(R.baseAt(old, undefined, ["Turbocharged"]), null);
+  assert.equal(R.baseAt(old, R.BASE_VERSION, ["Improved Engine", "Turbocharged"]), null, "already current");
+
+  // A world's Sasquatch from before: its base has the doubled half of the engine's MOVE in it.
+  const cab = vehicle(rides.find((d) => d.name.includes("Sasquatch")));
+  const printed = cab.system.stats.move.value;
+  cab.flags[MOD].vehicle2070.base = R.baseFrom({ ...R.RideEffects.now(cab), move: printed + 10 }, R.mountedNames(cab.items));
+  assert.equal(cab.flags[MOD].vehicle2070.base.move, printed - 10, "as it was kept");
+  assert.equal(R.RideEffects.preview(cab).want.move, printed);
+  game.actors = [cab];
+  assert.equal(await R.RideEffects.ready(), 1, "seen again at ready, because of its Turbocharged engine");
+  assert.deepEqual([cab.system.stats.move.value, cab.flags[MOD].vehicle2070.base.move, cab.flags[MOD].vehicle2070.baseV], [printed, printed - 20, R.BASE_VERSION]);
+  assert.equal(await R.RideEffects.ready(), 0, "once");
+  // One with an old base and no Turbocharged is left alone at ready; a Turbocharged mounted on it later counts.
+  const stock = vehicle(rides.find((d) => d.name === "Thorton Colby C125"));
+  await R.RideEffects.sync(stock);
+  delete stock.flags[MOD].vehicle2070.baseV;
+  game.actors = [stock];
+  assert.equal(await R.RideEffects.ready(), 0);
+  const move = stock.system.stats.move.value;
+  stock.items.push({ _id: "ie", id: "ie", name: "Improved Engine", type: "itemUpgrade", flags: { [VAS]: { mounted: true } } }, { _id: "tc", id: "tc", name: "Turbocharged", type: "itemUpgrade", flags: { [VAS]: { mounted: true } } });
+  await R.RideEffects.sync(stock, { was: new Map([["ie", false], ["tc", false]]) });
+  assert.equal(stock.system.stats.move.value, move + 2 * R.engineMove(stock.system.derivedStats.hp.max));
+  assert.equal(stock.flags[MOD].vehicle2070.baseV, R.BASE_VERSION);
+  game.actors = [];
 });
 
 test("every model in the pack comes out as printed with its listed upgrades on", () => {
@@ -83,7 +122,8 @@ test("mounting and unmounting changes the vehicle; its armor carries the SP", as
   const cab = vehicle(rides.find((d) => d.name.includes("Sasquatch")));
   const before = R.RideEffects.now(cab);
   assert.deepEqual(await R.RideEffects.sync(cab).then((w) => [w.sdp, w.sp, w.move]), [before.sdp, 13, before.move], "as printed, to begin with");
-  assert.deepEqual(cab.flags[MOD].vehicle2070.base, { sdp: 50, sp: 0, move: 70, seats: 2 }, "what it is with nothing on it");
+  assert.deepEqual(cab.flags[MOD].vehicle2070.base, { sdp: 50, sp: 0, move: 60, seats: 2 }, "what it is with nothing on it (its Improved Engine is Turbocharged: +20)");
+  assert.equal(cab.flags[MOD].vehicle2070.baseV, R.BASE_VERSION);
 
   // The Armored Chassis comes off: no SP. Its armor item stays, at SP0.
   const chassis = cab.items.find((i) => i.name === "Armored Chassis");
@@ -103,7 +143,7 @@ test("mounting and unmounting changes the vehicle; its armor carries the SP", as
   delete cab.items.find((i) => i.name === "Improved Engine").flags[VAS].mounted;
   delete cab.items.find((i) => i.name === "Bulletproof Glass").flags[VAS].mounted;
   await R.RideEffects.sync(cab);
-  assert.equal(cab.system.stats.move.value, 70);
+  assert.equal(cab.system.stats.move.value, 60, "Turbocharged does nothing without the engine");
   assert.ok(cab.flags[VAS].positions.every((p) => p.glassHpMax === 15));
   assert.deepEqual(R.RideEffects.preview(cab).want.sp, 15);
 
@@ -170,6 +210,23 @@ test("Titanic Hull by rooms, a Stalwart Shell on the armor, and a suit's cyberwa
   const changes = { system: { bodyLocation: { ablation: 3 }, headLocation: { ablation: 1 } } };
   assert.equal(hooks.preUpdateItem(armor, changes), true, "the write goes on");
   assert.deepEqual([changes.system.bodyLocation.ablation, changes.system.headLocation.ablation], [2, 0], "1 less each");
+  // Cyberpunk RED's own ablation (_ablateArmor) changes item.system before it sends the update: what the armor had
+  // before is what's stored, and the update may come flat.
+  armor._source = { system: { bodyLocation: { ablation: 2 }, headLocation: { ablation: 0 } } };
+  armor.system.bodyLocation.ablation = 4;
+  armor.system.headLocation.ablation = 1;
+  const cpr = { system: { bodyLocation: { sp: 13, ablation: 4 }, headLocation: { sp: 13, ablation: 1 } } };
+  assert.equal(R.RideEffects.ablate(armor, cpr), true);
+  assert.deepEqual([cpr.system.bodyLocation.ablation, cpr.system.headLocation.ablation], [3, 0], "2 more is 1 more; the first point is soaked");
+  const flat = { "system.bodyLocation.ablation": 4 };
+  hooks.preUpdateItem(armor, flat);
+  assert.deepEqual(flat, { "system.bodyLocation.ablation": 3 });
+  const undo = { system: { bodyLocation: { ablation: 1 } } };
+  assert.equal(R.RideEffects.ablate(armor, undo), false, "an ablation taken back goes back in full");
+  assert.equal(undo.system.bodyLocation.ablation, 1);
+  assert.equal(R.RideEffects.ablate(armor, { name: "x" }), false);
+  armor.system.bodyLocation.ablation = 2;
+  armor.system.headLocation.ablation = 0;
   // Without the Shell mounted, or on any other armor, nothing changes.
   delete items.find((i) => i.name === "Stalwart Shell").flags[VAS].mounted;
   const plainChange = { system: { bodyLocation: { ablation: 3 } } };

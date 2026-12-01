@@ -27,7 +27,21 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "modifiers": {
+      "bodySp": {
+        "type": "modifier",
+        "value": 3,
+        "isSituational": false,
+        "onByDefault": false
+      },
+      "headSp": {
+        "type": "modifier",
+        "value": 3,
+        "isSituational": false,
+        "onByDefault": false
+      }
+    }
   },
   "effects": [],
   "flags": {
@@ -40,6 +54,9 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Armor & Shields"
+      },
+      "armorMod": {
+        "plates": true
       }
     }
   },

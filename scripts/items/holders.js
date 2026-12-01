@@ -69,7 +69,7 @@ export function holderFix(item) {
 }
 
 /** The installed list an update writes, and where to put a filtered one back. */
-function listChange(changes) {
+export function listChange(changes) {
   const flat = changes["system.installedItems"];
   if (Array.isArray(flat?.list)) return { list: flat.list, holder: flat, set: (l) => (flat.list = l) };
   if (Array.isArray(changes["system.installedItems.list"])) return { list: changes["system.installedItems.list"], holder: changes, usedKey: "system.installedItems.usedSlots", set: (l) => (changes["system.installedItems.list"] = l) };

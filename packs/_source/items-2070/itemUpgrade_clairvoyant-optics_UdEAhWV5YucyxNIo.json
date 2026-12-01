@@ -27,9 +27,72 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "usage": "installed"
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "YLxSwVdmlkVYmff3",
+      "_key": "!items.effects!UdEAhWV5YucyxNIo.YLxSwVdmlkVYmff3",
+      "name": "Clairvoyant Optics (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.concealOrRevealObject",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        },
+        {
+          "key": "bonuses.lipReading",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        },
+        {
+          "key": "bonuses.perception",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "skill",
+              "1": "skill",
+              "2": "skill"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              },
+              "1": {
+                "isSituational": true,
+                "onByDefault": false
+              },
+              "2": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -40,7 +103,8 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
-      }
+      },
+      "fittedEffects": true
     }
   },
   "ownership": {

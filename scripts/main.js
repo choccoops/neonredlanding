@@ -50,6 +50,7 @@ import { Modular } from "./items/modular.js";
 import { RideEffects } from "./items/ride-effects.js";
 import { RideMounts } from "./items/ride-mounts.js";
 import { Holders } from "./items/holders.js";
+import { UpgradeEffects } from "./items/upgrade-effects.js";
 import { MookRides } from "./items/mook-rides.js";
 import { BurstRounds, burstRounds, shellAutofire } from "./items/burst-rounds.js";
 
@@ -89,9 +90,11 @@ Hooks.once("init", () => {
   RideEffects.init();
   RideMounts.init();
   Holders.init();
+  UpgradeEffects.init();
   MookRides.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
+  UpgradeEffects.patch();
   HubHover.init();
 
   Compat.loadTemplates([
@@ -358,6 +361,8 @@ Hooks.once("init", () => {
       fixChromeSlots: () => ChromeSlots.migrate(),
       /** GM: give every Variable Scope Mount, Magrail Kit and Smart Scope in the world its slots (it runs by itself once). Returns the count. */
       fixHolders: () => Holders.migrate(),
+      /** GM: bring the world's copies of the compendium's upgrades and chrome up to date: effects on while fitted, and the effects and fixed numbers the compendium's items now carry (it runs by itself once). Returns the count. */
+      fixUpgradeEffects: () => UpgradeEffects.migrate(),
       /** GM: mount the upgrades the world's 2070 vehicles list and don't have yet (it runs by itself once). Returns { vehicles, upgrades }. */
       refitRides: () => RideUpgrades.refit(),
       /**
@@ -400,6 +405,7 @@ Hooks.once("ready", () => {
   HubSocket.init();
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
   Holders.ready().catch((err) => console.warn(`${MODULE_ID} | holder attachments`, err));
+  UpgradeEffects.ready().catch((err) => console.warn(`${MODULE_ID} | upgrade effects`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();

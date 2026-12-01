@@ -27,9 +27,50 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "usage": "installed"
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "3gBCIRSbK3KsTR1L",
+      "_key": "!items.effects!hmcdefDto1QnXrQ9.3gBCIRSbK3KsTR1L",
+      "name": "Independent Tracking (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.perceptionSight",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "skill"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -40,7 +81,8 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
-      }
+      },
+      "fittedEffects": true
     }
   },
   "ownership": {

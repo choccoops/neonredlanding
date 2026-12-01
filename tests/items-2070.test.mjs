@@ -64,7 +64,7 @@ test("every item uses Cyberpunk RED 0.92.4's own types and lists", () => {
 });
 
 test("Active Effects use CPR's own keys and switch on the way CPR expects", () => {
-  const usage = { cyberware: "installed", gear: "equipped", weapon: "equipped", armor: "equipped", drug: "snorted", program: "rezzed", itemUpgrade: "toggled" };
+  const usage = { cyberware: "installed", gear: "equipped", weapon: "equipped", armor: "equipped", drug: "snorted", program: "rezzed", itemUpgrade: "installed" };
   const withFx = items.docs.filter((d) => d.effects.length);
   assert.ok(withFx.length > 60, `${withFx.length} items with effects`);
   for (const d of withFx) {
@@ -78,20 +78,26 @@ test("Active Effects use CPR's own keys and switch on the way CPR expects", () =
       e.changes.forEach((c, i) => {
         assert.match(c.key, /^(system\.stats\.(int|ref|dex|tech|cool|will|move|body)\.value|system\.stats\.emp\.max|bonuses\.[a-zA-Z]+)$/, `${e.name}: ${c.key}`);
         assert.ok([2, 4].includes(c.mode) && Number.isInteger(Number(c.value)), `${e.name}: ${c.key} ${c.value}`);
-        assert.ok(["stat", "skill", "combat", "netrun", "misc"].includes(flags.cats[i]), `${e.name}: category`);
+        assert.ok(["stat", "skill", "combat", "netrun", "misc", "role"].includes(flags.cats[i]), `${e.name}: category`);
         assert.equal(flags.cats[i] === "stat", c.key.startsWith("system.stats."), `${e.name}: ${c.key} category`);
-        if (flags.situational[i].isSituational) assert.equal(flags.cats[i], "skill", `${e.name}: only skills are situational`);
+        // CPR never offers a stat as a tick-box; an Initiative bonus that depends on the moment stays at the table.
+        if (flags.situational[i].isSituational) assert.ok(flags.cats[i] !== "stat" && c.key !== "bonuses.initiative", `${e.name}: ${c.key} can't be situational`);
+        assert.equal(flags.situational[i].isSituational, e.name.endsWith("(situational)"), `${e.name}: a tick-box is named as one`);
+        if (flags.situational[i].onByDefault) assert.ok(flags.situational[i].isSituational, `${e.name}: only a tick-box starts ticked`);
       });
-      // Drugs only work once snorted, upgrades once fitted and toggled, and "activate"-style chrome when you switch it on.
-      if (d.type === "drug" || d.type === "itemUpgrade" || e.name.endsWith("(active)")) assert.ok(e.disabled, `${e.name}: starts off`);
+      // Drugs only work once snorted, and "activate"-style chrome when you switch it on. Everything else counts while its
+      // item is in use: an upgrade's while it's fitted (CPR's "installed", which Neon Hub's upgrade-effects.js looks after).
+      assert.equal(e.disabled, d.type === "drug" || e.name.endsWith("(active)"), `${e.name}: ${e.disabled ? "starts off" : "starts on"}`);
     }
+    if (d.type === "itemUpgrade") assert.equal(d.flags["cpr-neon-hub"].fittedEffects, true, `${d.name}: flagged as on while fitted`);
   }
+  assert.equal(items.docs.some((d) => d.type !== "itemUpgrade" && d.flags["cpr-neon-hub"].fittedEffects), false);
   const fx = (n) => items.docs.find((d) => d.name === n).effects;
   assert.deepEqual(fx("Leeroy Ligament System")[0].changes.map((c) => [c.key, c.value]), [["system.stats.move.value", "2"]]);
   assert.ok(fx("Sandevistan")[0].disabled, "Speedware is switched on in play");
   assert.equal(fx("Voice Stress Analyzer")[0].changes.length, 2);
   assert.deepEqual(fx("Fūma Kotarō Linear Frame")[0].changes.find((c) => c.key === "system.stats.body.value"), { key: "system.stats.body.value", mode: 4, value: "12", priority: null });
-  for (const n of ["Nymph Perfume", "Impair Movement", "Liche", "Hardpoint Bracing", "Heavy Armorjack (Body)"]) assert.equal(fx(n).length, 0, `${n} works on someone else, or CPR handles it`);
+  for (const n of ["Nymph Perfume", "Impair Movement", "Liche", "Heavy Armorjack (Body)"]) assert.equal(fx(n).length, 0, `${n} works on someone else, or CPR handles it`);
   // Chrome inside a ride carries its effects, keyed under the actor.
   for (const a of rides.docs) for (const i of a.items) for (const e of i.effects ?? []) assert.equal(e._key, `!actors.items.effects!${a._id}.${i._id}.${e._id}`);
 });

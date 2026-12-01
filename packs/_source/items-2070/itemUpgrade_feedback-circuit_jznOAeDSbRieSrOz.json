@@ -27,9 +27,83 @@
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "usage": "installed"
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "Lbw6m0Hl84QHwcs0",
+      "_key": "!items.effects!jznOAeDSbRieSrOz.Lbw6m0Hl84QHwcs0",
+      "name": "Feedback Circuit (situational)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.driveLandVehicle",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        },
+        {
+          "key": "bonuses.pilotAirVehicle",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        },
+        {
+          "key": "bonuses.pilotSeaVehicle",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        },
+        {
+          "key": "bonuses.ranged",
+          "mode": 2,
+          "value": "1",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "skill",
+              "1": "skill",
+              "2": "skill",
+              "3": "combat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": true,
+                "onByDefault": false
+              },
+              "1": {
+                "isSituational": true,
+                "onByDefault": false
+              },
+              "2": {
+                "isSituational": true,
+                "onByDefault": false
+              },
+              "3": {
+                "isSituational": true,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -40,7 +114,8 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
-      }
+      },
+      "fittedEffects": true
     }
   },
   "ownership": {

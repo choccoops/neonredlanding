@@ -885,10 +885,20 @@ def gear_sys(cost, **kw):
             "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False, **kw}
 
 
-def upgrade(name, utype, cost, slots, desc, path, src="", tag=""):
+def upgrade(name, utype, cost, slots, desc, path, src="", tag="", flags=None):
     system = {"type": utype, "size": max(0, num(slots)) if re.search(r"\d", str(slots or "")) else 0, "price": {"market": price(cost)},
               "installLocation": "mall", "brand": "", "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False}
-    return item("itemUpgrade", name, system, desc, path, src, tag)
+    return item("itemUpgrade", name, system, desc, path, src, tag, flags=flags)
+
+
+def armor_fit(where, text=""):
+    """What an armor upgrade goes on: a shield, or worn armor (fit-notices.js; Neon At Home's bench reads it too).
+    A shield upgrade its entry bars from Popup Shields says so."""
+    shield = "shield" in str(where).lower()
+    f = {"upgradeFor": "shield" if shield else "armor"}
+    if shield and re.search(r"not for popup shields", text or "", re.I):
+        f["noPopup"] = True
+    return f
 
 
 def rowdict(header, row):
@@ -2183,12 +2193,14 @@ def route(ev):
     if h0 == "Upgrade" and "Where" in header:
         for r in rows:
             d = rowdict(header, r)
-            upgrade(d["Upgrade"], "armor", d["Cost"], d.get("Slots", 1), para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Upgrades"), tag=tag)
+            upgrade(d["Upgrade"], "armor", d["Cost"], d.get("Slots", 1), para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Upgrades"), tag=tag,
+                    flags=armor_fit(d.get("Where", "")))
         return
     if h0 in ("Enhancement", "Shield Attachment") and "Slots" in header:
         for r in rows:
             d = rowdict(header, r)
-            upgrade(d[h0], "armor", d["Cost"], d["Slots"], para(inline(d["Effect"])), ("Armor & Shields", "Armor Enhancements" if h0 == "Enhancement" else "Shields"), tag=tag)
+            upgrade(d[h0], "armor", d["Cost"], d["Slots"], para(inline(d["Effect"])), ("Armor & Shields", "Armor Enhancements" if h0 == "Enhancement" else "Shields"), tag=tag,
+                    flags=armor_fit("shield" if h0 == "Shield Attachment" else "armor", d["Effect"]))
         return
     if h0 == "Gun Shield":
         for r in rows:

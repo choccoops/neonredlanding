@@ -63,3 +63,19 @@ test("on a sheet: a notice, and the update goes through as written", () => {
   assert.equal(hooks.preUpdateItem({ type: "cyberware", name: "Plating", system: {}, parent }, { name: "x" }), true);
   assert.equal(notes.length, 2);
 });
+
+test("a shield upgrade in worn armor, or an armor upgrade on a shield, is noticed", () => {
+  const up = (id, name, forWhat) => ({ id, name, type: "itemUpgrade", system: { type: "armor" }, flags: forWhat ? { "cpr-neon-hub": { upgradeFor: forWhat } } : {} });
+  const [hide, carbon, plain] = [up("h", "Armored Hide", "shield"), up("c", "Carbon Plated", "armor"), up("p", "Homebrew Patch")];
+  const armor = (isShield, list = []) => ({ type: "armor", name: isShield ? "Bulletproof Shield" : "Light Armorjack", system: { isShield, installedItems: { list } } });
+  const resolve = resolver(hide, carbon, plain);
+  assert.deepEqual(F.wrongHost(armor(false), ["h", "c", "p"], resolve).map((u) => u.name), ["Armored Hide"]);
+  assert.deepEqual(F.wrongHost(armor(true), ["h", "c", "p"], resolve).map((u) => u.name), ["Carbon Plated"]);
+  assert.deepEqual(F.wrongHost(armor(false, ["h"]), ["h"], resolve), [], "only when it's newly fitted");
+  assert.deepEqual(F.wrongHost({ type: "weapon", system: {} }, ["h"], resolve), []);
+  for (const d of items.filter((x) => x.type === "itemUpgrade" && x.system.type === "armor")) assert.match(F.upgradeFor(d), /^(shield|armor)$/, d.name);
+  assert.equal(F.upgradeFor(items.find((x) => x.name === "Tower Style")), "shield");
+  assert.equal(items.find((x) => x.name === "Tower Style").flags["cpr-neon-hub"].noPopup, true);
+  assert.equal(F.upgradeFor(items.find((x) => x.name === "Deployable Shield")), "shield");
+  assert.equal(F.upgradeFor(items.find((x) => x.name === "Mag Boots")), "armor");
+});

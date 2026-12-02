@@ -8,6 +8,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * - a piece of chrome has one Enhancement slot (Core Rules Ch09), which is also where its Operating System
  *   goes: a notice when a second upgrade goes into one piece (not for one that "doesn't count against its
  *   enhancements");
+ * - a Shield Attachment or Enhancement belongs on a shield, and a worn-armor upgrade doesn't (Item Compendium Ch03):
+ *   a notice when one goes on the other;
  * - a Compatibility Rail's slot only holds a scope: a notice when a weapon with one holds more non-scope
  *   attachments than its own slots take.
  *
@@ -53,13 +55,31 @@ export function railMisuse(weapon, list, resolve) {
   return (others.filter((e) => !had.has(e.id)).at(-1) ?? others.at(-1))?.item ?? null;
 }
 
+/** What an armor upgrade is made for: "shield", "armor" (worn armor), or "" when it doesn't say. */
+export const upgradeFor = (item) => String(item?.flags?.[MODULE_ID]?.upgradeFor ?? "");
+
+/**
+ * Armor upgrades that land on the wrong thing: a Shield Attachment or Enhancement in worn armor, or a worn-armor
+ * upgrade in a shield (Item Compendium Ch03: shield upgrades fit shields).
+ * @returns {object[]} the newly fitted upgrades that don't belong on this host
+ */
+export function wrongHost(host, list, resolve) {
+  if (host?.type !== "armor") return [];
+  const had = new Set(host.system?.installedItems?.list ?? []);
+  const want = host.system?.isShield ? "shield" : "armor";
+  return list.filter((id) => !had.has(id)).map(resolve).filter((u) => u?.type === "itemUpgrade" && upgradeFor(u) && upgradeFor(u) !== want);
+}
+
 export const FitNotices = {
   init() {
     Hooks.on("preUpdateItem", (item, changes) => {
       try {
-        const change = item?.type === "cyberware" || item?.type === "weapon" ? listChange(changes) : null;
+        const change = ["cyberware", "weapon", "armor"].includes(item?.type) ? listChange(changes) : null;
         if (change) {
           const resolve = (id) => item.parent?.items?.get(id) ?? game.items?.get(id) ?? null;
+          for (const u of wrongHost(item, change.list, resolve)) {
+            ui.notifications?.warn(L(`NEONHUB.FitNotices.${item.system?.isShield ? "NotForShield" : "ShieldOnly"}`, { item: u.name, host: item.name }));
+          }
           const crowd = enhancementCrowd(item, change.list, resolve);
           if (crowd.length) ui.notifications?.warn(L("NEONHUB.FitNotices.Enhancements", { chrome: item.name, count: crowd.length, names: crowd.map((u) => u.name).join(", ") }));
           const stray = railMisuse(item, change.list, resolve);

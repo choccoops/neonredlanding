@@ -1404,7 +1404,7 @@
           "usedSlots": 0
         },
         "description": {
-          "value": "<p>Replaces the old Reflex Co-Processor and eases the load on your Neuroport. You can dodge ranged attacks whatever your REF, and get +2 to notice Ambushes.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 14 (4d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+          "value": "<p>Speedware (only one per user). Replaces the old Reflex Co-Processor and eases the load on your Neuroport. You can dodge ranged attacks whatever your REF, and get +2 to notice Ambushes.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 14 (4d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
         "source": {
           "book": "Item Compendium (2070)",
@@ -1454,7 +1454,7 @@
         },
         "isElectronic": false,
         "description": {
-          "value": "<p>Kerenzikov. It becomes Speedware (only one per user) with an always-on +2 Initiative.</p><p><strong>Enhances:</strong> Kerenzikov</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+          "value": "<p>Kerenzikov. It adds an always-on +2 Initiative.</p><p><strong>Enhances:</strong> Kerenzikov</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
         "source": {
           "book": "Item Compendium (2070)",
@@ -1462,6 +1462,7 @@
         },
         "revealed": true,
         "favorite": false,
+        "usage": "installed",
         "installedItems": {
           "allowed": false,
           "allowedTypes": [],
@@ -1470,7 +1471,47 @@
           "usedSlots": 0
         }
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "5o7mc1fwmbxNkde4",
+          "_key": "!actors.items.effects!5Beg53ZaKwC3w633.Kl1zn9qHBLpzGlqc.5o7mc1fwmbxNkde4",
+          "name": "Kerenzikov Boost System",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.initiative",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "combat"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -1481,7 +1522,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
-          }
+          },
+          "fittedEffects": true
         },
         "cpr-neon-full-borg": {
           "body": "5Beg53ZaKwC3w633"

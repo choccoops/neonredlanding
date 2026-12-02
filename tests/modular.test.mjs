@@ -53,10 +53,11 @@ function character(list) {
 }
 const named = (n) => pack.find((d) => d.name === n);
 
-test("the pack: the Stalker in three qualities, sold in pieces, and the three Rebuilds to fit", () => {
-  const guns = ["Militech Stalker", "Militech Stalker (Poor Quality)", "Militech Stalker (Excellent Quality)"].map(named);
-  assert.deepEqual(guns.map((g) => g.system.quality), ["standard", "poor", "excellent"]);
-  assert.deepEqual(guns.map((g) => g.system.attackmod), [0, 0, 1]);
+test("the pack: the Stalker, sold in pieces, and the three Rebuilds to fit", () => {
+  const guns = ["Militech Stalker"].map(named);
+  assert.equal(pack.filter((d) => /^Militech Stalker \(/.test(d.name)).length, 0, "no Poor or Excellent Quality version: the variant rules cover them");
+  assert.deepEqual(guns.map((g) => g.system.quality), ["standard"]);
+  assert.deepEqual(guns.map((g) => g.system.attackmod), [0]);
   for (const g of guns) {
     assert.deepEqual([g.system.weaponType, g.system.weaponSkill, g.system.dvTable, g.system.damage, g.system.magazine.max, g.system.rof, g.system.handsReq], ["sniperRifle", "Shoulder Arms", "DV Sniper Rifle", "5d6", 5, 1, 2], g.name);
     assert.equal(g.system.installedItems.slots, 2);
@@ -100,7 +101,7 @@ test("with no Rebuild carried it can't be put together, and in pieces it can't b
 });
 
 test("putting it together asks which Rebuild and fits it; breaking it down hands the Rebuild back", async () => {
-  const actor = character([named("Militech Stalker (Excellent Quality)"), named("Power Rebuild"), named("Tech Rebuild")]);
+  const actor = character([named("Militech Stalker"), named("Power Rebuild"), named("Tech Rebuild")]);
   const [gun, power, tech] = [...actor.items];
   const asked = [];
   const pick = Modular.pick;

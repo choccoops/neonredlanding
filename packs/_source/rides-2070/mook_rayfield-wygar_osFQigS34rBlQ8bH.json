@@ -18,7 +18,7 @@
       }
     },
     "information": {
-      "description": "<p><em>High Performance Groundcar.</em> Upgrades: TUp (+1 SP) Armored Chassis (w/ Stalwart Shell), Bulletproof Glass [x2], Bulwark Armor, CrystalCoat, Reinforced Tires, Sealed Environment, TUp (Hardwired Locks [DV23 Electronics/Security Tech Check to bypass]) Security Upgrade (Advanced). Ablation to its SP is 1 less (min 0). Autopilot at Skill Base 14. No Seating Upgrade.</p><p><strong>Cost:</strong> 76,000eb<br><strong>Nomad:</strong> 9<br><strong>SDP:</strong> 50<br><strong>SP:</strong> 15<br><strong>Seats:</strong> 4<br><strong>MOVE:</strong> 40<br><strong>Speed:</strong> 200 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
+      "description": "<p><em>High Performance Groundcar.</em> Upgrades: Autopilot Terminal, TUp (+1 SP) Armored Chassis (w/ Stalwart Shell), Bulletproof Glass [x2], Bulwark Armor, TUp (Self-Driving Vehicle) Communications Center, CrystalCoat, Reinforced Tires, Sealed Environment, TUp (Hardwired Locks [DV23 Electronics/Security Tech Check to bypass]) Security Upgrade (Advanced). Ablation to its SP is 1 less (min 0). Autopilot Terminal with a Self-Driving Communications Center: Skill Base 14. No Seating Upgrade.</p><p><strong>Cost:</strong> 76,000eb<br><strong>Nomad:</strong> 9<br><strong>SDP:</strong> 50<br><strong>SP:</strong> 15<br><strong>Seats:</strong> 4<br><strong>MOVE:</strong> 40<br><strong>Speed:</strong> 200 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
       "alias": "",
       "history": "",
       "notes": ""
@@ -62,8 +62,58 @@
       "_key": "!actors.items!osFQigS34rBlQ8bH.lw4yTPRBE7vYdc1f"
     },
     {
-      "_id": "qHFe1LJYYKMUBmAT",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.qHFe1LJYYKMUBmAT",
+      "_id": "SDS0I3UcwxuwvvEh",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.SDS0I3UcwxuwvvEh",
+      "name": "Autopilot Terminal",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 0
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>A simple onboard VI drives the vehicle at Skill Base 10, following basic orders from approved users (or remotely by radio). No Maneuvers, no firing. Fooling it takes DV19 Electronics/Security Tech. With a Communications Center and the Self-Driving TUp, Skill Base 14.</p><p><strong>Cost / Moto:</strong> Moto 5<br><strong>Fits:</strong> All Vehicles</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "dg3KlKSJFfn8LOM9",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.dg3KlKSJFfn8LOM9",
       "name": "Armored Chassis",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
@@ -112,8 +162,8 @@
       }
     },
     {
-      "_id": "CKg5bpoPUqDUYArQ",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.CKg5bpoPUqDUYArQ",
+      "_id": "FYuvSs1fUlg3j2IA",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.FYuvSs1fUlg3j2IA",
       "name": "Stalwart Shell",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -135,56 +185,6 @@
         },
         "source": {
           "book": "Item Compendium (2070)",
-          "page": 0
-        },
-        "revealed": true,
-        "favorite": false
-      },
-      "effects": [],
-      "flags": {
-        "cyberpunk-red-core": {
-          "_migration": {
-            "current": 33
-          }
-        },
-        "cpr-neon-hub": {
-          "source2070": {
-            "book": "Item Compendium (2070)",
-            "chapter": "Vehicles & Upgrades"
-          }
-        },
-        "mmutons-cyberpunk-red-vas": {
-          "mounted": true
-        }
-      },
-      "ownership": {
-        "default": 0
-      }
-    },
-    {
-      "_id": "jYDAb37dYYVKv4m0",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.jYDAb37dYYVKv4m0",
-      "name": "Bulletproof Glass",
-      "type": "itemUpgrade",
-      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/bulletproof_glass.svg",
-      "system": {
-        "type": "vehicle",
-        "size": 0,
-        "price": {
-          "market": 1000
-        },
-        "installLocation": "mall",
-        "brand": "",
-        "concealable": {
-          "concealable": false,
-          "isConcealed": false
-        },
-        "isElectronic": false,
-        "description": {
-          "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
-        },
-        "source": {
-          "book": "Core Rules (2070)",
           "page": 0
         },
         "revealed": true,
@@ -262,8 +262,58 @@
       }
     },
     {
-      "_id": "aIMfz7M78Xtza588",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.aIMfz7M78Xtza588",
+      "_id": "pNOoNmeqOGwRDzUA",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.pNOoNmeqOGwRDzUA",
+      "name": "Bulletproof Glass",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/bulletproof_glass.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "yHn7AJ0RnRnGmVHz",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.yHn7AJ0RnRnGmVHz",
       "name": "Bulwark Armor",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -312,8 +362,58 @@
       }
     },
     {
-      "_id": "njeTUxnSkQNg9oGP",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.njeTUxnSkQNg9oGP",
+      "_id": "3WIZlsT2ZSoEWmCk",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.3WIZlsT2ZSoEWmCk",
+      "name": "Communications Center",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/communications_center.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Console with onboard computer, 6 radios, 6 scramblers, a radio scanner, a homing tracer with 6 tags and a recorder.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "YNb6xT1nA7OnxoAk",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.YNb6xT1nA7OnxoAk",
       "name": "Crystalcoat",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -362,8 +462,8 @@
       }
     },
     {
-      "_id": "w58rOdwaG0J349Wp",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.w58rOdwaG0J349Wp",
+      "_id": "SCZrFTzqN8gUIfcK",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.SCZrFTzqN8gUIfcK",
       "name": "Reinforced Tires",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -412,8 +512,8 @@
       }
     },
     {
-      "_id": "GsiGeaIu8O7FQe1e",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.GsiGeaIu8O7FQe1e",
+      "_id": "xdUcvcfKvxqWsZVD",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.xdUcvcfKvxqWsZVD",
       "name": "Sealed Environment",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -462,8 +562,8 @@
       }
     },
     {
-      "_id": "ochQoHWhu3jrg66o",
-      "_key": "!actors.items!osFQigS34rBlQ8bH.ochQoHWhu3jrg66o",
+      "_id": "iOsjsj0cRpkabAEd",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.iOsjsj0cRpkabAEd",
       "name": "Security Upgrade (Advanced)",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/security_upgrade.svg",
@@ -598,7 +698,7 @@
         "seats": 4,
         "nomad": "9",
         "cost": "76,000eb",
-        "upgrades": 9
+        "upgrades": 11
       }
     }
   },

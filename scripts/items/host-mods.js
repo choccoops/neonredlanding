@@ -15,6 +15,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * back when the last attachment that changed them comes out. A Rebuild Reduction makes the Rebuild beside it a
  * 1-slot attachment while it's in.
  *
+ * A Sawn Off never makes a weapon with Upsized Power concealable, fitted beside it or among the weapon's own mods
+ * (Item Compendium, Chapter 02).
+ *
  * A Folding Structure only makes its weapon concealable while it's folded: that's a switch Neon Combat Manager
  * keeps on the weapon ("folded", see switches.js), and the weapon is rewritten when it's flipped. Where nothing
  * keeps switches, fitted is folded.
@@ -39,7 +42,7 @@ export const HOST_MODS = {
   "shotgun rechamber": { dice: { add: 1, max: 5 }, hands: 2, fits: "shells" },
   "sniper rifle rechamber": { dice: { add: 1, max: 6 }, fits: "sniperRifle" },
   "rapid fire": { rof: { add: 1, max: 2 } },
-  "sawn off": { concealable: true },
+  "sawn off": { concealable: true, notWith: ["upsized power"] },
   "chainsaw grip": { hands: 2 },
   "folding structure": { concealable: true, switch: "folded", notWith: ["drum magazine", "belt box"] },
   "melee range modification": { meleeRange: true, fits: "melee" },
@@ -64,8 +67,8 @@ export function hostModOf(upgrade) {
   if (upgrade?.type !== "itemUpgrade") return null;
   const byName = HOST_MODS[norm(upgrade.name)];
   const flag = flagsOf(upgrade)[HOST_FLAG] ?? byName;
-  // A copy flagged before its attachment waited on a switch still does.
-  return flag ? { ...(byName?.switch ? { switch: byName.switch } : {}), ...flag, name: upgrade.name, option: flagsOf(upgrade)[RANGE_OPTION] ?? null } : null;
+  // A copy flagged before its attachment waited on a switch, or stood aside for another, still does.
+  return flag ? { ...(byName?.switch ? { switch: byName.switch } : {}), ...(byName?.notWith ? { notWith: byName.notWith } : {}), ...flag, name: upgrade.name, option: flagsOf(upgrade)[RANGE_OPTION] ?? null } : null;
 }
 
 /** Is this one of the Rebuilds (Power, Smart, Tech)? */
@@ -88,6 +91,12 @@ export function hostFits(weapon, mod) {
   }
 }
 
+/** The mods a weapon comes with, as its card lists them ("Mods: Upsized Power"), by name. */
+export function ownMods(weapon) {
+  const m = /<strong>Mods:<\/strong>\s*([^<]*)/i.exec(String(weapon?.system?.description?.value ?? ""));
+  return m ? m[1].split(/,\s*/).map(norm).filter(Boolean) : [];
+}
+
 /** The handles a weapon's Melee Range Modification can be cut to. */
 export const meleeRangeOptions = (weapon) => Object.entries(MELEE_RANGE).filter(([, o]) => o.types.includes(weapon?.system?.weaponType)).map(([k]) => k);
 
@@ -106,13 +115,14 @@ export function hostBase(weapon, field) {
 }
 
 /**
- * What an install-list change does to the weapon itself, like the range plan: { list, refused, sets, misfits }.
- * `sets` are update paths (DELETE removes a flag); `misfits` are attachments that are in but change nothing here.
+ * What an install-list change does to the weapon itself, like the range plan: { list, refused, sets, misfits, barred }.
+ * `sets` are update paths (DELETE removes a flag); `misfits` are attachments that are in but change nothing here;
+ * `barred`, those that change nothing beside another (`other`, by name: a Sawn Off beside Upsized Power).
  * `switches`: the ids of the weapon's switches that are on (switches.js), or null where nothing keeps switches.
  */
 export function hostPlan(weapon, list, resolve, switches = null) {
   const before = new Set(weapon.system?.installedItems?.list ?? []);
-  const out = { list: [...list], refused: [], sets: {}, misfits: [] };
+  const out = { list: [...list], refused: [], sets: {}, misfits: [], barred: [] };
   let items = list.map((id) => ({ id, item: resolve(id) })).map((e) => ({ ...e, mod: hostModOf(e.item) }));
   // A Rebuild Reduction works on the Rebuild that's in the weapon: without one it has nothing to do.
   for (const e of items.filter((x) => x.mod?.rebuildSize && !before.has(x.id))) {
@@ -121,7 +131,7 @@ export function hostPlan(weapon, list, resolve, switches = null) {
     out.list.splice(out.list.indexOf(e.id), 1);
   }
   items = items.filter((e) => e.mod && out.list.includes(e.id));
-  const names = new Set(list.map((id) => norm(resolve(id)?.name)));
+  const names = new Set([...list.map((id) => norm(resolve(id)?.name)), ...ownMods(weapon)]);
 
   const want = Object.fromEntries(Object.keys(FIELDS).map((f) => [f, hostBase(weapon, f)]));
   for (const { item, mod, id } of items) {
@@ -133,7 +143,10 @@ export function hostPlan(weapon, list, resolve, switches = null) {
     if (mod.rof) want.rof = Math.max(Number(want.rof) || 0, Math.min(mod.rof.max, (Number(want.rof) || 0) + mod.rof.add));
     if (mod.hands) want.handsReq = Math.max(Number(want.handsReq) || 0, mod.hands);
     const folded = !mod.switch || switches === null || switches.includes(mod.switch);
-    if (mod.concealable && folded && !(mod.notWith ?? []).some((n) => names.has(n))) want.concealable = true;
+    const barred = (mod.notWith ?? []).some((n) => names.has(n));
+    if (mod.concealable && folded && !barred) want.concealable = true;
+    // A Sawn Off going into a weapon with Upsized Power changes nothing: said as it goes in.
+    if (mod.concealable && barred && !mod.switch && !before.has(id)) out.barred.push({ item, other: mod.notWith.find((n) => names.has(n)) });
   }
   // A long handle wins over anything that would make the weapon concealable.
   for (const { mod } of items) {

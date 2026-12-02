@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.41.2
+
+- **Magnetic Back Holster**: its entry now says the weapon holstered on it takes no carry slots (Item Compendium,
+  Chapter 07). Neon At Home 1.24.3 counts it that way on the Loadout.
+
 ## 1.41.1
 
 Rulings from the Item Compendium's full-entry pass, from the book's rebuilt pages. With Neon Combat Manager 1.84.1 and

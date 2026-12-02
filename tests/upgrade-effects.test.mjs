@@ -323,7 +323,7 @@ test("a world's older copies: the install plan the compendium's item now carries
   };
   assert.deepEqual(U.upgradeFix(copy("Drum Magazine"), model("Drum Magazine")).update, { [`flags.${MOD}.capacityMod`]: { column: "drum" } });
   assert.deepEqual(U.upgradeFix(copy("Sawn Off"), model("Sawn Off")).update, { [`flags.${MOD}.hostMod`]: { concealable: true, notWith: ["upsized power"] } });
-  assert.deepEqual(U.upgradeFix(copy("Improved Reflexes"), model("Improved Reflexes")).update, { [`flags.${MOD}.armorMod`]: { zero: "ref" } });
+  assert.deepEqual(U.upgradeFix(copy("Ultralight Rebuild"), model("Ultralight Rebuild")).update, { [`flags.${MOD}.armorMod`]: { all: -1 } });
   assert.deepEqual(U.upgradeFix(copy("Skin Weave", "cyberware"), model("Skin Weave", "cyberware")).update, { [`flags.${MOD}.chromeArmor`]: { sp: 7, kind: "skinweave", repair: "healing" } });
   assert.deepEqual(U.upgradeFix(copy("Chitin", "cyberware"), model("Chitin", "cyberware")).update, { [`flags.${MOD}.chromeArmorRepair`]: { add: 1 } });
   assert.deepEqual(U.upgradeFix(copy("XtremSight", "cyberware"), model("XtremSight", "cyberware")).update, { [`flags.${MOD}.builtIns`]: ["MicroOptics", "Opti-Zoom", "TeleOptics"] });

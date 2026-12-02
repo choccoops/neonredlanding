@@ -20,7 +20,8 @@ A.ArmorMods.init();
 
 let n = 0;
 const up = (name, flags = {}) => {
-  const d = named(name, "itemUpgrade");
+  // A piece that has left the compendium (Improved Flexibility, Mobility, Reflexes) is a world's older copy: known by name.
+  const d = named(name, "itemUpgrade") ?? { name, type: "itemUpgrade", system: { type: "armor", size: 3 }, flags: { [MOD]: {} } };
   return { ...d, id: `u${++n}`, flags: { ...d.flags, [MOD]: { ...d.flags[MOD], ...flags } } };
 };
 const armor = (id, penalty, ups = [], extra = {}) => ({ id, type: "armor", name: id, system: { penalty, equipped: "equipped", isBodyLocation: true, isHeadLocation: false, installedItems: { list: ups.map((u) => u.id), slots: 6, usedSlots: ups.length }, ...extra } });
@@ -28,10 +29,15 @@ const armor = (id, penalty, ups = [], extra = {}) => ({ id, type: "armor", name:
 test("in the pack: each of them carries what it does, and the table by name says the same", () => {
   for (const [name, mod] of Object.entries(A.ARMOR_MODS)) {
     const doc = items.find((d) => d.type === "itemUpgrade" && d.name.toLowerCase() === name);
+    if (/^improved (flexibility|mobility|reflexes)$/.test(name)) {
+      assert.equal(doc, undefined, `${name}: out of the compendium (Combat Weave and Ultralight Rebuild replaced it)`);
+      assert.deepEqual(A.armorModOf({ type: "itemUpgrade", name, flags: {} }), { ...mod, name, stat: null }, `${name}: a world's copy still works`);
+      continue;
+    }
     assert.deepEqual(doc?.flags[MOD].armorMod, mod, name);
     assert.deepEqual(A.armorModOf({ type: "itemUpgrade", name: doc.name, flags: {} }), { ...mod, name: doc.name, stat: null }, `${name}: an older copy`);
   }
-  assert.equal(items.filter((d) => d.flags?.[MOD]?.armorMod).length, 7);
+  assert.equal(items.filter((d) => d.flags?.[MOD]?.armorMod).length, 6);
   assert.equal(A.armorModOf(named("Carbon Plated")), null);
 });
 
@@ -138,4 +144,36 @@ test("a Neuro-port in a worn helmet: 2 more slots on the Neural Link, its own ba
   for (const fn of hooks.updateItem) fn(worn, { name: "Helmet" }, {}, "me");
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual([written, asked.length], [[], 1]);
+});
+
+test("the Combat Weave line: a tier per STAT, the best of one cut, and Metalgear's needs its Neuro-port", () => {
+  const p = (penalty, ups, ctx) => A.armorPenalties({ system: { penalty } }, ups, ctx);
+  const weave = (name, stat) => up(name, { armorStat: stat });
+  // Flak (−4): the basic weave halves a STAT, the Improved one clears it; they're tiers, so together it's just the better.
+  assert.deepEqual(p(4, [weave("Combat Weave", "dex")]), { ref: 4, dex: 2, move: 4 });
+  assert.deepEqual(p(4, [weave("Improved Combat Weave", "dex")]), { ref: 4, dex: 0, move: 4 });
+  assert.deepEqual(p(4, [weave("Combat Weave", "dex"), weave("Improved Combat Weave", "dex")]), { ref: 4, dex: 0, move: 4 });
+  assert.deepEqual(p(4, [weave("Combat Weave", "dex"), weave("Combat Weave", "dex")]), { ref: 4, dex: 2, move: 4 }, "two of one cut do nothing more");
+  assert.deepEqual(p(4, [weave("Improved Combat Weave", "dex"), weave("Improved Combat Weave", "ref"), weave("Combat Weave", "move")]), { ref: 0, dex: 0, move: 2 }, "cuts share a suit");
+  assert.deepEqual(p(4, [weave("Improved Combat Weave")]), { ref: 4, dex: 4, move: 4 }, "nothing until its cut is picked");
+  // Metalgear (−4): 3 less, never better than −1, and only through a Neuro-port.
+  const servo = [weave("Servo Combat Weave", "ref"), weave("Servo Combat Weave", "dex"), weave("Servo Combat Weave", "move")];
+  assert.deepEqual(p(4, servo), { ref: 4, dex: 4, move: 4 }, "no Neuro-port: nothing");
+  assert.deepEqual(p(4, servo, { neuroPort: true }), { ref: 1, dex: 1, move: 1 });
+  assert.deepEqual(p(2, [servo[0]], { neuroPort: true }), { ref: 1, dex: 2, move: 2 }, "never better than −1");
+  assert.deepEqual(p(1, [servo[0]], { neuroPort: true }), { ref: 1, dex: 1, move: 1 }, "and never worse than it was");
+  // On the wearer: the Neuro-port is in the helmet, the weaves in the body.
+  const port = up("Neuro-port");
+  const body = armor("plate", 4, servo);
+  const helmet = armor("helm", 4, [port], { isBodyLocation: false, isHeadLocation: true });
+  assert.deepEqual(A.wearerPenalties([body, helmet, port, ...servo]), { ref: 1, dex: 1, move: 1, changed: true }, "fitted in the body armor, the upper tiers cover the helmet too");
+  const basic = weave("Combat Weave", "dex");
+  assert.deepEqual(A.wearerPenalties([armor("flak", 4, [basic]), armor("helm", 4, [], { isBodyLocation: false, isHeadLocation: true }), basic]), { ref: 4, dex: 4, move: 4, changed: true }, "a basic weave is for its own piece: the helmet's −4 still counts");
+  const imp = weave("Improved Combat Weave", "dex");
+  assert.deepEqual(A.wearerPenalties([armor("flak", 4, [imp]), armor("helm", 4, [], { isBodyLocation: false, isHeadLocation: true }), imp]), { ref: 4, dex: 0, move: 4, changed: true });
+  assert.deepEqual(A.wearerPenalties([body, armor("helm", 0, [], { isBodyLocation: false, isHeadLocation: true }), ...servo]), { ref: 4, dex: 4, move: 4, changed: true }, "helmet without a Neuro-port");
+  for (const [n, cls, size] of [["Improved Combat Weave", ["medium", "heavy", "flak"], 3], ["Servo Combat Weave", ["metalgear"], 4]]) {
+    assert.deepEqual(named(n, "itemUpgrade").flags[MOD].armorClasses, cls, n);
+    assert.equal(named(n, "itemUpgrade").system.size, size, `${n}: ${size} slots`);
+  }
 });

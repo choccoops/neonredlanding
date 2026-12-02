@@ -1,0 +1,59 @@
+{
+  "_id": "8YxGxVV6DeeVm93f",
+  "_key": "!items!8YxGxVV6DeeVm93f",
+  "name": "Servo Combat Weave",
+  "type": "itemUpgrade",
+  "img": "modules/cpr-neon-hub/assets/items/upgrades/armorEnhancement.svg",
+  "folder": "B7oNrjy2Jx3nSGwV",
+  "sort": 7290,
+  "system": {
+    "type": "armor",
+    "size": 4,
+    "price": {
+      "market": 2000
+    },
+    "installLocation": "mall",
+    "brand": "",
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "isElectronic": false,
+    "description": {
+      "value": "<p>Metalgear body armor only (it covers the helmet too), and only with a Neuro-port in the helmet. Pick Flexibility (DEX), Mobility (MOVE) or Reflexes (REF): that STAT's armor penalty is 3 less, but never better than −1. It does nothing while the Neuro-port is off or unplugged. One weave per STAT.</p><p><small>Item Compendium (2070) • Armor &amp; Shields</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Armor & Shields"
+      },
+      "upgradeFor": "armor",
+      "armorMod": {
+        "pick": -3,
+        "floor": 1,
+        "needs": "neuroPort",
+        "suit": true
+      },
+      "armorClasses": [
+        "metalgear"
+      ]
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

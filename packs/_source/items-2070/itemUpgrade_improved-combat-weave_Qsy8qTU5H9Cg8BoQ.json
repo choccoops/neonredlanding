@@ -1,11 +1,11 @@
 {
-  "_id": "KsU9sSGGg9lGV8in",
-  "_key": "!items!KsU9sSGGg9lGV8in",
-  "name": "Improved Mobility",
+  "_id": "Qsy8qTU5H9Cg8BoQ",
+  "_key": "!items!Qsy8qTU5H9Cg8BoQ",
+  "name": "Improved Combat Weave",
   "type": "itemUpgrade",
-  "img": "modules/cpr-neon-hub/assets/items/upgrades/armorUpgrade.svg",
-  "folder": "m01P9rmt2XattIUP",
-  "sort": 7140,
+  "img": "modules/cpr-neon-hub/assets/items/upgrades/armorEnhancement.svg",
+  "folder": "B7oNrjy2Jx3nSGwV",
+  "sort": 7250,
   "system": {
     "type": "armor",
     "size": 3,
@@ -20,7 +20,7 @@
     },
     "isElectronic": false,
     "description": {
-      "value": "<p>Removes the MOVE penalty of armor.</p><p><strong>Where:</strong> Body<br><strong>Slots:</strong> 3<br><strong>Fits:</strong> Medium, Heavy, Flak</p><p><small>Item Compendium (2070) • Armor &amp; Shields</small></p>"
+      "value": "<p>Body armor: Medium Armorjack, Heavy Armorjack or Flak; it covers the helmet too. Pick Flexibility (DEX), Mobility (MOVE) or Reflexes (REF): that STAT's armor penalty is gone. It replaces a Combat Weave of the same cut. One weave per STAT; different cuts can share a suit.</p><p><small>Item Compendium (2070) • Armor &amp; Shields</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -43,8 +43,14 @@
       },
       "upgradeFor": "armor",
       "armorMod": {
-        "zero": "move"
-      }
+        "pick": "zero",
+        "suit": true
+      },
+      "armorClasses": [
+        "medium",
+        "heavy",
+        "flak"
+      ]
     }
   },
   "ownership": {

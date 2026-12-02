@@ -34,6 +34,8 @@ export const ARMOR_MODS = {
   "improved mobility": { zero: "move" },
   "improved reflexes": { zero: "ref" },
   "combat weave": { pick: -2 },
+  "improved combat weave": { pick: "zero", suit: true },
+  "servo combat weave": { pick: -3, floor: 1, needs: "neuroPort", suit: true },
   "superheavy plates": { plates: true },
   "neuro-port": { neuralSlots: 2 }
 };
@@ -51,11 +53,16 @@ export function armorModOf(upgrade) {
   return flag ? { ...flag, name: upgrade.name, stat: flagsOf(upgrade)[WEAVE_STAT] ?? null } : null;
 }
 
+/** What a weave leaves of one STAT's penalty: gone ("zero"), or so much less, never under its floor. */
+const woven = (penalty, m) => (m.pick === "zero" ? 0 : Math.min(penalty, Math.max(Number(m.floor) || 0, penalty + Number(m.pick))));
+
 /**
  * One armor's penalty per STAT with its upgrades, as positive numbers: { ref, dex, move }.
  * Plates weigh it down first, then what lightens every STAT, then one STAT, then what lifts one altogether.
+ * A suit carries one Combat Weave to a STAT (Item Compendium Ch03): of several cut for the same one, the best counts.
+ * A Servo Combat Weave only works while the wearer's helmet has a Neuro-port (`ctx.neuroPort`).
  */
-export function armorPenalties(armor, upgrades = []) {
+export function armorPenalties(armor, upgrades = [], ctx = {}) {
   const base = Math.abs(Number(armor?.system?.penalty) || 0);
   const out = { ref: base, dex: base, move: base };
   const mods = upgrades.map(armorModOf).filter(Boolean);
@@ -63,7 +70,10 @@ export function armorPenalties(armor, upgrades = []) {
     for (const s of PENALTY_STATS) out[s] += PLATES[i][s];
   });
   for (const m of mods.filter((x) => x.all)) for (const s of PENALTY_STATS) out[s] = Math.max(0, out[s] + m.all);
-  for (const m of mods.filter((x) => x.pick && PENALTY_STATS.includes(x.stat))) out[m.stat] = Math.max(0, out[m.stat] + m.pick);
+  for (const s of PENALTY_STATS) {
+    const weaves = mods.filter((x) => x.pick && x.stat === s && (!x.needs || ctx[x.needs]));
+    if (weaves.length) out[s] = Math.min(...weaves.map((m) => woven(out[s], m)));
+  }
   for (const m of mods.filter((x) => PENALTY_STATS.includes(x.zero))) out[m.zero] = 0;
   return out;
 }
@@ -80,13 +90,18 @@ export function wearerPenalties(items = []) {
   const list = [...items];
   const byId = new Map(list.map((i) => [idOf(i), i]));
   const out = { ref: 0, dex: 0, move: 0, changed: false };
+  // A Neuro-port in any worn piece (it goes in the helmet) drives the suit's Servo Combat Weaves.
+  const neuroPort = list.filter(worn).some((a) => fittedTo(a, byId).some((u) => armorModOf(u)?.neuralSlots));
+  // The upper tiers of the Combat Weave line are fitted in the body armor and cover the helmet with it.
+  const suit = list.filter(worn).flatMap((a) => fittedTo(a, byId)).filter((u) => armorModOf(u)?.suit);
   for (const armor of list.filter(worn)) {
-    const ups = fittedTo(armor, byId);
+    const own = fittedTo(armor, byId);
+    const ups = [...own, ...suit.filter((u) => !own.includes(u))];
     if (ups.some((u) => {
       const m = armorModOf(u);
       return m && !m.neuralSlots;
     })) out.changed = true;
-    const p = armorPenalties(armor, ups);
+    const p = armorPenalties(armor, ups, { neuroPort });
     for (const s of PENALTY_STATS) out[s] = Math.max(out[s], p[s]);
   }
   return out;

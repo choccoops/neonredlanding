@@ -1371,8 +1371,8 @@ HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fi
              "Melee Range Modification": {"meleeRange": True, "fits": "melee"},
              "Rebuild Reduction": {"rebuildSize": 1}}
 # Armor upgrades that change the armor penalty per STAT, and the Neuro-port's slots (armor-mods.js).
-ARMOR_MODS = {"Ultralight Rebuild": {"all": -1}, "Improved Flexibility": {"zero": "dex"}, "Improved Mobility": {"zero": "move"},
-              "Improved Reflexes": {"zero": "ref"}, "Combat Weave": {"pick": -2}, "Superheavy Plates": {"plates": True},
+# (Improved Flexibility, Mobility and Reflexes left the book on 2026-12-02; armor-mods.js still knows a world's copies by name.)
+ARMOR_MODS = {"Ultralight Rebuild": {"all": -1}, "Combat Weave": {"pick": -2}, "Superheavy Plates": {"plates": True},
               "Neuro-port": {"neuralSlots": 2}}
 # Chrome that comes with options fixed in it, at no Humanity Loss and no slot (built-ins.js adds them when it lands on a
 # sheet). A piece sold as a pair gets one of each: the one item stands for both.

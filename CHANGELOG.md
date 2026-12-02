@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.41.4
+
+- **Corgo's gear replaces five Armor & Carrying pieces.** Out of the Item Compendium: the **Weapon Sling** (the Magnetic
+  Back Holster carries a long gun for nothing), **Improved Flexibility, Mobility and Reflexes** (Combat Weave and
+  Ultralight Rebuild cut armor penalties) and the **Lightweight Frame** (Freedom Style throws a shield). Copies already
+  in a world keep their rules: the armor penalty still goes by an Improved upgrade's name.
+
 ## 1.41.3
 
 - **Shield upgrades know they're shield upgrades.** Every armor upgrade in the Item Compendium says what it's for

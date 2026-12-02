@@ -20,7 +20,8 @@ A.ArmorMods.init();
 
 let n = 0;
 const up = (name, flags = {}) => {
-  const d = named(name, "itemUpgrade");
+  // A piece that has left the compendium (Improved Flexibility, Mobility, Reflexes) is a world's older copy: known by name.
+  const d = named(name, "itemUpgrade") ?? { name, type: "itemUpgrade", system: { type: "armor", size: 3 }, flags: { [MOD]: {} } };
   return { ...d, id: `u${++n}`, flags: { ...d.flags, [MOD]: { ...d.flags[MOD], ...flags } } };
 };
 const armor = (id, penalty, ups = [], extra = {}) => ({ id, type: "armor", name: id, system: { penalty, equipped: "equipped", isBodyLocation: true, isHeadLocation: false, installedItems: { list: ups.map((u) => u.id), slots: 6, usedSlots: ups.length }, ...extra } });
@@ -28,10 +29,15 @@ const armor = (id, penalty, ups = [], extra = {}) => ({ id, type: "armor", name:
 test("in the pack: each of them carries what it does, and the table by name says the same", () => {
   for (const [name, mod] of Object.entries(A.ARMOR_MODS)) {
     const doc = items.find((d) => d.type === "itemUpgrade" && d.name.toLowerCase() === name);
+    if (/^improved (flexibility|mobility|reflexes)$/.test(name)) {
+      assert.equal(doc, undefined, `${name}: out of the compendium (Combat Weave and Ultralight Rebuild replaced it)`);
+      assert.deepEqual(A.armorModOf({ type: "itemUpgrade", name, flags: {} }), { ...mod, name, stat: null }, `${name}: a world's copy still works`);
+      continue;
+    }
     assert.deepEqual(doc?.flags[MOD].armorMod, mod, name);
     assert.deepEqual(A.armorModOf({ type: "itemUpgrade", name: doc.name, flags: {} }), { ...mod, name: doc.name, stat: null }, `${name}: an older copy`);
   }
-  assert.equal(items.filter((d) => d.flags?.[MOD]?.armorMod).length, 7);
+  assert.equal(items.filter((d) => d.flags?.[MOD]?.armorMod).length, 4);
   assert.equal(A.armorModOf(named("Carbon Plated")), null);
 });
 

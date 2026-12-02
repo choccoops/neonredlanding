@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.41.3
+
+- **Shield upgrades know they're shield upgrades.** Every armor upgrade in the Item Compendium says what it's for
+  (`flags.cpr-neon-hub.upgradeFor`: `shield` or `armor`), and a Shield Attachment or Enhancement barred from Popup
+  Shields is marked `noPopup`. Fitting a shield upgrade into worn armor, or a worn-armor upgrade into a shield, gets a
+  notice; Neon At Home 1.24.4's bench refuses it. Every shield in the pack has 4 upgrade slots, as before (Item
+  Compendium, Chapter 03).
+
 ## 1.41.2
 
 - **The rest of the Cutiemas line.** The Hello Cutie Pwr-Up Fisher Kitty, Janus Hex, Gun-Gun Friend-Friend, My Friend

@@ -1373,7 +1373,12 @@ HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fi
 # Armor upgrades that change the armor penalty per STAT, and the Neuro-port's slots (armor-mods.js).
 # (Improved Flexibility, Mobility and Reflexes left the book on 2026-12-02; armor-mods.js still knows a world's copies by name.)
 ARMOR_MODS = {"Ultralight Rebuild": {"all": -1}, "Combat Weave": {"pick": -2}, "Superheavy Plates": {"plates": True},
+              # The Combat Weave line's upper tiers: the penalty to its STAT gone; and Metalgear's, 3 less but never better than -1,
+              # and only while a Neuro-port is worn.
+              "Improved Combat Weave": {"pick": "zero", "suit": True}, "Servo Combat Weave": {"pick": -3, "floor": 1, "needs": "neuroPort", "suit": True},
               "Neuro-port": {"neuralSlots": 2}}
+# The armor classes an upgrade is made for, where it isn't every armor (Neon At Home's bench reads it).
+ARMOR_CLASSES = {"Improved Combat Weave": ["medium", "heavy", "flak"], "Servo Combat Weave": ["metalgear"]}
 # Chrome that comes with options fixed in it, at no Humanity Loss and no slot (built-ins.js adds them when it lands on a
 # sheet). A piece sold as a pair gets one of each: the one item stands for both.
 BUILT_INS = {"Hausstock-W Arms": ["Gorilla Arm", "Reinforced Cyberlimb Upgrade"],
@@ -1458,6 +1463,7 @@ def install_plans():
     stamp("itemUpgrade", CAPACITY_MODS, "capacityMod")
     stamp("itemUpgrade", HOST_MODS, "hostMod")
     stamp("itemUpgrade", ARMOR_MODS, "armorMod")
+    stamp("itemUpgrade", ARMOR_CLASSES, "armorClasses")
     stamp("cyberware", BUILT_INS, "builtIns")
     stamp("cyberware", CONDITIONAL_EFFECTS, "effectUnless")
     stamp("cyberware", CHROME_ARMOR, "chromeArmor")

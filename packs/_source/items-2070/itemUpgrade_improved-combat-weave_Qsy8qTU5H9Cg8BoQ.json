@@ -1,0 +1,59 @@
+{
+  "_id": "Qsy8qTU5H9Cg8BoQ",
+  "_key": "!items!Qsy8qTU5H9Cg8BoQ",
+  "name": "Improved Combat Weave",
+  "type": "itemUpgrade",
+  "img": "modules/cpr-neon-hub/assets/items/upgrades/armorEnhancement.svg",
+  "folder": "B7oNrjy2Jx3nSGwV",
+  "sort": 7250,
+  "system": {
+    "type": "armor",
+    "size": 3,
+    "price": {
+      "market": 1000
+    },
+    "installLocation": "mall",
+    "brand": "",
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "isElectronic": false,
+    "description": {
+      "value": "<p>Body armor: Medium Armorjack, Heavy Armorjack or Flak; it covers the helmet too. Pick Flexibility (DEX), Mobility (MOVE) or Reflexes (REF): that STAT's armor penalty is gone. It replaces a Combat Weave of the same cut. One weave per STAT; different cuts can share a suit.</p><p><small>Item Compendium (2070) • Armor &amp; Shields</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Armor & Shields"
+      },
+      "upgradeFor": "armor",
+      "armorMod": {
+        "pick": "zero",
+        "suit": true
+      },
+      "armorClasses": [
+        "medium",
+        "heavy",
+        "flak"
+      ]
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

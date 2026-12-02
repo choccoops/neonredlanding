@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.40.1
+
+- **Portraits for the company Drones.** The Stealth, Auditor, Combat and Support Drones (an Exec's Team Members) have
+  their own portraits and round map tokens in place of the default mook icon.
+
 ## 1.40.0
 
 For other modules. Little changes at the table.

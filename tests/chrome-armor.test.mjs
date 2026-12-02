@@ -54,9 +54,11 @@ function actorWith(body, ...list) {
 const sps = (actor) => A.ChromeArmor.companions(actor).map((a) => [a.name, a.system.bodyLocation.sp, a.system.headLocation.sp]);
 
 test("in the pack: seven pieces are armor, five things change it, and the tables by name say the same", () => {
-  const flagged = Object.fromEntries(items.filter((d) => d.flags?.[MOD]?.chromeArmor).map((d) => [d.name, d.flags[MOD].chromeArmor.sp]));
+  // (A Corpochrome model carries its base piece's: corpochrome.test.mjs.)
+  const own = items.filter((d) => !d.flags?.[MOD]?.corpochrome);
+  const flagged = Object.fromEntries(own.filter((d) => d.flags?.[MOD]?.chromeArmor).map((d) => [d.name, d.flags[MOD].chromeArmor.sp]));
   assert.deepEqual(flagged, { "Dragoon Plating": 15, "Dragoon Plating, Metalgear": 18, "Heavy Subdermal Plating": 13, "Nano-Plating": 12, "Skin Weave": 7, "Subdermal Armor": 11, "Sycust Fleshweave": 7 });
-  for (const d of items.filter((x) => x.flags?.[MOD]?.chromeArmor)) {
+  for (const d of own.filter((x) => x.flags?.[MOD]?.chromeArmor)) {
     assert.deepEqual(A.CHROME_ARMOR[d.name.toLowerCase()], d.flags[MOD].chromeArmor, d.name);
     // The SP is the one its own entry gives.
     const said = /SP\s?(\d+)/.exec(d.system.description.value.replace(/<[^>]+>/g, " "));

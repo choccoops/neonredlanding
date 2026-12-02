@@ -1,0 +1,83 @@
+{
+  "_id": "t1sXay0CB71ttJG5",
+  "_key": "!items!t1sXay0CB71ttJG5",
+  "name": "Zetatech Superarmor",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/subdermal_armor.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10310,
+  "system": {
+    "type": "cyberwareExternal",
+    "installLocation": "hospital",
+    "humanityLoss": {
+      "static": 11,
+      "roll": "3d6"
+    },
+    "isFoundational": false,
+    "size": 1,
+    "price": {
+      "market": 3000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 0,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>Subdermal Armor at lower HL with a fitted Para Bellum: body and head SP12.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 11 (3d6)</p><p><strong>Corpochrome</strong> of the Subdermal Armor: it works as that piece does and takes its Enhancements. Built-in option: lower Humanity Loss, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "chromeArmor": {
+        "sp": 11,
+        "kind": "subdermal",
+        "repair": "healing"
+      },
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Subdermal Armor",
+      "corpochrome": {
+        "base": "Subdermal Armor",
+        "option": "hl"
+      },
+      "builtIns": [
+        {
+          "name": "Para Bellum (SP 12 or lower / SP 13 or higher)",
+          "type": "itemUpgrade"
+        }
+      ]
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

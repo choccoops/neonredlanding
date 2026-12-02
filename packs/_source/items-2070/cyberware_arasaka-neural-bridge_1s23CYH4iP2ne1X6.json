@@ -1,0 +1,75 @@
+{
+  "_id": "1s23CYH4iP2ne1X6",
+  "_key": "!items!1s23CYH4iP2ne1X6",
+  "name": "Arasaka Neural Bridge",
+  "type": "cyberware",
+  "img": "modules/cpr-neon-hub/assets/items/cyberware/neuralware.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10190,
+  "system": {
+    "type": "neuralWare",
+    "installLocation": "hospital",
+    "humanityLoss": {
+      "static": 3,
+      "roll": "1d6"
+    },
+    "isFoundational": false,
+    "size": 1,
+    "price": {
+      "market": 2000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 0,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>An Ex-Disk with 2 Hardware-only slots instead of 1.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 3 (1d6)</p><p><strong>Corpochrome</strong> of the Ex-Disk: it works as that piece does and takes its Enhancements. Built-in option: an extra slot, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Ex-Disk",
+      "corpochrome": {
+        "base": "Ex-Disk",
+        "option": "slot"
+      },
+      "deckSlots": {
+        "hardware": 1
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

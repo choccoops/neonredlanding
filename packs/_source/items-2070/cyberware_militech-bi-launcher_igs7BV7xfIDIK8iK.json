@@ -1,0 +1,97 @@
+{
+  "_id": "igs7BV7xfIDIK8iK",
+  "_key": "!items!igs7BV7xfIDIK8iK",
+  "name": "Militech Bi-Launcher",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/popup_grenade_launcher.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10280,
+  "system": {
+    "type": "cyberArm",
+    "installLocation": "clinic",
+    "humanityLoss": {
+      "static": 7,
+      "roll": "2d6"
+    },
+    "isFoundational": false,
+    "size": 2,
+    "price": {
+      "market": 1000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": true,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": true,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "itemUpgrade",
+        "ammo"
+      ],
+      "list": [],
+      "slots": 0,
+      "usedSlots": 0
+    },
+    "weaponSkill": "Heavy Weapons",
+    "weaponType": "grenadeLauncher",
+    "isRanged": true,
+    "quality": "standard",
+    "attackmod": 0,
+    "damage": "6d6",
+    "rof": 1,
+    "handsReq": 1,
+    "magazine": {
+      "value": 0,
+      "max": 2,
+      "ammoData": null
+    },
+    "ammoVariety": [
+      "grenade"
+    ],
+    "usesType": "magazine",
+    "fireModes": {
+      "autoFire": 0,
+      "suppressiveFire": false
+    },
+    "dvTable": "DV Grenade Launcher",
+    "critFailEffect": "jammed",
+    "unarmedAutomaticCalculation": false,
+    "description": {
+      "value": "<p>A Popup Grenade Launcher that holds 2 grenades.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 7 (2d6)</p><p><strong>Corpochrome</strong> of the Popup Grenade Launcher: it works as that piece does and takes its Enhancements. Built-in option: more capacity, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Popup Grenade Launcher",
+      "corpochrome": {
+        "base": "Popup Grenade Launcher",
+        "option": "capacity"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

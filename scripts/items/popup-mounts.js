@@ -1,4 +1,4 @@
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, countsAs } from "../constants.js";
 import { Compat } from "../compat.js";
 import { listChange } from "./holders.js";
 import { inBody } from "./chrome-armor.js";
@@ -59,7 +59,7 @@ const listOf = (i) => i?.system?.installedItems?.list ?? [];
 /** What a piece of chrome holds ({ kind, limb }), or null when it isn't a mount. */
 export function popupMountOf(item) {
   if (item?.type !== "cyberware") return null;
-  return flagsOf(item)[MOUNT_FLAG] ?? POPUP_MOUNTS[norm(item.name)] ?? null;
+  return flagsOf(item)[MOUNT_FLAG] ?? POPUP_MOUNTS[norm(countsAs(item))] ?? null;
 }
 
 /** Does a mount take a Very Heavy Melee Weapon (a Knee Mounting fitted to it)? `resolve`: id -> item. */

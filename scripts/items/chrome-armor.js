@@ -1,4 +1,4 @@
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, countsAs } from "../constants.js";
 import { Compat } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -69,7 +69,7 @@ const listOf = (i) => i?.system?.installedItems?.list ?? [];
 /** What armor a piece of chrome is ({ sp, kind, less }), or null. */
 export function chromeArmorOf(item) {
   if (item?.type !== "cyberware") return null;
-  return flagsOf(item)[SOURCE_FLAG] ?? CHROME_ARMOR[norm(item.name)] ?? null;
+  return flagsOf(item)[SOURCE_FLAG] ?? CHROME_ARMOR[norm(countsAs(item))] ?? null;
 }
 
 /** What a piece of chrome or an Enhancement does to chrome armor ({ sp, less, firstFromFull, kinds }), or null. */
@@ -421,7 +421,7 @@ export const ChromeArmor = {
     const updates = [];
     for (const armor of this.companions(actor)) {
       const of = flagsOf(armor)[OF_FLAG];
-      if (source && of !== source && norm(actor.items.get(of)?.name) !== norm(source)) continue;
+      if (source && of !== source && ![actor.items.get(of)?.name, countsAs(actor.items.get(of))].some((n) => norm(n) === norm(source))) continue;
       const u = {};
       for (const loc of LOCATIONS) {
         const now = Number(armor.system?.[`${loc}Location`]?.ablation) || 0;
@@ -451,7 +451,7 @@ export const ChromeArmor = {
   async bonus(actor, key, sp, { source = null } = {}) {
     if (!actor?.items || !key) return false;
     let list = this.companions(actor);
-    if (source) list = list.filter((a) => flagsOf(a)[OF_FLAG] === source || norm(actor.items.get(flagsOf(a)[OF_FLAG])?.name) === norm(source));
+    if (source) list = list.filter((a) => flagsOf(a)[OF_FLAG] === source || [actor.items.get(flagsOf(a)[OF_FLAG])?.name, countsAs(actor.items.get(flagsOf(a)[OF_FLAG]))].some((n) => norm(n) === norm(source)));
     const n = Number(sp) || 0;
     // Taking it off: from whichever piece has it. Putting it on: the best piece.
     const targets = n ? list.sort((a, b) => (Number(b.system?.bodyLocation?.sp) || 0) - (Number(a.system?.bodyLocation?.sp) || 0)).slice(0, 1) : list.filter((a) => flagsOf(a)[BONUS_FLAG]?.[key] !== undefined);

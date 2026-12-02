@@ -1,0 +1,73 @@
+{
+  "_id": "Fr5wEZ49nwwaqDia",
+  "_key": "!items!Fr5wEZ49nwwaqDia",
+  "name": "Kiroshi Allsight",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/cybereye.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10270,
+  "system": {
+    "type": "borgware",
+    "installLocation": "hospital",
+    "humanityLoss": {
+      "static": 14,
+      "roll": "4d6"
+    },
+    "isFoundational": true,
+    "size": 0,
+    "price": {
+      "market": 1000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "cyberware",
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 4,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>Borgware. A MonoVision with 4 Cybereye option slots.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 14 (4d6)</p><p><strong>Corpochrome</strong> of the Kiroshi MonoVision: it works as that piece does and takes its Enhancements. Built-in option: an extra slot, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Kiroshi MonoVision",
+      "corpochrome": {
+        "base": "Kiroshi MonoVision",
+        "option": "slot"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

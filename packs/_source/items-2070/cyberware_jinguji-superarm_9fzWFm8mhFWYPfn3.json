@@ -1,0 +1,76 @@
+{
+  "_id": "9fzWFm8mhFWYPfn3",
+  "_key": "!items!9fzWFm8mhFWYPfn3",
+  "name": "Jinguji Superarm",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/cyberarm.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10240,
+  "system": {
+    "type": "cyberArm",
+    "installLocation": "hospital",
+    "humanityLoss": {
+      "static": 7,
+      "roll": "2d6"
+    },
+    "isFoundational": true,
+    "size": 0,
+    "price": {
+      "market": 3000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "cyberware",
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 5,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>Cyberarm with 5 slots and a fitted Superchrome Covering.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 7 (2d6)</p><p><strong>Corpochrome</strong> of the Cyberarm: it works as that piece does and takes its Enhancements. Built-in option: an extra slot, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Cyberarm",
+      "corpochrome": {
+        "base": "Cyberarm",
+        "option": "slot"
+      },
+      "builtIns": [
+        "Superchrome® Covering"
+      ]
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

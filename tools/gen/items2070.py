@@ -1495,6 +1495,78 @@ def install_plans():
             doc["flags"][MOD]["underbarrel"] = {"hostSkill": True}
 
 
+# Corpochrome (Item Compendium, Cyberware): a brand-name model of a piece of chrome, with one Upgrade Expertise option
+# built in that isn't its Tech Upgrade. It is built as its base piece is (type, slots, effects, weapon, every install
+# plan), then given its own name, price, Humanity Loss and slots, and stamped with what it counts as (countsAs), which
+# Neon Hub, Neon Combat Manager and Neon At Home read wherever they know the base piece by name.
+# option: "hl" (lower Humanity Loss), "slot" (an extra slot) or "capacity"; builtIns: what comes fitted on top of the
+# base piece's own (built-ins.js: a name goes in at no HL and no slot; { name } goes in as the compendium's piece is,
+# with its own slots and HL, unless the entry gives them; type: "itemUpgrade" for an Enhancement). A pair sold as one
+# item gets one of each fitted piece; the Infiniti's Reinforced Cyberlimb Upgrade stands for both legs' (HL 3 each).
+CORPO_BASE = {}  # model -> its base piece, as the book's table names it (filled as it's read)
+CORPOCHROME = {
+    "Arasaka Kohama MZ": {"option": "hl", "builtIns": [{"name": "Reinforced Cyberlimb Upgrade"}]},
+    # A second Hardware-only slot on top of the Ex-Disk's own (Neon At Home counts it as one Ex-Disk): deck-slots.js.
+    "Arasaka Neural Bridge": {"option": "slot", "deckSlots": {"hardware": 1}},
+    "Arasaka Yonaguni XC": {"option": "hl", "builtIns": [{"name": "Amplified Hearing"}, {"name": "Level Damper"}, {"name": "Radar Detector (implant)"}]},
+    "Biodyne WR-098 Infiniti": {"option": "slot", "builtIns": [{"name": "Reinforced Cyberlimb Upgrade", "humanityLoss": {"static": 6, "roll": "2d6"}}]},
+    "Dynalar PX-12 Coolant": {"option": "hl"},
+    "Fenghuang Hu Shén-II": {"option": "hl"},
+    "Jinguji Superarm": {"option": "slot", "builtIns": ["Superchrome® Covering"]},
+    "Jinguji Superlegs": {"option": "hl", "builtIns": ["Superchrome® Covering"]},
+    "Kendachi Opti-Blade": {"option": "hl"},
+    "Kiroshi Allsight": {"option": "slot"},
+    "Militech Bi-Launcher": {"option": "capacity", "magazine": 2},
+    "Militech Cannonade": {"option": "slot", "builtIns": [{"name": "Popup Shotgun", "humanityLoss": {"static": 3, "roll": "1d6"}}]},
+    "Moore Tech Liskamm-C": {"option": "slot"},
+    "Zetatech Superarmor": {"option": "hl", "builtIns": [{"name": "Para Bellum (SP 12 or lower / SP 13 or higher)", "type": "itemUpgrade"}]},
+}
+CORPO_OPTION = {"hl": "lower Humanity Loss", "slot": "an extra slot", "capacity": "more capacity"}
+
+
+def corpochrome():
+    for name, base_name in CORPO_BASE.items():
+        doc, base = ITEMS.get(("cyberware", name.lower())), ITEMS.get(("cyberware", base_name.lower()))
+        spec = CORPOCHROME.get(name)
+        if not doc or not base or not spec:
+            NOTES.append(f"corpochrome: {name} (based on {base_name}): {'no base piece' if not base else 'not in CORPOCHROME'}")
+            continue
+        own, sysd = doc["system"], json.loads(json.dumps(base["system"]))
+        for key in ("description", "source", "installLocation", "humanityLoss", "price"):
+            sysd[key] = own[key]
+        if sysd.get("isFoundational"):
+            sysd["installedItems"]["slots"] = own["installedItems"]["slots"]  # its "gives N"
+        else:
+            sysd["size"] = own["size"]
+        if spec.get("magazine"):
+            sysd["magazine"]["max"] = spec["magazine"]
+        opt = CORPO_OPTION[spec["option"]]
+        sysd["description"]["value"] = sysd["description"]["value"].replace(
+            "<p><small>", f"<p><strong>Corpochrome</strong> of the {html.escape(base['name'], quote=False)}: it works as that piece does and takes its Enhancements. "
+            f"Built-in option: {opt}, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>", 1)
+        doc["system"], doc["img"] = sysd, base["img"]
+        doc["effects"] = []
+        for e in json.loads(json.dumps(base["effects"])):
+            e["name"] = name + e["name"][len(base["name"]):] if e["name"].startswith(base["name"]) else e["name"]
+            e["_id"] = rid("effect", doc["_id"], e["name"])
+            e["_key"] = f"!items.effects!{doc['_id']}.{e['_id']}"
+            doc["effects"].append(e)
+        flags = {k: v for k, v in json.loads(json.dumps(base["flags"][MOD])).items() if k != "source2070"}
+        flags.update({"source2070": doc["flags"][MOD]["source2070"], "countsAs": base["name"], "corpochrome": {"base": base["name"], "option": spec["option"]}})
+        if spec.get("builtIns"):
+            flags["builtIns"] = flags.get("builtIns", []) + spec["builtIns"]
+        if spec.get("deckSlots"):
+            flags["deckSlots"] = spec["deckSlots"]
+        doc["flags"][MOD] = flags
+        for o in flags.get("builtIns", []):
+            o = o if isinstance(o, dict) else {"name": o}
+            if (o.get("type", "cyberware"), o["name"].lower()) not in ITEMS:
+                NOTES.append(f"corpochrome: {name}'s fitted {o['name']} is not in the catalog")
+    for name in CORPOCHROME:
+        if name not in CORPO_BASE:
+            NOTES.append(f"corpochrome: {name} is not in the book's table")
+
+
 def rebuild_items():
     """The three Rebuilds as attachments to carry and fit (a RED-era gun's conversion, a modular gun's type): 1,000eb and 2 slots each."""
     for t in TYPES_2070:
@@ -2146,8 +2218,10 @@ def route(ev):
                 cyber(name, guess_cyber_type(name, effect, "cyberwareInternal"), inst, d.get("Category • Fabrication", ""), hlv, "1",
                       f"{effect} **Category • Fabrication:** {d.get('Category • Fabrication', '')}", ("Iconics", "Iconic Cyberware"), tag=tag)
             else:
-                cyber(name, guess_cyber_type(name, effect, ctype), install_of(d.get("Install")), d.get("Cost"), hl(d.get("HL")), d.get("Slots", "1"),
-                      effect, ("Cyberware", h1), d.get("Source", ""), tag)
+                doc = cyber(name, guess_cyber_type(name, effect, ctype), install_of(d.get("Install")), d.get("Cost"), hl(d.get("HL")), d.get("Slots", "1"),
+                            effect, ("Cyberware", h1), d.get("Source", ""), tag)
+                if doc and d.get("Based on"):
+                    CORPO_BASE[doc["name"]] = plain(d["Based on"])  # built as its base piece once that's done (corpochrome())
         return
     if h0 in ("Enhancement", "Operating System") and chapter == "Cyberware":
         for r in rows:
@@ -2436,6 +2510,7 @@ def main():
     holder_attachments()
     upgrade_numbers()
     install_plans()
+    corpochrome()  # after the install plans, so each model carries its base piece's
     net_slug()  # after everything, so the items before it keep their place in the pack
     cyberchairs()  # and after that, for the same reason
 

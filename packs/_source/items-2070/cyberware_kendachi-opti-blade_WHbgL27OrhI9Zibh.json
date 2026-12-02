@@ -1,0 +1,76 @@
+{
+  "_id": "WHbgL27OrhI9Zibh",
+  "_key": "!items!WHbgL27OrhI9Zibh",
+  "name": "Kendachi Opti-Blade",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/popup_melee_weapon.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10260,
+  "system": {
+    "type": "cyberArm",
+    "installLocation": "clinic",
+    "humanityLoss": {
+      "static": 3,
+      "roll": "1d6"
+    },
+    "isFoundational": false,
+    "size": 2,
+    "price": {
+      "market": 1000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 0,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>A Popup Melee Weapon at lower HL.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><strong>Corpochrome</strong> of the Popup Melee Weapon: it works as that piece does and takes its Enhancements. Built-in option: lower Humanity Loss, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "popupMount": {
+        "kind": "melee",
+        "limb": "arm"
+      },
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Popup Melee Weapon",
+      "corpochrome": {
+        "base": "Popup Melee Weapon",
+        "option": "hl"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

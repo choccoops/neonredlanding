@@ -1,4 +1,4 @@
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, countsAs } from "../constants.js";
 import { Compat } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -9,6 +9,10 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
  * piece lands on a character, each fixed option is added from the compendium and installed in it at no
  * Humanity Loss and no slot, once (the piece is marked, so moving it to another sheet doesn't add them again).
  * A piece sold as a pair gets one of each: the one item stands for both.
+ * An entry may instead be { name, type?, size?, humanityLoss? }: a piece fitted as the compendium's own is, taking
+ * its slots and carrying its Humanity Loss (Cyberpunk RED adds that to its host's when the host is installed), unless
+ * the entry says otherwise; type "itemUpgrade" for an Enhancement. Corpochrome is sold so (a Militech Cannonade's
+ * Popup Shotgun, a Zetatech Superarmor's Para Bellum).
  *
  * What reads plain data is pure (the tests import it).
  */
@@ -36,12 +40,15 @@ export const BUILT_INS = {
 
 const norm = (s) => String(s ?? "").replace(/[‘’`]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const flagsOf = (doc) => doc?.flags?.[MODULE_ID] ?? {};
+/** A fixed option's compendium name, and its item type. */
+export const builtInName = (entry) => (typeof entry === "string" ? entry : entry?.name ?? "");
+const builtInType = (entry) => (typeof entry === "string" ? "cyberware" : entry?.type ?? "cyberware");
 
 /** The options fixed in a piece of chrome (compendium names), or []. */
 export function builtInsOf(item) {
   if (item?.type !== "cyberware") return [];
   const flag = flagsOf(item)[BUILTINS_FLAG];
-  return Array.isArray(flag) ? flag : BUILT_INS[norm(item.name)] ?? [];
+  return Array.isArray(flag) ? flag : BUILT_INS[norm(countsAs(item))] ?? [];
 }
 
 /**
@@ -52,19 +59,23 @@ export function missingBuiltIns(item, installed = []) {
   const want = builtInsOf(item);
   if (!want.length || flagsOf(item)[DONE_FLAG]) return [];
   const have = new Set(installed.map((i) => norm(i?.name)));
-  return want.filter((n) => !have.has(norm(n)));
+  return want.filter((n) => !have.has(norm(builtInName(n))));
 }
 
-/** A fixed option as it goes into its piece: the compendium's item at no Humanity Loss, no slot and no price. */
-export function builtInData(model, hostId) {
+/**
+ * A fixed option as it goes into its piece: the compendium's item at no Humanity Loss, no slot and no price; one
+ * fitted as it is ({ name } entry) keeps its own slots and Humanity Loss, or takes the entry's.
+ */
+export function builtInData(model, hostId, entry = null) {
+  const fitted = !!entry && typeof entry === "object";
   const data = JSON.parse(JSON.stringify(model));
   delete data._id;
   delete data._key;
   delete data.folder;
   delete data.ownership;
   data.system = data.system ?? {};
-  data.system.size = 0;
-  data.system.humanityLoss = { static: 0, roll: "0" };
+  data.system.size = fitted ? Number(entry.size ?? data.system.size) || 0 : 0;
+  if (data.type !== "itemUpgrade") data.system.humanityLoss = fitted ? { ...(entry.humanityLoss ?? data.system.humanityLoss ?? { static: 0, roll: "0" }) } : { static: 0, roll: "0" };
   data.system.price = { ...(data.system.price ?? {}), market: 0 };
   if (data.system.installedItems) data.system.installedItems = { ...data.system.installedItems, list: [], usedSlots: 0 };
   data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), [OF_FLAG]: hostId } };
@@ -114,14 +125,15 @@ export const BuiltIns = {
     if (names.length && pack) {
       const index = [...(await pack.getIndex())];
       const data = [];
-      for (const name of names) {
-        const entry = index.find((e) => e.type === "cyberware" && norm(e.name) === norm(name));
+      for (const want of names) {
+        const name = builtInName(want);
+        const entry = index.find((e) => e.type === builtInType(want) && norm(e.name) === norm(name));
         const doc = entry ? await pack.getDocument(entry._id) : null;
         if (!doc) {
           console.warn(`${MODULE_ID} | built-in options: ${name} isn't in the Item Compendium`);
           continue;
         }
-        data.push(builtInData(typeof doc.toObject === "function" ? doc.toObject() : doc, item.id));
+        data.push(builtInData(typeof doc.toObject === "function" ? doc.toObject() : doc, item.id, want));
       }
       // Plain items: nothing inside them to copy, and never stacked onto one the character already has.
       if (data.length) created.push(...(await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true })));
@@ -131,7 +143,12 @@ export const BuiltIns = {
     if (!ids.length && (done || !builtInsOf(item).length)) return 0;
     // The piece as it is now: CPR may have written its list meanwhile.
     const list = [...(actor.items.get(id)?.system?.installedItems?.list ?? [])];
-    await actor.updateEmbeddedDocuments("Item", [{ _id: id, "system.installedItems.list": [...list, ...ids.filter((x) => !list.includes(x))], [`flags.${MODULE_ID}.${DONE_FLAG}`]: true }]);
+    const all = [...list, ...ids.filter((x) => !list.includes(x))];
+    const update = { _id: id, "system.installedItems.list": all, [`flags.${MODULE_ID}.${DONE_FLAG}`]: true };
+    // Pieces fitted with their own slots take them, as Cyberpunk RED counts its installs.
+    const used = all.reduce((n, x) => n + (Number(actor.items.get(x)?.system?.size) || 0), 0);
+    if (used !== (Number(actor.items.get(id)?.system?.installedItems?.usedSlots) || 0)) update["system.installedItems.usedSlots"] = used;
+    await actor.updateEmbeddedDocuments("Item", [update]);
     return created.length;
   },
 

@@ -465,10 +465,12 @@ test("weapons: an EQ class is Excellent, every gun has a Skill, and a melee weap
 
 test("chrome that is a weapon is one on the sheet: Mantis Blade, Gorilla Arm, Wolvers and the rest", () => {
   const chrome = (name) => items.docs.find((d) => d.type === "cyberware" && d.name === name);
-  assert.equal(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 22);
+  // (A Corpochrome model is one as its base piece is: corpochrome.test.mjs.)
+  const own = items.docs.filter((d) => !d.flags["cpr-neon-hub"]?.corpochrome);
+  assert.equal(own.filter((d) => d.type === "cyberware" && d.system.isWeapon).length, 22);
   // Four of them are guns, loaded like any other (CPR installs the ammo in them): a Popup Shotgun, a Popup Net Launcher,
   // a Popup Grenade Launcher and a Projectile Launch System.
-  assert.deepEqual(items.docs.filter((d) => d.type === "cyberware" && d.system.isWeapon && d.system.isRanged && !d.system.isFoundational).map((d) => d.name).sort(),
+  assert.deepEqual(own.filter((d) => d.type === "cyberware" && d.system.isWeapon && d.system.isRanged && !d.system.isFoundational).map((d) => d.name).sort(),
     ["Popup Grenade Launcher", "Popup Net Launcher", "Popup Shotgun", "Projectile Launch System"]);
   // "One-handed launcher, 1 grenade": the Weapons chapter's Grenade Launcher, one in the tube.
   const gl = items.docs.find((d) => d.type === "weapon" && d.name === "Grenade Launcher").system;

@@ -1,0 +1,84 @@
+{
+  "_id": "EjaRebVyWOTPVPKp",
+  "_key": "!items!EjaRebVyWOTPVPKp",
+  "name": "Arasaka Yonaguni XC",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/cyberaudio_suite.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10200,
+  "system": {
+    "type": "cyberAudioSuite",
+    "installLocation": "clinic",
+    "humanityLoss": {
+      "static": 3,
+      "roll": "1d6"
+    },
+    "isFoundational": true,
+    "size": 0,
+    "price": {
+      "market": 1700
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "cyberware",
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 3,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>Cyberaudio Suite at lower HL, sold full: Amplified Hearing, Level Damper and Radar Detector fitted (HL 10 in all).</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><strong>Corpochrome</strong> of the Cyberaudio Suite: it works as that piece does and takes its Enhancements. Built-in option: lower Humanity Loss, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Cyberaudio Suite",
+      "corpochrome": {
+        "base": "Cyberaudio Suite",
+        "option": "hl"
+      },
+      "builtIns": [
+        {
+          "name": "Amplified Hearing"
+        },
+        {
+          "name": "Level Damper"
+        },
+        {
+          "name": "Radar Detector (implant)"
+        }
+      ]
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

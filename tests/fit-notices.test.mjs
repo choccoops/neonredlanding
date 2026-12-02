@@ -79,3 +79,17 @@ test("a shield upgrade in worn armor, or an armor upgrade on a shield, is notice
   assert.equal(F.upgradeFor(items.find((x) => x.name === "Deployable Shield")), "shield");
   assert.equal(F.upgradeFor(items.find((x) => x.name === "Mag Boots")), "armor");
 });
+
+test("armor enhancements say which piece and which classes they're for; the helmet line is head-only", () => {
+  const f = (n) => items.find((x) => x.name === n && x.type === "itemUpgrade").flags["cpr-neon-hub"];
+  const helmets = ["Flash Visor", "Sound Baffles", "Filter Mask", "Night Visor", "Tac-Comm Suite", "Helmet Lamp", "Shock Liner", "Combat Faceplate"];
+  for (const n of helmets) assert.deepEqual([f(n).upgradeFor, f(n).armorWhere], ["armor", "head"], n);
+  assert.deepEqual(f("Combat Faceplate").armorClasses, ["heavy", "flak", "metalgear"]);
+  assert.deepEqual(f("Shock Liner").armorClasses, ["medium", "heavy", "flak", "metalgear"]);
+  assert.deepEqual([f("Mag Boots").armorWhere, f("Mag Boots").armorClasses], ["body", ["flak", "metalgear"]]);
+  assert.equal(f("War Paint").armorWhere, "both");
+  const size = (n) => items.find((x) => x.name === n && x.type === "itemUpgrade").system.size;
+  assert.deepEqual(["Helmet Lamp", "Flash Visor", "Night Visor", "Combat Faceplate"].map(size), [0, 1, 2, 2]);
+  const folders = readdirSync(path.join(root, "packs/_source/items-2070")).filter((x) => x.startsWith("folder_armor-")).map((x) => x.split("_")[1]);
+  assert.ok(folders.includes("armor-enhancements") && !folders.includes("armor-upgrades"), "Armor Upgrades are Armor Enhancements now");
+});

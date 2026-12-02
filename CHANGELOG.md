@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.41.5
+
+- **Eight helmet enhancements** (Armor & Shields > Armor Enhancements): Flash Visor, Sound Baffles, Filter Mask, Night
+  Visor, Tac-Comm Suite, Helmet Lamp, Shock Liner and Combat Faceplate. A Combat Faceplate's −2 to Persuasion,
+  Conversation and Human Perception applies while it's fitted; the rest is on the item for the table to read.
+- **Armor Upgrades are Armor Enhancements.** One folder for all of them. Each says which piece it's for
+  (`armorWhere`: body, head or both) and which armor classes (`armorClasses`), which Neon At Home 1.24.6's bench keeps
+  to (Item Compendium, Chapter 03).
+
 ## 1.41.4
 
 - **Corgo's gear replaces five Armor & Carrying pieces.** Out of the Item Compendium: the **Weapon Sling** (the Magnetic

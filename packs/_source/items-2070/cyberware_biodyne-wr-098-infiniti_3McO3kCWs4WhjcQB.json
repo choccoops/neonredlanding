@@ -1,0 +1,83 @@
+{
+  "_id": "3McO3kCWs4WhjcQB",
+  "_key": "!items!3McO3kCWs4WhjcQB",
+  "name": "Biodyne WR-098 Infiniti",
+  "type": "cyberware",
+  "img": "systems/cyberpunk-red-core/icons/compendium/cyberware/cyberleg.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10210,
+  "system": {
+    "type": "cyberLeg",
+    "installLocation": "hospital",
+    "humanityLoss": {
+      "static": 14,
+      "roll": "4d6"
+    },
+    "isFoundational": true,
+    "size": 0,
+    "price": {
+      "market": 4000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "cyberware",
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 4,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>Skydrivers with 4 slots a leg, one on each filled by a fitted Reinforced Cyberlimb Upgrade.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 14 (4d6)</p><p><strong>Corpochrome</strong> of the Rocklin Augmentics Skydrivers: it works as that piece does and takes its Enhancements. Built-in option: an extra slot, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "builtIns": [
+        "Jump Booster",
+        {
+          "name": "Reinforced Cyberlimb Upgrade",
+          "humanityLoss": {
+            "static": 6,
+            "roll": "2d6"
+          }
+        }
+      ],
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Rocklin Augmentics Skydrivers",
+      "corpochrome": {
+        "base": "Rocklin Augmentics Skydrivers",
+        "option": "slot"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

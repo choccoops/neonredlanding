@@ -1,4 +1,4 @@
-import { MODULE_ID, SYSTEM_ID, MATT_ID, TEMPLATE_PATH } from "./constants.js";
+import { MODULE_ID, SYSTEM_ID, MATT_ID, TEMPLATE_PATH, countsAs } from "./constants.js";
 import { Compat } from "./compat.js";
 import { HubSocket } from "./socket.js";
 import { MATT } from "./matt.js";
@@ -467,6 +467,11 @@ Hooks.once("init", () => {
       /** GM: give chrome that comes with fixed options its options, on every character (it runs by itself once). Returns the count. */
       fixBuiltIns: () => BuiltIns.migrate(),
       builtIns: { add: (item) => BuiltIns.add(item) },
+      /**
+       * countsAs(item): the piece an item counts as for rules that know chrome by name: a Corpochrome model's base piece
+       * (its flags.cpr-neon-hub.countsAs; Item Compendium, Cyberware, Corpochrome), else the item's own name.
+       */
+      countsAs: (item) => countsAs(item),
       /** Does this piece of chrome's owner meet the threshold that switches its penalty off (BODY, a full conversion, a Skill Base)? */
       conditionMet: (item) => ConditionalEffects.met(item),
       /**

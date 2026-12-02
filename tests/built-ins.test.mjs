@@ -48,7 +48,8 @@ function actorWith(...list) {
 const piece = (id, name) => ({ ...structuredClone(named(name)), id });
 
 test("in the pack: eight pieces name their fixed options, each one a piece of chrome in the compendium", () => {
-  const flagged = items.filter((d) => d.flags?.[MOD]?.builtIns);
+  // (Corpochrome models carry their base piece's, and what comes fitted on top: corpochrome.test.mjs.)
+  const flagged = items.filter((d) => d.flags?.[MOD]?.builtIns && !d.flags[MOD].corpochrome);
   assert.deepEqual(flagged.map((d) => d.name).sort(), ["Cockatrice Optics", "Hausstock-W Arms", "N-Tech Barrage Cyberarm", "Neo-Soviet Cyberarm", "Oracle Cybereyes", "Rocklin Augmentics Skydrivers", "Wyzard Romanova Cyberlegs", "XtremSight"]);
   for (const d of flagged) {
     assert.deepEqual(B.BUILT_INS[d.name.toLowerCase()], d.flags[MOD].builtIns, d.name);

@@ -1,4 +1,4 @@
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, countsAs } from "../constants.js";
 import { Compat } from "../compat.js";
 import { dayNumber } from "../calendar/cal-dates.js";
 import { dayIndex } from "../calendar/clock-time.js";
@@ -49,14 +49,14 @@ const flagsOf = (doc) => doc?.flags?.[MODULE_ID] ?? {};
 export function repairRuleOf(item) {
   const armor = chromeArmorOf(item);
   if (!armor) return null;
-  const rule = armor.repair ?? CHROME_ARMOR[norm(item.name)]?.repair ?? null;
+  const rule = armor.repair ?? CHROME_ARMOR[norm(countsAs(item))]?.repair ?? null;
   return RULES.includes(rule) ? rule : null;
 }
 
 /** What a piece of chrome adds to that mending ({ add, on?, kinds? }), or null. */
 export function repairModOf(item) {
   if (item?.type !== "cyberware") return null;
-  return flagsOf(item)[REPAIR_FLAG] ?? CHROME_REPAIR_MODS[norm(item.name)] ?? null;
+  return flagsOf(item)[REPAIR_FLAG] ?? CHROME_REPAIR_MODS[norm(countsAs(item))] ?? null;
 }
 
 /**

@@ -1,0 +1,112 @@
+{
+  "_id": "uoTRzoiWU2LCI7fV",
+  "_key": "!items!uoTRzoiWU2LCI7fV",
+  "name": "Fenghuang Hu Shén-II",
+  "type": "cyberware",
+  "img": "modules/cpr-neon-hub/assets/items/cyberware/neuralware.svg",
+  "folder": "mMTOuwBdNUqbkmTa",
+  "sort": 10230,
+  "system": {
+    "type": "neuralWare",
+    "installLocation": "clinic",
+    "humanityLoss": {
+      "static": 11,
+      "roll": "3d6"
+    },
+    "isFoundational": false,
+    "size": 1,
+    "price": {
+      "market": 2000
+    },
+    "usage": "installed",
+    "brand": "",
+    "core": false,
+    "isWeapon": false,
+    "isElectronic": true,
+    "concealable": {
+      "concealable": false,
+      "isConcealed": false
+    },
+    "providesHardening": false,
+    "installedItems": {
+      "allowed": true,
+      "allowedTypes": [
+        "itemUpgrade"
+      ],
+      "list": [],
+      "slots": 0,
+      "usedSlots": 0
+    },
+    "description": {
+      "value": "<p>An Adrenaline Convertor at lower HL.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 11 (3d6)</p><p><strong>Corpochrome</strong> of the Adrenaline Convertor: it works as that piece does and takes its Enhancements. Built-in option: lower Humanity Loss, which isn't its Tech Upgrade (Item Compendium, Cyberware, Corpochrome).</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+    },
+    "source": {
+      "book": "Item Compendium (2070)",
+      "page": 0
+    },
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [
+    {
+      "_id": "nkrF4CHqURwZwW7I",
+      "_key": "!items.effects!uoTRzoiWU2LCI7fV.nkrF4CHqURwZwW7I",
+      "name": "Fenghuang Hu Shén-II (active)",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "system.stats.move.value",
+          "mode": 2,
+          "value": "2",
+          "priority": null
+        }
+      ],
+      "disabled": true,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "stat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": false,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 33
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Cyberware"
+      },
+      "countsAs": "Adrenaline Convertor",
+      "corpochrome": {
+        "base": "Adrenaline Convertor",
+        "option": "hl"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

@@ -1,4 +1,4 @@
-import { MODULE_ID } from "../constants.js";
+import { MODULE_ID, countsAs } from "../constants.js";
 import { Compat } from "../compat.js";
 import { listChange } from "./holders.js";
 import { inBody } from "./chrome-armor.js";
@@ -54,7 +54,7 @@ const sizeOf = (i) => Math.max(0, Number(i?.system?.size ?? 1) || 0);
 /** What a piece adds to a Cybersuite's deck ({ hardware, asSuit } or { booster }), or null. */
 export function deckSlotsOf(item) {
   if (item?.type !== "cyberware" && item?.type !== "itemUpgrade") return null;
-  return flagsOf(item)[DECK_SLOTS_FLAG] ?? DECK_SLOTS[norm(item.name)] ?? null;
+  return flagsOf(item)[DECK_SLOTS_FLAG] ?? DECK_SLOTS[norm(countsAs(item))] ?? null;
 }
 
 /** Is this piece of chrome a Cybersuite? */

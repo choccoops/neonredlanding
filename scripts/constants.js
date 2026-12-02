@@ -1,5 +1,11 @@
 export const MODULE_ID = "cpr-neon-hub";
 export const SYSTEM_ID = "cyberpunk-red-core";
+
+/**
+ * The piece an item counts as for rules that know it by name: a Corpochrome model's base piece
+ * (flags.cpr-neon-hub.countsAs: an Arasaka Kohama MZ is a Cyberarm), else the item's own name.
+ */
+export const countsAs = (item) => String(item?.flags?.[MODULE_ID]?.countsAs ?? item?.name ?? "");
 export const MATT_ID = "monks-active-tiles";
 export const MARKET_ID = "cpr-neon-market";
 export const SOCKET_NAME = `module.${MODULE_ID}`;

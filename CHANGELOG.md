@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.41.0
+
+Corpochrome (Item Compendium, Cyberware): brand-name models of standard chrome, each with one Upgrade Expertise option
+built in. With Neon Combat Manager 1.84.0 and Neon At Home 1.24.1. Untested at a live table.
+
+- **The fourteen models are in the item pack**, in a Corpochrome folder under Cyberware. Each is built as its base
+  piece is (its kind, its slots, its effects, the gun or weapon mount it is, and every rule Neon Hub keeps for that
+  piece), then takes the book's own name, price, Humanity Loss and slots, and the differences it lists: a Militech
+  Bi-Launcher holds 2 grenades, an Arasaka Neural Bridge gives the Cybersuite's deck a second Hardware-only slot, a
+  Kiroshi Allsight has 4 Cybereye option slots, a Moore Tech Liskamm-C 2 slots an arm. Its description says which
+  piece it is and which option is built in; that option is not its Tech Upgrade.
+- **What comes fitted goes in when it lands on a sheet**, as built-in options always have. Free, at no Humanity Loss
+  and no slot: the Superchrome® Coverings of the Jinguji Superarm and Superlegs, and the base piece's own (the
+  Liskamm-C's Gorilla Arm and Reinforced Cyberlimb Upgrade, the Infiniti's Jump Booster, the Superlegs' Talon Foot).
+  Fitted with its own slots and Humanity Loss, which Cyberpunk RED adds to the piece's when it's installed: the
+  Arasaka Kohama MZ's Reinforced Cyberlimb Upgrade (1 slot, HL 3), the Arasaka Yonaguni XC's Amplified Hearing, Level
+  Damper and Radar Detector (all 3 slots, HL 10 in all), the Biodyne WR-098 Infiniti's Reinforced Cyberlimb Upgrade
+  (1 slot; HL 6, one for each leg), and the Militech Cannonade's Popup Shotgun (3 slots, HL 3). The Zetatech
+  Superarmor's Para Bellum goes in its Enhancement slot: SP12.
+- **"Counts as".** Each model is marked with the piece it counts as (`flags["cpr-neon-hub"].countsAs`), and
+  `api.items.countsAs(item)` answers it (the item's own name for anything else). Where Neon Hub knows chrome by name
+  (armor chrome and how it mends, popup weapon mounts, built-in options, deck slots), a copy goes by its base piece.
+- A built-in option entry can now be `{ name, type?, size?, humanityLoss? }`: a piece fitted as the compendium's own
+  is, with its slots and Humanity Loss, or the entry's; `type: "itemUpgrade"` for an Enhancement. A plain name is
+  still a free option.
+
 ## 1.40.1
 
 - **Portraits for the company Drones.** The Stealth, Auditor, Combat and Support Drones (an Exec's Team Members) have

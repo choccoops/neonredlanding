@@ -72,9 +72,10 @@ beforeEach(() => {
 });
 
 test("in the pack: how each piece of armor chrome mends, and the chrome that adds to it; the tables by name say the same", () => {
-  const rules = Object.fromEntries(items.filter((d) => d.flags?.[MOD]?.chromeArmor).map((d) => [d.name, d.flags[MOD].chromeArmor.repair ?? null]));
+  const own = items.filter((d) => !d.flags?.[MOD]?.corpochrome);  // a Corpochrome model mends as its base piece: corpochrome.test.mjs
+  const rules = Object.fromEntries(own.filter((d) => d.flags?.[MOD]?.chromeArmor).map((d) => [d.name, d.flags[MOD].chromeArmor.repair ?? null]));
   assert.deepEqual(rules, { "Dragoon Plating": "day", "Dragoon Plating, Metalgear": "day", "Heavy Subdermal Plating": "healing", "Nano-Plating": "quiet", "Skin Weave": "healing", "Subdermal Armor": "healing", "Sycust Fleshweave": null });
-  for (const d of items.filter((x) => x.flags?.[MOD]?.chromeArmor)) {
+  for (const d of own.filter((x) => x.flags?.[MOD]?.chromeArmor)) {
     assert.equal(R.repairRuleOf(d), rules[d.name], d.name);
     // A copy made before the rule was written on it: its flag has no `repair`, its name does.
     const old = { type: "cyberware", name: d.name, flags: { [MOD]: { chromeArmor: { sp: d.flags[MOD].chromeArmor.sp, kind: d.flags[MOD].chromeArmor.kind } } } };

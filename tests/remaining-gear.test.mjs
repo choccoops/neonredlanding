@@ -213,9 +213,10 @@ test("on a character: the running deck gets the slots, loses them with the piece
 const weapon = (id, name, more = {}) => ({ id, name, type: "weapon", flags: {}, system: { isRanged: false, weaponType: "medMelee", handsReq: 1, equipped: "carried", concealable: { concealable: false, isConcealed: false }, ...more } });
 
 test("in the pack: four mounts, by kind and limb, and a Knee Mounting", () => {
-  const mounts = Object.fromEntries(items.filter((d) => d.flags?.[MOD]?.popupMount).map((d) => [d.name.toLowerCase(), d.flags[MOD].popupMount]));
+  const own = items.filter((d) => !d.flags?.[MOD]?.corpochrome);  // a Kendachi Opti-Blade is a mount as its base piece: corpochrome.test.mjs
+  const mounts = Object.fromEntries(own.filter((d) => d.flags?.[MOD]?.popupMount).map((d) => [d.name.toLowerCase(), d.flags[MOD].popupMount]));
   assert.deepEqual(mounts, P.POPUP_MOUNTS);
-  for (const d of items.filter((x) => x.flags?.[MOD]?.popupMount)) {
+  for (const d of own.filter((x) => x.flags?.[MOD]?.popupMount)) {
     assert.equal(d.system.type, d.flags[MOD].popupMount.limb === "leg" ? "cyberLeg" : "cyberArm", d.name);
     assert.deepEqual(P.popupMountOf({ type: "cyberware", name: d.name, flags: {} }), d.flags[MOD].popupMount, `${d.name}: an older copy`);
     // Cyberpunk RED can't put a weapon in it: its allowed types stay what the system knows.

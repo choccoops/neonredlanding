@@ -5,6 +5,8 @@
 Rulings from the Item Compendium's full-entry pass, from the book's rebuilt pages. With Neon Combat Manager 1.84.1 and
 Neon At Home 1.24.2.
 
+- **Relic Biochip (2.0)**: its entry now gives the chip's chance, a 1d100 that wakes it on 10 or less when its
+  bearer would die (Neon At Home 1.24.2 rolls it).
 - **One Militech Stalker.** Its Poor Quality and Excellent Quality versions are out of the Item Compendium: the
   Ironfake and Darkhound variant rules cover them. Copies already in a world stay as they are.
 - **Armor upgrades carry their slot cost** from the book's new Slots column (Armor & Carrying 2.0): Improved

@@ -8,7 +8,7 @@
   in a world keep their rules: the armor penalty still goes by an Improved upgrade's name.
 - **The Combat Weave line.** Combat Weave now names its three cuts, Flexibility (DEX), Mobility (MOVE) and Reflexes
   (REF), and has two tiers above it. An **Improved Combat Weave** (3 slots; Medium or Heavy Armorjack, or Flak) clears
-  its STAT's armor penalty. A **Servo Combat Weave** (3 slots; Metalgear, with a Neuro-port worn) takes 3 off it,
+  its STAT's armor penalty. A **Servo Combat Weave** (4 slots, so a suit holds two; Metalgear, with a Neuro-port worn) takes 3 off it,
   never better than −1. One weave to a STAT, the best counting; the upper tiers go in the body armor and cover the
   helmet (Item Compendium, Chapter 03).
 

@@ -172,8 +172,8 @@ test("the Combat Weave line: a tier per STAT, the best of one cut, and Metalgear
   const imp = weave("Improved Combat Weave", "dex");
   assert.deepEqual(A.wearerPenalties([armor("flak", 4, [imp]), armor("helm", 4, [], { isBodyLocation: false, isHeadLocation: true }), imp]), { ref: 4, dex: 0, move: 4, changed: true });
   assert.deepEqual(A.wearerPenalties([body, armor("helm", 0, [], { isBodyLocation: false, isHeadLocation: true }), ...servo]), { ref: 4, dex: 4, move: 4, changed: true }, "helmet without a Neuro-port");
-  for (const [n, cls] of [["Improved Combat Weave", ["medium", "heavy", "flak"]], ["Servo Combat Weave", ["metalgear"]]]) {
+  for (const [n, cls, size] of [["Improved Combat Weave", ["medium", "heavy", "flak"], 3], ["Servo Combat Weave", ["metalgear"], 4]]) {
     assert.deepEqual(named(n, "itemUpgrade").flags[MOD].armorClasses, cls, n);
-    assert.equal(named(n, "itemUpgrade").system.size, 3, `${n}: 3 slots`);
+    assert.equal(named(n, "itemUpgrade").system.size, size, `${n}: ${size} slots`);
   }
 });

@@ -891,11 +891,21 @@ def upgrade(name, utype, cost, slots, desc, path, src="", tag="", flags=None):
     return item("itemUpgrade", name, system, desc, path, src, tag, flags=flags)
 
 
-def armor_fit(where, text=""):
-    """What an armor upgrade goes on: a shield, or worn armor (fit-notices.js; Neon At Home's bench reads it too).
+ARMOR_CLASS_KEYS = {"light": "light", "medium": "medium", "heavy": "heavy", "flak": "flak", "metalgear": "metalgear", "acpa": "acpa"}
+
+
+def armor_fit(where, text="", fits=""):
+    """What an armor enhancement goes on: a shield, or worn armor (fit-notices.js; Neon At Home's bench reads it too),
+    which piece (body, head, or both together), and the armor classes its Fits column names.
     A shield upgrade its entry bars from Popup Shields says so."""
     shield = "shield" in str(where).lower()
     f = {"upgradeFor": "shield" if shield else "armor"}
+    w = str(where).strip().lower()
+    if w in ("body", "head", "both"):
+        f["armorWhere"] = w
+    classes = [ARMOR_CLASS_KEYS[c.strip().lower()] for c in str(fits).split(",") if c.strip().lower() in ARMOR_CLASS_KEYS]
+    if classes and not shield:
+        f["armorClasses"] = classes
     if shield and re.search(r"not for popup shields", text or "", re.I):
         f["noPopup"] = True
     return f
@@ -2199,8 +2209,8 @@ def route(ev):
     if h0 == "Upgrade" and "Where" in header:
         for r in rows:
             d = rowdict(header, r)
-            upgrade(d["Upgrade"], "armor", d["Cost"], d.get("Slots", 1), para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Upgrades"), tag=tag,
-                    flags=armor_fit(d.get("Where", "")))
+            upgrade(d["Upgrade"], "armor", d["Cost"], d.get("Slots", 1), para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Enhancements"), tag=tag,
+                    flags=armor_fit(d.get("Where", ""), fits=d.get("Fits", "")))
         return
     if h0 in ("Enhancement", "Shield Attachment") and "Slots" in header:
         for r in rows:

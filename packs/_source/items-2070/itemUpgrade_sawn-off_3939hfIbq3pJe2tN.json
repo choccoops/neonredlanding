@@ -5,7 +5,7 @@
   "type": "itemUpgrade",
   "img": "modules/cpr-neon-hub/assets/items/upgrades/weaponMod.svg",
   "folder": "sxW3Zn9RgoghW2cL",
-  "sort": 6080,
+  "sort": 6060,
   "system": {
     "type": "weapon",
     "size": 0,
@@ -20,7 +20,7 @@
     },
     "isElectronic": false,
     "description": {
-      "value": "<p>Makes a two-handed, non-explosive gun (not a bow) concealable, unless an attachment says otherwise. −2 to attacks (−4 past 50m) and BODY requirements +3.</p><p><strong>DV:</strong> DV21<br><strong>Materials:</strong> Cost of item being upgraded + 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
+      "value": "<p>Makes a two-handed, non-explosive gun (not a bow) concealable, unless an attachment says otherwise. Never a weapon with Upsized Power. −2 to attacks (−4 past 50m) and BODY requirements +3.</p><p><strong>DV:</strong> DV21<br><strong>Materials:</strong> Cost of item being upgraded + 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
@@ -42,7 +42,10 @@
         "chapter": "Attachments & Mods"
       },
       "hostMod": {
-        "concealable": true
+        "concealable": true,
+        "notWith": [
+          "upsized power"
+        ]
       }
     }
   },

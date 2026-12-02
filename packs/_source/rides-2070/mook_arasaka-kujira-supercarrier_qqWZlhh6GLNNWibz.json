@@ -18,7 +18,7 @@
       }
     },
     "information": {
-      "description": "<p><em>Yacht.</em> Upgrades: Ambulance Conversion [x3], TUp (MetalGear Coating [+3 SP. -5 MOVE]) Armored Chassis (w/ Stalwart Shell), TUp (+1 SP) Bulwark Armor, Communications Center, Complex Room Upgrade [x300], Hangar [x48], Heavy Chassis, TUp (Turbocharged) Improved Engine [+10 MOVE, +50 MPH/81 KPH], Luxury Room Upgrade [x10], TUp (Scans in air and underwater simultaneously, at a range of up to 2 miles away) Radar/Sonar System, Reinforced Hull, Security Upgrade (Advanced), Titanic Hull, Vehicle Heavy Weapon Mount (Remote Weapon System &amp; Militech VMAT Multi-Launcher) [x2], Vehicle Heavy Weapon Mount (w/ Remote Weapon System &amp; Twin Autocannon) [x2]. Ablation to its SP is 1 less (min 0); what more do you want? 310 rooms, from crew bunks and barracks to flight-deck control, hospital wards, sea-vehicle wells and three Saburo family suites.</p><p><strong>Cost:</strong> 17,227,000eb<br><strong>Nomad:</strong> 10 (Arasaka)<br><strong>SDP:</strong> 500<br><strong>Seats:</strong> 1,820<br><strong>MOVE:</strong> 15<br><strong>Speed:</strong> 40 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
+      "description": "<p><em>Yacht.</em> Upgrades: Ambulance Conversion [x3], TUp (MetalGear Coating [+3 SP. -5 MOVE]) Armored Chassis (w/ Stalwart Shell), TUp (+1 SP) Bulwark Armor, Communications Center, Complex Room Upgrade [x300], Hangar [x48], Heavy Chassis, TUp (Turbocharged) Improved Engine [+10 MOVE, +50 MPH/81 KPH], Luxury Room Upgrade [x10], TUp (Scans in air and underwater simultaneously, at a range of up to 2 miles away) Radar/Sonar System, Reinforced Hull, Security Upgrade (Advanced), Titanic Hull, Vehicle Heavy Weapon Mount (Remote Weapon System &amp; Militech VMAT Multi-Launcher) [x2], Vehicle Heavy Weapon Mount (w/ Remote Weapon System &amp; Twin Autocannon) [x2]. Ablation to its SP is 1 less (min 0); what more do you want? 310 rooms, from crew bunks and barracks to flight-deck control, hospital wards, sea-vehicle wells and three Saburo family suites.</p><p><strong>Cost:</strong> 17,227,000eb<br><strong>Nomad:</strong> 10 (Arasaka)<br><strong>SDP:</strong> 500<br><strong>SP:</strong> 19<br><strong>Seats:</strong> 1,820<br><strong>MOVE:</strong> 15<br><strong>Speed:</strong> 40 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
       "alias": "",
       "history": "",
       "notes": ""
@@ -26,33 +26,30 @@
   },
   "items": [
     {
-      "_id": "eZJGmBw8Oh2MfzCo",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.eZJGmBw8Oh2MfzCo",
-      "name": "Ambulance Conversion",
-      "type": "itemUpgrade",
-      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "_id": "3MJBoXIs1oDs3rEE",
+      "name": "Arasaka Kujira Supercarrier Armor (SP19)",
+      "type": "armor",
+      "img": "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.svg",
       "system": {
-        "type": "vehicle",
-        "size": 0,
+        "bodyLocation": {
+          "sp": 19,
+          "ablation": 0
+        },
+        "headLocation": {
+          "sp": 19,
+          "ablation": 0
+        },
+        "isBodyLocation": true,
+        "isHeadLocation": true,
+        "penalty": 0,
+        "equipped": "equipped",
+        "usage": "equipped",
         "price": {
           "market": 0
         },
-        "installLocation": "mall",
-        "brand": "",
-        "concealable": {
-          "concealable": false,
-          "isConcealed": false
-        },
-        "isElectronic": false,
         "description": {
-          "value": "<p>Needs a Heavy Chassis. A medical bay with beds for four patients, seats for two medics, and storage for gear (cryopumps, medscanners, bags), bought separately.</p><p><strong>Cost / Moto:</strong> Moto 5<br><strong>Fits:</strong> All Vehicles except Bikes, Jetskis, and Gyrocopters</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
-        },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
-        "revealed": true,
-        "favorite": false
+          "value": "<p>The vehicle's or suit's own armor. Ablates like any armor.</p>"
+        }
       },
       "effects": [],
       "flags": {
@@ -60,20 +57,9 @@
           "_migration": {
             "current": 33
           }
-        },
-        "cpr-neon-hub": {
-          "source2070": {
-            "book": "Item Compendium (2070)",
-            "chapter": "Vehicles & Upgrades"
-          }
-        },
-        "mmutons-cyberpunk-red-vas": {
-          "mounted": true
         }
       },
-      "ownership": {
-        "default": 0
-      }
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.3MJBoXIs1oDs3rEE"
     },
     {
       "_id": "Z544e9yxM3F2U4vA",
@@ -176,8 +162,58 @@
       }
     },
     {
-      "_id": "sLtZ8vWo0b69NUGe",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.sLtZ8vWo0b69NUGe",
+      "_id": "pTdD32DDXcjOA0RH",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.pTdD32DDXcjOA0RH",
+      "name": "Ambulance Conversion",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 0
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Needs a Heavy Chassis. A medical bay with beds for four patients, seats for two medics, and storage for gear (cryopumps, medscanners, bags), bought separately.</p><p><strong>Cost / Moto:</strong> Moto 5<br><strong>Fits:</strong> All Vehicles except Bikes, Jetskis, and Gyrocopters</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "source": {
+          "book": "Item Compendium (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "pPAHt4D8G2StatlK",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.pPAHt4D8G2StatlK",
       "name": "Armored Chassis",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
@@ -226,8 +262,8 @@
       }
     },
     {
-      "_id": "PE63wp4tMumkjlM7",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.PE63wp4tMumkjlM7",
+      "_id": "jfutUGl96B38W0I2",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.jfutUGl96B38W0I2",
       "name": "Stalwart Shell",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -276,8 +312,8 @@
       }
     },
     {
-      "_id": "wHuYzjIMwijlEwLE",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.wHuYzjIMwijlEwLE",
+      "_id": "8vWtw4OFz8qsp5sK",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.8vWtw4OFz8qsp5sK",
       "name": "Bulwark Armor",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -326,8 +362,8 @@
       }
     },
     {
-      "_id": "IWnsSigRGHxcGmn0",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.IWnsSigRGHxcGmn0",
+      "_id": "o5lrxqJyOHmL4xxC",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.o5lrxqJyOHmL4xxC",
       "name": "Communications Center",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/communications_center.svg",
@@ -346,56 +382,6 @@
         "isElectronic": false,
         "description": {
           "value": "<p>Console with onboard computer, 6 radios, 6 scramblers, a radio scanner, a homing tracer with 6 tags and a recorder.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
-        },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
-        "revealed": true,
-        "favorite": false
-      },
-      "effects": [],
-      "flags": {
-        "cyberpunk-red-core": {
-          "_migration": {
-            "current": 33
-          }
-        },
-        "cpr-neon-hub": {
-          "source2070": {
-            "book": "Item Compendium (2070)",
-            "chapter": "Vehicles & Upgrades"
-          }
-        },
-        "mmutons-cyberpunk-red-vas": {
-          "mounted": true
-        }
-      },
-      "ownership": {
-        "default": 0
-      }
-    },
-    {
-      "_id": "JwkEI5Yp2pnXMftg",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.JwkEI5Yp2pnXMftg",
-      "name": "Hangar",
-      "type": "itemUpgrade",
-      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
-      "system": {
-        "type": "vehicle",
-        "size": 0,
-        "price": {
-          "market": 5000
-        },
-        "installLocation": "mall",
-        "brand": "",
-        "concealable": {
-          "concealable": false,
-          "isConcealed": false
-        },
-        "isElectronic": false,
-        "description": {
-          "value": "<p>Parking for one vehicle (not a yacht or zep). Multiple installs allowed.</p><p><strong>Moto:</strong> 7<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> Aerozep, yacht</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
         "source": {
           "book": "Core Rules (2070)",
@@ -976,8 +962,58 @@
       }
     },
     {
-      "_id": "UWuNocMgwNBLBtat",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.UWuNocMgwNBLBtat",
+      "_id": "rUhXJ5kJuiO3kYwC",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.rUhXJ5kJuiO3kYwC",
+      "name": "Hangar",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Parking for one vehicle (not a yacht or zep). Multiple installs allowed.</p><p><strong>Moto:</strong> 7<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> Aerozep, yacht</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "0tC8NpDttKWQcgim",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.0tC8NpDttKWQcgim",
       "name": "Heavy Chassis",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/heavy_chasis.svg",
@@ -1026,8 +1062,8 @@
       }
     },
     {
-      "_id": "FGtOOrMAxp9Erwb2",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.FGtOOrMAxp9Erwb2",
+      "_id": "yjx5sfptAUrONIwa",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.yjx5sfptAUrONIwa",
       "name": "Improved Engine",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/av_4_engine_upgrade.svg",
@@ -1076,8 +1112,8 @@
       }
     },
     {
-      "_id": "dU4LN1HE9tarr5ZG",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.dU4LN1HE9tarr5ZG",
+      "_id": "SMPxpCdvFdSEQsVO",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.SMPxpCdvFdSEQsVO",
       "name": "Turbocharged",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -1126,8 +1162,8 @@
       }
     },
     {
-      "_id": "IgyjHmG3Dl2deXje",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.IgyjHmG3Dl2deXje",
+      "_id": "VbJRkK618ZfOcWsW",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.VbJRkK618ZfOcWsW",
       "name": "Radar/Sonar System",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -1176,8 +1212,8 @@
       }
     },
     {
-      "_id": "KdsH3LZBIbSfAcip",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.KdsH3LZBIbSfAcip",
+      "_id": "WxfXIg3R0jpGJal4",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.WxfXIg3R0jpGJal4",
       "name": "Reinforced Hull",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -1226,8 +1262,8 @@
       }
     },
     {
-      "_id": "w2aHcci6L5E8L53F",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.w2aHcci6L5E8L53F",
+      "_id": "GihbXS5TXdhdTpyf",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.GihbXS5TXdhdTpyf",
       "name": "Security Upgrade (Advanced)",
       "type": "itemUpgrade",
       "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/security_upgrade.svg",
@@ -1276,8 +1312,8 @@
       }
     },
     {
-      "_id": "wMXKkvSrZ4YV8U1j",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.wMXKkvSrZ4YV8U1j",
+      "_id": "2xzCfk2XkeyiWAbv",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.2xzCfk2XkeyiWAbv",
       "name": "Titanic Hull",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
@@ -1296,56 +1332,6 @@
         "isElectronic": false,
         "description": {
           "value": "<p>+SDP by rooms: 1–4 rooms +100, 5–8 +180, 9–12 +250, 13+ +380.</p><p><strong>Moto:</strong> 7<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> Aerozep, yacht</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
-        },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
-        "revealed": true,
-        "favorite": false
-      },
-      "effects": [],
-      "flags": {
-        "cyberpunk-red-core": {
-          "_migration": {
-            "current": 33
-          }
-        },
-        "cpr-neon-hub": {
-          "source2070": {
-            "book": "Item Compendium (2070)",
-            "chapter": "Vehicles & Upgrades"
-          }
-        },
-        "mmutons-cyberpunk-red-vas": {
-          "mounted": true
-        }
-      },
-      "ownership": {
-        "default": 0
-      }
-    },
-    {
-      "_id": "jbQ93pa9RAZhx0vu",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.jbQ93pa9RAZhx0vu",
-      "name": "Vehicle Heavy Weapon Mount",
-      "type": "itemUpgrade",
-      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/vehicle_heavy_weapon_mount.svg",
-      "system": {
-        "type": "vehicle",
-        "size": 0,
-        "price": {
-          "market": 5000
-        },
-        "installLocation": "mall",
-        "brand": "",
-        "concealable": {
-          "concealable": false,
-          "isConcealed": false
-        },
-        "isElectronic": false,
-        "description": {
-          "value": "<p>Swivel mount for any two-handed ranged weapon, fired and reloaded by a passenger. The first one comes with a Militech Mk. 31 HMG, Rhinemetall EMG-70 Railgun or Militech M-156E Laramie, or another heavy weapon whose card allows it. Requires Heavy Chassis.</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
         "source": {
           "book": "Core Rules (2070)",
@@ -1526,8 +1512,58 @@
       }
     },
     {
-      "_id": "FM1KC33ZQXVu91BS",
-      "_key": "!actors.items!qqWZlhh6GLNNWibz.FM1KC33ZQXVu91BS",
+      "_id": "HmmfYLIxlhopA3fH",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.HmmfYLIxlhopA3fH",
+      "name": "Vehicle Heavy Weapon Mount",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/vehicle_heavy_weapon_mount.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 5000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Swivel mount for any two-handed ranged weapon, fired and reloaded by a passenger. The first one comes with a Militech Mk. 31 HMG, Rhinemetall EMG-70 Railgun or Militech M-156E Laramie, or another heavy weapon whose card allows it. Requires Heavy Chassis.</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All but bikes, jetskis, gyros</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
+        },
+        "source": {
+          "book": "Core Rules (2070)",
+          "page": 0
+        },
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 33
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "OIl53cE6hQhCS3Eu",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.OIl53cE6hQhCS3Eu",
       "name": "Remote Weapon System",
       "type": "itemUpgrade",
       "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",

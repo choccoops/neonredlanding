@@ -207,6 +207,28 @@ test("nothing repeats what Neon Hub's other packs already have", () => {
   for (const d of items.docs.filter((x) => x.type !== "vehicle")) assert.ok(!elsewhere.has(d.name.toLowerCase()), d.name);
 });
 
+test("the book's 2026-12-02 rulings: what went, what changed", () => {
+  const all = (type, name) => items.docs.filter((d) => d.type === type && d.name === name);
+  // The street Laced drug is gone, and the four Street Goods that were Houseware: Lifestyle (2070s) keeps those.
+  assert.deepEqual(items.docs.filter((d) => /\blaced\b/i.test(d.name)).map((d) => d.name), []);
+  const street = load("street-goods").filter((d) => d.system).map((d) => d.name);
+  for (const n of ["All-Purpose Soundproofing", "PressureTech Shower Head", "SmartOven", "Virtual Barbeque"]) assert.ok(!street.includes(n), n);
+  const houseware = load("lifestyle-2070").filter((d) => d.system).map((d) => d.name);
+  assert.ok(["All-Purpose Soundproofing", "PressureTech Shower Head"].every((n) => houseware.includes(n)) && houseware.some((n) => /SmartOven/.test(n)) && houseware.some((n) => /Virtual Barbeque/.test(n)));
+  // Burrowing takes Shotgun Shells at 40eb, High Precision doesn't, at 100eb.
+  const ammo = (kind) => items.docs.filter((d) => d.type === "ammo" && d.name.startsWith(kind));
+  assert.ok(ammo("Burrowing").some((d) => d.system.variety === "shotgunShell") && ammo("Burrowing").every((d) => d.system.price.market === 40));
+  assert.ok(!ammo("High Precision").some((d) => d.system.variety === "shotgunShell") && ammo("High Precision").every((d) => d.system.price.market === 100));
+  // A Kerenzikov is Speedware by itself; its Boost System adds +2 Initiative while fitted.
+  const [boost] = all("itemUpgrade", "Kerenzikov Boost System");
+  assert.deepEqual(boost.effects.flatMap((e) => e.changes.map((c) => [c.key, c.value])), [["bonuses.initiative", "2"]]);
+  assert.equal(boost.flags["cpr-neon-hub"].fittedEffects, true);
+  assert.match(all("cyberware", "Kerenzikov")[0].system.description.value, /Speedware/);
+  // An Ironfake keeps its base gun's type.
+  const type = (n) => items.docs.find((d) => d.type === "weapon" && d.name === n)?.flags["cpr-neon-hub"].weaponType2070;
+  assert.deepEqual(["Ara-Sake No-Walking", "Constant-Shootin Guns Mutiny", "Mechromatica Hurricane", "Militiatech Tycoon"].map(type), ["smart", "power", "power", "tech"]);
+});
+
 test("vehicles and ACPAs open on MMuton's vehicle sheet with seats it understands", () => {
   const vas = "mmutons-cyberpunk-red-vas";
   const keys = ["id", "name", "maxOccupants", "canControlWeapons", "bulletproofGlass", "glassHpMax", "skills", "statMods", "grantsTokenControl"];

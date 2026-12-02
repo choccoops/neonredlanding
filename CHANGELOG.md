@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.41.1
+
+Rulings from the Item Compendium's full-entry pass, from the book's rebuilt pages. With Neon Combat Manager 1.84.1 and
+Neon At Home 1.24.2.
+
+- **Relic Biochip (2.0)**: its entry now gives the chip's chance, a 1d100 that wakes it on 10 or less when its
+  bearer would die (Neon At Home 1.24.2 rolls it).
+- **One Militech Stalker.** Its Poor Quality and Excellent Quality versions are out of the Item Compendium: the
+  Ironfake and Darkhound variant rules cover them. Copies already in a world stay as they are.
+- **Armor upgrades carry their slot cost** from the book's new Slots column (Armor & Carrying 2.0): Improved
+  Flexibility, Mobility and Reflexes, Deployable Armor and a Neuro-port take 3; a Deployable Shield and a Lightweight
+  Frame 2; War Paint and a Frame Mount none.
+- **The Item Compendium is regenerated.** The street Laced drug is gone; Burrowing Ammunition is 40eb per 10 and comes
+  as Shotgun Shells too, High Precision is 100eb per 10 with no Shotgun Shells; Improved EMP grenades and rockets are
+  500eb each. The **Kerenzikov** is Speedware by itself, and its **Kerenzikov Boost System** now only adds +2
+  Initiative, as an effect of its own while it's fitted. Text follows the rulings for the bayonets and underbarrels
+  (any ranged weapon but a bow), the Sawn Off, Hardpoint Bracing (Metalgear's −3 becomes −2; the effect already took 1
+  off), Data Tunnelling (4d6), the MicroWaldo's two slots, the Militiatech Tycoon (3d6 charged), Hypercritical (+5
+  Bonus Damage, 15 with Power's), the Kagami Neo-Kabuto (Smart or Improved Smart), Drive Link, Hyperfocus and the
+  Autopilot Terminal (a VI drives). The Rayfield Wygar comes with an Autopilot Terminal and a Communications Center,
+  the Mahir Supron FS3-T does 125 mph and the Arasaka Kujira has SP 19. Mooks and rides carrying these pieces have the
+  new copies.
+- **Four Street Goods are gone**: All-Purpose Soundproofing, the PressureTech Shower Head, the SmartOven and the
+  Virtual Barbeque were the same pieces as the Houseware in Lifestyle (2070s), which stand.
+- **A Sawn Off never makes a weapon with Upsized Power concealable** (Item Compendium, Chapter 02), whether the Upsized
+  Power is fitted beside it or among the weapon's own mods. Fitted to one, it says so and changes nothing.
+
 ## 1.41.0
 
 Corpochrome (Item Compendium, Cyberware): brand-name models of standard chrome, each with one Upgrade Expertise option

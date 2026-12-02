@@ -5,7 +5,7 @@
   "type": "itemUpgrade",
   "img": "modules/cpr-neon-hub/assets/items/upgrades/cyberEnhancement.svg",
   "folder": "y7Q5Jgv5asKlgtvM",
-  "sort": 10460,
+  "sort": 10440,
   "system": {
     "type": "cyberware",
     "size": 0,
@@ -20,16 +20,57 @@
     },
     "isElectronic": false,
     "description": {
-      "value": "<p>Kerenzikov. It becomes Speedware (only one per user) with an always-on +2 Initiative.</p><p><strong>Enhances:</strong> Kerenzikov</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
+      "value": "<p>Kerenzikov. It adds an always-on +2 Initiative.</p><p><strong>Enhances:</strong> Kerenzikov</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
     },
     "source": {
       "book": "Item Compendium (2070)",
       "page": 0
     },
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "usage": "installed"
   },
-  "effects": [],
+  "effects": [
+    {
+      "_id": "5o7mc1fwmbxNkde4",
+      "_key": "!items.effects!c1jYeamRWTBOSBIT.5o7mc1fwmbxNkde4",
+      "name": "Kerenzikov Boost System",
+      "img": "icons/svg/aura.svg",
+      "type": "base",
+      "system": {},
+      "changes": [
+        {
+          "key": "bonuses.initiative",
+          "mode": 2,
+          "value": "2",
+          "priority": null
+        }
+      ],
+      "disabled": false,
+      "transfer": true,
+      "origin": null,
+      "duration": {},
+      "description": "",
+      "statuses": [],
+      "tint": "#ffffff",
+      "sort": 0,
+      "flags": {
+        "cyberpunk-red-core": {
+          "changes": {
+            "cats": {
+              "0": "combat"
+            },
+            "situational": {
+              "0": {
+                "isSituational": false,
+                "onByDefault": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
@@ -40,7 +81,8 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Cyberware"
-      }
+      },
+      "fittedEffects": true
     }
   },
   "ownership": {

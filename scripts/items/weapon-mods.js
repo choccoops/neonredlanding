@@ -64,7 +64,7 @@ export function weaponPlan(weapon, list, resolve, switches = null) {
   const cap = capacityPlan(weapon, auto.list, resolve);
   const host = hostPlan(weapon, cap.list, resolve, switches);
   return {
-    list: host.list, refused: [...range.refused, ...auto.refused, ...cap.refused, ...host.refused], legacy: range.legacy, misfits: host.misfits,
+    list: host.list, refused: [...range.refused, ...auto.refused, ...cap.refused, ...host.refused], legacy: range.legacy, misfits: host.misfits, barred: host.barred,
     sets: { ...rangeSets(range), ...auto.sets, ...host.sets }
   };
 }
@@ -177,6 +177,7 @@ export const WeaponMods = {
     }
     for (const up of res.legacy) ui.notifications.info(L("NEONHUB.RangeMods.Legacy", { mod: up.name, weapon: item.name }));
     for (const up of res.misfits) ui.notifications.warn(L("NEONHUB.HostMods.Misfit", { mod: up.name, weapon: item.name }));
+    for (const b of res.barred ?? []) ui.notifications.warn(L("NEONHUB.HostMods.Barred", { mod: b.item.name, weapon: item.name, other: b.other.replace(/\b\w/g, (c) => c.toUpperCase()) }));
     writeSets(changes, res.sets);
     // What has to be written on other items once this update is in (see onUpdate).
     const resolve = resolverFor(item);

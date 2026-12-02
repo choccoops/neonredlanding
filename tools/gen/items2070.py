@@ -1354,7 +1354,7 @@ HOST_MODS = {"Reinforced String": {"dice": {"add": 1, "max": 5}, "hands": 2, "fi
              "Shotgun Rechamber": {"dice": {"add": 1, "max": 5}, "hands": 2, "fits": "shells"},
              "Sniper Rifle Rechamber": {"dice": {"add": 1, "max": 6}, "fits": "sniperRifle"},
              "Rapid Fire": {"rof": {"add": 1, "max": 2}},
-             "Sawn Off": {"concealable": True},
+             "Sawn Off": {"concealable": True, "notWith": ["upsized power"]},
              "Chainsaw Grip": {"hands": 2},
              # Concealable while folded: Neon Combat Manager's "folded" switch on the weapon (fitted is enough without it).
              "Folding Structure": {"concealable": True, "switch": "folded", "notWith": ["drum magazine", "belt box"]},
@@ -2183,7 +2183,7 @@ def route(ev):
     if h0 == "Upgrade" and "Where" in header:
         for r in rows:
             d = rowdict(header, r)
-            upgrade(d["Upgrade"], "armor", d["Cost"], 1, para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Upgrades"), tag=tag)
+            upgrade(d["Upgrade"], "armor", d["Cost"], d.get("Slots", 1), para(inline(d["Effect"]), fields_html(d, ("Upgrade", "Effect", "Cost"))), ("Armor & Shields", "Armor Upgrades"), tag=tag)
         return
     if h0 in ("Enhancement", "Shield Attachment") and "Slots" in header:
         for r in rows:

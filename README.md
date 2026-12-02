@@ -240,7 +240,7 @@ request to confirm, like Headquarters purchases.
 | Compendium | Contents |
 | --- | --- |
 | Neon Hub: Lifestyle | 11 homes (rents from the core rules, with purchase prices), the 4 core lifestyle packages and 4 "+" membership packages with stat bonuses, 7 memberships, 6 health plans, 7 screamsheets, 6 transit passes, 3 fuel tiers, 5 loans, 9 furniture sets, and 10 homebrew templates |
-| Neon Hub: Street Goods & Lifepath | One-time items: 8 homebrew street drugs (Primary and Addiction effects), the Rough Night and Living the Good Life conditions, 15 food and livestock items, 5 home goods, and 8 Local Expert districts the core skill list doesn't have |
+| Neon Hub: Street Goods & Lifepath | One-time items: 8 homebrew street drugs (Primary and Addiction effects), the Rough Night and Living the Good Life conditions, 15 food and livestock items, a home good (the four Houseware pieces it had are in Lifestyle (2070s)), and 8 Local Expert districts the core skill list doesn't have |
 
 The numbers and rules come from the core rules and from the **Datapool: Lifestyles** homebrew
 compendium by aru.guy and Henzard; the descriptions and icons are Neon Hub's own. Compared with

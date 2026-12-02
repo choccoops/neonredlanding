@@ -73,7 +73,7 @@ test("a Reinforced String: one more die, two hands, and the bow's own numbers sa
   const bow = gun("b", "Darra Polytechnic Wasp");
   assert.deepEqual([bow.system.damage, bow.system.handsReq], ["3d6", 1]);
   const on = H.hostPlan(bow, ["s"], resolver(string));
-  assert.deepEqual(on, { list: ["s"], refused: [], misfits: [], sets: { "system.damage": "4d6", "system.handsReq": 2, [`${BASE}.damage`]: "3d6", [`${BASE}.handsReq`]: 1 } });
+  assert.deepEqual(on, { list: ["s"], refused: [], misfits: [], barred: [], sets: { "system.damage": "4d6", "system.handsReq": 2, [`${BASE}.damage`]: "3d6", [`${BASE}.handsReq`]: 1 } });
   const fitted = apply(bow, on.sets, ["s"]);
   assert.deepEqual([fitted.system.damage, fitted.system.handsReq, fitted.flags[MOD].hostBase], ["4d6", 2, { damage: "3d6", handsReq: 1 }]);
   assert.deepEqual(H.hostPlan(fitted, ["s"], resolver(string)).sets, {}, "nothing more to write while it stays in");
@@ -102,6 +102,14 @@ test("the Rechambers, Rapid Fire, a Sawn Off, a Chainsaw Grip, a Folding Structu
   assert.deepEqual(sets(sniper, up("r", "Rapid Fire")), { "system.rof": 2, [`${BASE}.rof`]: 1 });
   const shotgun = gun("g", "Shotgun");
   assert.deepEqual(sets(shotgun, up("s", "Sawn Off")), { "system.concealable.concealable": true, [`${BASE}.concealable`]: false });
+  // Never on a weapon with Upsized Power (Ch02): fitted beside it, or among the weapon's own mods.
+  const beside = H.hostPlan(shotgun, ["u", "s"], resolver(up("u", "Upsized Power"), up("s", "Sawn Off")));
+  assert.deepEqual([beside.sets, beside.barred.map((b) => [b.item.name, b.other])], [{}, [["Sawn Off", "upsized power"]]]);
+  assert.deepEqual(H.ownMods(named("Sanroo Hello Cutie Matchmaker", "weapon")), ["upsized power"]);
+  const built = gun("g", "Sanroo Hello Cutie Matchmaker");
+  assert.equal(H.hostPlan(built, ["s"], resolver(up("s", "Sawn Off"))).sets["system.concealable.concealable"], undefined, "its own Upsized Power");
+  const older = up("s", "Sawn Off", { hostMod: { concealable: true } });
+  assert.deepEqual(H.hostPlan(shotgun, ["u", "s"], resolver(up("u", "Upsized Power"), older)).sets, {}, "a copy flagged before the rule");
   const smg = gun("g", "Heavy SMG");
   assert.equal(smg.system.handsReq, 1);
   assert.deepEqual(sets(smg, up("c", "Chainsaw Grip")), { "system.handsReq": 2, [`${BASE}.handsReq`]: 1 });

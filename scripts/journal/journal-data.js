@@ -388,3 +388,12 @@ export function snapshot(kind, data, t, { names = {}, rewards = (w) => w.text ||
   }
   return "";
 }
+
+/** What changed between a gig as last seen ({ status, paid } or undefined) and as it is now: the hooks to call. */
+export function gigEvents(before, gig) {
+  const out = [];
+  if (!gig) return out;
+  if (before?.status !== gig.status) out.push({ hook: "changed", from: before?.status ?? null, to: gig.status });
+  if (before && !before.paid && gig.payout) out.push({ hook: "paid" });
+  return out;
+}

@@ -136,3 +136,13 @@ test("character journals: profile and log entries", () => {
   assert.deepEqual(p.contacts.map((c) => c.name), ["Padre"]);
   assert.deepEqual(normalizeDiary({ date: "14 Mar 2045", body: "<p>Long day.</p>", extra: 1 }), { date: "14 Mar 2045", location: "", body: "<p>Long day.</p>" });
 });
+
+test("gig hooks: a status that moved and a payout recorded, each once", async () => {
+  const { gigEvents } = await import("../scripts/journal/journal-data.js");
+  assert.deepEqual(gigEvents(undefined, { status: "found", payout: null }), [{ hook: "changed", from: null, to: "found" }], "a new gig");
+  assert.deepEqual(gigEvents({ status: "found", paid: false }, { status: "active", payout: null }), [{ hook: "changed", from: "found", to: "active" }]);
+  assert.deepEqual(gigEvents({ status: "active", paid: false }, { status: "active", payout: null }), [], "an objective ticked isn't a move");
+  assert.deepEqual(gigEvents({ status: "active", paid: false }, { status: "completed", payout: { at: 1 } }), [{ hook: "changed", from: "active", to: "completed" }, { hook: "paid" }]);
+  assert.deepEqual(gigEvents({ status: "completed", paid: true }, { status: "completed", payout: { at: 1 } }), []);
+  assert.deepEqual(gigEvents(undefined, null), []);
+});

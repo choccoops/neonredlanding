@@ -25,7 +25,8 @@ export const COMPANION_CALLS = {
   [`${HOME_ID}/biomonitor`]: (api, actor) => api.biomonitor(actor),
   [`${HOME_ID}/deepDive`]: (api, actor) => api.deepDive(actor),
   [`${HOME_ID}/perkTree`]: (api, actor) => api.perkTree(actor),
-  [`${HOME_ID}/spendIp`]: (api, actor) => api.spendIp(actor)
+  [`${HOME_ID}/spendIp`]: (api, actor) => api.spendIp(actor),
+  [`${HOME_ID}/patchwork`]: (api, actor) => api.patchwork(actor)
 };
 
 export const Companions = {

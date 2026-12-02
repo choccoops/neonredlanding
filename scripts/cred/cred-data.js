@@ -214,6 +214,35 @@ export function changeHeat(person, delta, { reason = "", by = "", at = 0, today 
   return { person: next, from, to, crossed: heatBand(from) !== heatBand(to) };
 }
 
+/** What tells one log entry from another (two can share a millisecond). */
+export const entryMark = (e) => (e ? `${e.at}|${e.what}|${e.key}|${e.from}|${e.to}` : "");
+
+/**
+ * The Standing and Heat changes in a character's log (newest first) above the entry last seen (its entryMark;
+ * "" for a log not seen before), oldest first, as the standingChanged and heatChanged hooks give them.
+ * @returns {Array<{ what: "standing"|"heat", faction: { id: string, name: string }|null, from: number, to: number,
+ *   band: { from: string, to: string }, reason: string, date: object|null, at: number }>}
+ */
+export function credEvents(log = [], seen = "") {
+  const out = [];
+  for (const e of Array.isArray(log) ? log : []) {
+    if (seen && entryMark(e) === seen) break;
+    if ((e.what !== "standing" && e.what !== "heat") || e.from === e.to) continue;
+    const heat = e.what === "heat";
+    out.push({
+      what: e.what,
+      faction: heat ? null : { id: e.key, name: e.name },
+      from: e.from,
+      to: e.to,
+      band: heat ? { from: heatBand(e.from), to: heatBand(e.to) } : { from: standingBand(e.from), to: standingBand(e.to) },
+      reason: e.reason ?? "",
+      date: e.date ?? null,
+      at: Number(e.at)
+    });
+  }
+  return out.reverse();
+}
+
 /** Why a character can't join a faction now, or null. */
 export function joinProblem(person, faction) {
   if (!faction?.joinable) return "NotJoinable";

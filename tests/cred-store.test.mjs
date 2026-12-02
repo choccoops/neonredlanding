@@ -411,3 +411,28 @@ test("factions: a lower cap brings Standing down; removing one clears it everywh
   assert.ok(!CredStore.faction("tyger-claws").rivals.includes("mox"));
   assert.equal(CredStore.person(v).standing.mox, undefined);
 });
+
+test("standingChanged and heatChanged: one call per change, the band either side, nothing for what was already there", async () => {
+  CredStore.watchRoles();
+  hooks.length = 0;
+  CredStore._credEvents();
+  assert.equal(hooks.length, 0, "what the log already held isn't news");
+  const mox = CredStore.state().factions[0].id;
+  await CredStore.adjust(jackie, mox, 0, { set: 3, reason: "ran a job for them" });
+  await CredStore.adjust(jackie, mox, 1);
+  await CredStore.adjustHeat(jackie, 0, { set: 5, reason: "shot a cop" });
+  CredStore._credEvents();
+  const standing = hooks.filter((h) => h[0] === "cpr-neon-hub.standingChanged");
+  const heat = hooks.filter((h) => h[0] === "cpr-neon-hub.heatChanged");
+  assert.deepEqual(standing.map((h) => [h[1], h[2].faction.id, h[2].from, h[2].to, h[2].band.from, h[2].band.to]), [
+    [jackie, mox, standing[0][2].from, 3, standing[0][2].band.from, "friendly"],
+    [jackie, mox, 3, 4, "friendly", "trusted"]
+  ], "oldest first, even when two land in the same millisecond");
+  assert.equal(standing[0][2].reason, "ran a job for them");
+  assert.equal(heat.length, 1);
+  assert.deepEqual([heat[0][1], heat[0][2].to, heat[0][2].band.to, heat[0][2].reason], [jackie, 5, "wanted", "shot a cop"]);
+  assert.equal(heat[0][2].faction, undefined);
+  hooks.length = 0;
+  CredStore._credEvents();
+  assert.equal(hooks.length, 0, "each change is told once");
+});

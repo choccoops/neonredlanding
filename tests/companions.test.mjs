@@ -33,7 +33,7 @@ const NAMES = {
   "Night City Map": "map", Holocall: "holocall", "Biomon Link": "biomon", "Plot Die": "stakes", "Weapon Rebuilds": "rebuilds", "Condition Lab": "lab",
   "Install Weapon Animations": "arsenal", Home: "home",
   Loadout: "loadout", Cyberdeck: "deck", "Vehicle Bay": "bay", Weaponbench: "bench", Maintenance: "maintenance", Downtime: "downtime",
-  Biomonitor: "biomonitor", "Deep Dive": "deepDive", "Perk Tree": "perkTree", "Spend IP": "spendIp"
+  Biomonitor: "biomonitor", "Deep Dive": "deepDive", "Perk Tree": "perkTree", "Spend IP": "spendIp", Patchwork: "patchwork"
 };
 
 // Macros that aren't a window the Hub offers a button for: the GM's Humanity Loss roll (Neon Combat Manager), and

@@ -150,7 +150,8 @@ export const COMPANION_WINDOWS = {
   [`${HOME_ID}/biomonitor`]: { module: HOME_ID, icon: "fa-solid fa-brain", actor: true },
   [`${HOME_ID}/deepDive`]: { module: HOME_ID, icon: "fa-solid fa-network-wired", actor: true },
   [`${HOME_ID}/perkTree`]: { module: HOME_ID, icon: "fa-solid fa-sitemap", actor: true },
-  [`${HOME_ID}/spendIp`]: { module: HOME_ID, icon: "fa-solid fa-arrow-trend-up", actor: true }
+  [`${HOME_ID}/spendIp`]: { module: HOME_ID, icon: "fa-solid fa-arrow-trend-up", actor: true },
+  [`${HOME_ID}/patchwork`]: { module: HOME_ID, icon: "fa-solid fa-seedling", actor: true }
 };
 /** The Night City Map: the starter page's "Night City" button opens it when Neon Combat Manager is active. */
 export const NIGHT_CITY_MAP = `${COMBAT_ID}/map`;

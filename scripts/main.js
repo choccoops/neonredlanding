@@ -33,6 +33,7 @@ import { sameDate } from "./calendar/cal-dates.js";
 import { NeonJournal } from "./journal/journal-app.js";
 import { JournalTakeover } from "./journal/journal-sheet.js";
 import { GigOps } from "./journal/gig-ops.js";
+import { GigEvents } from "./journal/gig-events.js";
 import { Records } from "./journal/records.js";
 import { JournalStore } from "./journal/journal-store.js";
 import { ScreamOps } from "./journal/scream-ops.js";
@@ -322,6 +323,8 @@ Hooks.once("init", () => {
     /**
      * The Neon Journal. open(): a JournalEntry, page or uuid, or a section ("gigs", "story",
      * "downtime", "journals"). The rest is the GM's.
+     * Hooks on every client that can see the entry: cpr-neon-hub.gigChanged (entry, { from, to, gig }) when a gig's
+     * status moves (found, active, completed, failed; from is null for a new gig), and cpr-neon-hub.gigPaid (entry, gig).
      */
     journal: {
       open: (target = null) => (typeof target === "string" && !target.includes(".") ? NeonJournal.open(null, { section: target }) : NeonJournal.open(target)),
@@ -357,7 +360,9 @@ Hooks.once("init", () => {
      * open(actor): the window; standing(actor, factionId), heat(actor), member(actor): read; factions(): the list;
      * adjust(actor, factionId, delta, { reason, set, rivals, tell }), adjustHeat(actor, delta, { reason, set, tell }),
      * adjustReputation(actor, delta, reason), join(actor, factionId), leave(actor): the GM's.
-     * Hook on every client: cpr-neon-hub.credChanged.
+     * Hooks on every client: cpr-neon-hub.credChanged (anything in the record), and for each change
+     * cpr-neon-hub.standingChanged (actor, { faction: { id, name }, from, to, band: { from, to }, reason, date }) and
+     * cpr-neon-hub.heatChanged (actor, { from, to, band: { from, to }, reason, date }); `band` is the band key either side.
      *
      * The earned Roles (Ganger, Exec) are kept here, not on a Cyberpunk RED Role item: earnedRole(actor) gives
      * { role: "ganger"|"exec", faction: { id, name, kind }, rank } or null, the Rank being the Standing with the gang or
@@ -564,6 +569,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   HubSocket.init();
   CredStore.watchRoles();
+  GigEvents.watch();
   // Ganger and Exec moved off the Role item: say so once, and name who still carries one (nothing is removed).
   TeamStore.ready(CredStore.characters().filter((a) => CredStore.earnedRole(a))).catch((err) => console.warn(`${MODULE_ID} | earned Roles`, err));
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
@@ -678,6 +684,10 @@ Hooks.on("updateWorldTime", () => CalendarApp.instance?.updateClock());
 for (const hook of ["createJournalEntry", "updateJournalEntry", "deleteJournalEntry", "createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage", "createFolder", "updateFolder", "deleteFolder"]) {
   Hooks.on(hook, () => NeonJournal.refresh());
 }
+// A gig's status and payout, as hooks other modules can listen to (gigChanged, gigPaid).
+Hooks.on("createJournalEntryPage", (page) => GigEvents.changed(page));
+Hooks.on("updateJournalEntryPage", (page) => GigEvents.changed(page));
+Hooks.on("deleteJournalEntryPage", (page) => GigEvents.removed(page));
 // Players' notes live on their User.
 Hooks.on("updateUser", (user, changes) => {
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) CalendarApp.refresh();

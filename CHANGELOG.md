@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.40.0
+
+For other modules. Little changes at the table.
+
+- **Hooks for Street Cred.** `cpr-neon-hub.standingChanged` (actor, { faction, from, to, band, reason, date }) and
+  `cpr-neon-hub.heatChanged` (actor, { from, to, band, reason, date }) are called on every client for each change, with
+  the band either side, so a listener no longer has to compare the whole record after `credChanged`.
+- **Hooks for gigs.** `cpr-neon-hub.gigChanged` (entry, { from, to, gig }) when a gig is found, taken, completed, failed
+  or reopened, however it was moved (the Journal, the API, another module), and `cpr-neon-hub.gigPaid` (entry, gig).
+- **Patchwork** (Neon At Home 1.24.0) is one of the windows a hub button can open.
+
 ## 1.39.0
 
 - **An Exec's signing bonus is handed out.** At Teamwork 1 the four Neo-Militarism pieces (jacket, top, bottoms,

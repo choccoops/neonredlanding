@@ -1102,6 +1102,21 @@ Hooks.on("cpr-neon-hub.downtimeSpent", (downtime, entry) => {
 });
 ```
 
+**Street Cred and gigs for other modules.** Each change calls a hook on every client, so a listener
+doesn't have to compare records. `band` holds the band key either side of the change (`trusted`,
+`marked`, `wanted`...), which tells a step from a threshold crossed.
+
+```js
+Hooks.on("cpr-neon-hub.standingChanged", (actor, { faction, from, to, band, reason, date }) => {});
+Hooks.on("cpr-neon-hub.heatChanged", (actor, { from, to, band, reason, date }) => {});
+Hooks.on("cpr-neon-hub.gigChanged", (entry, { from, to, gig }) => {}); // found, active, completed, failed
+Hooks.on("cpr-neon-hub.gigPaid", (entry, gig) => {});
+```
+
+The gig hooks are called on the clients that can see the gig's journal entry, however it was moved
+(the Journal, the API, another module). `cpr-neon-hub.credChanged` is still called for anything in
+the Street Cred record.
+
 ## Data this module relies on
 
 **Monk's Active Tile Triggers.** Action data was read from MATT 12.02, the last v12 release, and

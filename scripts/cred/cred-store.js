@@ -4,7 +4,7 @@ import { CPR } from "../cpr.js";
 import { CalendarStore } from "../calendar/cal-store.js";
 import {
   normalizeState, normalizePerson, normalizeFaction, normalizeBond, changeStanding, changeHeat, joinProblem, coolingDue,
-  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt
+  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt, credEvents, entryMark
 } from "./cred-data.js";
 import { earnedRole, sameRole } from "./team-data.js";
 import { TeamStore } from "./team-store.js";
@@ -20,6 +20,15 @@ export const CRED_ANNOUNCE_SETTING = "credAnnounce";
 
 /** Hook on every client when a character's earned Role changes: (actor, role|null, before|null). */
 export const ROLE_HOOK = `${MODULE_ID}.earnedRoleChanged`;
+
+/**
+ * Hooks on every client when a character's Standing with a faction, or their NCPD Heat, changes:
+ * standingChanged (actor, { faction: { id, name }, from, to, band: { from, to }, reason, date }) and
+ * heatChanged (actor, { from, to, band: { from, to }, reason, date }). `band` holds the band keys either side
+ * (STANDING_BANDS / HEAT_BANDS), so a listener can tell a step from a threshold crossed.
+ */
+export const STANDING_HOOK = `${MODULE_ID}.standingChanged`;
+export const HEAT_HOOK = `${MODULE_ID}.heatChanged`;
 
 /** World actor for a uuid. */
 export function actorOf(uuid) {
@@ -57,6 +66,7 @@ export const CredStore = {
       default: {},
       onChange: () => {
         this._rolesChanged();
+        this._credEvents();
         Hooks.callAll(`${MODULE_ID}.credChanged`);
       }
     });
@@ -154,6 +164,30 @@ export const CredStore = {
   /** Start watching (once the world's data is readable). */
   watchRoles() {
     this._roles = this._roleMap();
+    this._seen = this._marks();
+  },
+
+  /** The newest log entry seen for each character, to tell which Standing and Heat changes are new. */
+  _seen: null,
+
+  _marks() {
+    const map = new Map();
+    for (const [uuid, p] of Object.entries(this.state().people)) map.set(uuid, entryMark(p.log?.[0]));
+    return map;
+  },
+
+  /** The record changed: call standingChanged and heatChanged for each change logged since the last look. */
+  _credEvents() {
+    const before = this._seen;
+    this._seen = this._marks();
+    if (!before) return;
+    for (const [uuid, p] of Object.entries(this.state().people)) {
+      for (const e of credEvents(p.log, before.get(uuid) ?? "")) {
+        const { what, at, faction, ...change } = e;
+        if (what === "heat") Hooks.callAll(HEAT_HOOK, actorOf(uuid), change);
+        else Hooks.callAll(STANDING_HOOK, actorOf(uuid), { faction, ...change });
+      }
+    }
   },
 
   /** The record changed: call the hook for every character whose earned Role did. */

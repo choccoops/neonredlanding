@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.41.2
+
+- **The rest of the Cutiemas line.** The Hello Cutie Pwr-Up Fisher Kitty, Janus Hex, Gun-Gun Friend-Friend, My Friend
+  The Ocelot and Hypurr-Hammer are in the Item Compendium as 2070 models, with Heavy Scent Balls. Their special rules
+  are on the item; the proprietary ammunition isn't enforced (the guns load their class's ordinary rounds).
+- **Everyday Items.** R. Talsorian's *Everyday Items* DLC is in the Item Compendium, in its 2070 form (Gear &
+  Goods > Everyday Items): 27 pieces of small gear, from Chops and a Gun Cleaning Kit to the Militech Armor Patch Kit
+  and Petrochem SpeedFill, and the Dinghy as a vehicle in the Vehicle Catalog.
+- **Magnetic Back Holster**: its entry now says the weapon holstered on it takes no carry slots (Item Compendium,
+  Chapter 07). Neon At Home 1.24.3 counts it that way on the Loadout.
+
 ## 1.41.1
 
 Rulings from the Item Compendium's full-entry pass, from the book's rebuilt pages. With Neon Combat Manager 1.84.1 and

@@ -214,6 +214,8 @@ fam(SEM, "l", yaiba_arv_q340_semimaru="in deep red", mints_yaiba_semimaru="a rac
 W = "w"
 VUL = "a sleek 1980s-style offshore speedboat with a long, sharp, flat-decked wedge bow, a deep-V hull, a low cabin set far back and twin water-jet drives in a squared stern with louvred engine covers, "
 CAT = "a broad, heavy armored speedboat with a wide, flat, blunt shovel bow like a catfish's head, slab sides of riveted armor plate, two long whip antennas sweeping back from the bow and twin water-jet drives, "
+add("dinghy", "a small battered open aluminium rowboat about four metres long, a blunt bow, three plank bench seats, two oars stowed along the sides, a little outboard motor clamped to the square stern, "
+    "dented hull with peeling paint and a coil of rope in the bottom", "w")
 add("hydrosubsidium-bimac", "a chunky two-seat jetski with a sharp angular wedge nose, slab-sided faceted bodywork, motorcycle handlebars, a long bench saddle, a small machine gun fixed beside the nose "
     "and two nitrous bottles strapped at the stern, in gloss teal and white with an orange stripe", W)
 add("hydrosubsidium-vulgaris", VUL + "the cabin under a smooth clear glass bubble dome with four seats inside, in mirror-glossy pearl white with a teal stripe along the hull", W + "l")

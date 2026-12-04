@@ -2411,7 +2411,7 @@ def route(ev):
                 continue  # listed again in a summary table: it's deck Hardware or a Program, made from its own table
             worn = re.match(r"Body armor: SP\s?(\d+)", plain(d.get(effect_col, "")))
             if worn and top == "Armor & Shields":
-                # carry gear worn as body armor (the Trench Coat): armor on the body only, under its own name
+                # carry gear worn as body armor (the Armored Trench Coat): armor on the body only, under its own name
                 sp = int(worn.group(1))
                 item("armor", name, {"price": {"market": price(d.get("Cost", ""))}, "penalty": 0, "equipped": "owned", "usage": "equipped", "brand": "",
                                      "isShield": False, "shieldHitPoints": {"value": 0, "max": 0}, "concealable": {"concealable": False, "isConcealed": False},

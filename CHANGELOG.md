@@ -2,12 +2,15 @@
 
 ## 1.41.6
 
-- **The Trench Coat is armor.** It's body armor at SP11 with no armor penalty, like Light Armorjack, and hides one
-  weapon that isn't concealable. Drawing it doesn't take the coat off. 500eb. It's now an armor item on the body, so
-  equipping it gives you the SP; a Trench Coat already in a world is the old gear item, so replace it from the
-  compendium.
-- **The Armored Trench Coat** is the Tech Upgrade for it: the coat hides a second weapon. It no longer has SP4 or the
-  −2 REF, DEX and MOVE, and you don't need an Action to take the coat off to reach the weapons.
+- **The Armored Trench Coat is armor.** Body armor at SP11 with no armor penalty, like Light Armorjack, that hides one
+  weapon that isn't concealable; that weapon takes no carry slots, and drawing it doesn't take the coat off. 500eb.
+  It's now an armor item on the body, so equipping it gives you the SP. The old SP4, the −2 REF, DEX and MOVE and the
+  Action to take the coat off are gone. An Armored Trench Coat already in a world is the old gear item, so replace it
+  from the compendium.
+- **New: Armored Trench Coat Upgrade.** A Tech Upgrade for the Armored Trench Coat: it hides one more weapon that
+  isn't concealable, two in all.
+- The plain **Trench Coat** (100eb, hides one weapon, no SP) is unchanged.
+- Every 2070 item after the new one moved one place in the compendium's sort order.
 
 ## 1.41.5
 

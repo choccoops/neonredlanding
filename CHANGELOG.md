@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.41.6
+
+- **The Armored Trench Coat is armor.** Body armor at SP11 with no armor penalty, like Light Armorjack, that hides one
+  weapon that isn't concealable; that weapon takes no carry slots, and drawing it doesn't take the coat off. 500eb.
+  It's now an armor item on the body, so equipping it gives you the SP. The old SP4, the −2 REF, DEX and MOVE and the
+  Action to take the coat off are gone. An Armored Trench Coat already in a world is the old gear item, so replace it
+  from the compendium. Its description now warns that it won't get past a weapon scanner, and that a long coat can
+  stand out in a crowd.
+- **New: Armored Trench Coat Upgrade.** A Tech Upgrade for the Armored Trench Coat: it hides one more weapon that
+  isn't concealable, two in all.
+- The plain **Trench Coat** (100eb, hides one weapon, no SP) is unchanged.
+- Every 2070 item after the new one moved one place in the compendium's sort order.
+
 ## 1.41.5
 
 - **Eight helmet enhancements** (Armor & Shields > Armor Enhancements): Flash Visor, Sound Baffles, Filter Mask, Night

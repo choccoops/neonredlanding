@@ -2409,6 +2409,16 @@ def route(ev):
             name = d[h0]
             if plain(name).lower() in DIVE_TYPED:
                 continue  # listed again in a summary table: it's deck Hardware or a Program, made from its own table
+            worn = re.match(r"Body armor: SP\s?(\d+)", plain(d.get(effect_col, "")))
+            if worn and top == "Armor & Shields":
+                # carry gear worn as body armor (the Armored Trench Coat): armor on the body only, under its own name
+                sp = int(worn.group(1))
+                item("armor", name, {"price": {"market": price(d.get("Cost", ""))}, "penalty": 0, "equipped": "owned", "usage": "equipped", "brand": "",
+                                     "isShield": False, "shieldHitPoints": {"value": 0, "max": 0}, "concealable": {"concealable": False, "isConcealed": False},
+                                     "isElectronic": False, "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": 3, "usedSlots": 0},
+                                     "isBodyLocation": True, "isHeadLocation": False, "bodyLocation": {"sp": sp, "ablation": 0}, "headLocation": {"sp": 0, "ablation": 0}},
+                     para(inline(d.get(effect_col, "")), f"<strong>Cost:</strong> {inline(d.get('Cost', ''))}"), (top, sub), d.get("Source", ""), tag)
+                continue
             item("gear", name, gear_sys(d.get("Cost", "")), para(inline(d.get(effect_col, "")), f"<strong>Cost:</strong> {inline(d.get('Cost', ''))}" if d.get("Cost") else ""),
                  (top, sub), d.get("Source", ""), tag)
         return

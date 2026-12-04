@@ -6,7 +6,8 @@
   weapon that isn't concealable; that weapon takes no carry slots, and drawing it doesn't take the coat off. 500eb.
   It's now an armor item on the body, so equipping it gives you the SP. The old SP4, the −2 REF, DEX and MOVE and the
   Action to take the coat off are gone. An Armored Trench Coat already in a world is the old gear item, so replace it
-  from the compendium.
+  from the compendium. Its description now warns that it won't get past a weapon scanner, and that a long coat can
+  stand out in a crowd.
 - **New: Armored Trench Coat Upgrade.** A Tech Upgrade for the Armored Trench Coat: it hides one more weapon that
   isn't concealable, two in all.
 - The plain **Trench Coat** (100eb, hides one weapon, no SP) is unchanged.

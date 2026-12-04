@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.41.6
+
+- **The Trench Coat is armor.** It's body armor at SP11 with no armor penalty, like Light Armorjack, and hides one
+  weapon that isn't concealable. Drawing it doesn't take the coat off. 500eb. It's now an armor item on the body, so
+  equipping it gives you the SP; a Trench Coat already in a world is the old gear item, so replace it from the
+  compendium.
+- **The Armored Trench Coat** is the Tech Upgrade for it: the coat hides a second weapon. It no longer has SP4 or the
+  −2 REF, DEX and MOVE, and you don't need an Action to take the coat off to reach the weapons.
+
 ## 1.41.5
 
 - **Eight helmet enhancements** (Armor & Shields > Armor Enhancements): Flash Visor, Sound Baffles, Filter Mask, Night

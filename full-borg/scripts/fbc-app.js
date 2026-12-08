@@ -1,9 +1,9 @@
-import { MODULE_ID, TEMPLATE_PATH } from "./constants.js";
+import { MODULE_ID, TEMPLATE_PATH, Notify } from "./constants.js";
 import { FBCOps } from "./fbc-ops.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const warn = (err) => ui.notifications.warn(err?.message ?? String(err));
+const warn = (err) => Notify.warn(err?.message ?? String(err));
 const HL_MODES = ["roll", "static", "none"];
 
 /**
@@ -40,7 +40,7 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Open Go Metal for an actor, optionally with a body picked (and a dropped package item to use up). */
   static open(actor, { bodyId = null, packageItemId = null } = {}) {
-    if (!game.user.isGM) return ui.notifications.warn(L("FULLBORG.Error.GMOnly"));
+    if (!game.user.isGM) return Notify.warn(L("FULLBORG.Error.GMOnly"));
     let app = this.instances.get(actor.uuid);
     if (!app) {
       app = new this({ id: `${MODULE_ID}-${actor.id}`, actorUuid: actor.uuid, bodyId, packageItemId });
@@ -132,7 +132,7 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const pkg = this.packageItemId && actor.items.get(this.packageItemId);
       if (pkg) await pkg.delete();
       this.packageItemId = null;
-      ui.notifications.info(L("FULLBORG.Done", { name: actor.name, body: body.name }));
+      Notify.info(L("FULLBORG.Done", { name: actor.name, body: body.name }));
     } catch (err) {
       console.error(err);
       warn(err);

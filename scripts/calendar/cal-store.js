@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { clampDate, sameDate, periodOf, periodMonth } from "./cal-dates.js";
+import { clampDate, sameDate, periodOf, periodMonth, rentDaysDue } from "./cal-dates.js";
 import { validTimeZone } from "./moon.js";
 
 const { deepClone } = foundry.utils;
@@ -79,6 +79,8 @@ export const CalendarStore = {
       color: /^#[0-9a-f]{6}$/i.test(raw.color ?? "") ? raw.color : ACCENTS[0],
       players: Array.isArray(raw.players) ? [...new Set(raw.players.filter((p) => typeof p === "string" && p))] : [],
       rentDay: Math.min(31, Math.max(1, Math.floor(Number(raw.rentDay)) || 1)),
+      // The furthest rent month this calendar has started, so a step back and forward doesn't start it twice.
+      rentMark: Number.isInteger(raw.rentMark) ? raw.rentMark : null,
       // Moves on a day each time the world clock passes midnight (with SmallTime).
       clock: raw.clock !== false,
       // Night City Weather: the weekday a forecast is issued (0 Sunday … 6 Saturday, -1 none),
@@ -220,9 +222,10 @@ export const CalendarStore = {
     if (!calendar) return null;
     const before = { year: calendar.year, month: calendar.month, day: calendar.day };
     const after = clampDate(date);
-    if (sameDate(before, after)) return { calendar, before, after, changed: false };
-    Object.assign(calendar, after);
+    if (sameDate(before, after)) return { calendar, before, after, changed: false, crossed: 0 };
+    const due = rentDaysDue(before, after, calendar.rentDay, calendar.rentMark);
+    Object.assign(calendar, after, { rentMark: due.mark });
     await this._save(list);
-    return { calendar: this.get(id), before, after, changed: true };
+    return { calendar: this.get(id), before, after, changed: true, crossed: due.crossed };
   }
 };

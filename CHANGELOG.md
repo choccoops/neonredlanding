@@ -1,5 +1,129 @@
 # Changelog
 
+## 1.42.0
+
+An audit of the whole module, the rulebooks' latest changes, and a compendium of animated screens. Checked with
+unit tests and rendered previews; untested at a live table.
+
+### New: Screens
+
+- **A compendium of animated scenes**, *Neon Hub: Screens*. Each is a painted scene with effects Neon Hub draws
+  live on every player's own screen: rain, drifting haze, AVs crossing the sky, signs that stutter, steam, embers,
+  glints on water, stars, and the Moon. Nothing is sent or saved while one plays.
+- **Ad Astra: Title Screen.** The campaign's logo over the Night City skyline, a glow breathing behind it, and a
+  **Start** button. Start is a Monk's Active Tile Triggers tile: the first time a GM opens the imported scene,
+  Neon Hub asks which scene it leads to (hub pages are listed first) and whether it takes the player who
+  clicked, everyone, or activates the scene. Right-click the scene and choose **Set up screen** to change it.
+- **Ten living spaces**, one for each way to live in the 2070s: On the Street, In a Vehicle, Aboard a Ship, Cube
+  Hotel, Megabuilding Pod, Studio Apartment, Two-Bedroom Apartment, Conapt, Luxury Penthouse and North Oak
+  Estate. Each comes twice: bare in **Living Spaces** (the painting and its effects, for a scene played
+  there), and with the home menu in **Home Hubs**.
+- **The Moon follows the calendar.** On every screen it shows tonight's phase by a Neon Hub calendar (one you
+  pick, or each player's own) and turns when the date moves.
+- **Every effect is a tile**: move it, resize it, fade it, hide it or delete it on the Tiles layer.
+  `api.screens.addEffect(type, options)` puts one on any scene of your own.
+- **Animate screens**, a setting each player has, switches the motion off on a slow machine.
+- **The home menu.** Each scene in Home Hubs is the hub for its home: along the bottom, a button for each Neon At
+  Home window (Loadout, Cyberdeck, Vehicle Bay, Weaponbench, Maintenance, Downtime, Biomonitor, Deep Dive, Perk
+  Tree, Spend IP, Patchwork), each a Monk's Active Tile Triggers tile that opens the window for whoever clicked
+  and lights up under the pointer. **Leave** is the way out: *Set up screen* links it, and one answer can link
+  every living screen in the world. **Cyberdeck** and **Deep Dive** sit in their own row and show only for a
+  player whose character has the Netrunner Role (and for the GM). Without Neon At Home the buttons are hidden
+  until it's switched on.
+- **Go home.** Each home hub is the home of that name in Lifestyle. **Go home**, under Housing in the
+  Lifestyle window, and the new **Neon Hub: Go Home** macro open the imported scene of the housing on a
+  character's sheet (their household's, else the housing switched on), each player their own. Housing is matched
+  by name in both eras; homebrew and renamed homes go by where they are, else by rent. A GM who hasn't imported
+  the scene yet is offered it. `api.screens.goHome(actor)`, `api.screens.homeOf(actor)`.
+
+### Rulebook updates
+
+- **Whose turf (Style Check).** Each district's turf holders are the city book's Turf rows: the Mox share
+  Little China and Japantown (Jig-Jig Street), the Animals share Wellsprings and West Wind Estate (the Scavs
+  don't hold it), the Valentinos hold the Glen and are pushing into Arroyo, and Corporate Plaza, Downtown and
+  North Oak are nobody's turf. Where two rivals share a district, wearing either's colors is your own turf
+  with a warning. Kabuki's G4 stand behind the Mox, as booster crews do.
+- **Nomad families can be joined.** The book counts a family as a gang (the Aldecaldos are on the Ganger's
+  backup table): at +1 they take you in, membership is the Ganger's earned Role, and they send Backup by Rank.
+- **Lazarus is "other law"**, like MaxTac: a faction to stand well or badly with, not one that hires you. A
+  world where somebody already works for Lazarus keeps it as it was.
+- Existing worlds take the two faction changes once, on the GM's next load.
+- **Screamsheet tables.** Four lines no longer contradict the city book: the CitiNet advert is Night Corp's,
+  Trauma Team's plans are Silver and Executive, and the room for rent is a cube hotel berth at 500eb.
+
+- **Street drugs.** Smokestack gives +1 COOL (it was +2). Wake-Up is one dose against DV9 and lets you ignore a
+  Rough Night. Stardust is 500eb, gives +2 COOL and +2 to Charismatic Impact only, and its Secondary Effect is
+  DV17 with −1 to both.
+- **Headquarters.** The Evidence Wall is for Gangers and Medias (Gangers rise to +3 with the Upgrade, Medias stay
+  at +2 and gain the Credibility Rank); the Lockup's Upgrade gives Gangers the Interrogation bonus. In a game that
+  still has Lawmen they count as Gangers. The Server Room's text is the 2070 one: a NET Architecture, with the
+  20,000eb spent on it and on home defenses. The Studio Upgrade no longer mentions Legendary projects. HQ IP is
+  earned from HQ Gigs, and the Award button says so.
+- **Street Cred.** Inner Circle rumors are checked at DV −2; the NCPD Asset band lists the four beat cops' numbers.
+- **Style Check.** The Badlands' Security Code is 3.
+- **Worldbook.** The NET entry gains **Patchwork**, and dates the Linkup from 2048. David Martinez is from a
+  megabuilding in Santo Domingo; Fury's years start in 2047.
+- **Lifestyle (2070s).** Cryobank Storage names its cloning corps and says cloned parts cost no Humanity;
+  BrainBuster Videos downloads by Holophone. A blackout stops phones, not Agents.
+- **Weather.** A world whose Lifestyle era is the 2070s has Radioactive Windstorms and Blood Rain off: from the
+  start, once when an existing world first loads this version, and whenever the era is switched to the 2070s.
+  Tick them back in the Weather window if your game has them. Days already planned keep their weather; plan
+  again to reroll them.
+- **Sources.** The 2070s packs cite the 2070 books only: Lifestyle items say *Core Rules (2070)* (its templates
+  stay *Homebrew*), fashion and street goods *Item Compendium (2070)*, and the three therapies cite Core Rules
+  Chapter 08. 57 Worldbook entries drop their older-book page numbers and keep their *Night City 2070* chapters;
+  the 14 Edgerunners-crew entries, which the 2070 books don't cover, no longer show a source line.
+- **Items.** Long Distance Link has the book's new wording. Quickhacks are marked as quickhacks, so one no longer
+  fits the slot a Memory Boost adds for a Booster Program. Eight netrunner mooks carry the re-marked programs.
+- The weather rules no longer cite the 2045 core book's pages.
+
+### Fixes from the audit
+
+- **Text you typed showing as markup in tooltips.** Calendar markers, notes and weather labels, HQ crew names, a
+  gig's "paid to" and Street Cred boards are escaped in their tooltips.
+- **Requests answered late.** When a player asks the GM to pay rent or change a lifestyle and the GM answers after
+  the player's wait has run out, the request is dropped and the GM is told, instead of going through after the
+  player was told it failed. A waiting confirmation no longer holds up other players' requests.
+- **Headquarters.** Rent can't be paid twice for the same month. A rent request is checked: the player must be
+  crew, and a single payer must be their own character. *New Month* is hidden when the HQ follows a calendar. The
+  window no longer redraws under a field you're typing in.
+- **Lifestyle.** Only the GM removes, switches off or changes the amount of a loan; a loan request shows its
+  amount. Maximum Humanity is recalculated when a lifestyle item that changes it is added or removed.
+- **Making art can't empty a wallet past zero.** A performance's cost is only known once it's rolled: without
+  debt allowed, the show is held to the best tier the roll reached that the performer can pay for, and a missed
+  performance costs the materials again only as far as the money goes. The chat card says when it was held.
+- **A household's split rent adds up to the rent.** Shares were each rounded up, so three people on 2,500eb paid
+  2,502eb between them; now the odd eurobucks go to the first on the list, one each. A deleted character no
+  longer counts as an inhabitant with a share, or as the payer (the first one left pays).
+- **The weekly forecast card goes out once a week.** Winding the date back over the forecast day and forward
+  again posted it a second time.
+- **Names in notifications.** Every toast goes through one helper that shows a name as written on Foundry v12,
+  where the message is inserted as HTML (v13 escapes it itself). An item called `<b>Blade</b>` shows as that.
+- **Calendar.** Winding the date back and forward again doesn't bill the same rent day twice. A note you're
+  writing survives the calendar redrawing. "Moves with the world clock" is only offered when a clock is running.
+  The Neon Clock's slider no longer jumps under your pointer, and quick steps are applied in order.
+- **Downtime.** Downtime events are only accepted from a GM.
+- **Journal.** Saving a gig or a screamsheet no longer undoes what changed while the editor was open: status,
+  objectives ticked, rewards paid, stories added, the published state. Players who can't open an entry see its
+  name and status in lists, not its details.
+- **Street Cred.** Hidden factions no longer show to players through rivals, the log, cards or relationships, and
+  a player can't edit a hidden relationship. In Role Perks, the Loyalty deed picked for each Team Member stays put.
+  The Street Cred, Role Perks and Style Check buttons only appear on sheets those windows work for.
+- **Style Check.** A hidden faction isn't named to players; a shop that passes as a deleted faction falls back to
+  its district.
+- **Chrome with fixed options on a mook.** Dropping Oracle Cybereyes, XtremSight or the like on an open mook sheet
+  no longer pops an install prompt for each built-in option, or loses them.
+- **ACPA cyberware.** Installing a suit's cyberware on the vehicle sheet now installs it for Cyberpunk RED too
+  (its effects and weapons), and taking it out takes it out. It did nothing before.
+- **An upgrade deleted by a macro or another module** while still in a weapon comes out of the weapon's list and
+  gives its slots back.
+- **Maximum Humanity below zero** (a great deal of chrome on very low EMP) is set to 0 instead of failing to
+  update.
+- Weapon and Rebuild names are escaped on the pop-up mount and Modular Weapon dialogs' buttons.
+- **Hub pages.** Turning an ordinary scene into a hub page switches off token vision and fog, so players see it.
+  In the editor, changing a button's action clears "own character", and clicking a button straight after typing
+  in a field no longer loses the click.
+
 ## 1.41.6
 
 - **The Armored Trench Coat is armor.** Body armor at SP11 with no armor penalty, like Light Armorjack, that hides one

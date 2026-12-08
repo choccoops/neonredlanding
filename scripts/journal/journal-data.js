@@ -97,6 +97,34 @@ export function normalizeGig(raw = {}) {
   };
 }
 
+/**
+ * A gig as saved from its edit window. The window can sit open while the Journal moves the gig along,
+ * so what the form doesn't own comes from the gig as it is now (`live`): its status, dates, payout and
+ * which rewards are paid. An objective keeps its current state unless the form changed it from `base`,
+ * the gig as it was when the window opened.
+ */
+export function mergeGigDraft(live, draft = {}, base = live) {
+  const now = normalizeGig(live);
+  const was = new Map(normalizeGig(base).objectives.map((o) => [o.id, o]));
+  const objectives = new Map(now.objectives.map((o) => [o.id, o]));
+  const rewards = new Map(now.rewards.map((w) => [w.id, w]));
+  return normalizeGig({
+    ...now,
+    ...draft,
+    status: now.status,
+    dates: now.dates,
+    payout: now.payout,
+    objectives: list(draft.objectives ?? now.objectives).map((o) => {
+      const current = objectives.get(o.id);
+      return current && was.get(o.id)?.state === o.state ? { ...o, state: current.state } : o;
+    }),
+    rewards: list(draft.rewards ?? now.rewards).map((w) => {
+      const current = rewards.get(w.id);
+      return current ? { ...w, paid: current.paid, paidTo: current.paidTo } : { ...w, paid: false, paidTo: "" };
+    })
+  });
+}
+
 /** A reward row with something in it. */
 export function rewardFilled(w) {
   switch (w.kind) {
@@ -232,6 +260,23 @@ export function normalizeScreamsheet(raw = {}) {
     publishedAt: int(r.publishedAt),
     stories: list(r.stories).map(normalizeStory).filter((st) => st.headline || st.body)
   };
+}
+
+/**
+ * A screamsheet as saved from its edit window: whether it's out comes from the issue as it is now, and
+ * stories rolled in since the window opened (not in `base`) are kept, after the form's own.
+ */
+export function mergeScreamDraft(live, draft = {}, base = live) {
+  const now = normalizeScreamsheet(live);
+  const mine = list(draft.stories ?? now.stories);
+  const known = new Set([...normalizeScreamsheet(base).stories, ...mine].map((st) => st.id));
+  return normalizeScreamsheet({
+    ...now,
+    ...draft,
+    published: now.published,
+    publishedAt: now.publishedAt,
+    stories: [...mine, ...now.stories.filter((st) => !known.has(st.id))]
+  });
 }
 
 /** An issue's stories by type, in layout order. */

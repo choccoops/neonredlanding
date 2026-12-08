@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { listChange } from "./holders.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -194,7 +194,7 @@ export const ArmorMods = {
     const size = res.refused.reduce((n, r) => n + (Number(r?.system?.size) || 0), 0);
     if (size && change.usedKey && typeof changes[change.usedKey] === "number") changes[change.usedKey] -= size;
     else if (size && typeof change.holder.usedSlots === "number") change.holder.usedSlots -= size;
-    for (const r of res.refused) ui.notifications?.warn(L("NEONHUB.ArmorMods.ThirdPlates", { mod: r?.name ?? "", armor: item.name }));
+    for (const r of res.refused) Notify.warn(L("NEONHUB.ArmorMods.ThirdPlates", { mod: r?.name ?? "", armor: item.name }));
   },
 
   /** An armor was put on, taken off or refitted: the Neural Link's slots, and (refitted) the STAT a new Combat Weave is cut for. */
@@ -220,7 +220,7 @@ export const ArmorMods = {
       if (!update) break;
       const link = actor.items.get(update._id);
       const slots = update["system.installedItems.slots"];
-      if (link && (Number(link.system?.installedItems?.usedSlots) || 0) > slots) ui.notifications?.warn(L("NEONHUB.ArmorMods.NeuralOver", { link: link.name }));
+      if (link && (Number(link.system?.installedItems?.usedSlots) || 0) > slots) Notify.warn(L("NEONHUB.ArmorMods.NeuralOver", { link: link.name }));
       await actor.updateEmbeddedDocuments("Item", [update]);
       n++;
     }

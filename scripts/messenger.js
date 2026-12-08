@@ -1,4 +1,5 @@
 import { MODULE_ID, MESSENGER_VIEWS } from "./constants.js";
+import { Notify } from "./compat.js";
 
 /**
  * Night City Messenger (christinophrappuccino, MIT) is a separate module with its own
@@ -34,7 +35,7 @@ export const Messenger = {
    */
   open(view = "inbox") {
     if (!this.ready) {
-      ui.notifications.warn(game.i18n.localize(this.installed ? "NEONHUB.Messenger.NotReady" : "NEONHUB.Messenger.Missing"));
+      Notify.warn(game.i18n.localize(this.installed ? "NEONHUB.Messenger.NotReady" : "NEONHUB.Messenger.Missing"));
       return null;
     }
     let key = MESSENGER_VIEWS[view] ? view : "inbox";
@@ -43,7 +44,7 @@ export const Messenger = {
       return LAUNCHERS[key](game.nightcity);
     } catch (err) {
       console.error(`${MODULE_ID} | couldn't open Night City Messenger (${key})`, err);
-      ui.notifications.error(game.i18n.localize("NEONHUB.Messenger.Failed"));
+      Notify.error(game.i18n.localize("NEONHUB.Messenger.Failed"));
       return null;
     }
   }

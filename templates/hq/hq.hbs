@@ -13,7 +13,7 @@
     <span class="nh-status nh-status-{{hq.status}}">{{statusLabel}}</span>
     <ul class="nh-crew-strip">
       {{#each crew}}
-      <li data-action="openCrew" data-uuid="{{uuid}}" data-tooltip="{{name}}{{#if roles.length}} &middot; {{#each roles}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}">
+      <li data-action="openCrew" data-uuid="{{uuid}}" data-tooltip="{{nhTip name}}{{#if roles.length}} &middot; {{#each roles}}{{nhTip this}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}">
         <img src="{{img}}" alt="{{name}}">
       </li>
       {{/each}}
@@ -43,13 +43,13 @@
       <input type="number" name="awardAmount" placeholder="IP" aria-label="{{localize 'NEONHUB.HQ.AwardAmount'}}">
       <input type="text" name="awardReason" placeholder="{{localize 'NEONHUB.HQ.AwardReason'}}">
       <button type="button" data-action="award" data-tooltip="{{localize 'NEONHUB.HQ.AwardTip'}}"><i class="fa-solid fa-plus"></i> {{localize "NEONHUB.HQ.Award"}}</button>
-      <button type="button" data-action="payRent"><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>
-      <button type="button" data-action="newMonth"><i class="fa-solid fa-calendar-plus"></i> {{localize "NEONHUB.HQ.NewMonth"}}</button>
+      <button type="button" data-action="payRent" {{#if stats.rentSettled}}disabled data-tooltip="{{localize 'NEONHUB.Error.RentPaid'}}"{{/if}}><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>
+      {{#unless onCalendar}}<button type="button" data-action="newMonth"><i class="fa-solid fa-calendar-plus"></i> {{localize "NEONHUB.HQ.NewMonth"}}</button>{{/unless}}
       <button type="button" data-action="openLifestyle" data-tooltip="{{localize 'NEONHUB.HQ.LifestyleTip'}}"><i class="fa-solid fa-wallet"></i></button>
     </div>
     {{else}}
     <div class="nh-gm-tools">
-      <button type="button" data-action="payRent"><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>
+      <button type="button" data-action="payRent" {{#if stats.rentSettled}}disabled data-tooltip="{{localize 'NEONHUB.Error.RentPaid'}}"{{/if}}><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>
       <button type="button" data-action="openLifestyle" data-tooltip="{{localize 'NEONHUB.HQ.LifestyleTip'}}"><i class="fa-solid fa-wallet"></i> {{localize "NEONHUB.Lifestyle.Short"}}</button>
     </div>
     {{/if}}

@@ -69,7 +69,9 @@ const slug = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^\
 
 /**
  * The Free City's major factions (Core Rules ch.14, The Players' Board), as a starting list the GM
- * can change. `cap`: Standing never rises above it. `joinable`: a gang or corp you can join at +1.
+ * can change. `cap`: Standing never rises above it. `joinable`: a gang, a corp or a Nomad family you can
+ * join at +1 (the book counts a family as a gang: it's on the Ganger's backup table). Lazarus, like MaxTac, is
+ * "other law": a faction to stand well or badly with, not one that takes you on.
  * `entry`: its Worldbook entry, when that isn't named the same.
  */
 export const DEFAULT_FACTIONS = [
@@ -92,8 +94,36 @@ export const DEFAULT_FACTIONS = [
   { id: "night-corp", name: "Night Corp", kind: "corp", turf: "Corporate Plaza and holdings", rivals: ["kang-tao", "biotechnica", "petrochem"] },
   { id: "petrochem", name: "Petrochem", kind: "corp", turf: "Corporate Plaza and holdings", rivals: ["kang-tao", "biotechnica", "night-corp"] },
   { id: "maxtac", name: "MaxTac", kind: "other", turf: "The whole city", rivals: [], joinable: false },
-  { id: "lazarus", name: "Lazarus", kind: "corp", turf: "Its own contracts", rivals: [] }
+  { id: "lazarus", name: "Lazarus", kind: "other", turf: "North Oak's gates, its own contracts", rivals: [], joinable: false }
 ];
+
+/** The kinds of faction that take members: gangs jump you in, corps hire you, a Nomad family adopts you. */
+export const JOINABLE_KINDS = ["gang", "corp", "nomad"];
+
+/**
+ * A world's saved factions, brought in line with the books once (1.42.0): Nomad families can be joined (they
+ * couldn't be, whatever the box said), and Lazarus is "other law" unless somebody already works for it.
+ * @param {object[]} factions - the saved list, raw
+ * @param {object} people - the saved Street Cred records, for who's a member of what
+ * @returns {object[]|null} the corrected list, or null when nothing changes
+ */
+export function bookFactions(factions, people = {}) {
+  if (!Array.isArray(factions)) return null;
+  const members = new Set(Object.values(people ?? {}).map((p) => p?.member).filter(Boolean));
+  let changed = false;
+  const out = factions.map((f) => {
+    if (f?.kind === "nomad" && f.joinable === false) {
+      changed = true;
+      return { ...f, joinable: true };
+    }
+    if (f?.id === "lazarus" && f.kind === "corp" && !members.has("lazarus")) {
+      changed = true;
+      return { ...f, kind: "other", joinable: false, turf: f.turf === "Its own contracts" ? "North Oak's gates, its own contracts" : f.turf };
+    }
+    return f;
+  });
+  return changed ? out : null;
+}
 
 export function normalizeFaction(raw = {}) {
   const name = String(raw.name ?? "").trim().slice(0, 80);
@@ -109,7 +139,7 @@ export function normalizeFaction(raw = {}) {
     entry: String(raw.entry ?? "").trim().slice(0, 80),
     rivals: [...new Set((Array.isArray(raw.rivals) ? raw.rivals : []).map(slug).filter((r) => r && r !== id))],
     cap,
-    joinable: (kind === "gang" || kind === "corp") && raw.joinable !== false,
+    joinable: JOINABLE_KINDS.includes(kind) && raw.joinable !== false,
     hidden: !!raw.hidden
   };
 }

@@ -1,5 +1,5 @@
 import { MODULE_ID, countsAs } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { listChange } from "./holders.js";
 import { inBody } from "./chrome-armor.js";
 
@@ -132,7 +132,9 @@ export function grantMisuse(slots, grant = {}, inside = []) {
   let other = 0;
   for (const i of inside) {
     if (i?.type === "itemUpgrade") hardware += sizeOf(i);
-    else if (i?.type === "program" && i.system?.class === "booster") booster += sizeOf(i);
+    // A quickhack is stored as a booster (the system has no class for it) but counts as an Attacker:
+    // it doesn't belong in a slot added for a Booster Program.
+    else if (i?.type === "program" && i.system?.class === "booster" && !i.flags?.["cpr-neon-hub"]?.quickhack) booster += sizeOf(i);
     else if (i?.type === "program") other += sizeOf(i);
   }
   const own = Math.max(0, (Number(slots) || 0) - gh - gb);
@@ -233,7 +235,7 @@ export const DeckSlots = {
     const grant = this.of(actor);
     const who = grantMisuse(item.system?.installedItems?.slots, grant, change.list.map((id) => actor.items.get(id)).filter(Boolean));
     if (!who) return false;
-    ui.notifications?.warn(L(`NEONHUB.DeckSlots.Misuse.${who}`, { deck: item.name, names: grant.sources.join(", ") }));
+    Notify.warn(L(`NEONHUB.DeckSlots.Misuse.${who}`, { deck: item.name, names: grant.sources.join(", ") }));
     return true;
   },
 
@@ -242,7 +244,7 @@ export const DeckSlots = {
     if ((Number(game.settings.get(MODULE_ID, DECK_SLOTS_SETTING)) || 0) >= DECK_SLOTS_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, DECK_SLOTS_SETTING, DECK_SLOTS_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.DeckSlots.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.DeckSlots.Fixed", { count: n }));
   },
 
   /** GM: every character with a Cogito Lattice or a Memory Boost and a Cybersuite gets the slots on their deck. Returns how many decks changed. */

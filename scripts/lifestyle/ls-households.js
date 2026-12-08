@@ -52,6 +52,11 @@ export const HouseholdStore = {
     return hh.inhabitants.map(actorOf).filter(Boolean);
   },
 
+  /** A character's part of the rent, among the inhabitants that still exist. */
+  share(hh, actorUuid) {
+    return rentShare(hh, actorUuid, this.inhabitants(hh).map((a) => a.uuid));
+  },
+
   /** Houseware switched on by the household's inhabitants: it all shares the home's slots. */
   houseware(hh, except = null) {
     const out = [];
@@ -82,7 +87,7 @@ export const HouseholdStore = {
       ...hh.home,
       category: "housing",
       group: CATEGORIES.housing.group,
-      monthly: rentShare(hh, actor.uuid),
+      monthly: this.share(hh, actor.uuid),
       amount: 1,
       price: 0,
       active: true,

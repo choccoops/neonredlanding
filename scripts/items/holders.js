@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { classLine } from "./capacity-mods.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -147,7 +147,7 @@ export const Holders = {
       const size = res.refused.reduce((n, r) => n + (Number(r.system?.size) || 0), 0);
       if (size && change.usedKey && typeof changes[change.usedKey] === "number") changes[change.usedKey] -= size;
       else if (size && typeof change.holder.usedSlots === "number") change.holder.usedSlots -= size;
-      for (const r of res.refused) ui.notifications?.warn(L(`NEONHUB.Holders.Only.${h.only}`, { item: r.name, holder: item.name }));
+      for (const r of res.refused) Notify.warn(L(`NEONHUB.Holders.Only.${h.only}`, { item: r.name, holder: item.name }));
       return true;
     });
   },
@@ -157,7 +157,7 @@ export const Holders = {
     if ((Number(game.settings.get(MODULE_ID, HOLDER_SETTING)) || 0) >= HOLDER_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, HOLDER_SETTING, HOLDER_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.Holders.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.Holders.Fixed", { count: n }));
   },
 
   /** GM: give every holder attachment in the world its slots. Returns how many were changed. */

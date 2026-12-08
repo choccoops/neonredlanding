@@ -19,7 +19,7 @@ test("the earned Role is the faction a character is a member of, and its Rank th
   assert.deepEqual(T.earnedRole(person("valentinos", 4), factions), { role: "ganger", faction: factions[0], rank: 4 });
   assert.deepEqual(T.earnedRole(person("militech", 10), factions), { role: "exec", faction: factions[1], rank: 10 });
   assert.equal(T.earnedRole(person("militech", 0), factions), null, "0 or below is no Rank");
-  assert.equal(T.earnedRole(person("aldecaldos", 5), factions), null, "a Nomad family isn't an earned Role");
+  assert.deepEqual(T.earnedRole(person("aldecaldos", 5), factions), { role: "ganger", faction: factions[2], rank: 5 }, "a Nomad family counts as a gang");
   assert.equal(T.earnedRole({ member: null, standing: { militech: { value: 9 } } }, factions), null, "Standing without membership is no Role");
   assert.equal(T.earnedRole(person("gone", 5), factions), null, "a faction that's been removed");
   assert.ok(T.sameRole(null, null) && !T.sameRole(null, T.earnedRole(person("militech", 2), factions)));

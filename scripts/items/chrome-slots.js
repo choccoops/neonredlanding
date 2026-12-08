@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -107,7 +107,7 @@ export const ChromeSlots = {
     if ((Number(game.settings.get(MODULE_ID, SLOTS_SETTING)) || 0) >= SLOTS_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, SLOTS_SETTING, SLOTS_VERSION);
-    if (n) ui.notifications.info(L("NEONHUB.ChromeSlots.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.ChromeSlots.Fixed", { count: n }));
   },
 
   /** Every actor the world has: the sidebar's, and each unlinked token's own copy. */
@@ -180,7 +180,7 @@ export const ChromeSlots = {
   /** CPR's own upgrade picker for a piece of chrome (the one its item sheet opens), or how to get an upgrade there. */
   async manage(item) {
     if (!upgradeChoices(plain(item), item.actor.items.map(plain)).length) {
-      return ui.notifications.info(L("NEONHUB.ChromeSlots.NoneToFit", { item: item.name }));
+      return Notify.info(L("NEONHUB.ChromeSlots.NoneToFit", { item: item.name }));
     }
     const sheet = item.sheet;
     if (typeof sheet?._manageInstalledItems === "function") return sheet._manageInstalledItems("itemUpgrade");
@@ -211,7 +211,7 @@ export const ChromeSlots = {
     event.stopPropagation();
     this.fit(item, data.uuid).catch((err) => {
       console.warn(`${MODULE_ID} | dropping an upgrade on ${item.name}`, err);
-      ui.notifications.error(L("NEONHUB.ChromeSlots.DropFailed", { item: item.name }));
+      Notify.error(L("NEONHUB.ChromeSlots.DropFailed", { item: item.name }));
     });
   },
 
@@ -221,12 +221,12 @@ export const ChromeSlots = {
     const source = await fromUuid(uuid);
     if (!source || source.type !== "itemUpgrade") return;
     if (source.system?.type !== "cyberware") {
-      return ui.notifications.warn(L("NEONHUB.ChromeSlots.WrongKind", { upgrade: source.name, item: item.name }));
+      return Notify.warn(L("NEONHUB.ChromeSlots.WrongKind", { upgrade: source.name, item: item.name }));
     }
     let upgrade = source.parent === actor ? source : null;
     if (upgrade?.system.isInstalled) {
       if (upgrade.system.installedIn?.includes(item.id)) return;
-      return ui.notifications.warn(L("NEONHUB.ChromeSlots.InstalledElsewhere", { upgrade: upgrade.name }));
+      return Notify.warn(L("NEONHUB.ChromeSlots.InstalledElsewhere", { upgrade: upgrade.name }));
     }
     if (!upgrade) {
       const data = source.toObject();
@@ -235,6 +235,6 @@ export const ChromeSlots = {
       if (!upgrade) return;
     }
     const done = await item.installItems([upgrade]);
-    if (done) ui.notifications.info(L("NEONHUB.ChromeSlots.Fitted", { upgrade: upgrade.name, item: item.name }));
+    if (done) Notify.info(L("NEONHUB.ChromeSlots.Fitted", { upgrade: upgrade.name, item: item.name }));
   }
 };

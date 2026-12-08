@@ -8,11 +8,11 @@
   "sort": 600,
   "system": {
     "description": {
-      "value": "<p><strong>Primary (4 hours):</strong> you're a star. +2 COOL, DEX, Conversation and Charismatic Impact.</p><p><strong>Secondary (DV15):</strong> addicted. −1 to the same. Before a scheduled performance without a dose, you also suffer Performance Anxiety: −2 to Acting, Composition, Concentration, Conversation, Dance, Human Perception, Personal Grooming, Play Instrument and Wardrobe & Style (switch on the Performance Anxiety effect; apply Play Instrument by hand).</p>"
+      "value": "<p><strong>Primary (4 hours):</strong> you're a star. +2 COOL and Charismatic Impact.</p><p><strong>Secondary (DV17):</strong> addicted. −1 to both. Before a scheduled performance without a dose, you also suffer Performance Anxiety: −2 to Acting, Composition, Concentration, Conversation, Dance, Human Perception, Personal Grooming, Play Instrument and Wardrobe & Style (switch on the Performance Anxiety effect; apply Play Instrument by hand).</p>"
     },
     "favorite": false,
     "source": {
-      "book": "Homebrew",
+      "book": "Item Compendium (2070)",
       "page": 0
     },
     "revealed": true,
@@ -25,7 +25,7 @@
     "brand": "",
     "amount": 1,
     "price": {
-      "market": 100
+      "market": 500
     },
     "consumed": "Stardust Primary"
   },
@@ -42,17 +42,7 @@
           "value": "2"
         },
         {
-          "key": "system.stats.dex.value",
-          "mode": 2,
-          "value": "2"
-        },
-        {
           "key": "bonuses.charismaticImpact",
-          "mode": 2,
-          "value": "2"
-        },
-        {
-          "key": "bonuses.conversation",
           "mode": 2,
           "value": "2"
         }
@@ -77,9 +67,7 @@
           "changes": {
             "cats": {
               "0": "stat",
-              "1": "stat",
-              "2": "role",
-              "3": "skill"
+              "1": "role"
             },
             "situational": {
               "0": {
@@ -87,14 +75,6 @@
                 "onByDefault": false
               },
               "1": {
-                "isSituational": false,
-                "onByDefault": false
-              },
-              "2": {
-                "isSituational": false,
-                "onByDefault": false
-              },
-              "3": {
                 "isSituational": false,
                 "onByDefault": false
               }
@@ -115,17 +95,7 @@
           "value": "-1"
         },
         {
-          "key": "system.stats.dex.value",
-          "mode": 2,
-          "value": "-1"
-        },
-        {
           "key": "bonuses.charismaticImpact",
-          "mode": 2,
-          "value": "-1"
-        },
-        {
-          "key": "bonuses.conversation",
           "mode": 2,
           "value": "-1"
         }
@@ -150,9 +120,7 @@
           "changes": {
             "cats": {
               "0": "stat",
-              "1": "stat",
-              "2": "role",
-              "3": "skill"
+              "1": "role"
             },
             "situational": {
               "0": {
@@ -160,14 +128,6 @@
                 "onByDefault": false
               },
               "1": {
-                "isSituational": false,
-                "onByDefault": false
-              },
-              "2": {
-                "isSituational": false,
-                "onByDefault": false
-              },
-              "3": {
                 "isSituational": false,
                 "onByDefault": false
               }

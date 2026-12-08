@@ -123,3 +123,18 @@ test("a character's HQs: the best suite among the ones they're crew of", async (
   assert.deepEqual(makerRoomsFor("Actor.v"), { medtech: true, netrunner: true });
   assert.deepEqual(makerRoomsFor("Actor.j"), { medtech: false, netrunner: true });
 });
+
+test("rent already paid this month can't be paid again", async () => {
+  const { rentSettled, newHQ } = await import("../scripts/hq/hq-data.js");
+  const hq = newHQ("Rent test");
+  hq.housing.rent = 1000;
+  hq.housing.rentPaid = false;
+  assert.equal(rentSettled(hq), false, "due: can be paid");
+  hq.housing.rentPaid = true;
+  assert.equal(rentSettled(hq), true, "paid: a second payment would charge the crew twice");
+  hq.status = "lost";
+  assert.equal(rentSettled(hq), false, "a lost HQ can still pay its way back");
+  hq.status = "active";
+  hq.housing.rentFree = true;
+  assert.equal(rentSettled(hq), false, "no rent, nothing to guard");
+});

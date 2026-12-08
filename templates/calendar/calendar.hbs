@@ -13,7 +13,7 @@
         <span class="nh-cal-item-meta">
           <span class="nh-cal-item-date">{{short}}</span>
           {{#if mine}}<span class="nh-cal-tag">{{localize "NEONHUB.Calendar.Yours"}}</span>{{/if}}
-          {{#if ../isGM}}{{#if restricted}}<i class="fa-solid fa-user-lock nh-cal-item-lock" data-tooltip="{{playersLabel}}"></i>{{/if}}{{/if}}
+          {{#if ../isGM}}{{#if restricted}}<i class="fa-solid fa-user-lock nh-cal-item-lock" data-tooltip="{{nhTip playersLabel}}"></i>{{/if}}{{/if}}
         </span>
       </li>
       {{else}}
@@ -118,13 +118,13 @@
       {{#if forecast.cards.length}}
       <ol class="nh-cal-wx-days">
         {{#each forecast.cards}}
-        <li class="nh-cal-wx-day {{#if today}}is-today{{/if}} {{#if predicted}}is-forecast{{/if}}" style="--wx: {{color}}" data-tooltip="{{tip}}">
+        <li class="nh-cal-wx-day {{#if today}}is-today{{/if}} {{#if predicted}}is-forecast{{/if}}" style="--wx: {{color}}" data-tooltip="{{nhTip tip}}">
           <span class="nh-cal-wx-date">{{#if today}}{{localize "NEONHUB.Calendar.Now"}}{{else}}{{weekday}} {{day}}{{/if}}</span>
           <span class="nh-cal-wx-main"><i class="fa-solid {{icon}}"></i> <span class="nh-cal-wx-temp">{{temp}}</span></span>
           <span class="nh-cal-wx-cond">{{label}}</span>
           <span class="nh-cal-wx-extra">
             {{#if predicted}}<span class="nh-cal-wx-rain"><i class="fa-solid fa-umbrella"></i> {{rain}}%</span>{{/if}}
-            {{#each risks}}<i class="fa-solid {{icon}} nh-cal-wx-risk" style="--wx: {{color}}" data-tooltip="{{label}}"></i>{{/each}}
+            {{#each risks}}<i class="fa-solid {{icon}} nh-cal-wx-risk" style="--wx: {{color}}" data-tooltip="{{nhTip label}}"></i>{{/each}}
           </span>
           {{#if band}}<span class="nh-cal-wx-band {{#if band.start}}is-start{{/if}} {{#if band.end}}is-end{{/if}}" style="--band: {{band.color}}">{{band.label}}</span>{{/if}}
         </li>
@@ -198,9 +198,9 @@
         {{#if notes.adding}}
         <article class="nh-cal-note is-new">
           <div class="nh-cal-note-form">
-            <input type="text" name="title" value="" maxlength="80" placeholder="{{localize 'NEONHUB.Calendar.Notes.Title'}}" aria-label="{{localize 'NEONHUB.Calendar.Notes.Title'}}" autofocus>
-            <textarea name="text" rows="5" placeholder="{{localize 'NEONHUB.Calendar.Notes.Text'}}" aria-label="{{localize 'NEONHUB.Calendar.Notes.Text'}}"></textarea>
-            <label class="nh-cal-note-share"><input type="checkbox" name="shared"> {{notes.shareLabel}}</label>
+            <input type="text" name="title" value="{{notes.editing.title}}" maxlength="80" placeholder="{{localize 'NEONHUB.Calendar.Notes.Title'}}" aria-label="{{localize 'NEONHUB.Calendar.Notes.Title'}}">
+            <textarea name="text" rows="5" placeholder="{{localize 'NEONHUB.Calendar.Notes.Text'}}" aria-label="{{localize 'NEONHUB.Calendar.Notes.Text'}}">{{notes.editing.text}}</textarea>
+            <label class="nh-cal-note-share"><input type="checkbox" name="shared" {{#if notes.editing.shared}}checked{{/if}}> {{notes.shareLabel}}</label>
             <div class="nh-cal-note-buttons">
               <button type="button" class="nh-cal-btn" data-action="noteCancel">{{localize "NEONHUB.Calendar.Notes.Cancel"}}</button>
               <button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="noteSave"><i class="fa-solid fa-floppy-disk"></i> {{localize "NEONHUB.Calendar.Notes.Save"}}</button>

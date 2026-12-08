@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../constants.js";
 import { CPR } from "../cpr.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CalendarStore } from "../calendar/cal-store.js";
 import { dayNumber } from "../calendar/cal-dates.js";
 import { LS_FLAG, normalizeLifestyle } from "../lifestyle/ls-data.js";
@@ -9,7 +9,7 @@ import { styleOf } from "../fashion/fashion-data.js";
 import {
   TEAM_JOBS, DRONES, HIRING_FEE, REPLACEMENT_LOYALTY, LOYALTY_DEEDS, backupAt, backupCall, changeLoyalty, endSession, freeSlots, hireStats,
   loyaltySave, normalizeRoster, perkChange, perkItemPlan, replacement, teamworkAt, trimRoster, dronesAllowed, statRow,
-  SIGNING_BONUS, clothesPlan, normalizeIssue
+  SIGNING_BONUS, clothesPlan, normalizeIssue, EARNED_ROLES
 } from "./team-data.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -149,7 +149,7 @@ export const TeamStore = {
   async rankChanged(actor, faction, from, to, { reason = "" } = {}) {
     if (!game.user.isGM || !actor || from === to) return null;
     if (faction.kind === "corp") return this._teamwork(actor, faction, from, to, reason);
-    if (faction.kind === "gang") return this._backup(actor, faction, from, to, reason);
+    if (EARNED_ROLES[faction.kind] === "ganger") return this._backup(actor, faction, from, to, reason);
     return null;
   },
 
@@ -539,7 +539,7 @@ export const TeamStore = {
     if (paid) await CPR.changeWealth(actor, -HIRING_FEE, L("NEONHUB.Role.FeeReason"));
     const blank = replacement(old, old.id);
     const member = await this.hire(actor, role, { job: blank.job, cover: blank.cover, loyalty: REPLACEMENT_LOYALTY, slot: old.id });
-    if (!paid) ui.notifications?.info(L("NEONHUB.Role.FeeByHand", { fee: HIRING_FEE }));
+    if (!paid) Notify.info(L("NEONHUB.Role.FeeByHand", { fee: HIRING_FEE }));
     return member;
   },
 

@@ -1,4 +1,5 @@
 import { MODULE_ID, COMBAT_ID, HOME_ID, COMPANION_MODULES, COMPANION_WINDOWS } from "./constants.js";
+import { Notify } from "./compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -63,11 +64,11 @@ export const Companions = {
     const w = COMPANION_WINDOWS[key];
     if (!w) return null;
     if (!this.available(key)) {
-      ui.notifications.warn(L("NEONHUB.Companion.Missing", { module: this.moduleName(w.module) }));
+      Notify.warn(L("NEONHUB.Companion.Missing", { module: this.moduleName(w.module) }));
       return null;
     }
     if (w.gm && !game.user.isGM) {
-      ui.notifications.warn(L("NEONHUB.Companion.GMOnly", { window: this.label(key) }));
+      Notify.warn(L("NEONHUB.Companion.GMOnly", { window: this.label(key) }));
       return null;
     }
     const actor = w.actor ? canvas?.tokens?.controlled?.map((t) => t.actor).find((a) => a?.isOwner) ?? game.user.character ?? null : null;
@@ -75,7 +76,7 @@ export const Companions = {
       return COMPANION_CALLS[key](game.modules.get(w.module).api, actor);
     } catch (err) {
       console.error(`${MODULE_ID} | couldn't open ${key}`, err);
-      ui.notifications.error(L("NEONHUB.Companion.Failed", { window: this.label(key) }));
+      Notify.error(L("NEONHUB.Companion.Failed", { window: this.label(key) }));
       return null;
     }
   }

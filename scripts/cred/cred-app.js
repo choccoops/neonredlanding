@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CredStore, actorOf } from "./cred-store.js";
 import {
   FACTION_KINDS, rankAt, standingBand, heatBand, bondBand, discountAt, signed, barOf, capOf, joinProblem, clamp
@@ -12,7 +12,7 @@ const DIALOG = ["neon-hub", "nh-cal-dialog", "nh-cred-dialog"];
 const KIND_ICONS = { gang: "fa-solid fa-skull", corp: "fa-solid fa-building", nomad: "fa-solid fa-truck-pickup", other: "fa-solid fa-circle-nodes" };
 const TABS = ["factions", "bonds", "log"];
 
-const warn = (err) => ui.notifications.warn(err?.message ?? String(err));
+const warn = (err) => Notify.warn(err?.message ?? String(err));
 const dateText = (d) => (d ? `${d.day} ${L(`NEONHUB.Calendar.MonthShort.${d.month}`)} ${d.year}` : "");
 
 /** Ask for a deed: how big, why, and (for Standing gains) which rivals drop by 1. Resolves to { delta, reason, rivals, tell } or null. */
@@ -257,7 +257,7 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
         isMember: person.member === f.id,
         canJoin: isGM && !joinProblem(person, f),
         entry: entry?.uuid ?? null,
-        rivals: f.rivals.map((id) => CredStore.faction(id)?.name).filter(Boolean).join(", ")
+        rivals: f.rivals.map((id) => CredStore.faction(id)).filter((r) => r && (isGM || !r.hidden)).map((r) => r.name).join(", ")
       };
     }).sort((a, b) => (b.raw !== 0) - (a.raw !== 0) || a.name.localeCompare(b.name));
 
@@ -294,7 +294,9 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
 
-    context.log = person.log.map((e) => ({
+    // A faction the GM keeps hidden stays out of the players' log too.
+    const secret = new Set(CredStore.factions().filter((f) => f.hidden).map((f) => f.id));
+    context.log = person.log.filter((e) => isGM || !secret.has(e.key)).map((e) => ({
       icon: { heat: "fa-solid fa-handcuffs", join: "fa-solid fa-user-plus", leave: "fa-solid fa-user-slash", bond: "fa-solid fa-people-arrows" }[e.what] ?? (e.to >= e.from ? "fa-solid fa-arrow-up" : "fa-solid fa-arrow-down"),
       what: e.what === "join" ? L("NEONHUB.Cred.Log.Join", { name: e.name }) : e.what === "leave" ? L("NEONHUB.Cred.Log.Leave", { name: e.name }) : `${e.name} ${signed(e.from)} → ${signed(e.to)}`,
       reason: e.reason,
@@ -342,7 +344,7 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!["Actor", "JournalEntry", "JournalEntryPage"].includes(data?.type) || !data.uuid) return;
     const doc = await fromUuid(data.uuid);
     if (!doc || doc.uuid === actor.uuid) return;
-    if (CredStore.person(actor).bonds.some((b) => b.target === doc.uuid)) return ui.notifications.info(L("NEONHUB.Cred.Bond.Already", { name: doc.name }));
+    if (CredStore.person(actor).bonds.some((b) => b.target === doc.uuid)) return Notify.info(L("NEONHUB.Cred.Bond.Already", { name: doc.name }));
     const fields = await bondDialog({ target: doc.uuid, name: doc.name, value: 0, targetIsCharacter: doc.type === "character" }, { isGM: game.user.isGM });
     if (!fields) return;
     try {

@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { CredStore } from "../cred/cred-store.js";
 import { FashionOps } from "./fashion-ops.js";
@@ -13,7 +13,7 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const DIALOG = ["neon-hub", "nh-cal-dialog", "nh-fashion-dialog"];
 const TABS = ["look", "districts", "factions", "shop", "feed"];
-const warn = (err) => ui.notifications.warn(err?.message ?? String(err));
+const warn = (err) => Notify.warn(err?.message ?? String(err));
 /** How many lines each street feed topic has in lang/en.json (NEONHUB.Fashion.Feed.<topic>.<n>). */
 export const FEED_LINES = {
   sharp: 5, ok: 4, rough: 5, fits: 4, outOfPlace: 5, meh: 3, rival: 4, chrome: 4, armed: 4, rich: 4,
@@ -22,9 +22,10 @@ export const FEED_LINES = {
 const HANDLES = 16;
 
 const styleName = (s) => (s ? L(`NEONHUB.Fashion.Style.${s}`) : L("NEONHUB.Fashion.Mixed"));
-const factionName = (id) => FashionOps.faction(id)?.name ?? CredStore.faction(id)?.name ?? id;
+// FashionOps.faction leaves out the factions the GM hides from players; they get no name here either.
+const factionName = (id) => FashionOps.faction(id)?.name ?? (game.user.isGM ? CredStore.faction(id)?.name : null) ?? L("NEONHUB.Fashion.UnknownFaction");
 const reasonText = (r) => L(`NEONHUB.Fashion.Reason.${r.key}`, { ...r.data, style: styleName(r.data?.style), faction: factionName(r.data?.faction) });
-const warningText = (w) => L(`NEONHUB.Fashion.Warning.${w.key}`, { ...w.data, faction: factionName(w.data?.faction) });
+const warningText = (w) => L(`NEONHUB.Fashion.Warning.${w.key}`, { ...w.data, faction: factionName(w.data?.faction), rival: w.data?.rival ? factionName(w.data.rival) : "" });
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 const eb = (n) => `${Number(n || 0).toLocaleString()}eb`;
 
@@ -196,10 +197,16 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     if (tab === "shop") {
-      const target = this.shopFor ?? `d:${this.districtId}`;
-      const [kind, id] = target.split(":");
-      const faction = kind === "f" ? FashionOps.faction(id) : null;
-      const shopDistrict = kind === "d" ? district(id) : null;
+      let target = this.shopFor ?? `d:${this.districtId}`;
+      let [kind, id] = target.split(":");
+      let faction = kind === "f" ? FashionOps.faction(id) : null;
+      // The faction being dressed for is gone (removed, or hidden from this player): shop for the district.
+      if (kind === "f" && !faction) {
+        this.shopFor = null;
+        [kind, id] = ["d", this.districtId];
+        target = `d:${id}`;
+      }
+      const shopDistrict = kind === "d" ? district(id) ?? DISTRICTS[0] : null;
       const style = targetStyle({ district: shopDistrict, faction });
       const wallet = CPR.hasWealth(actor) ? CPR.getWealth(actor) : 0;
       const budget = this.budget ?? wallet;
@@ -366,7 +373,7 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!faction) return;
     const an = FashionOps.analyze(actor);
     const { modifier, key } = disguiseOf(readAs(an, faction));
-    if (modifier === null) return ui.notifications.warn(L("NEONHUB.Fashion.Disguise.CantPass", { name: faction.name }));
+    if (modifier === null) return Notify.warn(L("NEONHUB.Fashion.Disguise.CantPass", { name: faction.name }));
     const roll = await new Roll(`1d10 + ${disguiseBase(an.kit)} + ${modifier}`).evaluate();
     await roll.toMessage({
       speaker: ChatMessage.getSpeaker({ actor }),
@@ -386,7 +393,7 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!ok) return;
     try {
       await FashionOps.buy(actor, uuids);
-      ui.notifications.info(L("NEONHUB.Fashion.Shop.Bought", { name: actor.name }));
+      Notify.info(L("NEONHUB.Fashion.Shop.Bought", { name: actor.name }));
     } catch (err) {
       warn(err);
     }

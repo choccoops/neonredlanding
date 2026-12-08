@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CalendarStore } from "./cal-store.js";
 import { CalendarOps } from "./cal-ops.js";
 import { calendarDialog } from "./cal-dialogs.js";
@@ -419,7 +419,24 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const form = html.querySelector(".nh-cal-note-form");
     form?.scrollIntoView({ block: "nearest" });
-    form?.querySelector("input[name=title]")?.focus({ preventScroll: true });
+    // The window redraws whenever a calendar, note or the clock changes. What's being typed is kept
+    // in the draft as it's typed, and the cursor goes back where it was.
+    if (form && this.editing) {
+      const draft = this.editing;
+      for (const field of form.querySelectorAll("[name]")) {
+        const keep = () => {
+          if (field.type === "checkbox") draft.shared = field.checked;
+          else draft[field.name] = field.value;
+          draft.focus = { name: field.name, start: field.selectionStart ?? null, end: field.selectionEnd ?? null };
+        };
+        for (const type of ["input", "change", "focus", "keyup", "mouseup"]) field.addEventListener(type, keep);
+      }
+      const at = form.querySelector(`[name="${draft.focus?.name ?? "title"}"]`);
+      at?.focus({ preventScroll: true });
+      if (draft.focus?.start !== null && draft.focus?.start !== undefined) {
+        try { at?.setSelectionRange(draft.focus.start, draft.focus.end ?? draft.focus.start); } catch { /* a checkbox */ }
+      }
+    }
     if (!game.user.isGM) return;
 
     // The time slider previews while dragging and sets the time on release.
@@ -468,7 +485,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await fn();
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     } finally {
       this.busy = false;
       if (this.rendered) this.render();
@@ -652,7 +669,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const calendar = CalendarStore.get(active.id);
       if (result.action === "plan") {
         await WeatherStore.plan(active.id, calendar, result.days);
-        ui.notifications.info(L("NEONHUB.Weather.Planned", { n: result.days, name: calendar.name }));
+        Notify.info(L("NEONHUB.Weather.Planned", { n: result.days, name: calendar.name }));
       } else if (result.action === "clear") {
         const ok = await Compat.DialogV2.confirm({
           window: { title: L("NEONHUB.Weather.Dialog.Clear"), icon: "fa-solid fa-trash" },
@@ -724,7 +741,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       text: form.querySelector("[name=text]").value,
       shared: form.querySelector("[name=shared]").checked
     };
-    if (!data.title.trim() && !data.text.trim()) return ui.notifications.info(L("NEONHUB.Calendar.Notes.Empty"));
+    if (!data.title.trim() && !data.text.trim()) return Notify.info(L("NEONHUB.Calendar.Notes.Empty"));
     const day = this.noteDay ?? { year: active.year, month: active.month, day: active.day };
     const editing = this.editing;
     this.editing = null;

@@ -68,6 +68,35 @@ export const CPR = {
   },
 
   /**
+   * Recalculate maximum Humanity after something that changes it switches on or off (an item whose
+   * effect adds to it, like the 2070 Fresh Food). The system stores the maximum and only works it out
+   * again when cyberware changes, so without this the effect shows on the item and nowhere else.
+   * @returns {boolean} true when the maximum moved
+   */
+  async syncMaxHumanity(actor) {
+    if (!this.hasHumanity(actor) || typeof actor?._calcMaxHumanity !== "function" || typeof actor.setMaxHumanity !== "function") return false;
+    let want;
+    try {
+      want = actor._calcMaxHumanity();
+    } catch {
+      return false;
+    }
+    if (!Number.isFinite(want) || Math.max(0, want) === this.getHumanity(actor).max) return false;
+    try {
+      // Below zero the system's own field refuses the number: the maximum is 0 then.
+      if (want < 0) await actor.update({ "system.derivedStats.humanity.max": 0 });
+      else await actor.setMaxHumanity();
+      // The system brings Humanity down with its maximum only when the two were equal.
+      const now = this.getHumanity(actor);
+      if (now.value > now.max) await actor.update({ "system.derivedStats.humanity.value": now.max, "system.stats.emp.value": Math.floor(now.max / 10) });
+    } catch (err) {
+      console.warn(`${MODULE_ID} | setMaxHumanity failed for ${actor.name}`, err);
+      return false;
+    }
+    return true;
+  },
+
+  /**
    * Restore Humanity up to maximum, record it in the Humanity ledger, then let CPR
    * re-sync EMP from Humanity the way the system does after any Humanity change.
    * @returns {number} the amount actually restored

@@ -41,7 +41,9 @@ const MACROS = [
   ["skipTime", "Skip Time", "open Skip time on every connected screen (players vote, you wind the clock on)", "hub.skipTime()", true,
     "M134 150l110 106-110 106zM262 150l110 106-110 106z"],
   ["editHub", "New Hub Page", "open the hub editor for a new hub page", "hub.editHub()", true,
-    "M120 130h120v120H120zM272 130h120v120H272zM120 282h120v120H120zM332 288v108M278 342h108"]
+    "M120 130h120v120H120zM272 130h120v120H272zM120 282h120v120H120zM332 288v108M278 342h108"],
+  ["goHome", "Go Home", "open the living screen of the home the selected token's character (or your own) has in Lifestyle", "hub.screens.goHome(who)", false,
+    "M112 250l144-124 144 124M150 226v160h212V226M222 386v-90h68v90"]
 ];
 
 const icon = (key, glyph) => `<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">

@@ -128,7 +128,11 @@ export const Clock = {
   async advance(seconds) {
     if (!game.user.isGM) throw new Error(game.i18n.localize("NEONHUB.Error.GMOnly"));
     seconds = Math.round(Number(seconds) || 0);
-    if (seconds) await game.time.advance(seconds);
+    if (!seconds) return;
+    // One at a time: Foundry adds to the time it knows, so two quick steps would both start from the same moment.
+    const step = (this.stepping ?? Promise.resolve()).then(() => game.time.advance(seconds));
+    this.stepping = step.catch(() => null);
+    await step;
   },
 
   /** GM: set the time of day (minutes after midnight) without changing the day. */

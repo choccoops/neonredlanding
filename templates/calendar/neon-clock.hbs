@@ -21,12 +21,12 @@
     </div>
     <div class="nh-clock-side">
       <span class="nh-clock-phase"><i class="fa-solid {{phaseIcon}} nh-clock-phase-icon"></i> <span class="nh-clock-phase-label">{{phaseLabel}}</span></span>
-      {{#if weather}}<span class="nh-clock-weather" style="--wx: {{weather.color}}" data-tooltip="{{weather.label}}"><i class="fa-solid {{weather.icon}}"></i> {{weather.temp}}</span>{{/if}}
+      {{#if weather}}<span class="nh-clock-weather" style="--wx: {{weather.color}}" data-tooltip="{{nhTip weather.label}}"><i class="fa-solid {{weather.icon}}"></i> {{weather.temp}}</span>{{/if}}
     </div>
   </div>
 
   {{#if date}}
-  <div class="nh-clock-date" data-tooltip="{{date.name}}">
+  <div class="nh-clock-date" data-tooltip="{{nhTip date.name}}">
     <span class="nh-clock-date-text"><b>{{date.weekday}}</b> {{date.day}} {{date.month}} {{date.year}}</span>
     {{#if date.moon}}<svg class="nh-clock-moon" viewBox="-10 -10 20 20" data-tooltip="{{date.moon.label}}" role="img" aria-label="{{date.moon.label}}"><circle r="9" class="nh-clock-moon-dark"/><path d="{{date.moon.path}}" class="nh-clock-moon-lit"/></svg>{{/if}}
   </div>

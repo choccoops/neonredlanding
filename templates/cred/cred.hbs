@@ -74,7 +74,7 @@
     <div class="nh-cred-scroll">
       {{#if isBoard}}
       <table class="nh-cred-board">
-        <thead><tr><th></th>{{#each board.people}}<th><img src="{{img}}" alt="" data-tooltip="{{name}}"><span>{{name}}</span></th>{{/each}}</tr></thead>
+        <thead><tr><th></th>{{#each board.people}}<th><img src="{{img}}" alt="" data-tooltip="{{nhTip name}}"><span>{{name}}</span></th>{{/each}}</tr></thead>
         <tbody>
           {{#each board.rows}}
           <tr class="{{#if heat}}is-heat{{/if}}"><th>{{name}}</th>{{#each cells}}<td class="is-{{side}} {{#if member}}is-member{{/if}}">{{value}}</td>{{/each}}</tr>

@@ -384,14 +384,22 @@ test("mutual relationships are mirrored, hidden ones stay the GM's", async () =>
   const mirror = CredStore.person(jackie).bonds.find((x) => x.target === v.uuid);
   assert.equal(mirror.value, 8);
   assert.equal(mirror.mutual, true);
+  assert.equal(mirror.hidden, true, "the other side of a hidden relationship is hidden too");
   await CredStore.saveBond(v, { ...b, value: 9 });
   assert.equal(CredStore.person(jackie).bonds.length, 1, "updated, not duplicated");
   assert.equal(CredStore.person(jackie).bonds[0].value, 9);
   // A player can't touch relationships unless the GM allows it.
   await assert.rejects(() => CredStore._bond({ actor: v.uuid, bond: { name: "Rogue" } }, player), /NotAllowed/);
   settings.set("credPlayersBonds", true);
-  const mine = await CredStore._bond({ actor: v.uuid, bond: { id: b.id, target: jackie.uuid, name: "Jackie", value: 2, hidden: false } }, player);
-  assert.equal(mine.hidden, true, "players can't unhide the GM's secret");
+  await assert.rejects(
+    () => CredStore._bond({ actor: v.uuid, bond: { id: b.id, target: jackie.uuid, name: "Jackie", value: 2, hidden: false } }, player),
+    /NotAllowed/, "players can't rewrite or unhide the GM's secret");
+  assert.equal(CredStore.person(v).bonds[0].value, 9);
+  // A player's own mutual bond to the same person leaves the GM's hidden mirror as it was.
+  const own = await CredStore._bond({ actor: v.uuid, bond: { target: jackie.uuid, name: "Jackie", value: -3, mutual: true, hidden: true } }, player);
+  assert.equal(own.hidden, false, "players can't hide a relationship");
+  assert.equal(CredStore.person(jackie).bonds.find((x) => x.target === v.uuid).value, 9);
+  await CredStore._unbond({ actor: v.uuid, id: own.id }, player);
   await assert.rejects(() => CredStore._unbond({ actor: v.uuid, id: b.id }, player), /NotAllowed/);
   await assert.rejects(() => CredStore._bond({ actor: jackie.uuid, bond: { name: "Rogue" } }, player), /NotAllowed/, "not their character");
 });

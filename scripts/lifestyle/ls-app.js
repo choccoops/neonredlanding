@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { HQApp } from "../hq/hq-app.js";
 import { HQStore } from "../hq/hq-data.js";
@@ -9,12 +9,12 @@ import {
 } from "./ls-data.js";
 import { LifestyleStore } from "./ls-store.js";
 import { Lifestyle2070 } from "./ls-2070-ops.js";
-import { homeSummary, artOnDisplay, belowTier, MEMBERSHIP_CATEGORIES } from "./ls-2070.js";
+import { homeSummary, primaryHome, artOnDisplay, belowTier, MEMBERSHIP_CATEGORIES } from "./ls-2070.js";
 import { humanityDialog, incidentDialog, artDialog } from "./ls-2070-dialogs.js";
 import { HouseholdStore } from "./ls-households.js";
 import { HouseholdOps } from "./ls-household-ops.js";
 import { householdDialog, chipInDialog } from "./ls-household-dialog.js";
-import { monthlyRent, rentShare, capacity, moveIns } from "./ls-household-data.js";
+import { monthlyRent, capacity, moveIns } from "./ls-household-data.js";
 import { LifestyleOps } from "./ls-ops.js";
 import { LifestyleItemConfig } from "./ls-item-config.js";
 import { CalendarStore } from "../calendar/cal-store.js";
@@ -68,6 +68,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       newMonth: LifestyleApp.#onNewMonth,
       billAll: LifestyleApp.#onBillAll,
       openHQ: LifestyleApp.#onOpenHQ,
+      goHome: LifestyleApp.#onGoHome,
       openCalendar: LifestyleApp.#onOpenCalendar,
       toRentDay: LifestyleApp.#onToRentDay,
       openSheet: LifestyleApp.#onOpenSheet,
@@ -101,7 +102,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const own = game.user.character;
       actor = own && viewable.includes(own) ? own : (game.user.isGM ? null : viewable[0] ?? null);
     }
-    if (!actor && !game.user.isGM) return ui.notifications.info(L("NEONHUB.Lifestyle.NoCharacter"));
+    if (!actor && !game.user.isGM) return Notify.info(L("NEONHUB.Lifestyle.NoCharacter"));
     const app = (this.instance ??= new this());
     app.actorId = actor?.id ?? null;
     app.tab = tab ?? (actor ? (app.tab === "month" ? "current" : app.tab) : "month");
@@ -206,6 +207,8 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       calendarName: billing.calendar?.name ?? null,
       owed: billing.owed > 1 ? { months: billing.owed, total: eb(owing), range: `${billing.firstLabel} – ${billing.label}` } : null,
       payAmount: eb(owing),
+      // Where they live, for the button that opens its living screen.
+      homeName: primaryHome(items)?.name ?? null,
       stats: {
         total: eb(bill.total),
         housing: eb(bill.groups.housing),
@@ -247,7 +250,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const payer = people.find((a) => a.uuid === hh.payer);
     let costText;
     if (!rent) costText = d.owned ? L("NEONHUB.Lifestyle.Cost.Owned") : L("NEONHUB.Lifestyle.Cost.Perk");
-    else if (hh.rentMode === "split") costText = L("NEONHUB.Household.Cost.Split", { share: eb(rentShare(hh, actor.uuid)), rent: eb(rent), n: people.length });
+    else if (hh.rentMode === "split") costText = L("NEONHUB.Household.Cost.Split", { share: eb(HouseholdStore.share(hh, actor.uuid)), rent: eb(rent), n: people.length });
     else if (hh.rentMode === "payer") costText = hh.payer === actor.uuid ? L("NEONHUB.Household.Cost.PayerYou", { rent: eb(rent) }) : L("NEONHUB.Household.Cost.PaidBy", { name: payer?.name ?? "?", rent: eb(rent) });
     else costText = L("NEONHUB.Household.Cost.Pool", { total: eb(status.total), rent: eb(rent) });
     const extra = HouseholdStore.houseware(hh).reduce((n, w) => n + w.capacity * w.amount, 0);
@@ -297,7 +300,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
         people: people.map((a) => ({
           name: a.name,
           img: a.img,
-          share: hh.rentMode === "pool" ? (status.paid[a.uuid] ? eb(status.paid[a.uuid]) : "—") : eb(rentShare(hh, a.uuid))
+          share: hh.rentMode === "pool" ? (status.paid[a.uuid] ? eb(status.paid[a.uuid]) : "—") : eb(HouseholdStore.share(hh, a.uuid))
         })),
         living: room.living,
         sleeps: room.sleeps,
@@ -365,9 +368,9 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
       description: excerpt(item?.system?.description?.value, 180),
       amount: d.amount,
       showAmount: d.category === "fuel" || d.amount > 1,
-      canToggle: canManage,
+      canToggle: canManage && (!loan || game.user.isGM),
       canRemove: canManage && (!loan || game.user.isGM),
-      canAmount: canManage,
+      canAmount: canManage && (!loan || game.user.isGM),
       payoff: loan && isOwner ? eb(payoffAmount(d)) : null,
       buyHome: d.category === "housing" && d.buyPrice && !d.owned && isOwner ? eb(d.buyPrice) : null,
       canCall: !!d.response && d.active && isOwner,
@@ -648,10 +651,10 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
     try {
       const result = await LifestyleOps.perform(op, payload);
-      if (success) ui.notifications.info(typeof success === "function" ? success(result) : success);
+      if (success) Notify.info(typeof success === "function" ? success(result) : success);
       return result;
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
       return null;
     } finally {
       this.busy = false;
@@ -684,6 +687,12 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onFilter(event, target) {
     this.filter = target.dataset.filter;
     this.render();
+  }
+
+  /** The living screen of this character's home (see Screens.goHome). */
+  static async #onGoHome() {
+    const actor = this.actor;
+    if (actor) await game.modules.get(MODULE_ID)?.api?.screens?.goHome(actor);
   }
 
   static async #onToggle(event, target) {
@@ -846,18 +855,18 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const parts = [L("NEONHUB.Lifestyle.Done.NewMonth", { month: result.label })];
     if (result.billing) {
       parts.push(L("NEONHUB.Lifestyle.Done.Billed", { n: result.billing.paid.length }));
-      if (result.billing.failed.length) ui.notifications.warn(L("NEONHUB.Lifestyle.Done.BillFailed", { names: result.billing.failed.map((f) => f.name).join(", ") }));
+      if (result.billing.failed.length) Notify.warn(L("NEONHUB.Lifestyle.Done.BillFailed", { names: result.billing.failed.map((f) => f.name).join(", ") }));
     }
-    ui.notifications.info(parts.join(" "));
+    Notify.info(parts.join(" "));
   }
 
   static async #onBillAll() {
     if (!(await this.#confirm("NEONHUB.Lifestyle.BillAll", "NEONHUB.Lifestyle.Confirm.BillAll"))) return;
     const result = await this.#perform("billAll", {});
     if (!result) return;
-    ui.notifications.info(L("NEONHUB.Lifestyle.Done.Billed", { n: result.paid.length }));
+    Notify.info(L("NEONHUB.Lifestyle.Done.Billed", { n: result.paid.length }));
     if (result.failed.length) {
-      ui.notifications.warn(L("NEONHUB.Lifestyle.Done.BillFailed", { names: result.failed.map((f) => `${f.name} (${f.error})`).join("; ") }));
+      Notify.warn(L("NEONHUB.Lifestyle.Done.BillFailed", { names: result.failed.map((f) => `${f.name} (${f.error})`).join("; ") }));
     }
   }
 
@@ -877,7 +886,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await game.modules.get(MODULE_ID).api?.toRentDay(id);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     } finally {
       this.busy = false;
       if (this.rendered) this.render();
@@ -957,11 +966,11 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!ok) return;
       }
       const elsewhere = HouseholdStore.all().filter((h) => h.id !== hh?.id && h.inhabitants.some((u) => data.inhabitants.includes(u)));
-      if (elsewhere.length) ui.notifications.warn(L("NEONHUB.Household.Elsewhere", { names: elsewhere.map((h) => h.name).join(", ") }));
+      if (elsewhere.length) Notify.warn(L("NEONHUB.Household.Elsewhere", { names: elsewhere.map((h) => h.name).join(", ") }));
       if (hh) await HouseholdStore.update(hh.id, changes);
       else await HouseholdStore.create(changes);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -988,7 +997,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await HouseholdOps.contribute(hh.id, actor.uuid, amount);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 

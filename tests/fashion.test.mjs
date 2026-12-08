@@ -74,10 +74,20 @@ test("colors: your own turf, and a rival's", () => {
   const claws = analyze(kit(outfit("gangColors", undefined, { faction: "tyger-claws" })));
   const jtown = fitIn(claws, district("japantown"), { rivals });
   assert.ok(jtown.reasons.some((x) => x.key === "ownTurf"));
+  // The Mox hold Jig-Jig Street in the Claws' Japantown (the city book's Turf row): their own turf, and a rival's.
   const mox = analyze(kit(outfit("gangColors", undefined, { faction: "mox" })));
-  const r = fitIn(mox, district("japantown"), { rivals });
+  const shared = fitIn(mox, district("japantown"), { rivals });
+  assert.ok(shared.reasons.some((x) => x.key === "ownTurf"));
+  assert.deepEqual(shared.warnings.find((w) => w.key === "contested")?.data, { faction: "mox", rival: "tyger-claws" });
+  assert.ok(jtown.warnings.some((w) => w.key === "contested"), "the Claws are warned of Jig-Jig Street too");
+  assert.ok(!fitIn(mox, district("little-china"), { rivals }).warnings.some((w) => w.key === "contested"), "Maelstrom and the Mox aren't at war");
+  // Valentinos colors where only 6th Street holds turf.
+  const vals = analyze(kit(outfit("gangColors", undefined, { faction: "valentinos" })));
+  const r = fitIn(vals, district("rancho-coronado"), { rivals });
   assert.ok(r.warnings.some((w) => w.key === "rivalColors"));
   assert.ok(r.fit < jtown.fit);
+  // Nobody's turf: colors are only colors.
+  assert.ok(!fitIn(claws, district("corporate-plaza"), { rivals }).reasons.some((x) => ["ownTurf", "rivalColors", "otherColors"].includes(x.key)));
 });
 
 test("chrome, weapons and money", () => {

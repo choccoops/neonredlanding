@@ -3,7 +3,7 @@ import { Compat } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { HubSocket } from "../socket.js";
 import {
-  HQStore, HQ_COST, IMPROVEMENTS, purchaseBlocker, upgradeBlocker, humanityFormula, monthlyRent,
+  HQStore, HQ_COST, IMPROVEMENTS, purchaseBlocker, upgradeBlocker, humanityFormula, monthlyRent, rentSettled,
   lifestyleDiscount, logEntry, maxUpgrades
 } from "./hq-data.js";
 import { humanityBonus } from "../lifestyle/ls-data.js";
@@ -19,7 +19,7 @@ const eb = (n) => `${Math.round(Number(n) || 0).toLocaleString(game.i18n.lang)}e
  */
 export class HQOps {
   static init() {
-    HubSocket.register("hq.request", (payload, user) => this.#onRequest(payload, user));
+    HubSocket.register("hq.request", (payload, user) => this.#run(payload.op, payload, user), { ask: (payload, user) => this.#ask(payload, user) });
   }
 
   /** Called from the HQ window. GMs act directly; players send a request to the GM. */
@@ -28,11 +28,19 @@ export class HQOps {
     return HubSocket.request("hq.request", { op, ...payload });
   }
 
-  static async #onRequest(payload, user) {
+  /** A player's request: check it's theirs to make, then ask the GM. Throws when it's refused. */
+  static async #ask(payload, user) {
     const { op } = payload;
     if (!["purchase", "upgrade", "payRent"].includes(op)) throw new Error(L("NEONHUB.Error.NotAllowed"));
     const hq = HQStore.get(payload.id);
     if (!hq) throw new Error(L("NEONHUB.Error.NoHQ"));
+    if (!HQStore.visibleTo(user).some((h) => h.id === hq.id)) throw new Error(L("NEONHUB.Error.NotCrew"));
+    // One wallet paying for everyone has to be the asking player's own.
+    if (payload.payment?.mode === "one") {
+      const payer = await fromUuid(payload.payment.uuid);
+      if (!payer?.testUserPermission(user, "OWNER")) throw new Error(L("NEONHUB.Error.NotAllowed"));
+    }
+    if (op === "payRent" && rentSettled(hq)) throw new Error(L("NEONHUB.Error.RentPaid"));
     const what = op === "payRent"
       ? L("NEONHUB.HQ.Request.PayRent", { rent: eb(monthlyRent(hq)) })
       : L(`NEONHUB.HQ.Request.${op}`, { name: L(`NEONHUB.Improvement.${payload.key}.Name`), cost: HQ_COST });
@@ -43,7 +51,6 @@ export class HQOps {
       rejectClose: false
     });
     if (!ok) throw new Error(L("NEONHUB.Error.Declined"));
-    return this.#run(op, payload, user);
   }
 
   static async #run(op, payload, user) {
@@ -129,6 +136,8 @@ export class HQOps {
   static async payRent(id, payment, user = game.user) {
     const hq = this.#load(id);
     const rent = monthlyRent(hq);
+    // Rent already in for this month: taking it again would charge the crew twice.
+    if (rentSettled(hq)) throw new Error(L("NEONHUB.Error.RentPaid"));
     if (rent > 0) await this.#collect(hq, rent, payment, L("NEONHUB.Ledger.Rent", { hq: hq.name }), user);
     hq.housing.rentPaid = true;
     if (hq.status === "lost") hq.status = "active";

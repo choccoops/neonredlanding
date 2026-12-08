@@ -1,9 +1,9 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CalendarStore } from "./cal-store.js";
 import { addDays, dayNumber, weekday, pad } from "./cal-dates.js";
 import { dayKey } from "./cal-notes-data.js";
-import { planWeather, forecastWeek, lastWeekday, parseKey } from "./weather-data.js";
+import { planWeather, forecastWeek, lastWeekday, parseKey, offFor, forecastPosted, eraSwitchOff } from "./weather-data.js";
 import { WeatherView } from "./weather-view.js";
 
 const { deepClone } = foundry.utils;
@@ -11,6 +11,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 export const WEATHER_SETTING = "calendarWeather";
 export const WEATHER_OFF_SETTING = "weatherOff";
+/** Whether the era's own weather was applied to this world (once, and again when the era becomes the 2070s). */
+const WEATHER_ERA_SETTING = "weatherEraApplied";
 /** How far ahead weather is kept planned, and how long past days are kept. */
 const AHEAD = 35;
 const KEEP = 120;
@@ -46,6 +48,30 @@ export const WeatherStore = {
       default: [],
       onChange: () => Hooks.callAll(`${MODULE_ID}.weatherChanged`)
     });
+    game.settings.register(MODULE_ID, WEATHER_ERA_SETTING, { scope: "world", config: false, type: Boolean, default: false });
+  },
+
+  /** The GM's saved list of conditions that are off, or null when they never saved one. */
+  get savedOff() {
+    const world = game.settings.storage?.get("world");
+    if (world?.getSetting && !world.getSetting(`${MODULE_ID}.${WEATHER_OFF_SETTING}`)) return null;
+    return [...(game.settings.get(MODULE_ID, WEATHER_OFF_SETTING) ?? [])];
+  },
+
+  /**
+   * Active GM: in a 2070s world, switch Radioactive Windstorms and Blood Rain off where the saved list still
+   * has them on. Once per world, and again whenever the Lifestyle era is changed to the 2070s (`again`);
+   * the GM can tick them back in the Weather window. Days already planned keep their weather.
+   */
+  async applyEra({ again = false } = {}) {
+    if (!game.user.isGM || Compat.activeGM?.id !== game.user.id) return false;
+    const done = !again && game.settings.get(MODULE_ID, WEATHER_ERA_SETTING);
+    const off = eraSwitchOff(this.savedOff, game.settings.get(MODULE_ID, "lifestyleEra"), done);
+    if (!done) await game.settings.set(MODULE_ID, WEATHER_ERA_SETTING, true);
+    if (!off) return false;
+    await this.setOff(off);
+    Notify.info(L("NEONHUB.Weather.EraOff"));
+    return true;
   },
 
   all() {
@@ -59,13 +85,16 @@ export const WeatherStore = {
   /** Weather of one calendar. */
   of(calendarId) {
     const raw = this.all()[calendarId] ?? {};
-    return { days: raw.days ?? {}, forecast: raw.forecast ?? null, revealed: raw.revealed ?? [] };
+    return { days: raw.days ?? {}, forecast: raw.forecast ?? null, revealed: raw.revealed ?? [], posted: raw.posted ?? [] };
   },
 
-  /** Condition keys the GM turned off. */
+  /**
+   * Condition keys that are off. Until the GM saves a choice in the Weather window, a 2070s game (the world's
+   * Lifestyle era) has no Radioactive Windstorms or Blood Rain: they're gone by then.
+   */
   get off() {
     try {
-      return [...(game.settings.get(MODULE_ID, WEATHER_OFF_SETTING) ?? [])];
+      return offFor(this.savedOff, game.settings.get(MODULE_ID, "lifestyleEra"));
     } catch {
       return [];
     }
@@ -202,9 +231,12 @@ export const WeatherStore = {
     const issued = lastWeekday(calendar, fd);
     if (!force && data.forecast?.issued === dayKey(issued)) return data.forecast;
     const week = forecastWeek(issued, data.days, { off: this.off });
-    await this._write(calendar.id, () => ({ forecast: week }));
     const fresh = dayNumber(calendar) - dayNumber(issued) < 7;
-    if ((post ?? calendar.weather.chat) && fresh && !force) await this.postForecast(calendar, week);
+    const wanted = (post ?? calendar.weather.chat) && fresh && !force;
+    // One card a week: winding the date back over the forecast day and forward again doesn't send it twice.
+    const sent = forecastPosted(data.posted, week.issued);
+    await this._write(calendar.id, () => (wanted ? { forecast: week, posted: sent.posted } : { forecast: week }));
+    if (wanted && !sent.already) await this.postForecast(calendar, week);
     return week;
   },
 

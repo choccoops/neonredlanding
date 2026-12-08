@@ -254,7 +254,13 @@ export const RideEffects = {
     if (Compat.activeGM?.id !== game.user.id || item?.type !== "cyberware" || !isSuit(item.parent)) return false;
     const on = !!item.flags?.[VAS_ID]?.installed;
     if (!!item.system?.isInstalled === on) return false;
-    await item.update({ "system.isInstalled": on });
+    // Cyberpunk RED works "installed" out from the lists of what's installed where; it isn't a field to set.
+    const suit = item.parent;
+    const list = suit.system?.installedItems?.list;
+    if (!Array.isArray(list)) return false;
+    // Installed inside another piece: that piece's list holds it, and the sheet's switch doesn't take it out.
+    if (!on && !list.includes(item.id)) return false;
+    await suit.update({ "system.installedItems.list": on ? [...list, item.id] : list.filter((id) => id !== item.id) });
     return true;
   },
 

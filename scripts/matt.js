@@ -2,6 +2,7 @@ import { MODULE_ID, MATT_ID, MARKET_ID, MESSENGER_VIEWS, COMPANION_WINDOWS, NIGH
 import { Companions } from "./companions.js";
 import { HubSocket } from "./socket.js";
 import { HQStore } from "./hq/hq-data.js";
+import { Notify } from "./compat.js";
 
 /**
  * Everything that knows Monk's Active Tile Triggers' data format.
@@ -341,7 +342,11 @@ export const MATT = {
         const { action } = args;
         const key = COMPANION_WINDOWS[action.data.window] ? action.data.window : NIGHT_CITY_MAP;
         const users = app.getForPlayers(action.data.showto || "trigger", args);
-        if (users.length) HubSocket.emit("openCompanion", { window: key }, users);
+        // A button for one Role (a living screen's Cyberdeck and Deep Dive are a Netrunner's) says so: a player
+        // without it doesn't see the button, and a click where it would be opens nothing.
+        const tile = args.tile?.document ?? args.tile;
+        const role = tile?.getFlag?.(MODULE_ID, "role") ?? null;
+        if (users.length) HubSocket.emit("openCompanion", role ? { window: key, role } : { window: key }, users);
       },
       content: async (trigger, action) => {
         const key = COMPANION_WINDOWS[action.data?.window] ? action.data.window : NIGHT_CITY_MAP;
@@ -395,7 +400,7 @@ export const MATT = {
   /** Open a Neon Market shop on this client, if Neon Market is installed. */
   async openShop(uuid) {
     const api = game.modules.get(MARKET_ID)?.active ? game.modules.get(MARKET_ID).api : null;
-    if (!api?.open) return ui.notifications.warn(game.i18n.localize("NEONHUB.Error.NoMarket"));
+    if (!api?.open) return Notify.warn(game.i18n.localize("NEONHUB.Error.NoMarket"));
     return api.open(uuid);
   }
 };

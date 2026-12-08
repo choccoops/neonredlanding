@@ -49,14 +49,19 @@ export function monthlyRent(hh) {
 
 /**
  * One inhabitant's part of the rent in their own bill.
- * split: an even share (rounded up); payer: all of it for the payer, nothing for the rest;
- * pool: nothing (the pool is paid separately).
+ * split: an even share, the shares adding up to the rent exactly (the odd eurobucks go to the first on the
+ * list, one each); payer: all of it for the payer, nothing for the rest; pool: nothing (the pool is paid
+ * separately).
+ * @param {string[]} [living] - the inhabitants that still exist; a deleted character has no share, and
+ *   stops being the payer (the first one left pays). All of them when not given.
  */
-export function rentShare(hh, actorUuid) {
+export function rentShare(hh, actorUuid, living = hh.inhabitants) {
   const rent = monthlyRent(hh);
-  if (!hh.inhabitants.includes(actorUuid) || !rent) return 0;
-  if (hh.rentMode === "split") return Math.ceil(rent / hh.inhabitants.length);
-  if (hh.rentMode === "payer") return hh.payer === actorUuid ? rent : 0;
+  const people = hh.inhabitants.filter((u) => living.includes(u));
+  const at = people.indexOf(actorUuid);
+  if (at < 0 || !rent) return 0;
+  if (hh.rentMode === "split") return Math.floor(rent / people.length) + (at < rent % people.length ? 1 : 0);
+  if (hh.rentMode === "payer") return (people.includes(hh.payer) ? hh.payer : people[0]) === actorUuid ? rent : 0;
   return 0;
 }
 

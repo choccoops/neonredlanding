@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { HubSocket } from "../socket.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
 import { addDays } from "./cal-dates.js";
@@ -214,12 +214,12 @@ export class DowntimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onCall() {
     const choice = await callDialog();
     if (!choice) return;
-    if (!choice.participants.length) return ui.notifications.warn(L("NEONHUB.Downtime.Error.NoOne"));
+    if (!choice.participants.length) return Notify.warn(L("NEONHUB.Downtime.Error.NoOne"));
     try {
       if (choice.how === "vote") DowntimeVoteApp.start({ label: choice.label, participants: choice.participants, total: choice.total });
       else await Downtime.start(choice);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -234,7 +234,7 @@ export class DowntimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await Downtime.spend(spend.actor, spend.minutes, { label: spend.label, source: "manual" });
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -242,7 +242,7 @@ export class DowntimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await Downtime.refund(target.closest("[data-entry]").dataset.entry);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -261,7 +261,7 @@ export class DowntimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await Downtime.complete();
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -424,7 +424,7 @@ export class DowntimeVoteApp extends HandlebarsApplicationMixin(ApplicationV2) {
       DowntimeVoteApp.session = null;
       this.close();
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 

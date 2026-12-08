@@ -21,7 +21,7 @@
   <section class="nh-hq-stats">
     <div class="nh-stat nh-stat-ip"><span>{{localize "NEONHUB.Lifestyle.Stat.Monthly"}}</span><strong>{{stats.total}}</strong><small>{{#if paid}}{{localize "NEONHUB.Lifestyle.Stat.PaidThisMonth"}}{{else}}{{#if owed}}<span class="nh-due">{{localize "NEONHUB.Lifestyle.Stat.Owed" n=owed.months total=owed.total}}</span>{{else}}<span class="nh-due">{{localize "NEONHUB.Lifestyle.Stat.DueThisMonth"}}</span>{{/if}}{{/if}}</small></div>
     <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Stat.Wallet"}}</span><strong>{{wallet}}</strong><small class="{{#if stats.afterNegative}}nh-ls-neg{{/if}}">{{localize "NEONHUB.Lifestyle.Stat.After" after=stats.after}}</small></div>
-    <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Group.housing"}}</span><strong>{{stats.housing}}</strong></div>
+    <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Group.housing"}}</span><strong>{{stats.housing}}</strong>{{#if homeName}}<small><button type="button" class="nh-ls-home" data-action="goHome" data-tooltip="{{localize 'NEONHUB.Screens.GoHomeTip' home=homeName}}"><i class="fa-solid fa-house-chimney"></i> {{localize "NEONHUB.Screens.GoHome"}}</button></small>{{/if}}</div>
     <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Group.lifestyle"}}</span><strong>{{stats.lifestyleCost}}</strong><small>{{stats.lifestyle}}{{#if stats.discount}} &middot; &minus;{{stats.discount}}{{/if}}</small></div>
     <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Group.memberships"}}</span><strong>{{stats.memberships}}</strong></div>
     <div class="nh-stat"><span>{{localize "NEONHUB.Lifestyle.Group.transport"}}</span><strong>{{stats.transport}}</strong></div>

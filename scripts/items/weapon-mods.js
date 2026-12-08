@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { ArmorMods } from "./armor-mods.js";
 import { DELETE, plan, rangeSets, baseTable } from "./range-mods.js";
 import { autofirePlan, autofireTableOf } from "./autofire-mods.js";
@@ -120,7 +120,7 @@ export const WeaponMods = {
     if ((Number(game.settings.get(MODULE_ID, PLANS_SETTING)) || 0) >= PLANS_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, PLANS_SETTING, PLANS_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.HostMods.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.HostMods.Fixed", { count: n }));
   },
 
   /**
@@ -173,11 +173,11 @@ export const WeaponMods = {
       const size = res.refused.reduce((n, r) => n + (Number(r.item?.system?.size) || 0), 0);
       if (size && change.usedKey && typeof changes[change.usedKey] === "number") changes[change.usedKey] -= size;
       else if (size && typeof change.holder.usedSlots === "number") change.holder.usedSlots -= size;
-      for (const r of res.refused) ui.notifications.warn(this.message(item, r));
+      for (const r of res.refused) Notify.warn(this.message(item, r));
     }
-    for (const up of res.legacy) ui.notifications.info(L("NEONHUB.RangeMods.Legacy", { mod: up.name, weapon: item.name }));
-    for (const up of res.misfits) ui.notifications.warn(L("NEONHUB.HostMods.Misfit", { mod: up.name, weapon: item.name }));
-    for (const b of res.barred ?? []) ui.notifications.warn(L("NEONHUB.HostMods.Barred", { mod: b.item.name, weapon: item.name, other: b.other.replace(/\b\w/g, (c) => c.toUpperCase()) }));
+    for (const up of res.legacy) Notify.info(L("NEONHUB.RangeMods.Legacy", { mod: up.name, weapon: item.name }));
+    for (const up of res.misfits) Notify.warn(L("NEONHUB.HostMods.Misfit", { mod: up.name, weapon: item.name }));
+    for (const b of res.barred ?? []) Notify.warn(L("NEONHUB.HostMods.Barred", { mod: b.item.name, weapon: item.name, other: b.other.replace(/\b\w/g, (c) => c.toUpperCase()) }));
     writeSets(changes, res.sets);
     // What has to be written on other items once this update is in (see onUpdate).
     const resolve = resolverFor(item);
@@ -204,8 +204,9 @@ export const WeaponMods = {
     for (const w of holders.filter((i) => i.type === "weapon" && (i.system?.installedItems?.list ?? []).includes(upgrade.id))) {
       const list = w.system.installedItems.list.filter((id) => id !== upgrade.id);
       const res = weaponPlan(w, list, resolverFor(w, upgrade), switchesOn(w.parent, w.id));
-      if (!Object.keys(res.sets).length) continue;
-      const update = writeSets({ _id: w.id, "system.installedItems.list": list }, res.sets);
+      // Always: the dead id comes out and its slots come back, whether or not the weapon's numbers change.
+      const used = list.reduce((n, id) => n + (Number(holders.find((i) => i.id === id)?.system?.size) || 0), 0);
+      const update = writeSets({ _id: w.id, "system.installedItems.list": list, "system.installedItems.usedSlots": used }, res.sets);
       if (w.parent) await w.parent.updateEmbeddedDocuments("Item", [update], { [DONE]: true });
       else await w.update(update, { [DONE]: true });
     }

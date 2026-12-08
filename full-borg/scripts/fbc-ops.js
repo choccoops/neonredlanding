@@ -1,4 +1,4 @@
-import { MODULE_ID, BODIES_PACK, ITEMS_PACK, FBC_FLAG, BODY_FLAG } from "./constants.js";
+import { MODULE_ID, BODIES_PACK, ITEMS_PACK, FBC_FLAG, BODY_FLAG, Notify } from "./constants.js";
 import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, isBiosystem } from "./fbc-plan.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -129,6 +129,16 @@ async function uninstallOld(actor) {
 async function removeBody(actor) {
   const gone = new Set(actor.items.filter((i) => i.getFlag(MODULE_ID, BODY_FLAG)).map((i) => i.id));
   if (!gone.size) return;
+  // The fixed options Neon Hub fitted to the body's pieces (a Cyberarm's Standard Hand) go with them.
+  for (let more = true; more;) {
+    more = false;
+    for (const i of actor.items) {
+      if (!gone.has(i.id) && gone.has(i.flags?.["cpr-neon-hub"]?.builtInOf)) {
+        gone.add(i.id);
+        more = true;
+      }
+    }
+  }
   const lists = actor.items
     .filter((i) => !gone.has(i.id) && i.system.installedItems?.list?.some((id) => gone.has(id)))
     .map((i) => {
@@ -154,6 +164,22 @@ async function biosystemData() {
   return data;
 }
 
+/**
+ * Let CPR set the new maximum Humanity. A heavy body on a low-EMP character takes CPR's sum below zero, which its
+ * own field refuses (the update fails and the old maximum stays): then the maximum is written as 0 here.
+ */
+async function setMaxHumanity(actor) {
+  if (typeof actor.setMaxHumanity !== "function") return;
+  const want = typeof actor._calcMaxHumanity === "function" ? Number(actor._calcMaxHumanity()) : 0;
+  if (!(want < 0)) return actor.setMaxHumanity();
+  const value = Math.min(Number(actor.system.derivedStats?.humanity?.value) || 0, 0);
+  await actor.update({
+    "system.derivedStats.humanity.max": 0,
+    "system.derivedStats.humanity.value": value,
+    "system.stats.emp.value": Math.floor(value / 10)
+  });
+}
+
 /** Roll (or take) each Humanity Loss, post it, lower Humanity and let CPR set the new maximum. Returns the total. */
 async function loseHumanity(actor, losses, mode) {
   let total = 0;
@@ -168,9 +194,9 @@ async function loseHumanity(actor, losses, mode) {
   if (h && total) {
     const value = (Number.isInteger(h.value) ? h.value : h.max) - total;
     await actor.update({ "system.derivedStats.humanity.value": value });
-    if (value <= 0) ui.notifications.warn(L("FULLBORG.Warn.Cyberpsycho", { name: actor.name }));
+    if (value <= 0) Notify.warn(L("FULLBORG.Warn.Cyberpsycho", { name: actor.name }));
   }
-  if (typeof actor.setMaxHumanity === "function") await actor.setMaxHumanity();
+  await setMaxHumanity(actor);
   return total;
 }
 

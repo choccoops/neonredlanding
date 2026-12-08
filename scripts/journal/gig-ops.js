@@ -3,6 +3,7 @@ import { CPR } from "../cpr.js";
 import { HQOps } from "../hq/hq-ops.js";
 import { nextStatus, shares, unpaid, progress } from "./journal-data.js";
 import { JournalStore, actorOf, formatDate } from "./journal-store.js";
+import { Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -79,7 +80,7 @@ export const GigOps = {
     const payout = lines.length ? { at: Date.now(), by: game.user.name, date: formatDate(JournalStore.today(recipients)) } : gig.payout;
     await JournalStore.save(page, { ...gig, rewards: next, payout });
     if (lines.length) await this._card(entry, L("NEONHUB.Journal.Gig.PaidOut"), `<ul class="nh-jr-card-list">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`, recipients);
-    if (problems.length) ui.notifications.warn(problems.join(" · "));
+    if (problems.length) Notify.warn(problems.join(" · "));
     return lines;
   },
 

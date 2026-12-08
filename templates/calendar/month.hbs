@@ -24,16 +24,16 @@
         <span class="nh-cal-day-num">{{d}}</span>
         {{#if current}}<span class="nh-cal-day-flag">{{localize "NEONHUB.Calendar.Now"}}</span>{{else}}{{#if rent}}<span class="nh-cal-day-rent" data-tooltip="{{localize 'NEONHUB.Calendar.Rent.Label'}}"><i class="fa-solid fa-house-chimney"></i></span>{{/if}}{{/if}}
         {{#if moon}}
-        <svg class="nh-cal-moon {{#if moon.principal}}is-principal{{/if}}" viewBox="-10 -10 20 20" data-tooltip="{{moon.tip}}" role="img" aria-label="{{moon.tip}}">
+        <svg class="nh-cal-moon {{#if moon.principal}}is-principal{{/if}}" viewBox="-10 -10 20 20" data-tooltip="{{nhTip moon.tip}}" role="img" aria-label="{{moon.tip}}">
           <circle r="9" class="nh-cal-moon-dark"/><path d="{{moon.path}}" class="nh-cal-moon-lit"/>
         </svg>
         {{/if}}
         {{#if markers.length}}
-        <span class="nh-cal-day-markers">{{#each markers}}<i style="--mark: {{color}}" data-tooltip="{{name}}"></i>{{/each}}</span>
+        <span class="nh-cal-day-markers">{{#each markers}}<i style="--mark: {{color}}" data-tooltip="{{nhTip name}}"></i>{{/each}}</span>
         {{/if}}
-        {{#if wx}}<span class="nh-cal-day-wx {{#if wx.predicted}}is-forecast{{/if}}" style="--wx: {{wx.color}}" data-tooltip="{{#if wx.predicted}}{{localize 'NEONHUB.Weather.ForecastTip'}}: {{/if}}{{wx.tip}}"><i class="fa-solid {{wx.icon}}"></i><b>{{wx.short}}</b><em class="nh-cal-day-wx-label">{{wx.label}}</em></span>{{/if}}
-        {{#if band}}<span class="nh-cal-day-band {{#if band.start}}is-start{{/if}} {{#if band.end}}is-end{{/if}} {{#if band.predicted}}is-forecast{{/if}}" style="--band: {{band.color}}" data-tooltip="{{band.label}}"></span>{{/if}}
-        {{#if note}}<span class="nh-cal-day-note is-{{note.kind}}" data-tooltip="{{note.tip}}"><i class="fa-solid fa-note-sticky"></i>{{#if note.count}}<b>{{note.count}}</b>{{/if}}</span>{{/if}}
+        {{#if wx}}<span class="nh-cal-day-wx {{#if wx.predicted}}is-forecast{{/if}}" style="--wx: {{wx.color}}" data-tooltip="{{#if wx.predicted}}{{localize 'NEONHUB.Weather.ForecastTip'}}: {{/if}}{{nhTip wx.tip}}"><i class="fa-solid {{wx.icon}}"></i><b>{{wx.short}}</b><em class="nh-cal-day-wx-label">{{wx.label}}</em></span>{{/if}}
+        {{#if band}}<span class="nh-cal-day-band {{#if band.start}}is-start{{/if}} {{#if band.end}}is-end{{/if}} {{#if band.predicted}}is-forecast{{/if}}" style="--band: {{band.color}}" data-tooltip="{{nhTip band.label}}"></span>{{/if}}
+        {{#if note}}<span class="nh-cal-day-note is-{{note.kind}}" data-tooltip="{{nhTip note.tip}}"><i class="fa-solid fa-note-sticky"></i>{{#if note.count}}<b>{{note.count}}</b>{{/if}}</span>{{/if}}
       </div>
       {{/each}}
     </div>

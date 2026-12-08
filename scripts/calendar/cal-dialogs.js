@@ -1,6 +1,7 @@
 import { Compat } from "../compat.js";
 import { ACCENTS, CalendarStore } from "./cal-store.js";
 import { clampDate } from "./cal-dates.js";
+import { Clock } from "./clock.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -20,8 +21,8 @@ export async function calendarDialog(calendar = null) {
     rentDay: 1,
     clock: true
   };
-  // Only offered with SmallTime, but kept either way.
-  const clockField = game.modules.get("smalltime")?.active ? `
+  // Only offered when something keeps the world clock (SmallTime or the Neon Clock), but kept either way.
+  const clockField = Clock.running ? `
     <div class="form-group">
       <label class="nh-check"><input type="checkbox" name="clock" ${data.clock !== false ? "checked" : ""}> ${esc(L("NEONHUB.Clock.Follow"))}</label>
       <p class="hint">${esc(L("NEONHUB.Clock.FollowHint"))}</p>

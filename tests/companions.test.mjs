@@ -88,7 +88,7 @@ test("the messenger's GM contacts window is the GM's", () => {
 test("Neon Hub's own Macros compendium: one macro per window, each calling the API with an icon that exists", () => {
   const dir = path.join(root, "packs/_source/macros");
   const macros = readdirSync(dir).map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")));
-  assert.equal(macros.length, 10);
+  assert.equal(macros.length, 11);
   const main = readFileSync(path.join(root, "scripts/main.js"), "utf8");
   const manifest = JSON.parse(readFileSync(path.join(root, "module.json"), "utf8"));
   assert.ok(manifest.packs.some((p) => p.name === "macros" && p.type === "Macro"), "module.json lists the pack");

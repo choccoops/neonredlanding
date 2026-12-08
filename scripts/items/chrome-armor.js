@@ -1,5 +1,5 @@
 import { MODULE_ID, countsAs } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -481,7 +481,7 @@ export const ChromeArmor = {
     if ((Number(game.settings.get(MODULE_ID, CHROME_ARMOR_SETTING)) || 0) >= CHROME_ARMOR_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, CHROME_ARMOR_SETTING, CHROME_ARMOR_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.ChromeArmor.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.ChromeArmor.Fixed", { count: n }));
   },
 
   /** GM: every character and token with armor chrome installed gets its armor items. Returns how many characters changed. */

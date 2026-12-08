@@ -1,12 +1,15 @@
 # Neon Hub: Landing Pages, Headquarters, Lifestyle, Calendar, Journal, Street Cred & Style Check for Cyberpunk RED
 
-Seven tools for **Cyberpunk RED - CORE** on Foundry VTT:
+Eight tools for **Cyberpunk RED - CORE** on Foundry VTT:
 
 - **Hub pages.** Build a clickable landing-page scene in a visual editor. Each button is a
   [Monk's Active Tile Triggers](https://github.com/ironmonk88/monks-active-tiles) tile that takes
   players to a scene, opens a journal or character sheet, opens a Neon Market shop, the crew's
   Headquarters, Lifestyle, the calendar, Street Cred, Style Check or Night City Messenger, plays sound, shows an image or
   runs a macro.
+- **Screens.** A compendium of animated scenes: a title screen with a Start button that leads to your hub
+  page, and a background for each way of living in the 2070s, from the street to a North Oak estate. Rain,
+  haze, stuttering signs and passing AVs are drawn live, and the Moon shows the phase of the crew's calendar.
 - **Headquarters.** A crew HQ screen built on the *No Place Like Home* rules: HQ IP, the twelve
   Improvements and their Upgrades, the ten Morale Boost levels, the 2070 rules' three-tier Deep Dive
   Suite, rent and access, the Server Room's eurobuck cost, and a monthly Humanity roll.
@@ -126,6 +129,87 @@ Enable **Neon Hub** and **Monk's Active Tile Triggers** in your world.
 - Neon Hub's five actions also appear in MATT's own action list (group *Neon Hub*), so you can use
   them on any tile.
 
+## Screens
+
+The **Neon Hub: Screens** compendium holds animated scenes: a title screen to open a campaign on, and a
+background for each of the ten ways to live in the 2070s. Import one from the compendium like any scene.
+
+- **Title Screens > Ad Astra: Title Screen.** The campaign's logo over the Night City skyline, with rain, low
+  haze, AVs crossing the sky, signs that stutter, a glow breathing behind the logo, and the Moon.
+- **Living Spaces** and **Home Hubs.** On the Street, In a Vehicle, Aboard a Ship, Cube Hotel, Megabuilding
+  Pod, Studio Apartment, Two-Bedroom Apartment, Conapt, Luxury Penthouse and North Oak Estate, each of them
+  twice. In **Living Spaces** the room is bare: the painting and its effects, nothing to click, for a scene
+  played at somebody's place. In **Home Hubs** (*Home: Megabuilding Pod*) the same room carries the home menu
+  below, and is where **Go home** takes its tenant. Each has its own weather and
+  light: rain on the windows of the cheap places, steam and a barrel fire on the street, glints on the harbour
+  and the pools, stars over the penthouse and the estate. Use them as a crew's home scene or as the picture
+  for a downtime.
+
+**The Moon** on every screen shows tonight's phase by a Neon Hub calendar, lit from the same side as the real
+one, and turns when that calendar's date moves. With no calendar in the world it goes by today's date.
+
+**The Start button** on a title screen is a Monk's Active Tile Triggers tile. The first time you open an
+imported title screen as GM, Neon Hub asks where Start should go; later, right-click the scene and choose
+**Set up screen**:
+
+- **Start button goes to:** any scene, with your hub pages listed first.
+- **When Start is clicked:** take that player there, take everyone there, or activate the scene.
+- **The Moon follows:** one calendar for everyone, or each player's own.
+
+The link is an ordinary MATT "go to scene" action on the Start tile, so you can open the tile in MATT's
+editor and add a sound or a fade after it. Setting the screen up again replaces the action list.
+
+**The home menu.** Each scene in **Home Hubs** is the hub for its home. Along the bottom is a button for each of
+Neon At Home's windows: Loadout, Cyberdeck, Vehicle Bay, Weaponbench,
+Maintenance, Downtime, Biomonitor, Deep Dive, Perk Tree, Spend IP and Patchwork. Each is a Monk's Active Tile
+Triggers tile that opens the window for whoever clicked, for their own character, and lights up under the
+pointer as a hub button does. The last button, **Leave**, is the way out: **Set up screen** asks where it
+goes (your hub page, usually), and one answer can link every living screen in the world.
+
+- **Cyberdeck and Deep Dive are a Netrunner's.** They sit in a row of their own above the menu, and only a
+  player whose character has the Netrunner Role sees them (on their own screen: the Solo beside them doesn't).
+  The GM sees every button. A character who takes the Role, or a player given another character, gets them
+  at once. Any button can be kept for one Role the same way: set the tile's `flags.cpr-neon-hub.role` to the
+  Role's name.
+- Without Neon At Home in the world its buttons are hidden, and they come back when it's switched on. A
+  button you hide yourself stays hidden.
+- The buttons are ordinary tiles: move them, delete the ones your table doesn't use, or swap the image
+  (`assets/art/screens/buttons/`, each with a `-lit` twin for the hover).
+
+**Going home.** Each home hub is the home of that name in Lifestyle. Once the scenes are imported,
+**Go home** (under Housing in a character's Lifestyle window, or the **Neon Hub: Go Home** macro) opens the
+scene of the housing on that character's sheet: their household's home, else the housing switched on in
+Lifestyle. Each player goes to their own, so one hub button running the macro sends the Solo to the cube hotel
+and the Exec to the penthouse.
+
+- **Which scene.** Housing is matched by name in both eras (a Cargo Container is the Megabuilding Pod, a
+  Beaverville house the North Oak Estate). Homebrew housing and households you named yourself go by where they
+  are (the street, a vehicle, a ship), else by rent: up to 500eb the Cube Hotel, 1,000eb the Pod, 1,500eb the
+  Studio, 2,500eb the Two-Bedroom, 7,500eb the Conapt, 15,000eb the Penthouse, more the Estate.
+- **Your own scenes.** **Set up screen** on a living space has **This is the home**: point any scene with the
+  screen flag at a home, or set it to nobody's.
+- **Not imported yet.** A player is told which scene to ask for; a GM is offered it from the compendium.
+- From a script: `api.screens.goHome(actor)` and `api.screens.homeOf(actor)` (`{ home, key, scene }`).
+
+**How it moves.** Each effect is a tile: the Moon, the rain, each stuttering sign. Neon Hub paints them on
+every player's own screen, so nothing is sent or saved while a screen plays. On the Tiles layer you can
+unlock one and move it, resize it, fade it with the tile's opacity, hide it or delete it; the logo and the
+Start button are plain image tiles you can swap for your own. **Animate screens** in the module's settings
+(each player's own) switches the motion off on a slow machine; the Moon still shows its phase.
+
+To put an effect on any scene of your own, as GM:
+
+```js
+const screens = game.modules.get("cpr-neon-hub").api.screens;
+await screens.addEffect("moon", { x: 1400, y: 80, width: 280, height: 280 });
+await screens.addEffect("rain", { density: 1.2, angle: 10 });       // the whole scene unless you give it a box
+await screens.addEffect("neon", { x: 300, y: 200, width: 120, height: 60, color: "#ff2a6d" });
+```
+
+The effects are `moon`, `rain`, `haze`, `traffic`, `neon`, `pulse`, `stars`, `sparks`, `steam` and `glints`;
+their options are listed at the top of `scripts/screens/screen-data.js`. `screens.status()` says what's running
+on your screen, if one doesn't show.
+
 ## Headquarters
 
 ![Headquarters screen](docs/headquarters.webp)
@@ -139,7 +223,7 @@ crew already had before you installed the module (no HQ IP spent).
 
 **Running it**
 
-- **Award** HQ IP after missions. The DLC gives the crew HQ IP equal to the Group IP it earned.
+- **Award** HQ IP for HQ Gigs. In the 2070 rules the crew earns HQ IP only from jobs done for the Headquarters (landing a source, getting significant equipment), on the Group IP scale of 10 to 70.
 - Every Improvement and Upgrade costs **40 HQ IP**. The Server Room also costs **20,000eb**, paid by
   one crew member or split evenly across the crew, through the Cyberpunk RED wealth ledger.
 - **Players** see a **Propose** button instead of Buy. The GM gets a confirmation, because spending
@@ -247,7 +331,7 @@ compendium by aru.guy and Henzard; the descriptions and icons are Neon Hub's own
 Datapool:
 
 - Bonuses to Streetwise now apply (the original used a key CPR doesn't recognise).
-- Smokestack's effects match its text (+2 / −1 COOL).
+- Smokestack gives +1 COOL (−1 when addicted), as the 2070 book has it.
 - Stardust's Performance Anxiety leaves out Play Instrument, which CPR splits into one skill per
   instrument.
 - Core duplicates are left out: MRE, Kibble Pack, the Language skills and 13 of the Local Experts
@@ -509,7 +593,9 @@ rulebook pages.
   and set the temperature for cold snaps and heat waves. *Keep weather planned five weeks ahead*
   extends it as the date moves.
 - **Weather you don't want.** Untick any condition and rolls that land on it are rolled again. The
-  **2070s** preset turns off radioactive windstorms and blood rain.
+  **2070s** preset turns off radioactive windstorms and blood rain, and a world whose Lifestyle era is the
+  2070s has both off: from the start, once when a world made before 1.42.0 loads, and whenever the era is
+  switched to the 2070s. Tick them back here if your game has them; days already planned keep their weather.
 - **Notes.** Each day's weather appears as a hidden note on that day for the GM, with how the
   temperature and conditions play at the table. The eye button reveals it to players.
 - **The calendar.** Days show their weather beside the date, and multi-day events run as a coloured
@@ -638,13 +724,18 @@ what it gets you and what the faction's stores sell you, with the discount. The 
 *enemies of my enemy*: tick the rivals that drop by 1). A character who moves into a new band gets
 a whispered card (turn that off in the settings, or per deed); the GM always gets one.
 - **Joining up.** At +1 a gang will take them on and a corp will hire them: **Join** makes them a
-  Ganger or an Exec, one gang or one corp at a time. If the character has a *Ganger* or *Exec* role
-  item, its Rank is their Standing, from Rank 1. At 0 or below they're patched out (or fired), with a card.
+  Ganger or an Exec, one gang or one corp at a time. The Role's Rank is their Standing with that
+  faction, from Rank 1, and it's kept here: nothing is written to a Role item on the sheet. **Role
+  Perks** (the chip on the membership badge, the sheet header or the Actors tab) shows the Rank's perk
+  ladder, an Exec's Team Members and corporate perks, and a Ganger's Call Backup. At 0 or below they're
+  patched out (or fired), with a card.
 - **Cooling off.** Standing of +6 or better with no contact for three months (by the crew's
   calendar) shows **Cooling**: click it to take the 1. The handshake marks contact made today.
 - **Factions.** It starts with the Players' Board: the Old Three and the New Blood gangs, the
   Scavengers (never above 0), the Aldecaldos and Wraiths, the Afterlife, the corps, MaxTac and
-  Lazarus, each with its turf and rivals. The GM can add factions (booster crews, a Nomad family, a
+  Lazarus, each with its turf and rivals. Gangs, corps and Nomad families can be joined at +1 (a family
+  counts as a gang, and sends Backup as one); the Afterlife, MaxTac and Lazarus don't take members. The GM
+  can add factions (booster crews, a Nomad family, a
   fixer's network), edit them, cap them, hide them from the players, or bring the Board back. A
   faction with a Worldbook entry of the same name (or the one named on it) links to it.
 
@@ -691,7 +782,8 @@ and body armor of SP 11 or more.
 
 **Districts.** All eighteen districts and the Badlands, best fit first, from +10 (*Belongs*) to −10
 (*Marked*), with a suggested modifier from +2 to −2 for social Checks with the locals and every
-reason: the styles the district likes, your colors on your own turf (or a rival's), chrome shown
+reason: the styles the district likes, your colors on your own turf (or a rival's; who holds turf where is
+each district's Turf row in the city book, and a district two rivals share warns you of it), chrome shown
 where it's hidden, weapons where security forbids them, too cheap for the towers or too rich for
 the Combat Zone, and Street Cred (Standing with whoever runs it, Heat under a high Security Code).
 
@@ -839,7 +931,7 @@ for it, read from the item's own line ("+2 MOVE", "+2 Human Perception and Inter
 
 - **Cyberware** works while installed. **Gear, armor and weapons** work while equipped.
 - **Drugs** work once you take a dose. **Booster programs** work while rezzed.
-- **Upgrades** start switched off: turn them on in the item's Effects tab once they're fitted.
+- **Upgrades** work while they're fitted and their host is worn or installed, and stop when they come out.
 - **Bonuses you activate** (Speedware, a weapon's laser, timed boosts) are a separate effect named
   "(active)", off until you switch it on.
 - **Conditional skill bonuses** ("+2 Perception for hearing") are situational. They show up as a
@@ -989,7 +1081,8 @@ selected token's character, or their own.
 
 **Neon Hub's own macros.** The **Neon Hub: Macros** compendium does the same for Neon Hub's windows,
 for the hotbar or Neon Combat Manager's Action HUD (drop one on it):
-- Lifestyle, Street Cred and Style Check, for the selected token's character or your own;
+- Lifestyle, Street Cred, Style Check and Go Home (the living screen of their housing, see [Screens](#screens)),
+  for the selected token's character or your own;
 - Calendar, Clock (shows or hides the Neon Clock), Headquarters (straight in, or a choice when there are several),
   Neon Journal and Downtime;
 - for the GM, Skip Time and New Hub Page.
@@ -1143,7 +1236,7 @@ through their APIs, with the calls their own macros make: Neon Combat Manager's 
 | --- | --- |
 | Wallet | `system.wealth.value`, `system.wealth.transactions` |
 | Humanity | `system.derivedStats.humanity.value / .max / .transactions`, then `actor.setMaxHumanity()` |
-| Roles | `system.roleInfo.activeRole` and items of type `role` (a *Ganger* or *Exec* role's `system.rank` follows Standing) |
+| Roles | `system.roleInfo.activeRole` and items of type `role`, read only (a Ganger's or Exec's Rank is the Standing kept by Street Cred, not a Role item) |
 | Reputation | `system.reputation.value`, `system.reputation.transactions` (a ledger) |
 | Clothing | `clothing` items: `system.type`, `system.style`, `system.equipped`, `system.price.market`; the 2070 style and faction in `flags.cpr-neon-hub.fashion` |
 | In plain sight | `cyberware` `system.type` and `system.isInstalled`; `weapon` `system.equipped` and `system.concealable`; `armor` `system.bodyLocation.sp` |
@@ -1203,6 +1296,9 @@ Hub's socket, as SmallTime's does over its own.
 - An HQ's rent is one "due" flag: a jump past several rent days rolls each HQ month but leaves one
   rent payment due.
 - Calendars are Gregorian dates without a time of day.
+- The Screens' effects are drawn at the scene's own size, a few times a second each; a title screen runs about a
+  dozen at once. On a machine that struggles, switch off **Animate screens** for that player.
+- A screen's Moon is drawn as seen from the northern hemisphere.
 - Uploading images needs the GM to have file upload permission (the default for GMs). On The Forge,
   images go to your Forge asset library.
 - Generated images are new files each time a button changes; old ones stay in the world folder and
@@ -1226,11 +1322,12 @@ Compendium items are edited as JSON in `packs/_source/`; the compiled `packs/lif
 by `tools/gen/items2070.py` (Neon Hub's Item Compendium) and `tools/gen/fullborg2070.py` (Full Borg,
 which runs the item generator first so the bodies use the same items). The Fashion (2070s) pack is edited by hand;
 `tools/gen/fashion_icons.py` sets its icons from each piece's kind and style. The Street Goods pack is edited by hand too;
-`tools/gen/goods_icons.py` draws its icons.
+`tools/gen/goods_icons.py` draws its icons. The Screens pack is generated by `tools/gen/screens.py`, where every
+effect's place on its painting is written down, and its art is prepared by `tools/gen/screen_art.py`.
 
 ## License
 
-MIT. The painted art and tokens in `assets/art/` were generated for Neon Hub: they're fan art of the Cyberpunk 2077 setting, free to use in your games and not for sale (see `assets/art/LICENSE.md`). Other icons in `assets/` are original to Neon Hub, except `assets/items/weapons/` and `assets/items/derived/`: those are the Cyberpunk RED - CORE system's own icons (the weapons' art by Flintwyrm) with Neon Hub's badges, stars and emblems added, and stay under the system's GPL-3.0 (see the `LICENSE.md` in each). The Tektur font (`fonts/`) is under the SIL Open
+MIT. The painted art and tokens in `assets/art/` were generated for Neon Hub: they're fan art of the Cyberpunk 2077 setting, free to use in your games and not for sale (see `assets/art/LICENSE.md`). The Ad Astra title screen's skyline (`assets/art/screens/ad-astra/city.webp`) is an image of Night City from Cyberpunk 2077, © CD PROJEKT S.A., included as non-commercial fan content and not under the MIT license. Other icons in `assets/` are original to Neon Hub, except `assets/items/weapons/` and `assets/items/derived/`: those are the Cyberpunk RED - CORE system's own icons (the weapons' art by Flintwyrm) with Neon Hub's badges, stars and emblems added, and stay under the system's GPL-3.0 (see the `LICENSE.md` in each). The Tektur font (`fonts/`) is under the SIL Open
 Font License 1.1. Cyberpunk RED is a trademark of R. Talsorian Games; *No Place Like Home* is © R. Talsorian
 Games. The Worldbook (2070s) summarizes, in Neon Hub's own words, setting facts from the *Edgerunner's
 Handbook* in the *Cyberpunk: Edgerunners Mission Kit* and the *Danger Gal Dossier* (R. Talsorian Games),

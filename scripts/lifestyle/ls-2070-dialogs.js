@@ -1,4 +1,4 @@
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { ENVIRONMENT, INCIDENTS, ART_TIERS, PERFORMED_BY, LIVING, THREE_WEEKS, automaticEffects, defaultLiving } from "./ls-2070.js";
 import { fromDayNumber } from "../calendar/cal-dates.js";
@@ -149,7 +149,7 @@ export async function incidentDialog(selectedIds = []) {
 export async function artDialog(actor) {
   const skills = Lifestyle2070.artSkills(actor);
   if (!skills.length) {
-    ui.notifications.warn(L("NEONHUB.Lifestyle.Art.NoSkills", { name: actor.name }));
+    Notify.warn(L("NEONHUB.Lifestyle.Art.NoSkills", { name: actor.name }));
     return null;
   }
   const wallet = CPR.hasWealth(actor) ? eb(CPR.getWealth(actor)) : "—";

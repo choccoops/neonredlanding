@@ -1,8 +1,8 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { HQStore } from "../hq/hq-data.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
-import { REWARD_KINDS, SPLITS, STORY_TYPES, LORE_TYPES, normalizeGig, normalizeSession, normalizeScreamsheet, normalizeLore, normalizeProfile, normalizeDiary, unpaid, rowId } from "./journal-data.js";
+import { REWARD_KINDS, SPLITS, STORY_TYPES, LORE_TYPES, normalizeGig, normalizeSession, normalizeScreamsheet, normalizeLore, normalizeProfile, normalizeDiary, mergeGigDraft, mergeScreamDraft, unpaid, rowId } from "./journal-data.js";
 import { ScreamOps } from "./scream-ops.js";
 import { JournalStore, actorOf } from "./journal-store.js";
 
@@ -66,6 +66,8 @@ class RecordForm extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(page, options = {}) {
     super({ id: `${MODULE_ID}-record-${page.id}`, ...options });
     this.page = page;
+    // The record as it was when this window opened: saving compares against it (see mergeGigDraft).
+    this.base = foundry.utils.deepClone(JournalStore.data(page));
     this.draft = { name: page.parent.name, players: JournalStore.playersSee(page.parent), ...JournalStore.data(page) };
   }
 
@@ -143,9 +145,10 @@ class RecordForm extends HandlebarsApplicationMixin(ApplicationV2) {
     this.sync();
     try {
       await this.save(this.draft);
+      this.base = foundry.utils.deepClone(JournalStore.data(this.page));
       if (formConfig.closeOnSubmit) await this.close();
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -297,7 +300,7 @@ export class GigEditor extends RecordForm {
   }
 
   async save(draft) {
-    const gig = normalizeGig({ ...JournalStore.data(this.page), ...draft });
+    const gig = mergeGigDraft(JournalStore.data(this.page), draft, this.base);
     await JournalStore.save(this.page, gig, draft.name && draft.name !== this.page.name ? { name: draft.name } : {});
     const entry = this.page.parent;
     if (draft.name && draft.name !== entry.name) await entry.update({ name: draft.name });
@@ -421,7 +424,7 @@ export class ScreamEditor extends RecordForm {
   }
 
   async save(draft) {
-    const sheet = normalizeScreamsheet({ ...JournalStore.data(this.page), ...draft });
+    const sheet = mergeScreamDraft(JournalStore.data(this.page), draft, this.base);
     await JournalStore.save(this.page, sheet);
     const entry = this.page.parent;
     if (draft.name && draft.name !== entry.name) await entry.update({ name: draft.name });

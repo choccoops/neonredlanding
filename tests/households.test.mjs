@@ -22,9 +22,19 @@ test("rent: the home's, or the GM's own figure; nothing for an owned home or a p
   assert.equal(monthlyRent(hh({ home: { ...home, perk: true } })), 0);
 });
 
-test("split evenly, rounded up", () => {
+test("split evenly: the shares add up to the rent, to the eurobuck", () => {
   const h = hh({ rentMode: "split" });
-  assert.deepEqual(["A", "B", "C", "D"].map((u) => rentShare(h, u)), [834, 834, 834, 0]);
+  assert.deepEqual(["A", "B", "C", "D"].map((u) => rentShare(h, u)), [834, 833, 833, 0]);
+  const odd = hh({ rentMode: "split", rent: 1001 });
+  assert.deepEqual(["A", "B", "C"].map((u) => rentShare(odd, u)), [334, 334, 333]);
+});
+
+test("a deleted character has no share, and isn't the payer", () => {
+  const h = hh({ rentMode: "split" });
+  assert.deepEqual(["A", "B", "C"].map((u) => rentShare(h, u, ["A", "C"])), [1250, 0, 1250]);
+  const p = hh({ rentMode: "payer", payer: "B" });
+  assert.deepEqual(["A", "B", "C"].map((u) => rentShare(p, u, ["A", "C"])), [2500, 0, 0], "the first one left pays");
+  assert.deepEqual(["A", "B", "C"].map((u) => rentShare(p, u, ["A", "B", "C"])), [0, 2500, 0]);
 });
 
 test("one payer pays it all", () => {

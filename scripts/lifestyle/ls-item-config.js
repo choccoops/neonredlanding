@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CATEGORIES, LIFESTYLE_TIERS, LOAN_KINDS, FURNISHES, LS_FLAG, normalizeLifestyle, ITEM_ERAS, HOUSING_ENVS, PACKAGE_ENVS } from "./ls-data.js";
 import { SCARCITY } from "./ls-2070.js";
 
@@ -38,8 +38,8 @@ export class LifestyleItemConfig extends HandlebarsApplicationMixin(ApplicationV
   };
 
   static open(item) {
-    if (!game.user.isGM) return ui.notifications.warn(L("NEONHUB.Error.GMOnly"));
-    if (item.pack && game.packs.get(item.pack)?.locked) return ui.notifications.warn(L("NEONHUB.Lifestyle.Config.Locked"));
+    if (!game.user.isGM) return Notify.warn(L("NEONHUB.Error.GMOnly"));
+    if (item.pack && game.packs.get(item.pack)?.locked) return Notify.warn(L("NEONHUB.Lifestyle.Config.Locked"));
     let app = this.instances.get(item.uuid);
     if (!app) {
       app = new this(item);
@@ -105,7 +105,7 @@ export class LifestyleItemConfig extends HandlebarsApplicationMixin(ApplicationV
     if (this.item.type === "gear") update["system.usage"] = "equipped";
     if (!CATEGORIES[ls.category].oneTime && ls.category !== "loan" && this.item.type === "gear") update["system.price.market"] = ls.monthly;
     await this.item.update(update);
-    ui.notifications.info(L("NEONHUB.Lifestyle.Config.Saved", { name: this.item.name }));
+    Notify.info(L("NEONHUB.Lifestyle.Config.Saved", { name: this.item.name }));
   }
 
   static async #onUnflag() {

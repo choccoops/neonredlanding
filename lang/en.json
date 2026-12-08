@@ -234,7 +234,9 @@
       "ShortFunds": "Not enough eurobucks: {names}.",
       "Upload": "Couldn't save {file}. Check that you can upload files to this world's folder.",
       "WrongSystem": "Neon Hub is built for Cyberpunk RED - CORE. This world runs {system}, so Headquarters money and Humanity won't work.",
-      "NoLedger": "{name} doesn't have that ledger."
+      "NoLedger": "{name} doesn't have that ledger.",
+      "Expired": "{user}'s request had already timed out, so nothing was changed. Ask them to send it again.",
+      "RentPaid": "This month's rent is already paid."
     },
     "Ledger": {
       "Improvement": "{name} for {hq}",
@@ -245,9 +247,9 @@
     "Improvement": {
       "evidenceWall": {
         "Name": "Evidence Wall",
-        "Tag": "Investigation bonuses for Lawmen",
-        "Base": "Lawmen working an ongoing investigation here get +2 to Composition, Criminology, Cryptography, Deduction, Education, Forgery, Library Search and Photography/Film Checks.",
-        "Upgrade": "The Ganger bonus rises to +3. Medias can use the wall too, and a story they build on it counts their Credibility Rank as 1 higher for Believability when it's published."
+        "Tag": "Investigation bonuses for Gangers and Medias",
+        "Base": "Gangers and Medias working an ongoing case here (a score, a rival, a story) get +2 to Composition, Criminology, Cryptography, Deduction, Education, Forgery, Library Search and Photography/Film Checks. In a game with Lawmen, they count as Gangers here.",
+        "Upgrade": "The Ganger bonus rises to +3. Medias stay at +2, and a story they build on the wall counts their Credibility Rank as 1 higher for Believability when it's published."
       },
       "garage": {
         "Name": "Garage",
@@ -258,8 +260,8 @@
       "lockup": {
         "Name": "Lockup",
         "Tag": "Somewhere to hold a prisoner",
-        "Base": "A soundproof cell for one prisoner. Breaking out takes BODY 13 or higher.",
-        "Upgrade": "Holds up to three prisoners in separate cells. Lawmen get +2 to Interrogation Checks on a prisoner who has been held at least a day."
+        "Base": "A soundproof cell for one prisoner. Breaking out takes BODY 13 or higher. Their friends may come looking.",
+        "Upgrade": "Holds up to three prisoners in separate cells. Gangers get +2 to Interrogation Checks on a prisoner who has been held at least a day."
       },
       "lounge": {
         "Name": "Lounge",
@@ -288,7 +290,7 @@
       "serverRoom": {
         "Name": "Server Room",
         "Tag": "A NET Architecture guarding home",
-        "Base": "Also costs 20,000eb, spent on home defenses using the Home Security 2045 rules (CP:R p. 217). What's bought can't be resold or removed, and unspent money is lost.",
+        "Base": "The Headquarters gets a NET Architecture. Also costs 20,000eb, spent on that architecture and on home defenses. What's bought can't be resold or removed, and unspent money is lost.",
         "Upgrade": "A Netrunner's Maker work on cyberdecks, Hardware and Programs (quickhacks included) done here adds their Interface Rank as Expertise. A Netrunner below Interface 5 can do that work here too. The Deep Dive Suite builds on this room."
       },
       "deepDiveSuite": {
@@ -301,7 +303,7 @@
         "Name": "Studio",
         "Tag": "A space to create",
         "Base": "Rockers get +2 to Acting, Composition, Play Instrument, Paint/Draw/Sculpt and Photography/Film Checks here.",
-        "Upgrade": "Spend a week of downtime per round of refinement on a project for a stacking +2 on related Checks. Rolling a 1 wipes the built-up bonus. The GM may allow Legendary (DV29) projects."
+        "Upgrade": "Spend a week of downtime refining one project for +2 on its Checks, stacking each week (+4, +6 and so on) until it's finished. A natural 1 on any of those Checks wipes the built-up bonus."
       },
       "trainingArea": {
         "Name": "Training Area",
@@ -384,7 +386,7 @@
       "Award": "Award",
       "AwardAmount": "HQ IP to award",
       "AwardReason": "Reason (e.g. mission)",
-      "AwardTip": "The crew earns HQ IP equal to the Group IP it gets after a mission. Use a negative number to take IP away.",
+      "AwardTip": "The crew earns HQ IP from HQ Gigs: jobs done for the Headquarters, on the Group IP scale (10 to 70). Ordinary jobs don't build it. Use a negative number to take IP away.",
       "AwardHint": "Enter how much HQ IP to award.",
       "PayRent": "Pay rent",
       "NewMonth": "New month",
@@ -738,7 +740,9 @@
         "pay": "pay this month's bill",
         "payoff": "pay off {item}",
         "buyHome": "buy {item}",
-        "call": "call {item}"
+        "call": "call {item}",
+        "makeArt": "make art",
+        "Borrowing": "{what}, borrowing {amount}"
       },
       "Ledger": {
         "Month": "Lifestyle: {month}",
@@ -1031,6 +1035,7 @@
         "NoSkills": "{name} has none of the art skills (Paint/Draw/Sculpt, Composition, Photography/Film, Play Instrument, Acting).",
         "Ledger": "Art materials: {title}",
         "LedgerPerform": "Performing: {title}",
+        "PerformHeld": "The show was held to what the wallet could cover.",
         "Description": "Made with {skill} at {tier} quality: rolled {total} against DV{dv}. +{hg} Humanity a month on display.",
         "Performed": "Performed with {skill}: rolled {total} ({tier}).",
         "Tier": {
@@ -1318,6 +1323,7 @@
       "NonePlanned": "No weather planned for this calendar yet.",
       "Post": "Post the forecast to chat",
       "Planned": "Planned {n} days of weather for {name}.",
+      "EraOff": "2070s: Radioactive Windstorms and Blood Rain are switched off for new weather. Tick them back in a calendar's Weather window if your game has them; plan again to reroll days already planned.",
       "NoteTitle": "Weather",
       "EventDay": "{name}, day {day} of {of}",
       "StrangeAt": "{name} from about {time}, {length}",
@@ -1353,23 +1359,23 @@
         "blackout": "Blackout"
       },
       "Rule": {
-        "cold": "anyone spending most of the day outdoors or somewhere unheated without proper gear faces Exposure (CP:R p.181).",
-        "freezing": "below freezing: Exposure applies (CP:R p.181), and icy ground can mean −2 to checks made on it.",
+        "cold": "anyone spending most of the day outdoors or somewhere unheated without proper gear faces Exposure.",
+        "freezing": "below freezing: Exposure applies, and icy ground can mean −2 to checks made on it.",
         "hot": "uncomfortably hot: armor penalties to REF, DEX and MOVE are 1 worse.",
-        "scorching": "100°F and up: Exposure applies (CP:R p.181) and armor penalties to REF, DEX and MOVE are 2 worse.",
+        "scorching": "100°F and up: Exposure applies and armor penalties to REF, DEX and MOVE are 2 worse.",
         "lightRain": "slick surfaces: −1 to checks such as climbing or driving on wet roads, at the GM's call.",
         "heavyRain": "slick and hard to see through: −2 to checks such as Perception and ranged attacks at a distance.",
-        "radioactiveWindstorm": "fallout blown in from the Hot Zone: anyone without a radiation suit is exposed to high radiation (CP:R p.181).",
-        "ashStorm": "a minute in it without filters or a smog mask counts as a dose of poison (CP:R p.355) and lodges ash in the lungs (Foreign Object Critical Injury, without its bonus damage); −2 to sight-based checks.",
-        "flooding": "seawater rises through the city's fill: streets ankle-deep, basements and tunnels flooded; deep water uses other movement (CP:R p.169).",
-        "bloodRain": "greasy, toxic red rain. Roll 1d6: on 1–3 it eats armor like acid rain; on 4–6, each unprotected minute counts as a dose of biotoxin (CP:R p.355). −1 to sight-based checks; umbrellas help.",
+        "radioactiveWindstorm": "fallout blown in from the Hot Zone: anyone without a radiation suit is exposed to high radiation.",
+        "ashStorm": "a minute in it without filters or a smog mask counts as a dose of poison and lodges ash in the lungs (Foreign Object Critical Injury, without its bonus damage); −2 to sight-based checks.",
+        "flooding": "seawater rises through the city's fill: streets ankle-deep, basements and tunnels flooded; deep water uses other movement.",
+        "bloodRain": "greasy, toxic red rain. Roll 1d6: on 1–3 it eats armor like acid rain; on 4–6, each unprotected minute counts as a dose of biotoxin. −1 to sight-based checks; umbrellas help.",
         "acidRain": "each full minute in it unprotected ablates worn armor by 1 SP; an umbrella or waterproof lining stops it.",
-        "deadlyThunderstorm": "every 10 minutes roll 1d6; on 4–6 lightning hits the tallest thing nearby, or whoever holds a long metal weapon: 6d6 damage and a flashbang burst (CP:R p.346). −2 to sight-based checks.",
-        "inversionSmog": "a minute in it without filters or a smog mask counts as a dose of poison (CP:R p.355); −4 to sight-based checks.",
-        "coldSnap": "below freezing: Exposure applies (CP:R p.181), and black ice can mean −2 to checks made on it.",
-        "heatWave": "100°F and up: Exposure applies (CP:R p.181) and armor penalties to REF, DEX and MOVE are 2 worse.",
+        "deadlyThunderstorm": "every 10 minutes roll 1d6; on 4–6 lightning hits the tallest thing nearby, or whoever holds a long metal weapon: 6d6 damage and a flashbang burst. −2 to sight-based checks.",
+        "inversionSmog": "a minute in it without filters or a smog mask counts as a dose of poison; −4 to sight-based checks.",
+        "coldSnap": "below freezing: Exposure applies, and black ice can mean −2 to checks made on it.",
+        "heatWave": "100°F and up: Exposure applies and armor penalties to REF, DEX and MOVE are 2 worse.",
         "dustStorm": "more than five minutes in it without filters or a smog mask lodges dust in the lungs (Foreign Object Critical Injury, without its bonus damage); −2 to sight-based checks.",
-        "blackout": "power, CitiNet and comms are down across 1d10 blocks around the crew: nothing runs without a generator, and Agents can't call or reach the Data Pool."
+        "blackout": "power, CitiNet and comms are down across 1d10 blocks around the crew: nothing runs without a generator, and phones can't call or reach the Data Pool."
       },
       "Dialog": {
         "Title": "Weather: {name}",
@@ -2013,7 +2019,7 @@
       "StandingStores": {
         "legend": "Everything they have, at −30%. Every safehouse, every secret.",
         "made": "Super Luxury signature gear at −25%. You know where the bodies and the money are.",
-        "inner": "Luxury signature and restricted gear at −20%. Rumors about them come to you.",
+        "inner": "Luxury signature and restricted gear at −20%. Rumors about them come to you (checked the way a Media's passive rumors are, at DV −2).",
         "trusted": "Their stores sell up to Very Expensive at −10%. You know who runs what.",
         "friendly": "Their fixers and stores deal with you up to Expensive, at market.",
         "known": "Street goods (up to Premium) at market."
@@ -2044,7 +2050,7 @@
         "citizen": "Business as usual, for better or worse.",
         "clean": "Your name comes back with nothing interesting.",
         "friend": "Warnings instead of citations. Stops end with a nod.",
-        "asset": "Petty crimes ignored if no cop was hurt. Call NCPD backup once per session (4 beat cops, arriving as Ganger Backup does).",
+        "asset": "Petty crimes ignored if no cop was hurt. Call NCPD backup once per session: 4 beat cops (Combat Number 10, SP 7, HP 25, Heavy Pistols, Kevlar), arriving as Ganger Backup does.",
         "partner": "Once a month, one moderate crime goes away. Tip-offs about raids and investigations that touch you.",
         "untouchable": "Once a month, one major crime disappears. Patrols wave you through."
       },
@@ -2109,7 +2115,7 @@
         "Entry": "Worldbook entry",
         "EntryPlaceholder": "When it isn't named the same",
         "Cap": "Highest Standing",
-        "Joinable": "Can be joined at +1 (gangs and corps)",
+        "Joinable": "Can be joined at +1 (gangs, corps and Nomad families)",
         "Hidden": "Hidden from the players",
         "HiddenTip": "Only the GM sees this faction",
         "Rivals": "Rivals"
@@ -2248,6 +2254,7 @@
       },
       "Warning": {
         "rivalColors": "Rival colors: {faction}'s enemies run this turf. Expect trouble on sight.",
+        "contested": "Shared turf: {faction} holds part of this district and {rival} the rest. Watch which street you're on.",
         "armsForbidden": "Security stops anyone carrying openly here.",
         "money": "You look like money. Muggers, scavs and worse take note.",
         "marked": "{faction} have you Marked ({value}): they attack you on their turf.",
@@ -2438,7 +2445,8 @@
             "3": "Nobody's confused about who {name} runs with."
           }
         }
-      }
+      },
+      "UnknownFaction": "someone"
     },
     "Items": {
       "OfferTitle": "The 2070s range tables",
@@ -3009,6 +3017,62 @@
         "NoMember": "That Team Member isn't on the team.",
         "NoPack": "Neon Hub's Mook Pack doesn't have that Team Member's sheet.",
         "Fee": "{name} can't cover the {fee}eb hiring fee."
+      }
+    },
+    "Screens": {
+      "Menu": "Set up screen",
+      "Setup": "Screen: {name}",
+      "Save": "Save",
+      "Start": "Start button goes to",
+      "StartNone": "Nowhere yet",
+      "StartHint": "Clicking Start takes a player to this scene. It's a Monk's Active Tile Triggers action on the Start tile, so you can add to it there.",
+      "StartNoMatt": "The button needs Monk's Active Tile Triggers, which isn't active in this world. The link is saved and works once it is.",
+      "Leave": "Leave button goes to",
+      "LeaveHint": "Clicking Leave takes a player to this scene: your hub page, usually. The menu's other buttons open Neon At Home's windows for whoever clicks.",
+      "LeaveAll": "Use this for the other {n} living screens too",
+      "LeaveLinked": "Leave now opens {scene}.",
+      "LeaveUnlinked": "Leave isn't linked to a scene.",
+      "HubPages": "Hub pages",
+      "OtherScenes": "Other scenes",
+      "Mode": {
+        "Label": "When Start is clicked",
+        "LeaveLabel": "When Leave is clicked",
+        "view": "Take that player there",
+        "everyone": "Take everyone there",
+        "activate": "Activate the scene"
+      },
+      "Calendar": "The Moon follows",
+      "CalendarOwn": "Each player's own calendar",
+      "CalendarHint": "The Moon on this screen shows tonight's phase by this calendar's date, and turns when the date moves.",
+      "Linked": "Start now opens {scene}.",
+      "Unlinked": "Start isn't linked to a scene.",
+      "NotAScreen": "That scene isn't an animated screen.",
+      "GoHome": "Go home",
+      "GoHomeTip": "Open the living screen of {home}",
+      "NoCharacter": "No character to take home: pick yours in the player settings, or select a token.",
+      "NoHome": "{name} has no home switched on in Lifestyle.",
+      "HomeMissing": "This world has no scene for {home} yet. The GM can import \"{scene}\" from the Neon Hub: Screens compendium.",
+      "ImportTitle": "Import the living screen?",
+      "ImportBody": "This world has no scene for {home} yet. Import \"{scene}\" from the Neon Hub: Screens compendium and open it?",
+      "HomeLabel": "This is the home",
+      "HomeNone": "Nobody's in particular",
+      "HomeHint": "\"Go home\" (in Lifestyle, or the Go Home macro) opens this scene for every character whose housing this is.",
+      "Home": {
+        "street": "On the Street",
+        "vehicle": "In a Vehicle",
+        "ship": "Aboard a Ship",
+        "cube": "Cube Hotel or the like (up to 500eb)",
+        "pod": "Megabuilding Pod, Cargo Container (up to 1,000eb)",
+        "studio": "Studio Apartment (up to 1,500eb)",
+        "twobed": "Two-Bedroom Apartment (up to 2,500eb)",
+        "conapt": "Conapt (up to 7,500eb)",
+        "penthouse": "Luxury Penthouse (up to 15,000eb)",
+        "estate": "North Oak Estate, Beaverville house"
+      },
+      "UnknownEffect": "There's no effect called {type}. The effects are: {types}.",
+      "Setting": {
+        "Name": "Animate screens",
+        "Hint": "Rain, drifting haze, flickering signs and passing AVs on title screens and living-space backgrounds. Switch it off on a slow machine: the Moon still shows its phase."
       }
     }
   }

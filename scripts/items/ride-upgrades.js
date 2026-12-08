@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -110,7 +110,7 @@ export const RideUpgrades = {
     if ((Number(game.settings.get(MODULE_ID, FIT_SETTING)) || 0) >= FIT_VERSION) return;
     const { vehicles, upgrades } = await this.refit();
     await game.settings.set(MODULE_ID, FIT_SETTING, FIT_VERSION);
-    if (upgrades) ui.notifications.info(L("NEONHUB.RideUpgrades.Fitted", { vehicles, upgrades }));
+    if (upgrades) Notify.info(L("NEONHUB.RideUpgrades.Fitted", { vehicles, upgrades }));
   },
 
   /** Every vehicle of ours the world has: the sidebar's, and each unlinked token's own copy. */

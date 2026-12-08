@@ -138,6 +138,16 @@ test("art tiers from a roll, and Super Luxury months", () => {
   assert.deepEqual(ART_TIERS.map((t) => t.dv), [19, 21, 24, 29, 29]);
 });
 
+test("a performance never costs more than the performer has, unless debt is allowed", async () => {
+  const { performanceOf } = await import("../scripts/lifestyle/ls-2070.js");
+  const piece = ART_TIERS[2];
+  assert.deepEqual(performanceOf(30, piece), { tier: ART_TIERS[3], cost: 5000, held: false }, "debt allowed: what was rolled");
+  assert.deepEqual(performanceOf(30, piece, 600), { tier: ART_TIERS[1], cost: 500, held: true }, "a Luxury roll on 600eb is an Expensive show");
+  assert.deepEqual(performanceOf(30, piece, 50), { tier: null, cost: 0, held: true }, "nothing left: no show, and nothing owed");
+  assert.deepEqual(performanceOf(12, piece, 5000), { tier: null, cost: 1000, held: false }, "a miss costs the piece's materials again");
+  assert.deepEqual(performanceOf(12, piece, 300), { tier: null, cost: 300, held: true }, "as far as the money goes");
+});
+
 test("households: the shared home comes first, housemates' houseware fills its slots but shows no art here", () => {
   const items = [
     item("housing", { slots: 0, sleeps: 1, env: "vehicle", tax: 1 }),

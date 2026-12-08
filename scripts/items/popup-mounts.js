@@ -1,5 +1,5 @@
 import { MODULE_ID, countsAs } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { listChange } from "./holders.js";
 import { inBody } from "./chrome-armor.js";
 
@@ -204,7 +204,7 @@ export const PopupMounts = {
     if (going || !mountOf(item, item.parent.items, bodyOf(item.parent))) return false;
     if (flat !== undefined) changes["system.equipped"] = "carried";
     else changes.system.equipped = "carried";
-    ui.notifications?.info(L("NEONHUB.Popup.Stays", { weapon: item.name }));
+    Notify.info(L("NEONHUB.Popup.Stays", { weapon: item.name }));
     return true;
   },
 
@@ -236,11 +236,11 @@ export const PopupMounts = {
     const veryHeavy = takesVeryHeavy(mount, (id) => actor.items.get(id));
     const reason = mountRefuses(popupMountOf(mount), w, { veryHeavy }) ?? (flagsOf(w)[OF_FLAG] && flagsOf(w)[OF_FLAG] !== mount.id ? "taken" : null);
     if (reason) {
-      ui.notifications?.warn(L(`NEONHUB.Popup.Refused.${reason}`, { weapon: w.name, mount: mount.name }));
+      Notify.warn(L(`NEONHUB.Popup.Refused.${reason}`, { weapon: w.name, mount: mount.name }));
       if (!force || ["notMount", "notWeapon", "taken"].includes(reason)) return false;
     }
     await actor.updateEmbeddedDocuments("Item", linkUpdates(plain(mount), plain(w), [...actor.items].map(plain)));
-    ui.notifications?.info(L("NEONHUB.Popup.Linked", { weapon: w.name, mount: mount.name }));
+    Notify.info(L("NEONHUB.Popup.Linked", { weapon: w.name, mount: mount.name }));
     return true;
   },
 
@@ -273,11 +273,11 @@ export const PopupMounts = {
     const fits = all.filter((c) => !c.reason);
     const held = weaponIn(mount, actor.items);
     if (!fits.length && !held) {
-      if (!quiet || all.length) ui.notifications?.warn(L(`NEONHUB.Popup.None.${m.kind}`, { mount: mount.name }));
+      if (!quiet || all.length) Notify.warn(L(`NEONHUB.Popup.None.${m.kind}`, { mount: mount.name }));
       return null;
     }
-    const buttons = fits.map((c) => ({ action: c.weapon.id, label: c.weapon.name }));
-    if (held) buttons.push({ action: "-empty-", label: L("NEONHUB.Popup.Empty", { weapon: held.name }) });
+    const buttons = fits.map((c) => ({ action: c.weapon.id, label: esc(c.weapon.name) }));
+    if (held) buttons.push({ action: "-empty-", label: L("NEONHUB.Popup.Empty", { weapon: esc(held.name) }) });
     const out = await Compat.DialogV2.wait({
       window: { title: L("NEONHUB.Popup.Title", { mount: mount.name }) },
       content: `<p>${L(`NEONHUB.Popup.Hint.${m.kind}`, { mount: esc(mount.name) })}${held ? ` ${L("NEONHUB.Popup.Holds", { weapon: esc(held.name) })}` : ""}</p>`,

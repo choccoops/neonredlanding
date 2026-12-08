@@ -71,8 +71,19 @@ export const CONDITIONS = {
 export const STANDARD = Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].kind === "standard");
 export const STRANGE_KEYS = Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].kind === "strange");
 
-/** Conditions of the Time of the Red that a 2070s game might not have. */
+/** Conditions of the Time of the Red that are gone by the 2070s. */
 export const RED_ERA = ["radioactiveWindstorm", "bloodRain"];
+
+/**
+ * The conditions that are off: what the GM chose, and until they choose, the era's own
+ * (a 2070s game starts without the Time of the Red's two).
+ * @param {string[]|null|undefined} saved - the GM's choice, or null when they never made one
+ * @param {string} era - "2045" or "2070"
+ */
+export function offFor(saved, era) {
+  if (Array.isArray(saved)) return [...new Set(saved.filter((k) => CONDITIONS[k]))];
+  return String(era) === "2070" ? [...RED_ERA] : [];
+}
 
 /** Temperatures that Cold Snaps and Heat Waves force, in °F. */
 const SNAP_F = 28;
@@ -269,6 +280,28 @@ export function lastWeekday(date, weekday) {
   const n = dayNumber(date);
   const wd = ((n % 7) + 7 + 4) % 7; // 1970-01-01 was a Thursday
   return fromDayNumber(n - ((wd - weekday + 7) % 7));
+}
+
+/**
+ * A 2070s world that saved "everything on" before the era had a default of its own (every plan saved the
+ * list, so that's most of them): the Time of the Red's two go off, once. Null when there's nothing to change.
+ * @param {string[]|null} saved - the GM's saved list, or null when none was saved
+ */
+export function eraSwitchOff(saved, era, done) {
+  if (done || String(era) !== "2070" || !Array.isArray(saved)) return null;
+  if (RED_ERA.every((k) => saved.includes(k))) return null;
+  return [...new Set([...saved, ...RED_ERA])];
+}
+
+/**
+ * The weeks whose forecast card went out, with this one added: a card is sent once per week, however often the
+ * date is wound back and forward across the forecast day.
+ * @returns {{ already: boolean, posted: string[] }} whether this week's was sent before, and the list to keep
+ */
+export function forecastPosted(posted, issuedKey, keep = 30) {
+  const list = Array.isArray(posted) ? posted.filter((k) => typeof k === "string") : [];
+  if (list.includes(issuedKey)) return { already: true, posted: list };
+  return { already: false, posted: [...list, issuedKey].sort().slice(-keep) };
 }
 
 /** "YYYY-MM-DD" back to a date. */

@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CredStore } from "./cred-store.js";
 import { TeamStore } from "./team-store.js";
 import { rankAt, signed } from "./cred-data.js";
@@ -9,7 +9,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 const DIALOG = ["neon-hub", "nh-cal-dialog", "nh-cred-dialog"];
-const warn = (err) => ui.notifications.warn(err?.message ?? String(err));
+const warn = (err) => Notify.warn(err?.message ?? String(err));
 
 /**
  * Role Perks: everything a Ganger's Backup Rank or an Exec's Teamwork Rank gives, in one window. The Role is the
@@ -51,6 +51,19 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options = {}) {
     super(options);
     this.actorUuid = options.actorUuid ?? null;
+    /** The Loyalty deed picked for each team member, kept while the window redraws. */
+    this.deeds = {};
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    for (const select of this.element.querySelectorAll("select[data-deed-for]")) {
+      const id = select.dataset.deedFor;
+      if (this.deeds[id]) select.value = this.deeds[id];
+      select.addEventListener("change", () => {
+        this.deeds[id] = select.value;
+      });
+    }
   }
 
   /** Open Role Perks (on a character, by Actor or uuid). */
@@ -243,6 +256,7 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const step = Number(target.dataset.step);
     const deed = step ? null : row.querySelector("select[name=deed]")?.value;
     if (!step && !deed) return;
+    if (deed) delete this.deeds[row.dataset.member];
     await TeamStore.loyalty(this.actor, row.dataset.member, step ? { delta: step } : { deed }).catch(warn);
   }
 
@@ -282,7 +296,7 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSync() {
     try {
       const out = await TeamStore.sync(this.actor, this.#role);
-      ui.notifications.info(L("NEONHUB.Role.Synced", { added: out.added.length, removed: out.removed.length + out.back.length, byHand: out.byHand.length }));
+      Notify.info(L("NEONHUB.Role.Synced", { added: out.added.length, removed: out.removed.length + out.back.length, byHand: out.byHand.length }));
     } catch (err) {
       warn(err);
     }

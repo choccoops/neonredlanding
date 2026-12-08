@@ -1,11 +1,11 @@
 import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { CredStore } from "../cred/cred-store.js";
 import { TeamStore } from "../cred/team-store.js";
 import {
   HQStore, IMPROVEMENTS, HQ_COST, MORALE_LEVELS, DIVE_SUITE_TIERS, newHQ, purchaseBlocker, upgradeBlocker, maxUpgrades,
-  beds, monthlyRent, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, logEntry
+  beds, monthlyRent, rentSettled, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, logEntry
 } from "./hq-data.js";
 import { HQOps } from "./hq-ops.js";
 import { CalendarStore } from "../calendar/cal-store.js";
@@ -64,8 +64,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static open(id) {
     const hq = HQStore.get(id);
-    if (!hq) return ui.notifications.warn(L("NEONHUB.Error.NoHQ"));
-    if (!canView(hq)) return ui.notifications.warn(L("NEONHUB.Error.NotCrew"));
+    if (!hq) return Notify.warn(L("NEONHUB.Error.NoHQ"));
+    if (!canView(hq)) return Notify.warn(L("NEONHUB.Error.NotCrew"));
     let app = this.instances.get(id);
     if (!app) {
       app = new this(id);
@@ -84,6 +84,25 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (app) app.tab = "setup";
     app?.render();
     return hq;
+  }
+
+  /**
+   * Redraw because something outside changed (a crew member's sheet, say). Text being typed here is only
+   * saved when its field is left, so the redraw waits for that.
+   */
+  refresh() {
+    if (!this.rendered) return;
+    const at = document.activeElement;
+    if (at && this.element?.contains(at) && at.matches("textarea, input[type=text], input[type=number]")) {
+      if (this.waiting) return;
+      this.waiting = true;
+      at.addEventListener("blur", () => {
+        this.waiting = false;
+        setTimeout(() => this.rendered && this.render(), 50);
+      }, { once: true });
+      return;
+    }
+    this.render();
   }
 
   static refreshAll() {
@@ -160,6 +179,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
         cost: HQ_COST,
         rent: monthlyRent(hq) ? eb(monthlyRent(hq)) : L("NEONHUB.HQ.RentFree"),
         rentPaid: hq.housing.rentPaid,
+        rentSettled: rentSettled(hq),
         beds: beds(hq),
         morale: moraleLevel(hq),
         luck: luckBonus(hq),
@@ -167,6 +187,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
         lifestyle: lifestyleDiscount(hq) ? eb(lifestyleDiscount(hq)) : null,
         nextRent: next ? (next.today ? L("NEONHUB.Calendar.Rent.Today") : L("NEONHUB.Calendar.Rent.In", { n: next.days })) : null
       },
+      // An HQ on a calendar starts its months on rent day; a second one by hand would roll Humanity twice.
+      onCalendar: !!calendar,
       calendars: CalendarStore.all().length
         ? [{ key: "", label: L("NEONHUB.HQ.Field.calendarCrew"), selected: !hq.calendarId }, ...CalendarStore.all().map((c) => ({ key: c.id, label: c.name, selected: c.id === hq.calendarId }))]
         : null,
@@ -296,7 +318,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (data?.type !== "Actor") return;
     const actor = await fromUuid(data.uuid);
     if (!actor) return;
-    if (!CPR.isCharacter(actor)) ui.notifications.info(L("NEONHUB.HQ.NotCharacter", { name: actor.name }));
+    if (!CPR.isCharacter(actor)) Notify.info(L("NEONHUB.HQ.NotCharacter", { name: actor.name }));
     const hq = this.hq;
     if (!hq.crew.includes(actor.uuid)) hq.crew.push(actor.uuid);
     await HQStore.save(hq);
@@ -313,13 +335,13 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
       netarch: (d) => (d instanceof Item && d.type === "netarch") || d instanceof Scene,
       teamMember: (d) => d instanceof Actor
     }[def.link];
-    if (!doc || !ok?.(doc)) return ui.notifications.warn(L(`NEONHUB.HQ.LinkHint.${def.link}`));
+    if (!doc || !ok?.(doc)) return Notify.warn(L(`NEONHUB.HQ.LinkHint.${def.link}`));
     // An Exec's company Drone holds a Team Member slot but earns no IP: it can't be the Improved Team Member.
-    if (def.link === "teamMember" && doc.flags?.[MODULE_ID]?.companyDrone) return ui.notifications.warn(L("NEONHUB.HQ.DroneTeamMember", { name: doc.name }));
+    if (def.link === "teamMember" && doc.flags?.[MODULE_ID]?.companyDrone) return Notify.warn(L("NEONHUB.HQ.DroneTeamMember", { name: doc.name }));
     const hq = this.hq;
     if (def.link === "teamMember") {
       const crew = (await Promise.all(hq.crew.map((u) => fromUuid(u).catch(() => null)))).filter(Boolean);
-      if (!TeamStore.people(crew).some((p) => p.uuid === doc.uuid)) return ui.notifications.warn(L("NEONHUB.HQ.TeamNotOnRoster", { name: doc.name }));
+      if (!TeamStore.people(crew).some((p) => p.uuid === doc.uuid)) return Notify.warn(L("NEONHUB.HQ.TeamNotOnRoster", { name: doc.name }));
     }
     hq.improvements[this.focus].link = doc.uuid;
     await HQStore.save(hq);
@@ -331,10 +353,10 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
     try {
       const result = await HQOps.perform(op, payload);
-      if (success) ui.notifications.info(success);
+      if (success) Notify.info(success);
       return result;
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
       return null;
     } finally {
       this.busy = false;
@@ -413,7 +435,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onAward() {
     const amount = Number(this.element.querySelector("[name=awardAmount]")?.value) || 0;
     const reason = this.element.querySelector("[name=awardReason]")?.value ?? "";
-    if (!amount) return ui.notifications.info(L("NEONHUB.HQ.AwardHint"));
+    if (!amount) return Notify.info(L("NEONHUB.HQ.AwardHint"));
     await this.#perform("awardIP", { id: this.hqId, amount, reason });
   }
 

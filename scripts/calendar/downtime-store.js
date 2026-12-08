@@ -63,7 +63,7 @@ export const Downtime = {
   init() {
     HubSocket.register("dt.spend", (payload, user) => this.serial(() => this._spend(payload, user)));
     HubSocket.register("dt.refund", (payload, user) => this.serial(() => this._refund(payload, user)));
-    HubSocket.on("dt.event", ({ type, call, entry }) => Hooks.callAll(`${MODULE_ID}.downtime${type}`, normalizeCall(call), entry ? normalizeEntry(entry) : undefined));
+    HubSocket.on("dt.event", ({ type, call, entry }, sender) => sender?.isGM && Hooks.callAll(`${MODULE_ID}.downtime${type}`, normalizeCall(call), entry ? normalizeEntry(entry) : undefined));
     Hooks.on(`${MODULE_ID}.timeSkipped`, (skip) => this._landed(skip));
   },
 

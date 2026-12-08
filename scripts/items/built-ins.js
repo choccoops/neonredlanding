@@ -1,5 +1,5 @@
 import { MODULE_ID, countsAs } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -136,9 +136,17 @@ export const BuiltIns = {
         data.push(builtInData(typeof doc.toObject === "function" ? doc.toObject() : doc, item.id, want));
       }
       // Plain items: nothing inside them to copy, and never stacked onto one the character already has.
-      if (data.length) created.push(...(await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true })));
+      // Made through Foundry itself, not the actor's own create: with a mook sheet open, Cyberpunk RED treats
+      // everything created that way as dragged onto the sheet, and asks to install each option (or deletes it).
+      if (data.length) {
+        const cls = typeof CONFIG === "undefined" ? null : CONFIG.Item?.documentClass;
+        created.push(...(typeof cls?.createDocuments === "function"
+          ? await cls.createDocuments(data, { parent: actor })
+          : await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true })));
+      }
     }
-    const ids = [...created.map((c) => c.id ?? c._id).filter(Boolean), ...stray];
+    // Only what's really there: an option something else removed meanwhile isn't listed.
+    const ids = [...created.map((c) => c.id ?? c._id).filter((x) => x && actor.items.get(x)), ...stray];
     const done = !!flagsOf(item)[DONE_FLAG];
     if (!ids.length && (done || !builtInsOf(item).length)) return 0;
     // The piece as it is now: CPR may have written its list meanwhile.
@@ -157,7 +165,7 @@ export const BuiltIns = {
     if ((Number(game.settings.get(MODULE_ID, BUILTINS_SETTING)) || 0) >= BUILTINS_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, BUILTINS_SETTING, BUILTINS_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.BuiltIns.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.BuiltIns.Fixed", { count: n }));
   },
 
   /** GM: every character's chrome that comes with fixed options and hasn't got them. Returns how many options were added. */

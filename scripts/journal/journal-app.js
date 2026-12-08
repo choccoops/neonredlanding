@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { SECTIONS, GIG_STATUSES, LORE_TYPES, objectiveGroups, progress, unpaid, storyGroups } from "./journal-data.js";
 import { WorldOps } from "./world-ops.js";
 import { CPR } from "../cpr.js";
@@ -210,7 +210,12 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #listContext(current) {
     const entries = JournalStore.entries(this.section);
-    const row = (e, extra = {}) => ({ id: e.id, name: e.name, active: e.id === current?.id, search: e.name.toLowerCase(), hidden: game.user.isGM && !JournalStore.anyPlayerSees(e), ...extra });
+    const row = (e, extra = {}) => {
+      const base = { id: e.id, name: e.name, active: e.id === current?.id, search: e.name.toLowerCase(), hidden: game.user.isGM && !JournalStore.anyPlayerSees(e) };
+      // Limited permission means knowing it exists: the list gives its name and kind, none of what's inside.
+      if (!e.testUserPermission(game.user, "OBSERVER")) return { ...base, icon: extra.icon, img: extra.img, status: extra.status, statusLabel: extra.statusLabel };
+      return { ...base, ...extra };
+    };
     if (this.section === "gigs") {
       const filters = ["open", ...GIG_STATUSES, "all"].map((key) => ({ key, label: L(`NEONHUB.Journal.Gig.Filter.${key}`), active: key === this.gigFilter }));
       const rows = entries.map((e) => {
@@ -316,7 +321,9 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       gmOnly: !JournalStore.anyPlayerSees(entry),
       isStory: section === "story",
       isCharacter: section === "characters",
-      limited: !pages.length,
+      // An entry with no pages yet: its owner gets the page bar (to add one), anyone else just knows it exists.
+      limited: !pages.length && !entry.isOwner,
+      nav: pages.length > 1 || entry.isOwner,
       pages: pages.length > 1 || entry.isOwner ? pages.map((p) => ({
         id: p.id,
         name: p.name,
@@ -512,7 +519,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!choice) return;
         if (choice === "__all") {
           const n = await WorldOps.characterJournals();
-          ui.notifications.info(L("NEONHUB.Journal.Profile.Made", { n }));
+          Notify.info(L("NEONHUB.Journal.Profile.Made", { n }));
           return this.render();
         }
         entry = await WorldOps.characterJournal(actorOf(choice));
@@ -524,7 +531,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       await this.render();
       if (this.section === "gigs") GigEditor.open(entry);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -544,7 +551,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     if (kind === "lore") return LoreEditor.open(page);
     if (kind === "profile") return ProfileEditor.open(page);
     if (kind === "diary") return DiaryEditor.open(page);
-    if (kind === "downtime") return ui.notifications.info(L("NEONHUB.Journal.RecordFixed"));
+    if (kind === "downtime") return Notify.info(L("NEONHUB.Journal.RecordFixed"));
     return page.sheet.render(true);
   }
 
@@ -567,7 +574,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       await this.render();
       SessionEditor.open(page);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -631,7 +638,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await GigOps.move(this.entry, target.dataset.move);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -643,7 +650,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await GigOps.setObjective(this.entry, id, state);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -654,9 +661,9 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!plan) return;
     try {
       const lines = await GigOps.payout(entry, plan);
-      if (lines.length) ui.notifications.info(L("NEONHUB.Journal.Gig.PaidCount", { n: lines.length }));
+      if (lines.length) Notify.info(L("NEONHUB.Journal.Gig.PaidCount", { n: lines.length }));
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -664,7 +671,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await GigOps.post(this.entry);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -678,9 +685,9 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!entry || !game.user.isGM) return;
     try {
       const n = await ScreamOps.generate(entry);
-      ui.notifications.info(L("NEONHUB.Journal.Scream.Generated", { n }));
+      Notify.info(L("NEONHUB.Journal.Scream.Generated", { n }));
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -695,9 +702,9 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       const page = JournalStore.recordPage(entry, "screamsheet");
       const resend = !!JournalStore.data(page)?.published;
       const result = await ScreamOps.publish(entry, { resend });
-      if (result?.sent) ui.notifications.info(L("NEONHUB.Journal.Scream.SentInboxes", { n: result.sent }));
+      if (result?.sent) Notify.info(L("NEONHUB.Journal.Scream.SentInboxes", { n: result.sent }));
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -717,9 +724,9 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!ok) return;
     try {
       const n = await WorldOps.importWorldbook();
-      ui.notifications.info(L("NEONHUB.Journal.Lore.Imported", { n }));
+      Notify.info(L("NEONHUB.Journal.Lore.Imported", { n }));
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -732,7 +739,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       await this.render();
       DiaryEditor.open(page);
     } catch (err) {
-      ui.notifications.warn(err.message);
+      Notify.warn(err.message);
     }
   }
 
@@ -770,7 +777,7 @@ function loreTypeDialog() {
 function characterDialog() {
   const list = WorldOps.journalless();
   if (!list.length) {
-    ui.notifications.info(L("NEONHUB.Journal.Profile.AllHave"));
+    Notify.info(L("NEONHUB.Journal.Profile.AllHave"));
     return Promise.resolve(null);
   }
   if (list.length === 1 && !game.user.isGM) return Promise.resolve(list[0].uuid);

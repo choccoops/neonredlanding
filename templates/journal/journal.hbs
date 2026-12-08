@@ -18,7 +18,7 @@
         <span class="nh-cal-kicker">// {{sectionLabel}}</span>
         {{#if canCreate}}<button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="create"><i class="fa-solid fa-plus"></i> {{createLabel}}</button>{{/if}}
       </div>
-      <input type="search" class="nh-jr-search" placeholder="{{localize 'NEONHUB.Journal.Search'}}" value="{{search}}" autocomplete="off">
+      <input type="search" name="nh-jr-search" class="nh-jr-search" placeholder="{{localize 'NEONHUB.Journal.Search'}}" value="{{search}}" autocomplete="off">
       {{#if canImport}}<button type="button" class="nh-cal-btn nh-jr-import" data-action="importWorldbook"><i class="fa-solid fa-file-import"></i> {{localize "NEONHUB.Journal.Lore.Import"}}</button>{{/if}}
       {{#if loreFilters}}
       <div class="nh-jr-filters">
@@ -77,7 +77,7 @@
       </div>
     </header>
 
-    {{#if entry.pages.length}}
+    {{#if entry.nav}}
     <nav class="nh-jr-pages">
       {{#each entry.pages}}
       <button type="button" class="{{#if active}}is-active{{/if}}" data-action="openPage" data-page="{{id}}"><i class="{{icon}}"></i> {{name}}</button>

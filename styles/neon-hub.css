@@ -440,6 +440,12 @@
 .neon-hub .nh-ls-status-debt { color: #ff5a4f; }
 .neon-hub .nh-ls-good { color: #48d882; }
 .neon-hub .nh-ls-neg { color: #ff5a4f !important; font-weight: 700; }
+.neon-hub .nh-stat .nh-ls-home {
+  width: auto; height: auto; line-height: 1.4; padding: 1px 8px; margin-top: 2px;
+  font-size: 11px; color: var(--nh-cyan, #05d9e8); background: transparent;
+  border: 1px solid currentColor; border-radius: 2px; cursor: pointer;
+}
+.neon-hub .nh-stat .nh-ls-home:hover { color: #07070b; background: var(--nh-cyan, #05d9e8); }
 
 .neon-hub .nh-ls-hq {
   display: flex;

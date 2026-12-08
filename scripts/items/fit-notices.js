@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../constants.js";
 import { isScope, listChange } from "./holders.js";
+import { Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -78,12 +79,12 @@ export const FitNotices = {
         if (change) {
           const resolve = (id) => item.parent?.items?.get(id) ?? game.items?.get(id) ?? null;
           for (const u of wrongHost(item, change.list, resolve)) {
-            ui.notifications?.warn(L(`NEONHUB.FitNotices.${item.system?.isShield ? "NotForShield" : "ShieldOnly"}`, { item: u.name, host: item.name }));
+            Notify.warn(L(`NEONHUB.FitNotices.${item.system?.isShield ? "NotForShield" : "ShieldOnly"}`, { item: u.name, host: item.name }));
           }
           const crowd = enhancementCrowd(item, change.list, resolve);
-          if (crowd.length) ui.notifications?.warn(L("NEONHUB.FitNotices.Enhancements", { chrome: item.name, count: crowd.length, names: crowd.map((u) => u.name).join(", ") }));
+          if (crowd.length) Notify.warn(L("NEONHUB.FitNotices.Enhancements", { chrome: item.name, count: crowd.length, names: crowd.map((u) => u.name).join(", ") }));
           const stray = railMisuse(item, change.list, resolve);
-          if (stray) ui.notifications?.warn(L("NEONHUB.FitNotices.Rail", { weapon: item.name, item: stray.name }));
+          if (stray) Notify.warn(L("NEONHUB.FitNotices.Rail", { weapon: item.name, item: stray.name }));
         }
       } catch (err) {
         console.warn(`${MODULE_ID} | fit notices`, err);

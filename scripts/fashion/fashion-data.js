@@ -61,13 +61,18 @@ export const ZONES = {
 };
 
 const D = (id, name, borough, zone, sc, uc, controllers, likes, extra = {}) => ({ id, name, borough, zone, sc, uc, controllers, likes, ...extra });
-/** The eighteen districts (Night City 2070) and the Badlands. likes: style → −3..+3. */
+/**
+ * The eighteen districts (Night City 2070) and the Badlands. likes: style → −3..+3.
+ * controllers: who holds turf there, as each district's Turf row in the city book has it (major factions only:
+ * a booster crew such as Kabuki's G4 stands behind its patron, the Mox). Corporate Plaza, Downtown, Charter Hill,
+ * North Oak and the spaceport are nobody's turf.
+ */
 export const DISTRICTS = [
-  D("corporate-plaza", "Corporate Plaza", "City Center", "corporate", 9, 2, ["arasaka", "militech", "kang-tao", "biotechnica", "night-corp", "petrochem"],
+  D("corporate-plaza", "Corporate Plaza", "City Center", "corporate", 9, 2, [],
     { highFashion: 3, neoMilitarism: 3, neoKitsch: 1, kitsch: -1, entropism: -3, nomadLeathers: -2, gangColors: -3 }),
-  D("downtown", "Downtown", "City Center", "moderate", 7, 3, ["night-corp"],
+  D("downtown", "Downtown", "City Center", "moderate", 7, 3, [],
     { neoKitsch: 2, highFashion: 2, neoMilitarism: 2, kitsch: 1, entropism: -1, nomadLeathers: -1, gangColors: -2 }),
-  D("little-china", "Little China", "Watson", "moderate", 6, 4, ["maelstrom"],
+  D("little-china", "Little China", "Watson", "moderate", 6, 4, ["maelstrom", "mox"],
     { kitsch: 2, entropism: 1, neoKitsch: 1, neoMilitarism: -1, highFashion: -2, gangColors: 0 }, { chrome: "any" }),
   D("kabuki", "Kabuki", "Watson", "moderate", 6, 4, ["tyger-claws", "mox"],
     { kitsch: 3, neoKitsch: 2, entropism: 1, gangColors: 0, neoMilitarism: -1, highFashion: -1 }),
@@ -75,31 +80,31 @@ export const DISTRICTS = [
     { entropism: 2, kitsch: 1, nomadLeathers: 1, gangColors: 0, neoMilitarism: -1, highFashion: -3, neoKitsch: -1 }),
   D("arasaka-waterfront", "Arasaka Waterfront", "Watson", "extraterritorial", 10, 1, ["arasaka"],
     { neoMilitarism: 3, highFashion: 1, kitsch: -2, entropism: -3, gangColors: -3, nomadLeathers: -2 }),
-  D("japantown", "Japantown", "Westbrook", "moderate", 6, 3, ["tyger-claws"],
+  D("japantown", "Japantown", "Westbrook", "moderate", 6, 3, ["tyger-claws", "mox"],
     { neoKitsch: 3, kitsch: 2, highFashion: 1, neoMilitarism: 0, entropism: -2, nomadLeathers: -2, gangColors: 0 }),
   D("charter-hill", "Charter Hill", "Westbrook", "corporate", 8, 2, [],
     { neoMilitarism: 3, neoKitsch: 2, highFashion: 2, kitsch: 0, entropism: -3, nomadLeathers: -2, gangColors: -3 }),
-  D("north-oak", "North Oak", "Westbrook", "executive", 10, 1, ["lazarus"],
+  D("north-oak", "North Oak", "Westbrook", "executive", 10, 1, [],
     { highFashion: 3, neoKitsch: 2, neoMilitarism: 2, kitsch: -2, entropism: -3, nomadLeathers: -3, gangColors: -3 }),
-  D("wellsprings", "Wellsprings", "Heywood", "moderate", 6, 4, ["valentinos"],
+  D("wellsprings", "Wellsprings", "Heywood", "moderate", 6, 4, ["valentinos", "animals"],
     { kitsch: 2, neoKitsch: 1, entropism: 1, neoMilitarism: 0, highFashion: -1, gangColors: 0 }),
-  D("the-glen", "The Glen", "Heywood", "corporate", 8, 3, [],
+  D("the-glen", "The Glen", "Heywood", "corporate", 8, 3, ["valentinos"],
     { neoMilitarism: 3, highFashion: 2, neoKitsch: 1, kitsch: 0, entropism: -2, nomadLeathers: -2, gangColors: -3 }, { arms: "discreet" }),
   D("vista-del-rey", "Vista del Rey", "Heywood", "combat", 3, 7, ["valentinos"],
     { gangColors: 1, kitsch: 2, neoKitsch: 2, entropism: 1, nomadLeathers: 0, neoMilitarism: -2, highFashion: -1 }),
-  D("arroyo", "Arroyo", "Santo Domingo", "moderate", 7, 3, ["sixth-street"],
+  D("arroyo", "Arroyo", "Santo Domingo", "moderate", 7, 3, ["sixth-street", "valentinos"],
     { entropism: 2, neoMilitarism: 1, kitsch: 1, nomadLeathers: 1, neoKitsch: -1, highFashion: -2, gangColors: 0 }),
   D("rancho-coronado", "Rancho Coronado", "Santo Domingo", "moderate", 5, 6, ["sixth-street"],
     { kitsch: 2, entropism: 1, neoMilitarism: 1, nomadLeathers: 0, neoKitsch: -1, highFashion: -2, gangColors: 0 }),
   D("coastview", "Coastview", "Pacifica", "combat", 2, 8, ["voodoo-boys"],
     { entropism: 3, kitsch: 1, nomadLeathers: 1, neoKitsch: -1, neoMilitarism: -2, highFashion: -3, gangColors: -1 }, { chrome: "any" }),
-  D("west-wind", "West Wind Estate", "Pacifica", "combat", 2, 9, ["voodoo-boys", "scavengers"],
+  D("west-wind", "West Wind Estate", "Pacifica", "combat", 2, 9, ["voodoo-boys", "animals"],
     { entropism: 3, nomadLeathers: 1, kitsch: 0, neoKitsch: -2, neoMilitarism: -2, highFashion: -3, gangColors: 0 }),
   D("occupied-zone", "Occupied Zone", "Pacifica", "occupied", 9, 9, ["barghest"],
     { neoMilitarism: 2, entropism: 1, kitsch: -1, neoKitsch: -2, highFashion: -3, nomadLeathers: -1, gangColors: -2 }),
   D("morro-rock", "Morro Rock Spaceport", "the Outskirts", "corporate", 8, 3, [],
     { neoMilitarism: 3, kitsch: 0, entropism: -1, highFashion: 0, nomadLeathers: -1, gangColors: -3 }, { arms: "discreet" }),
-  D("badlands", "The Badlands", "the Outskirts", "outskirts", 2, 8, ["aldecaldos", "wraiths"],
+  D("badlands", "The Badlands", "the Outskirts", "outskirts", 3, 8, ["aldecaldos", "wraiths"],
     { nomadLeathers: 3, entropism: 2, kitsch: 0, neoMilitarism: 0, neoKitsch: -2, highFashion: -3, gangColors: 0 })
 ];
 export const district = (id) => DISTRICTS.find((d) => d.id === id) ?? null;
@@ -261,6 +266,9 @@ export function fitIn(analysis, d, { rivals = () => [], standing = null, heat = 
     if (d.controllers.includes(f)) {
       fit += 2;
       add(2, "ownTurf", { faction: f });
+      // Shared with a rival (the Mox on Jig-Jig Street, in the Claws' Japantown): yours on one block, theirs on the next.
+      const foe = d.controllers.find((c) => c !== f && (rivals(c).includes(f) || rivals(f).includes(c)));
+      if (foe) warnings.push({ key: "contested", data: { faction: f, rival: foe } });
     } else if (d.controllers.some((c) => rivals(c).includes(f))) {
       fit -= 5;
       add(-5, "rivalColors", { faction: f });

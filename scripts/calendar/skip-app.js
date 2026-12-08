@@ -5,6 +5,7 @@ import { Clock } from "./clock.js";
 import { formatTime, minutesOfDay, DAY_MINUTES } from "./clock-time.js";
 import { phaseEvents, localMidnight, litPath } from "./moon.js";
 import { skyModel, sunAt, moonAt, skyEvents, skyColors, groupCall, skipLabel, windDuration, skySkip, shownEvents } from "./skip-sky.js";
+import { Notify } from "../compat.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -366,7 +367,7 @@ export class SkipTimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await Clock.advance(minutes * 60);
         Hooks.callAll(`${MODULE_ID}.timeSkipped`, { id, minutes, from });
       } catch (err) {
-        ui.notifications.error(err.message);
+        Notify.error(err.message);
       }
     }
     this.element?.classList.add("is-done");

@@ -4,6 +4,7 @@ import { Messenger } from "../messenger.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
 import { STORY_TYPES, normalizeScreamsheet, parseResult, followUps, storyGroups, rowId } from "./journal-data.js";
 import { JournalStore, formatDate } from "./journal-store.js";
+import { Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -139,7 +140,7 @@ export const ScreamOps = {
         got++;
       }
     }
-    if (problems.length) ui.notifications.warn(L("NEONHUB.Journal.Scream.NoTable", { types: problems.join(", ") }));
+    if (problems.length) Notify.warn(L("NEONHUB.Journal.Scream.NoTable", { types: problems.join(", ") }));
     if (added.length) await JournalStore.save(page, { ...sheet, stories: [...sheet.stories, ...added] });
     return added.length;
   },

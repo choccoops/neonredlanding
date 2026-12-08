@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -155,7 +155,7 @@ export const RideMounts = {
       empty = emptyMounts([...(actor.items ?? [])].map(plain));
     }
     out.left = empty;
-    if (out.mounted.length) ui.notifications?.info(L("NEONHUB.RideMounts.Done", { vehicle: actor.name, list: out.mounted.join(", ") }));
+    if (out.mounted.length) Notify.info(L("NEONHUB.RideMounts.Done", { vehicle: actor.name, list: out.mounted.join(", ") }));
     return out;
   },
 

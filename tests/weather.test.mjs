@@ -77,6 +77,24 @@ test("an event carries on from the day before a new plan", () => {
   assert.deepEqual(Object.values(days).slice(0, 2).map((d) => d.event?.day), [3, 4]);
 });
 
+test("a 2070s game starts without the Red-era weather, until the GM chooses", async () => {
+  const { offFor } = await import("../scripts/calendar/weather-data.js");
+  assert.deepEqual(offFor(null, "2070"), ["radioactiveWindstorm", "bloodRain"]);
+  assert.deepEqual(offFor(undefined, "2045"), []);
+  assert.deepEqual(offFor([], "2070"), [], "the GM switched everything on: that stands");
+  assert.deepEqual(offFor(["flooding", "flooding", "nope"], "2070"), ["flooding"], "their own list, tidied");
+});
+
+test("a 2070s world that saved everything on has the Red-era weather switched off, once", async () => {
+  const { eraSwitchOff } = await import("../scripts/calendar/weather-data.js");
+  assert.deepEqual(eraSwitchOff([], "2070", false), ["radioactiveWindstorm", "bloodRain"]);
+  assert.deepEqual(eraSwitchOff(["flooding", "bloodRain"], "2070", false), ["flooding", "bloodRain", "radioactiveWindstorm"]);
+  assert.equal(eraSwitchOff([], "2070", true), null, "done before: the GM's later choice stands");
+  assert.equal(eraSwitchOff([], "2045", false), null);
+  assert.equal(eraSwitchOff(null, "2070", false), null, "nothing saved: the era's default already applies");
+  assert.equal(eraSwitchOff(["radioactiveWindstorm", "bloodRain"], "2070", false), null);
+});
+
 test("turned-off conditions are never planned; the 2070s preset drops the Red-era weather", () => {
   assert.deepEqual(RED_ERA, ["radioactiveWindstorm", "bloodRain"]);
   const off = [...RED_ERA, "clear", "flooding"];
@@ -145,6 +163,19 @@ test("a week's forecast covers the seven days after it's issued", () => {
   assert.deepEqual(week.days.map((d) => d.lead), [1, 2, 3, 4, 5, 6, 7]);
   const empty = forecastWeek({ year: 2046, month: 6, day: 1 }, days);
   assert.ok(empty.days.every((d) => d.unknown));
+});
+
+test("a week's forecast card goes out once", async () => {
+  const { forecastPosted } = await import("../scripts/calendar/weather-data.js");
+  const first = forecastPosted(undefined, "2070-03-03");
+  assert.deepEqual(first, { already: false, posted: ["2070-03-03"] });
+  const back = forecastPosted(first.posted, "2070-02-24");
+  assert.deepEqual(back, { already: false, posted: ["2070-02-24", "2070-03-03"] }, "an earlier week it never had");
+  assert.equal(forecastPosted(back.posted, "2070-03-03").already, true, "wound back and forward: not again");
+  let list = [];
+  for (let d = 1; d <= 28; d++) for (const m of ["01", "02"]) list = forecastPosted(list, `2071-${m}-${String(d).padStart(2, "0")}`).posted;
+  assert.equal(list.length, 30, "only the latest are kept");
+  assert.equal(list.at(-1), "2071-02-28");
 });
 
 test("the latest forecast day on or before a date", () => {

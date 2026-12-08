@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { HubSocket } from "../socket.js";
 import { CalendarStore } from "./cal-store.js";
 import { weekday } from "./cal-dates.js";
@@ -180,7 +180,7 @@ export const NeonClock = {
     seconds = Math.round(Number(seconds) || 0);
     if (!seconds) return;
     if (game.user.isGM) return Clock.advance(seconds);
-    if (!this.canControl) return ui.notifications.warn(L("NEONHUB.NeonClock.NoControl"));
+    if (!this.canControl) return Notify.warn(L("NEONHUB.NeonClock.NoControl"));
     return HubSocket.request("neonClockAdvance", { seconds });
   },
 
@@ -203,8 +203,8 @@ export const NeonClock = {
   },
 
   async open() {
-    if (!this.on) return ui.notifications.info(L("NEONHUB.NeonClock.Off"));
-    if (!this.visible) return ui.notifications.info(L("NEONHUB.NeonClock.Hidden"));
+    if (!this.on) return Notify.info(L("NEONHUB.NeonClock.Off"));
+    if (!this.visible) return Notify.info(L("NEONHUB.NeonClock.Hidden"));
     await this.saveState({ open: true });
     return this.render();
   },
@@ -298,6 +298,11 @@ export const NeonClock = {
       return;
     }
     const html = await Compat.renderTemplate(`${TEMPLATE_PATH}/calendar/neon-clock.hbs`, this.context());
+    // Mid-drag on the time slider: redrawing would take the slider out from under the pointer. Wait for the release.
+    if (this.element && this.dragging !== null) {
+      this.stale = true;
+      return;
+    }
     if (!this.element) {
       this.element = document.createElement("section");
       this.element.id = ELEMENT_ID;
@@ -369,7 +374,7 @@ export const NeonClock = {
       const button = event.target.closest("[data-clock]");
       if (!button || el.dataset.dragged) return;
       event.preventDefault();
-      this.onAction(button.dataset.clock, button).catch((err) => ui.notifications.warn(err.message));
+      this.onAction(button.dataset.clock, button).catch((err) => Notify.warn(err.message));
     });
     el.addEventListener("pointerdown", (event) => this.onPointerDown(event));
     el.addEventListener("input", (event) => {
@@ -382,10 +387,29 @@ export const NeonClock = {
       const minutes = Number(event.target.value);
       this.dragging = null;
       this.setTime(minutes).catch((err) => {
-        ui.notifications.warn(err.message);
+        Notify.warn(err.message);
         this.paint(Clock.minutes);
-      });
+      }).finally(() => this.settle());
     });
+    // Let go back where the drag began: no "change" comes, so end the drag here.
+    for (const type of ["pointerup", "pointercancel", "focusout"]) {
+      el.addEventListener(type, (event) => {
+        if (!event.target.matches?.(".nh-clock-slider")) return;
+        setTimeout(() => {
+          if (this.dragging === null) return;
+          this.dragging = null;
+          this.paint(Clock.minutes);
+          this.settle();
+        }, 250); // after any "change", which sets the time itself
+      });
+    }
+  },
+
+  /** A drag is over: draw whatever changed meanwhile. */
+  settle() {
+    if (!this.stale) return;
+    this.stale = false;
+    this.render();
   },
 
   async onAction(action, button) {

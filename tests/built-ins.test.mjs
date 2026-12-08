@@ -192,3 +192,25 @@ test("on a character: the penalty is suppressed while BODY, a conversion or the 
   assert.equal(run({ type: "weapon", name: "Dense Marrow", flags: {} }), false);
   assert.equal(run(null), false);
 });
+
+test("options are made through Foundry itself, so an open mook sheet doesn't treat them as dragged onto it", async () => {
+  const eyes = piece("eyes", "Oracle Cybereyes");
+  const actor = actorWith(eyes);
+  const direct = [];
+  let n = 0;
+  globalThis.CONFIG = { Item: { documentClass: { async createDocuments(data, options) {
+    direct.push({ names: data.map((d) => d.name), parent: options.parent });
+    const docs = data.map((d) => ({ ...structuredClone(d), id: `made${++n}`, parent: actor }));
+    // Something else removes the second one before the list is written.
+    actor.list.push(docs[0]);
+    return docs;
+  } } } };
+  try {
+    await B.BuiltIns.add(eyes);
+    assert.deepEqual(direct, [{ names: ["Color Shift", "Image Enhance"], parent: actor }]);
+    assert.equal(actor.created.length, 0, "not through the actor's own create, where Cyberpunk RED's mook sheet steps in");
+    assert.deepEqual(eyes.system.installedItems.list, ["made1"], "an option that's gone again isn't listed");
+  } finally {
+    delete globalThis.CONFIG;
+  }
+});

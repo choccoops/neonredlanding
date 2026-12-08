@@ -1089,14 +1089,14 @@ def cyber(name, ctype, install, cost, hlv, slots, effect, path, src="", tag="", 
 
 
 # ------------------------------------------------------------------ netrunning
-def program(name, pclass, cost, desc, path, tag, size=1, stats=None, ice=None):
+def program(name, pclass, cost, desc, path, tag, size=1, stats=None, ice=None, flags=None):
     system = {"class": pclass, "size": size, "price": {"market": price(cost)}, "installLocation": "mall", "isRezzed": False, "usage": "toggled",
               "atk": 0, "def": 0, "rez": 0, "per": 0, "spd": 0, "interface": 0, "damage": {"standard": "1d6", "blackIce": "1d6"}}
     if stats:
         system.update(stats)
     if ice:
         system["blackIceType"] = ice
-    return item("program", name, system, desc, path, tag=tag, img=f"{SYS}/default/Default_Program.svg")
+    return item("program", name, system, desc, path, tag=tag, img=f"{SYS}/default/Default_Program.svg", flags=flags)
 
 
 def deck(name, slots, cost, desc, path, tag, quality="standard"):
@@ -2310,7 +2310,10 @@ def route(ev):
             effect = QH_TEXT.get(plain(d["Quickhack"]).lower(), "")
             program(name, "booster", d["Cost"], para(inline(effect), fields_html({k: v for k, v in d.items() if k not in ("Quickhack", "Cost")}),
                                                      "<strong>Quiet</strong> (◆): keeps a Ghost run hidden." if quiet else ""),
-                    ("Netrunning", "Vehicle Quickhacks" if vehicle else "Quickhacks"), tag, size=max(1, num(d.get("Slots"), 1)))
+                    ("Netrunning", "Vehicle Quickhacks" if vehicle else "Quickhacks"), tag, size=max(1, num(d.get("Slots"), 1)),
+                    # The system has no quickhack class, so they ride as boosters; this says what they are
+                    # (a Memory Boost's slot takes a Booster Program, and a quickhack counts as an Attacker).
+                    flags={"quickhack": True})
         return
     if h0 == "Program":
         for r in rows:

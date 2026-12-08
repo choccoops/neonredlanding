@@ -1,4 +1,4 @@
-import { MODULE_ID, HUB_ID } from "./constants.js";
+import { MODULE_ID, HUB_ID, Notify } from "./constants.js";
 import { FBCOps } from "./fbc-ops.js";
 import { GoMetalApp } from "./fbc-app.js";
 
@@ -16,7 +16,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
-  if (game.user.isGM && !game.modules.get(HUB_ID)?.active) ui.notifications.warn(L("FULLBORG.Error.NoHub"));
+  if (game.user.isGM && !game.modules.get(HUB_ID)?.active) Notify.warn(L("FULLBORG.Error.NoHub"));
 });
 
 /* ------------------------------------------ */
@@ -48,5 +48,5 @@ Hooks.on("createItem", (item, options, userId) => {
   const actor = item.parent;
   if (!pkg || !(actor instanceof Actor) || userId !== game.user.id) return;
   if (game.user.isGM) GoMetalApp.open(actor, { bodyId: pkg.actor, packageItemId: item.id });
-  else ui.notifications.info(L("FULLBORG.AskGM", { body: item.name }));
+  else Notify.info(L("FULLBORG.AskGM", { body: item.name }));
 });

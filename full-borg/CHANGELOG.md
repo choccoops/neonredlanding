@@ -2,6 +2,15 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.42.0
+
+- **Leaving or switching a body takes its fixed options with it.** The options Neon Hub fits to a body's pieces
+  (a Cyberarm's Standard Hand, the Phoenix's Gorilla Arms, a Jump Booster) used to stay loose on the sheet, and
+  each new body added another set.
+- **Names in notifications** are shown as written on Foundry v12, where a toast is inserted as HTML.
+- **Going metal on very low EMP.** When a body's chrome takes maximum Humanity below zero it is set to 0; the
+  update used to fail and leave the old maximum and EMP.
+
 ## 1.30.0
 
 - Released with Neon Hub 1.30.0. No changes to Full Borg.

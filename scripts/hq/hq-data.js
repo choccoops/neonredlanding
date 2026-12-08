@@ -16,7 +16,8 @@ const { deepClone, mergeObject } = foundry.utils;
 export const HQ_COST = 40;
 
 export const IMPROVEMENTS = {
-  evidenceWall: { icon: "fa-solid fa-diagram-project", roles: ["Ganger", "Lawman"], upgradeRoles: ["Ganger", "Lawman", "Media"] },
+  // The 2070 book has no Lawman Role (Gangers took its place); Lawman stays listed for games that do.
+  evidenceWall: { icon: "fa-solid fa-diagram-project", roles: ["Ganger", "Lawman", "Media"], upgradeRoles: ["Ganger", "Lawman", "Media"] },
   garage: { icon: "fa-solid fa-warehouse", roles: [], upgradeRoles: ["Nomad"], link: "vehicle" },
   lockup: { icon: "fa-solid fa-handcuffs", roles: [], upgradeRoles: ["Ganger", "Lawman"] },
   lounge: { icon: "fa-solid fa-martini-glass", roles: ["Fixer"], upgradeRoles: ["Fixer", "Media"] },
@@ -151,6 +152,11 @@ export function monthlyRent(hq) {
   return hq.housing.rent;
 }
 
+/** True when this month's rent is already in, so paying again would charge the crew twice. */
+export function rentSettled(hq) {
+  return monthlyRent(hq) > 0 && hq.housing.rentPaid === true && hq.status !== "lost";
+}
+
 export function moraleLevel(hq) {
   const mb = hq.improvements.moraleBoost;
   return mb.owned ? mb.upgrades : 0;
@@ -226,7 +232,7 @@ export function chairInSuite(rig, suite, { link = false } = {}) {
 
 /**
  * The rooms where a Role's Maker work gets its Skill or Rank as Expertise, and where it can be done below the
- * Rank that opens it (Medicine 5, Interface 5): the upgraded Medbay and the upgraded Server Room.
+ * Rank that opens it (4 points in Pharmaceuticals, Interface 5): the upgraded Medbay and the upgraded Server Room.
  * @returns {{ medtech: boolean, netrunner: boolean }}
  */
 export function makerRooms(hq) {

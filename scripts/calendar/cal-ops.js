@@ -1,11 +1,11 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { HQStore } from "../hq/hq-data.js";
 import { HQOps } from "../hq/hq-ops.js";
 import { LifestyleOps } from "../lifestyle/ls-ops.js";
 import { LifestyleStore, LS_ACTOR_FLAG } from "../lifestyle/ls-store.js";
 import { CalendarStore } from "./cal-store.js";
-import { addDays, addMonths, rentDaysCrossed, nextRentDay, weekday, pad } from "./cal-dates.js";
+import { addDays, addMonths, rentDaysDue, nextRentDay, weekday, pad } from "./cal-dates.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const MAX_MONTHS = 12;
@@ -27,14 +27,15 @@ export const CalendarOps = {
     if (!calendar) return null;
     const result = await CalendarStore.writeDate(calendar.id, date);
     if (!result?.changed) return result;
-    const crossed = rentDaysCrossed(result.before, result.after, result.calendar.rentDay);
+    // Months this move starts: none for one that was already started before the calendar was moved back.
+    const crossed = result.crossed;
     if (crossed) {
       try {
         if (rent) await this.rentDay(result.calendar, crossed);
         else await this.skipRent(result.calendar, crossed);
       } catch (err) {
         console.error(`${MODULE_ID} | rent day for ${result.calendar.name} failed`, err);
-        ui.notifications.error(L("NEONHUB.Calendar.Error.RentDay", { error: err.message }));
+        Notify.error(L("NEONHUB.Calendar.Error.RentDay", { error: err.message }));
       }
     }
     return result;
@@ -57,7 +58,7 @@ export const CalendarOps = {
 
   /** How many rent days moving a calendar to a date would pass. */
   crossing(calendar, date) {
-    return rentDaysCrossed(calendar, date, calendar.rentDay);
+    return rentDaysDue(calendar, date, calendar.rentDay, calendar.rentMark).crossed;
   },
 
   /** Time skip: shift each character's paid month along so nobody owes for skipped months. */

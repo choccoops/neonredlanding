@@ -117,3 +117,20 @@ export function nextRentDay(date, rentDay = 1) {
 export function rentDaysCrossed(from, to, rentDay = 1) {
   return Math.max(0, periodOf(to, rentDay) - periodOf(from, rentDay));
 }
+
+/** Going back further than this below the furthest month reached counts as re-dating the calendar. */
+export const RENT_MEMORY = 12;
+
+/**
+ * Rent days still to run when a calendar moves, given `mark`: the furthest rent month it has already
+ * started (null: none yet). Stepping back over a rent day and forward again doesn't start that month
+ * twice. Going back more than a year below the mark is taken as setting a new date, and forgets it.
+ * @returns {{ crossed: number, mark: number }} months to start now, and the mark to keep
+ */
+export function rentDaysDue(from, to, rentDay = 1, mark = null) {
+  const a = periodOf(from, rentDay);
+  const b = periodOf(to, rentDay);
+  const remembered = Number.isInteger(mark) && mark - b <= RENT_MEMORY ? mark : null;
+  const started = remembered === null ? a : Math.max(a, remembered);
+  return { crossed: Math.max(0, b - started), mark: Math.max(b, remembered ?? b) };
+}

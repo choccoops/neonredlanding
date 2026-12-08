@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { listChange } from "./holders.js";
 import { ConditionalEffects } from "./conditional-effects.js";
 
@@ -347,7 +347,7 @@ export const UpgradeEffects = {
     if ((Number(game.settings.get(MODULE_ID, EFFECTS_SETTING)) || 0) >= EFFECTS_VERSION) return;
     const n = await this.migrate();
     await game.settings.set(MODULE_ID, EFFECTS_SETTING, EFFECTS_VERSION);
-    if (n) ui.notifications?.info(L("NEONHUB.UpgradeEffects.Fixed", { count: n }));
+    if (n) Notify.info(L("NEONHUB.UpgradeEffects.Fixed", { count: n }));
   },
 
   /**

@@ -1,5 +1,5 @@
 import { MODULE_ID, SYSTEM_ID, MATT_ID, TEMPLATE_PATH, countsAs } from "./constants.js";
-import { Compat } from "./compat.js";
+import { Compat, Notify } from "./compat.js";
 import { HubSocket } from "./socket.js";
 import { MATT } from "./matt.js";
 import { HQStore, DIVE_SUITE, hqsOf, diveSuite, diveSuiteFor, chairInSuite, makerRoomsFor } from "./hq/hq-data.js";
@@ -8,7 +8,9 @@ import { HQApp } from "./hq/hq-app.js";
 import { HubBuilder } from "./hub/builder.js";
 import { HubEditor } from "./hub/hub-editor.js";
 import { LS_FLAG } from "./lifestyle/ls-data.js";
+import { CPR } from "./cpr.js";
 import { LifestyleStore } from "./lifestyle/ls-store.js";
+import { primaryHome } from "./lifestyle/ls-2070.js";
 import { LifestyleOps } from "./lifestyle/ls-ops.js";
 import { LifestyleApp } from "./lifestyle/ls-app.js";
 import { LifestyleItemConfig } from "./lifestyle/ls-item-config.js";
@@ -19,6 +21,7 @@ import { NotesStore } from "./calendar/cal-notes.js";
 import { Messenger } from "./messenger.js";
 import { Companions } from "./companions.js";
 import { HubHover } from "./hub/hover.js";
+import { Screens } from "./screens/screens.js";
 import { Clock } from "./calendar/clock.js";
 import { NeonClock } from "./calendar/neon-clock.js";
 import { SkipTimeApp } from "./calendar/skip-app.js";
@@ -82,6 +85,9 @@ Hooks.on("setupTileActions", (app) => {
 });
 
 Hooks.once("init", () => {
+  // Foundry v12 puts a tooltip's text into the page as HTML. Names and titles that players write go
+  // through this helper in the templates, so they arrive as plain text.
+  Handlebars.registerHelper("nhTip", (value) => Handlebars.escapeExpression(String(value ?? "")));
   HQStore.register();
   LifestyleStore.register();
   CalendarStore.register();
@@ -123,6 +129,11 @@ Hooks.once("init", () => {
   ConditionalEffects.patch();
   ArmorMods.patch();
   HubHover.init();
+  // Where a character lives is Lifestyle's to say: their household, else the housing switched on on their sheet.
+  Screens.homeFinder = (actor) => primaryHome(LifestyleStore.items(actor));
+  Screens.roleFinder = (actor) => CPR.roles(actor);
+  Screens.register();
+  Screens.init();
 
   Compat.loadTemplates([
     `${TEMPLATE_PATH}/hub/editor.hbs`,
@@ -193,7 +204,7 @@ Hooks.once("init", () => {
       maker: (actor) => makerRoomsFor(actor),
       suite: DIVE_SUITE
     },
-    /** GM: give a Headquarters HQ IP (the DLC: equal to the Group IP from a mission). */
+    /** GM: give a Headquarters HQ IP (the 2070 rules: earned from HQ Gigs, on the Group IP scale). */
     awardHQIP: (id, amount, reason) => HQOps.awardIP(id, amount, reason),
     createHQ: () => HQApp.create(),
 
@@ -564,6 +575,27 @@ Hooks.once("init", () => {
       }
     },
 
+    /**
+     * Animated screens (the Screens compendium, or any scene with effect tiles).
+     *  setup(scene?): GM, the form that links a title screen's Start button and picks the Moon's calendar.
+     *  configure(scene, { start, startMode, calendar }): the same without the form. start is a scene's uuid;
+     *    startMode "view" (whoever clicks), "everyone" or "activate".
+     *  addEffect(type, options?): GM, add an effect tile to the viewed scene. Types: moon, rain, haze, traffic,
+     *    neon, pulse, stars, sparks, steam, glints. Options are the effect's own (see screens/screen-data.js)
+     *    plus x, y, width, height and sort for the tile.
+     *  status(): what's running on this client.
+     */
+    screens: {
+      setup: (scene) => Screens.setup(scene ?? canvas.scene),
+      configure: (scene, changes) => Screens.configure(scene, changes),
+      addEffect: (type, options) => Screens.addEffect(type, options),
+      /** Open a character's home: the living screen of the housing on their sheet (default: your own character). */
+      goHome: (actor = null) => Screens.goHome(actor),
+      /** { home, key, scene }: a character's home in Lifestyle, which living screen it is, and this world's scene for it. */
+      homeOf: (actor) => Screens.homeOf(actor),
+      status: () => Screens.status()
+    },
+
     /** Troubleshooting: the lit button images loaded on this client and the button under the pointer. */
     hoverStatus: () => HubHover.status(),
 
@@ -584,7 +616,7 @@ Hooks.once("ready", () => {
     .then(() => WeaponMods.ready()).catch((err) => console.warn(`${MODULE_ID} | install plans`, err))
     .then(() => BuiltIns.ready()).catch((err) => console.warn(`${MODULE_ID} | built-in options`, err))
     .then(() => ChromeArmor.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome armor`, err))
-    .then(() => ChromeRepair.ready())
+    .then(() => ChromeRepair.ready()).catch((err) => console.warn(`${MODULE_ID} | chrome repair`, err))
     .then(() => DeckSlots.ready()).catch((err) => console.warn(`${MODULE_ID} | deck slots`, err));
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
@@ -594,7 +626,7 @@ Hooks.once("ready", () => {
   HubSocket.on("openLifestyle", () => LifestyleApp.open());
   HubSocket.on("openCalendar", () => CalendarApp.open());
   HubSocket.on("openMessenger", ({ view }) => Messenger.open(view));
-  HubSocket.on("openCompanion", ({ window }) => Companions.open(window));
+  HubSocket.on("openCompanion", ({ window, role }) => (Screens.allows(role) ? Companions.open(window) : null));
   HubSocket.on("openCred", ({ actor }) => CredApp.open(actor));
   HubSocket.on("openFashion", ({ actor }) => FashionApp.open(actor));
   SkipTimeApp.registerSocket();
@@ -607,11 +639,16 @@ Hooks.once("ready", () => {
   Items2070.offer().catch((err) => console.warn(`${MODULE_ID} | DV table offer failed`, err));
   calendarSnapshot = CalendarStore.all();
   if (game.user.isGM) LifestyleOps.adoptCalendars().catch((err) => console.warn(`${MODULE_ID} | lifestyle calendar adoption failed`, err));
-  if (game.user.isGM) WeatherStore.maintain().catch((err) => console.warn(`${MODULE_ID} | weather upkeep failed`, err));
+  if (game.user.isGM) {
+    WeatherStore.applyEra()
+      .catch((err) => console.warn(`${MODULE_ID} | weather era default failed`, err))
+      .then(() => WeatherStore.maintain())
+      .catch((err) => console.warn(`${MODULE_ID} | weather upkeep failed`, err));
+  }
 
   if (!game.user.isGM) return;
-  if (game.system.id !== SYSTEM_ID) ui.notifications.warn(L("NEONHUB.Error.WrongSystem", { system: game.system.title }));
-  if (!game.modules.get(MATT_ID)?.active) ui.notifications.warn(L("NEONHUB.Error.NoMatt"));
+  if (game.system.id !== SYSTEM_ID) Notify.warn(L("NEONHUB.Error.WrongSystem", { system: game.system.title }));
+  if (!game.modules.get(MATT_ID)?.active) Notify.warn(L("NEONHUB.Error.NoMatt"));
 });
 
 /* ------------------------------------------ */
@@ -642,6 +679,8 @@ Hooks.on("updateScene", (scene, changes) => {
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) FashionApp.refresh();
 });
 Hooks.on(`${MODULE_ID}.lifestyleEraChanged`, () => LifestyleApp.refresh({ catalog: true }));
+// A world that becomes the 2070s loses the Time of the Red's weather (the GM can tick it back).
+Hooks.on(`${MODULE_ID}.lifestyleEraChanged`, () => WeatherStore.applyEra({ again: true }).catch((err) => console.warn(`${MODULE_ID} | weather era default failed`, err)));
 
 /* ------------------------------------------ */
 /*  Calendars                                 */
@@ -667,7 +706,7 @@ Hooks.on(`${MODULE_ID}.calendarChanged`, (list) => {
   for (const c of calendarSnapshot) {
     const old = before.get(c.id);
     if (!old || sameDate(old, c) || !CalendarStore.canSee(c)) continue;
-    ui.notifications.info(L("NEONHUB.Calendar.Notify", { name: c.name, date: `${L(`NEONHUB.Calendar.Month.${c.month}`)} ${c.day}, ${c.year}` }));
+    Notify.info(L("NEONHUB.Calendar.Notify", { name: c.name, date: `${L(`NEONHUB.Calendar.Month.${c.month}`)} ${c.day}, ${c.year}` }));
   }
 });
 
@@ -733,7 +772,7 @@ Hooks.on("renderSceneControls", (app, html) => {
   }
 });
 Hooks.on("updateActor", (actor) => {
-  for (const app of HQApp.instances.values()) if (app.hq?.crew.includes(actor.uuid)) app.render();
+  for (const app of HQApp.instances.values()) if (app.hq?.crew.includes(actor.uuid)) app.refresh();
   LifestyleApp.refreshFor(actor);
   // Reputation lives on the character; Street Cred shows it.
   if (actor.type === "character") CredApp.refresh();
@@ -826,13 +865,20 @@ Hooks.on("renderActorDirectory", (app, html) => {
 const lifestyleForActor = (actor) => actor?.type === "character" && (game.user.isGM || actor.isOwner);
 const lifestyleForItem = (item) => game.user.isGM && item?.type === "gear";
 
+/** A character Street Cred keeps a record for. */
+const credFor = (actor) => CredStore.characters().some((a) => a.id === actor?.id);
+
 // CPR 0.92 sheets are Application V1.
 Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
   const actor = sheet.actor ?? sheet.document;
   if (!lifestyleForActor(actor)) return;
-  buttons.unshift({ label: "NEONHUB.Fashion.Short", class: "neon-hub-fashion", icon: "fa-solid fa-shirt", onclick: () => FashionApp.open(actor) });
-  buttons.unshift({ label: "NEONHUB.Role.Short.Button", class: "neon-hub-role", icon: "fa-solid fa-id-badge", onclick: () => EarnedRoleApp.open(actor) });
-  buttons.unshift({ label: "NEONHUB.Cred.Short", class: "neon-hub-cred", icon: "fa-solid fa-ranking-star", onclick: () => CredApp.open(actor) });
+  // Street Cred, Role Perks and Style Check are kept for the players' characters; on anyone else's sheet
+  // the windows would open on a different character.
+  if (credFor(actor)) {
+    buttons.unshift({ label: "NEONHUB.Fashion.Short", class: "neon-hub-fashion", icon: "fa-solid fa-shirt", onclick: () => FashionApp.open(actor) });
+    buttons.unshift({ label: "NEONHUB.Role.Short.Button", class: "neon-hub-role", icon: "fa-solid fa-id-badge", onclick: () => EarnedRoleApp.open(actor) });
+    buttons.unshift({ label: "NEONHUB.Cred.Short", class: "neon-hub-cred", icon: "fa-solid fa-ranking-star", onclick: () => CredApp.open(actor) });
+  }
   buttons.unshift({ label: "NEONHUB.Lifestyle.Title", class: "neon-hub-lifestyle", icon: "fa-solid fa-wallet", onclick: () => LifestyleApp.open(actor) });
 });
 Hooks.on("getItemSheetHeaderButtons", (sheet, buttons) => {
@@ -843,9 +889,11 @@ Hooks.on("getItemSheetHeaderButtons", (sheet, buttons) => {
 // Application V2 sheets (a later CPR release on Foundry v13+).
 Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
   if (!lifestyleForActor(sheet.document)) return;
-  controls.unshift({ label: "NEONHUB.Fashion.Short", icon: "fa-solid fa-shirt", action: "neonHubFashion", onClick: () => FashionApp.open(sheet.document) });
-  controls.unshift({ label: "NEONHUB.Role.Short.Button", icon: "fa-solid fa-id-badge", action: "neonHubRole", onClick: () => EarnedRoleApp.open(sheet.document) });
-  controls.unshift({ label: "NEONHUB.Cred.Short", icon: "fa-solid fa-ranking-star", action: "neonHubCred", onClick: () => CredApp.open(sheet.document) });
+  if (credFor(sheet.document)) {
+    controls.unshift({ label: "NEONHUB.Fashion.Short", icon: "fa-solid fa-shirt", action: "neonHubFashion", onClick: () => FashionApp.open(sheet.document) });
+    controls.unshift({ label: "NEONHUB.Role.Short.Button", icon: "fa-solid fa-id-badge", action: "neonHubRole", onClick: () => EarnedRoleApp.open(sheet.document) });
+    controls.unshift({ label: "NEONHUB.Cred.Short", icon: "fa-solid fa-ranking-star", action: "neonHubCred", onClick: () => CredApp.open(sheet.document) });
+  }
   controls.unshift({ label: "NEONHUB.Lifestyle.Title", icon: "fa-solid fa-wallet", action: "neonHubLifestyle", onClick: () => LifestyleApp.open(sheet.document) });
 });
 Hooks.on("getHeaderControlsItemSheetV2", (sheet, controls) => {
@@ -866,6 +914,12 @@ const sceneContext = (_app, options) => {
     condition: (li) => game.user.isGM && !HubBuilder.isHub(sceneFromLi(li)) && !sceneFromLi(li)?.tiles.size,
     callback: (li) => HubEditor.open(sceneFromLi(li))
   });
+  options.push({
+    name: "NEONHUB.Screens.Menu",
+    icon: '<i class="fa-solid fa-display"></i>',
+    condition: (li) => game.user.isGM && !!Screens.screenOf(sceneFromLi(li)),
+    callback: (li) => Screens.setup(sceneFromLi(li))
+  });
 };
 Hooks.on("getSceneDirectoryEntryContext", sceneContext);
 Hooks.on("getSceneContextOptions", sceneContext);
@@ -880,9 +934,9 @@ function sceneFromLi(li) {
 async function chooseHQ() {
   const hqs = HQStore.visibleTo();
   if (hqs.length === 1 && !game.user.isGM) return HQApp.open(hqs[0].id);
-  const buttons = hqs.map((hq) => ({ action: hq.id, label: hq.name, icon: "fa-solid fa-house-signal" }));
+  const buttons = hqs.map((hq) => ({ action: hq.id, label: esc(hq.name), icon: "fa-solid fa-house-signal" }));
   if (game.user.isGM) buttons.push({ action: "__new", label: L("NEONHUB.HQ.New"), icon: "fa-solid fa-plus" });
-  if (!buttons.length) return ui.notifications.info(L("NEONHUB.HQ.NoneVisible"));
+  if (!buttons.length) return Notify.info(L("NEONHUB.HQ.NoneVisible"));
   const choice = await Compat.DialogV2.wait({
     window: { title: L("NEONHUB.UI.Headquarters"), icon: "fa-solid fa-house-signal" },
     content: `<p>${esc(L(hqs.length ? "NEONHUB.HQ.Choose" : "NEONHUB.HQ.NoneYet"))}</p>`,

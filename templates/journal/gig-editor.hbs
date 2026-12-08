@@ -58,7 +58,7 @@
           {{/if}}
           {{#if isItem}}<span class="nh-jr-drop {{#if uuid}}is-set{{/if}}">{{#if uuid}}<i class="fa-solid fa-box-open"></i> {{name}}{{else}}<i class="fa-solid fa-hand-pointer"></i> {{localize "NEONHUB.Journal.Reward.DropItem"}}{{/if}}</span>{{/if}}
           {{#if isText}}<input type="text" name="rewards.{{i}}.text" value="{{text}}" maxlength="300" placeholder="{{localize 'NEONHUB.Journal.Reward.TextHint'}}">{{/if}}
-          {{#if paid}}<b class="nh-jr-paid" data-tooltip="{{paidTo}}"><i class="fa-solid fa-check"></i></b>{{/if}}
+          {{#if paid}}<b class="nh-jr-paid" data-tooltip="{{nhTip paidTo}}"><i class="fa-solid fa-check"></i></b>{{/if}}
           <button type="button" class="nh-cal-icon" data-action="removeRow" data-list="rewards" aria-label="{{localize 'NEONHUB.Journal.Remove'}}"><i class="fa-solid fa-xmark"></i></button>
         </li>
         {{/each}}

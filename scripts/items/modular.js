@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -62,7 +62,7 @@ export const Modular = {
     // In pieces it can't be drawn: put it together first.
     Hooks.on("preUpdateItem", (item, changes) => {
       if (!isApart(item) || changes?.system?.equipped !== "equipped") return true;
-      ui.notifications?.warn(L("NEONHUB.Modular.EquipApart", { item: item.name }));
+      Notify.warn(L("NEONHUB.Modular.EquipApart", { item: item.name }));
       return false;
     });
     Hooks.on("renderActorSheet", (sheet, html) => {
@@ -79,7 +79,7 @@ export const Modular = {
     return Compat.DialogV2.wait({
       window: { title: L("NEONHUB.Modular.PickTitle", { item: weapon.name }) },
       content: `<p>${L("NEONHUB.Modular.PickHint", { item: esc(weapon.name) })}</p>`,
-      buttons: choices.map((c) => ({ action: c.id ?? c._id, label: c.name })),
+      buttons: choices.map((c) => ({ action: c.id ?? c._id, label: esc(c.name) })),
       rejectClose: false
     });
   },
@@ -103,7 +103,7 @@ export const Modular = {
     const items = [...actor.items].map(plain);
     const choices = spare(items);
     if (!choices.length) {
-      ui.notifications?.warn(L("NEONHUB.Modular.NoRebuild", { item: weapon.name }));
+      Notify.warn(L("NEONHUB.Modular.NoRebuild", { item: weapon.name }));
       return { ok: false, reason: "noRebuild" };
     }
     const id = rebuildId ?? (await this.pick(weapon, choices));
@@ -114,7 +114,7 @@ export const Modular = {
     if (old.length) await weapon.uninstallItems(old);
     const done = await weapon.installItems([chosen]);
     if (done === false || !(weapon.system?.installedItems?.list ?? []).includes(chosen.id)) {
-      ui.notifications?.warn(L("NEONHUB.Modular.WontFit", { item: weapon.name, rebuild: chosen.name }));
+      Notify.warn(L("NEONHUB.Modular.WontFit", { item: weapon.name, rebuild: chosen.name }));
       return { ok: false, reason: "wontFit" };
     }
     await weapon.update(stateUpdate(false));

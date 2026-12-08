@@ -1,7 +1,7 @@
 import { MODULE_ID, MARKET_ID, TEMPLATE_PATH, THEMES, PAGE_SIZES, BUTTON_SIZES, BUTTON_ACTIONS, AUDIENCES, MESSENGER_VIEWS, COMPANION_WINDOWS, NIGHT_CITY_MAP } from "../constants.js";
 import { Messenger } from "../messenger.js";
 import { Companions } from "../companions.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 import { MATT } from "../matt.js";
 import { HQStore } from "../hq/hq-data.js";
 import { HQApp } from "../hq/hq-app.js";
@@ -79,8 +79,8 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static open(scene = null) {
-    if (!game.user.isGM) return ui.notifications.warn(L("NEONHUB.Error.GMOnly"));
-    if (!MATT.active) ui.notifications.warn(L("NEONHUB.Error.NoMatt"));
+    if (!game.user.isGM) return Notify.warn(L("NEONHUB.Error.GMOnly"));
+    if (!MATT.active) Notify.warn(L("NEONHUB.Error.NoMatt"));
     const key = scene?.id ?? "new";
     let app = scene ? this.instances.get(key) : null;
     if (!app) {
@@ -267,7 +267,23 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const input of root.querySelectorAll("[data-path]")) {
       const live = input.matches("input[type=text], textarea, input[type=range], input[type=color]");
       input.addEventListener(live ? "input" : "change", (ev) => this.#onField(ev, live));
-      if (live) input.addEventListener("change", () => this.render());
+      if (live) input.addEventListener("change", () => this.#redrawSoon());
+      // Named, so Foundry can put the cursor back in the same field after a redraw.
+      if (!input.name) input.name = input.dataset.path;
+    }
+    // Leaving a text field by clicking something redraws the form. The click has to land first, on the
+    // button as it is, or it's lost with the old form.
+    if (!this.#watching) {
+      this.#watching = true;
+      root.addEventListener("pointerdown", () => {
+        this.#pressing = true;
+      }, true);
+      const release = () => setTimeout(() => {
+        this.#pressing = false;
+        if (this.#redrawDue) this.#redrawSoon();
+      }, 0);
+      root.addEventListener("pointerup", release, true);
+      root.addEventListener("pointercancel", release, true);
     }
     for (const zone of root.querySelectorAll("[data-drop]")) {
       const over = (ev) => {
@@ -286,13 +302,26 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         zone.classList.remove("drag-over");
         this.#onDrop(ev, zone.dataset.drop).catch((err) => {
           console.error(`${MODULE_ID} | drop failed`, err);
-          ui.notifications.error(L("NEONHUB.Editor.DropFailed", { error: err.message }));
+          Notify.error(L("NEONHUB.Editor.DropFailed", { error: err.message }));
         });
       });
     }
     const preview = root.querySelector("canvas.nh-preview");
     preview?.addEventListener("click", (ev) => this.#onPreviewClick(ev));
     this.#drawPreview();
+  }
+
+  #watching = false;
+  #pressing = false;
+  #redrawDue = false;
+
+  #redrawSoon() {
+    if (this.#pressing) {
+      this.#redrawDue = true;
+      return;
+    }
+    this.#redrawDue = false;
+    this.render();
   }
 
   async #drawPreview() {
@@ -371,6 +400,8 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!b.icon || b.icon === BUTTON_ACTIONS[before]?.icon) b.icon = BUTTON_ACTIONS[value].icon;
       b.action.target = "";
       b.action.file = "";
+      // "Each player's own character" belongs to the old type; left on, it would hide the new target picker.
+      b.action.ownCharacter = false;
     }
     this.draft = normalizeHub(this.draft);
     if (live) this._drawPreview();
@@ -379,17 +410,17 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async #onDrop(ev, zone) {
     const data = Compat.getDragEventData(ev);
-    if (!data?.type) return ui.notifications.warn(L("NEONHUB.Editor.DropUnsupported"));
+    if (!data?.type) return Notify.warn(L("NEONHUB.Editor.DropUnsupported"));
     let type = DROP_TYPES[data.type];
-    if (!type || !data.uuid) return ui.notifications.warn(L("NEONHUB.Editor.DropUnsupported"));
+    if (!type || !data.uuid) return Notify.warn(L("NEONHUB.Editor.DropUnsupported"));
     const doc = await fromUuid(data.uuid);
-    if (!doc) return ui.notifications.warn(L("NEONHUB.Editor.Missing"));
+    if (!doc) return Notify.warn(L("NEONHUB.Editor.Missing"));
     // An actor with a Neon Market shop (open or not) makes a shop button.
     const shop = type === "actor" ? shopOf(doc) : null;
     if (shop) type = "shop";
     const current = this.draft.buttons[this.selectedIndex];
     if (zone === "target" && current?.action.type === "shop" && type !== "shop") {
-      return ui.notifications.warn(L("NEONHUB.Editor.NotAShop", { name: doc.name }));
+      return Notify.warn(L("NEONHUB.Editor.NotAShop", { name: doc.name }));
     }
 
     let button;
@@ -409,7 +440,7 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     button.action.ownCharacter = false;
     const name = shop?.identity?.name || doc.name;
     if (!button.label || button.label === L("NEONHUB.Editor.NewButton") || button.label === "New button") button.label = name;
-    if (shop && !shop.enabled) ui.notifications.info(L("NEONHUB.Editor.ShopClosed", { name }));
+    if (shop && !shop.enabled) Notify.info(L("NEONHUB.Editor.ShopClosed", { name }));
     this.selected = button.id;
     this.draft = normalizeHub(this.draft);
     this.dirty = true;
@@ -519,10 +550,10 @@ export class HubEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       HubEditor.instances.set(this.scene.id, this);
       this.draft = HubBuilder.getHub(this.scene);
       this.dirty = false;
-      ui.notifications.info(L("NEONHUB.Editor.Built", { name: this.scene.name }));
+      Notify.info(L("NEONHUB.Editor.Built", { name: this.scene.name }));
     } catch (err) {
       console.error(`${MODULE_ID} | build failed`, err);
-      ui.notifications.error(L("NEONHUB.Editor.BuildFailed", { error: err.message }));
+      Notify.error(L("NEONHUB.Editor.BuildFailed", { error: err.message }));
     } finally {
       this.building = false;
       this.progress = null;

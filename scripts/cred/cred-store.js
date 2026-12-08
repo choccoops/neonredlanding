@@ -4,7 +4,7 @@ import { CPR } from "../cpr.js";
 import { CalendarStore } from "../calendar/cal-store.js";
 import {
   normalizeState, normalizePerson, normalizeFaction, normalizeBond, changeStanding, changeHeat, joinProblem, coolingDue,
-  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt, credEvents, entryMark
+  rivalsOf, upsertBond, removeBond, logged, clamp, signed, standingBand, heatBand, capOf, JOIN_AT, rankAt, credEvents, entryMark, bookFactions
 } from "./cred-data.js";
 import { earnedRole, sameRole } from "./team-data.js";
 import { TeamStore } from "./team-store.js";
@@ -17,6 +17,8 @@ export const CRED_SETTING = "streetCred";
 export const CRED_CREW_SETTING = "credShowCrew";
 export const CRED_BONDS_SETTING = "credPlayersBonds";
 export const CRED_ANNOUNCE_SETTING = "credAnnounce";
+/** Which of the books' corrections this world's saved factions have had (see syncBooks). */
+const CRED_BOOKS_SETTING = "credBooks";
 
 /** Hook on every client when a character's earned Role changes: (actor, role|null, before|null). */
 export const ROLE_HOOK = `${MODULE_ID}.earnedRoleChanged`;
@@ -59,6 +61,7 @@ export const CredStore = {
   },
 
   register() {
+    game.settings.register(MODULE_ID, CRED_BOOKS_SETTING, { scope: "world", config: false, type: Number, default: 0 });
     game.settings.register(MODULE_ID, CRED_SETTING, {
       scope: "world",
       config: false,
@@ -98,7 +101,22 @@ export const CredStore = {
     });
   },
 
+  /**
+   * Active GM, once per world: bring the saved factions in line with the books (see bookFactions). A world
+   * that never saved its own list already reads the corrected defaults.
+   */
+  async syncBooks() {
+    if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) return false;
+    if (game.settings.get(MODULE_ID, CRED_BOOKS_SETTING) >= 1) return false;
+    const raw = game.settings.get(MODULE_ID, CRED_SETTING) ?? {};
+    const factions = bookFactions(raw.factions, raw.people);
+    if (factions) await game.settings.set(MODULE_ID, CRED_SETTING, { ...raw, factions });
+    await game.settings.set(MODULE_ID, CRED_BOOKS_SETTING, 1);
+    return !!factions;
+  },
+
   init() {
+    this.serial(() => this.syncBooks()).catch((err) => console.warn(`${MODULE_ID} | Street Cred book update failed`, err));
     HubSocket.register("cred.bond", (payload, user) => this.serial(() => this._bond(payload, user)));
     HubSocket.register("cred.unbond", (payload, user) => this.serial(() => this._unbond(payload, user)));
   },
@@ -295,7 +313,7 @@ export const CredStore = {
         title: L(`NEONHUB.Cred.Card.Out.${faction.kind}`, { name: faction.name }),
         body: L("NEONHUB.Cred.Card.OutBody", { name: actor.name, faction: faction.name, value: signed(to) }),
         reason
-      }, true);
+      }, !faction.hidden);
       return;
     }
     if (!crossed && !canJoin) return;
@@ -306,7 +324,8 @@ export const CredStore = {
       body: L(`NEONHUB.Cred.StandingGets.${key}`),
       extra: canJoin ? L(`NEONHUB.Cred.Card.CanJoin.${faction.kind}`, { name: faction.name }) : "",
       reason
-    }, tell);
+      // A hidden faction's news goes to the GM only.
+    }, tell && !faction.hidden);
   },
 
   /** GM: move a character's Heat with the NCPD. */
@@ -467,17 +486,20 @@ export const CredStore = {
     const before = this.person(actor).bonds.find((b) => b.id === bond.id);
     const b = normalizeBond({ ...bond, id: bond.id || foundry.utils.randomID(12) });
     if (!b) throw new Error(L("NEONHUB.Cred.Error.NoName"));
-    // Players never see or set the GM's hidden flag.
-    if (!user.isGM) b.hidden = before?.hidden ?? false;
+    // Players never see, set or change what the GM keeps hidden.
+    if (!user.isGM && before?.hidden) throw new Error(L("NEONHUB.Error.NotAllowed"));
+    if (!user.isGM) b.hidden = false;
     const other = b.mutual ? actorOf(b.target) : null;
     await this._write((s) => {
       s.people[actor.uuid] = upsertBond(s.people[actor.uuid] ?? normalizePerson({}), b);
       if (other?.type === "character" && other.id !== actor.id) {
         const theirs = s.people[other.uuid] ?? normalizePerson({});
         const mirror = theirs.bonds.find((x) => x.target === actor.uuid);
+        // The other side of a hidden bond is hidden too, and a player's save leaves a hidden one alone.
+        if (mirror?.hidden && !user.isGM) return s;
         s.people[other.uuid] = upsertBond(theirs, mirror
-          ? { ...mirror, value: b.value, romance: b.romance, mutual: true }
-          : { id: foundry.utils.randomID(12), target: actor.uuid, name: actor.name, img: actor.img, value: b.value, romance: b.romance, mutual: true });
+          ? { ...mirror, value: b.value, romance: b.romance, mutual: true, hidden: user.isGM ? b.hidden : mirror.hidden }
+          : { id: foundry.utils.randomID(12), target: actor.uuid, name: actor.name, img: actor.img, value: b.value, romance: b.romance, mutual: true, hidden: b.hidden });
       }
       return s;
     });

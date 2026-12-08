@@ -129,7 +129,7 @@
               <button type="button" class="nh-cal-icon is-danger" data-action="dismiss" data-tooltip="{{localize 'NEONHUB.Role.Dismiss'}}" aria-label="{{localize 'NEONHUB.Role.Dismiss'}}"><i class="fa-solid fa-xmark"></i></button>
               {{else}}
               {{#if person}}
-              <select name="deed" aria-label="{{localize 'NEONHUB.Role.Team.Deed'}}"><option value="">{{localize "NEONHUB.Role.Team.Deed"}}</option>{{#each ../team.deeds}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+              <select name="deed" data-deed-for="{{id}}" aria-label="{{localize 'NEONHUB.Role.Team.Deed'}}"><option value="">{{localize "NEONHUB.Role.Team.Deed"}}</option>{{#each ../team.deeds}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
               <button type="button" class="nh-cal-icon" data-action="loyalty" data-tooltip="{{localize 'NEONHUB.Role.Team.DeedApply'}}" aria-label="{{localize 'NEONHUB.Role.Team.DeedApply'}}"><i class="fa-solid fa-check"></i></button>
               <button type="button" class="nh-cal-btn" data-action="save" data-tooltip="{{localize 'NEONHUB.Role.Team.SaveTip'}}"><i class="fa-solid fa-dice"></i> {{localize "NEONHUB.Role.Team.Save"}}</button>
               <button type="button" class="nh-cal-icon is-danger" data-action="lose" data-tooltip="{{localize 'NEONHUB.Role.Lose'}}" aria-label="{{localize 'NEONHUB.Role.Lose'}}"><i class="fa-solid fa-user-slash"></i></button>

@@ -38,7 +38,9 @@ test("the default factions are the Players' Board, and they normalize", () => {
   assert.equal(faction("scavengers").cap, 0);
   assert.equal(faction("scavengers").joinable, false);
   assert.equal(faction("afterlife").joinable, false, "takes contracts, not members");
-  assert.equal(faction("aldecaldos").joinable, false, "only gangs and corps jump you in or hire you");
+  assert.equal(faction("aldecaldos").joinable, true, "a Nomad family takes you in, as a gang does");
+  assert.deepEqual([faction("lazarus").kind, faction("lazarus").joinable], ["other", false], "other law, like MaxTac");
+  assert.equal(normalizeFaction({ name: "Some Fixer", kind: "other" }).joinable, false, "gangs, corps and Nomad families only");
   assert.equal(faction("arasaka").joinable, true);
   assert.equal(normalizeFaction({ name: "" }), null);
   assert.equal(normalizeFaction({ name: "The Mox!", rivals: ["the-mox", "tyger-claws"] }).id, "the-mox");
@@ -120,4 +122,20 @@ test("bars grow from the middle", () => {
   assert.deepEqual(barOf(5), { left: 50, width: 25, side: "pos" });
   assert.deepEqual(barOf(-10), { left: 0, width: 50, side: "neg" });
   assert.deepEqual(barOf(0), { left: 50, width: 0, side: "zero" });
+});
+
+test("a world's saved factions take the books' corrections once: Nomad families join, Lazarus is other law", async () => {
+  const { bookFactions } = await import("../scripts/cred/cred-data.js");
+  const saved = normalizeState({ factions: [
+    { id: "aldecaldos", name: "Aldecaldos", kind: "nomad", joinable: false },
+    { id: "lazarus", name: "Lazarus", kind: "corp", turf: "Its own contracts" },
+    { id: "arasaka", name: "Arasaka", kind: "corp" }
+  ] }).factions.map((f) => (f.id === "aldecaldos" ? { ...f, joinable: false } : f));
+  const fixed = bookFactions(saved, { a: { member: "arasaka" } });
+  assert.deepEqual(fixed.map((f) => [f.id, f.kind, f.joinable]), [["aldecaldos", "nomad", true], ["lazarus", "other", false], ["arasaka", "corp", true]]);
+  assert.equal(fixed[1].turf, "North Oak's gates, its own contracts");
+  assert.equal(bookFactions(fixed, {}), null, "nothing more to do");
+  const kept = bookFactions(saved, { a: { member: "lazarus" } });
+  assert.deepEqual(kept.map((f) => [f.id, f.kind]), [["aldecaldos", "nomad"], ["lazarus", "corp"], ["arasaka", "corp"]], "somebody works for Lazarus: it stays theirs to join");
+  assert.equal(bookFactions(undefined, {}), null, "a world on the defaults reads the corrected ones");
 });

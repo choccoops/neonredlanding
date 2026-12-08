@@ -159,6 +159,10 @@ test("the added slots are for what the piece says: a notice, nothing refused", (
   assert.equal(D.grantMisuse(8, { booster: 1 }, [...n(attacker, 7), booster]), null);
   assert.equal(D.grantMisuse(8, { booster: 1 }, [...n(attacker, 7), hw]), "booster", "Hardware in the Booster's slot");
   assert.equal(D.grantMisuse(8, { booster: 1 }, n(attacker, 8)), "booster");
+  // A quickhack is stored as a booster but counts as an Attacker: it can't use the Booster's slot.
+  const quickhack = { type: "program", system: { size: 1, class: "booster" }, flags: { "cpr-neon-hub": { quickhack: true } } };
+  assert.equal(D.grantMisuse(8, { booster: 1 }, [...n(attacker, 7), quickhack]), "booster", "a quickhack in the Booster's slot");
+  assert.equal(D.grantMisuse(8, { booster: 1 }, [...n(attacker, 6), quickhack, booster]), null);
   assert.equal(D.grantMisuse(9, { hardware: 1, booster: 1 }, [...n(attacker, 7), hw, booster]), null);
   assert.equal(D.grantMisuse(9, { hardware: 1, booster: 1 }, [...n(attacker, 8), hw]), "booster");
   assert.equal(D.grantMisuse(7, {}, n(attacker, 7)), null, "nothing added: nothing to say");

@@ -1,5 +1,5 @@
 import { MODULE_ID, SYSTEM_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -40,7 +40,7 @@ export const Items2070 = {
     if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
     if (this.dvCompendium === null) throw new Error(L("NEONHUB.Items.NoDvSetting"));
     await game.settings.set(SYSTEM_ID, CPR_DV_SETTING, on ? DV_PACK : CPR_DV_DEFAULT);
-    ui.notifications.info(L(on ? "NEONHUB.Items.DvOn" : "NEONHUB.Items.DvOff"));
+    Notify.info(L(on ? "NEONHUB.Items.DvOn" : "NEONHUB.Items.DvOff"));
   },
 
   /** On the GM's first load with these packs: offer the 2070 range tables, once. */

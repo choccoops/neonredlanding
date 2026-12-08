@@ -31,10 +31,23 @@ export const ART_SKILLS = ["Paint/Draw/Sculpt", "Composition", "Photography/Film
 export const PERFORMED_BY = { Composition: "Play Instrument", Acting: "Photography/Film" };
 
 /** The art tier a roll reaches: the finest whose DV it meets, or null. */
-export function artTierFor(total) {
+export function artTierFor(total, budget = Infinity) {
   let best = null;
-  for (const tier of ART_TIERS) if (total >= tier.dv && !tier.extra) best = tier;
+  for (const tier of ART_TIERS) if (total >= tier.dv && !tier.extra && tier.cost <= budget) best = tier;
   return best;
+}
+
+/**
+ * What a performance comes to: the tier its roll reached, held to what the performer can pay when they can't
+ * go into debt (a Luxury roll on 600eb is staged as an Expensive show). A roll that reached nothing costs the
+ * piece's own materials again, as far as the money goes.
+ * @returns {{ tier: object|null, cost: number, held: boolean }}
+ */
+export function performanceOf(total, piece, budget = Infinity) {
+  const reached = artTierFor(total);
+  const tier = artTierFor(total, budget);
+  if (reached) return { tier, cost: tier ? tier.cost : 0, held: tier !== reached };
+  return { tier: null, cost: Math.max(0, Math.min(piece.cost, budget)), held: piece.cost > budget };
 }
 
 /** Monthly Humanity of a finished piece: Super Luxury gives 4 plus a point per extra month spent. */

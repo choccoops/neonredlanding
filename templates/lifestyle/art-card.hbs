@@ -8,6 +8,7 @@
   </ul>
   {{#if success}}
   <p><i class="fa-solid fa-circle-check"></i> {{localize "NEONHUB.Lifestyle.Art.Done" hg=hg}}</p>
+  {{#if second.held}}<p class="nh-ls-note">{{localize "NEONHUB.Lifestyle.Art.PerformHeld"}}</p>{{/if}}
   {{#if second.missing}}<p class="nh-ls-note">{{localize "NEONHUB.Lifestyle.Art.NoPerformer" skill=second.skill}}</p>{{/if}}
   {{else}}
   <p class="nh-due"><i class="fa-solid fa-circle-xmark"></i> {{localize "NEONHUB.Lifestyle.Art.Failed"}}</p>

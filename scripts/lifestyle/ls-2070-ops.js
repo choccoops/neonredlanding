@@ -4,7 +4,7 @@ import { CPR } from "../cpr.js";
 import { LS_FLAG, activeTier, normalizeLifestyle } from "./ls-data.js";
 import {
   ENVIRONMENT, ART_TIERS, ART_SKILLS, PERFORMED_BY, MEMBERSHIP_CATEGORIES,
-  monthlyCheck, rollCheck, belowTier, bedroomFurnishing, artTierFor, artHumanity, primaryHome
+  monthlyCheck, rollCheck, belowTier, bedroomFurnishing, artTierFor, performanceOf, artHumanity, primaryHome
 } from "./ls-2070.js";
 import { LifestyleStore, LS_ACTOR_FLAG } from "./ls-store.js";
 import { HouseholdStore } from "./ls-households.js";
@@ -266,10 +266,11 @@ export const Lifestyle2070 = {
       if (by) {
         const check2 = await this.skillCheck(by.base);
         rolls.push(...check2.rolls);
-        const reached = artTierFor(check2.total);
-        second = { skill: by.name, total: check2.total, die: check2.die, reached: reached ? L(`NEONHUB.Lifestyle.Art.Tier.${reached.scarcity}`) : null };
-        const cost = reached ? reached.cost : def.cost;
-        await CPR.changeWealth(actor, -cost, L("NEONHUB.Lifestyle.Art.LedgerPerform", { title: name }), user.name);
+        // The show's cost isn't known until the roll: without debt, it's held to what's left in the wallet.
+        const budget = LifestyleStore.allowDebt ? Infinity : Math.max(0, CPR.getWealth(actor));
+        const { tier: reached, cost, held } = performanceOf(check2.total, def, budget);
+        second = { skill: by.name, total: check2.total, die: check2.die, held, reached: reached ? L(`NEONHUB.Lifestyle.Art.Tier.${reached.scarcity}`) : null };
+        if (cost) await CPR.changeWealth(actor, -cost, L("NEONHUB.Lifestyle.Art.LedgerPerform", { title: name }), user.name);
         spent += cost;
         if (reached) hg += reached.hg;
       } else {

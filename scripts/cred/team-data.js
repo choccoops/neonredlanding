@@ -9,7 +9,8 @@ import { JOIN_AT, rankAt } from "./cred-data.js";
  */
 
 /** The earned Role a faction's kind makes its members. */
-export const EARNED_ROLES = { gang: "ganger", corp: "exec" };
+/** A Nomad family counts as a gang (Core Rules ch.04, What Your Gang Sends: "Aldecaldos, Nomad family, as a gang"). */
+export const EARNED_ROLES = { gang: "ganger", corp: "exec", nomad: "ganger" };
 
 /**
  * A character's earned Role, from their Street Cred record.

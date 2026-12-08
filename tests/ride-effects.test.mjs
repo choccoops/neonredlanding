@@ -238,14 +238,17 @@ test("Titanic Hull by rooms, a Stalwart Shell on the armor, and a suit's cyberwa
   assert.equal(R.isSuit({ flags: { core: { sheetClass: `${VAS}.VehicleSheet` } } }), true, "anything else on the vehicle sheet");
   assert.equal(R.isSuit({ flags: cab.flags }), false, "a 2070 vehicle isn't");
   assert.equal(R.isSuit({ flags: {} }), false);
-  const suit = { flags: { [MOD]: { acpa2070: {} } } };
-  const arm = { type: "cyberware", parent: suit, flags: { [VAS]: { installed: true } }, system: { isInstalled: false }, async update(u) { this.system.isInstalled = u["system.isInstalled"]; } };
+  // As in Cyberpunk RED: "installed" isn't stored on the item, it's read from the lists of what's installed where.
+  const suit = { flags: { [MOD]: { acpa2070: {} } }, system: { installedItems: { list: ["frame"] } }, async update(u) { this.system.installedItems.list = u["system.installedItems.list"]; } };
+  const arm = { id: "arm", type: "cyberware", parent: suit, flags: { [VAS]: { installed: true } }, system: { get isInstalled() { return suit.system.installedItems.list.includes("arm"); } } };
   assert.equal(await R.RideEffects.syncChrome(arm), true);
   assert.equal(arm.system.isInstalled, true);
+  assert.deepEqual(suit.system.installedItems.list, ["frame", "arm"], "on the suit's own list, beside what was there");
   assert.equal(await R.RideEffects.syncChrome(arm), false, "once");
   delete arm.flags[VAS].installed;
   await R.RideEffects.syncChrome(arm);
   assert.equal(arm.system.isInstalled, false);
+  assert.deepEqual(suit.system.installedItems.list, ["frame"]);
   assert.equal(await R.RideEffects.syncChrome({ ...arm, parent: { flags: cab.flags } }), false, "not on a vehicle");
 });
 

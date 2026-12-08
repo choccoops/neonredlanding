@@ -51,6 +51,11 @@ export class HubBuilder {
     if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
     if (!MATT.active) throw new Error(L("NEONHUB.Error.NoMatt"));
     const hub = normalizeHub(hubData);
+    // An ordinary scene being turned into a hub page: it needs the settings a new hub scene starts with,
+    // or players (who have no token on it) see black where the buttons are.
+    const adopt = scene && !this.isHub(scene)
+      ? { tokenVision: false, "fog.exploration": false, "grid.type": CONST.GRID_TYPES.GRIDLESS }
+      : {};
     const manual = scene && hub.layout === "manual" ? this.manualPositions(scene) : {};
     const { frame, rects } = computeLayout(hub, manual);
     const theme = THEMES[hub.theme];
@@ -126,6 +131,7 @@ export class HubBuilder {
     const removed = [...existing.values()].map((t) => t.id);
 
     await scene.update({
+      ...adopt,
       width: frame.width,
       height: frame.height,
       padding: 0,

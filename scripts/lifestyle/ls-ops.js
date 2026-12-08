@@ -32,7 +32,11 @@ const REQUEST_OPS = new Set([...OWNER_OPS, ...MANAGE_OPS]);
  */
 export class LifestyleOps {
   static init() {
-    HubSocket.register("ls.request", (payload, user) => this.#onRequest(payload, user));
+    // Results can hold documents; the player only needs to know it worked.
+    HubSocket.register("ls.request", async (payload, user) => {
+      await this.#run(payload.op, payload, user);
+      return true;
+    }, { ask: (payload, user) => this.#ask(payload, user) });
   }
 
   /** Called from the Lifestyle window. Runs here when allowed, else asks the GM. */
@@ -53,7 +57,8 @@ export class LifestyleOps {
       const ls = normalizeLifestyle(source?.getFlag?.(MODULE_ID, LS_FLAG));
       return !ls.perk;
     }
-    if (op === "remove") {
+    // A loan is a debt: switching it off, resizing it or dropping it would stop the repayments.
+    if (["remove", "toggle", "setAmount"].includes(op)) {
       const d = this.#describe(actor, payload.item);
       return d?.category !== "loan";
     }
@@ -67,7 +72,8 @@ export class LifestyleOps {
     return !(await this.#allowedFor(op, payload, actor, game.user));
   }
 
-  static async #onRequest(payload, user) {
+  /** A player's request: check it's theirs to make, then ask the GM. Throws when it's refused. */
+  static async #ask(payload, user) {
     const { op } = payload;
     if (!REQUEST_OPS.has(op)) throw new Error(L("NEONHUB.Error.NotAllowed"));
     const actor = await fromUuid(payload.actor);
@@ -81,14 +87,14 @@ export class LifestyleOps {
       rejectClose: false
     });
     if (!ok) throw new Error(L("NEONHUB.Error.Declined"));
-    await this.#run(op, payload, user);
-    // Results can hold documents; the player only needs to know it worked.
-    return true;
   }
 
   static async #describeRequest(op, payload, actor) {
     const itemName = payload.item ? actor.items.get(payload.item)?.name : (await fromUuid(payload.source))?.name;
-    return L(`NEONHUB.Lifestyle.Request.${op}`, { item: itemName ?? "?" });
+    const what = L(`NEONHUB.Lifestyle.Request.${op}`, { item: itemName ?? "?" });
+    // A loan request names its size, so the GM isn't approving a blank cheque.
+    const principal = Math.round(Number(payload.principal) || 0);
+    return op === "add" && principal > 0 ? L("NEONHUB.Lifestyle.Request.Borrowing", { what, amount: eb(principal) }) : what;
   }
 
   static async #run(op, payload, user) {
@@ -464,7 +470,10 @@ export class LifestyleOps {
    * own (otherwise unused) system.lifestyle fields, so anything reading them stays right.
    */
   static async syncActor(actor) {
-    if (!actor?.isOwner || !hasProperty(actor, "system.lifestyle.housing.cost")) return;
+    if (!actor?.isOwner) return;
+    // A lifestyle item just switched on or off: one that raises maximum Humanity takes effect now.
+    await CPR.syncMaxHumanity(actor);
+    if (!hasProperty(actor, "system.lifestyle.housing.cost")) return;
     const active = LifestyleStore.items(actor).filter((d) => d.active);
     const fields = { housing: ["housing"], lifeStyle: ["lifestyle"], traumaTeam: ["health"] };
     const update = {};

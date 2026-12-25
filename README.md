@@ -47,6 +47,7 @@ into one. See [Full Borg](#full-borg-its-own-module).
 | Neon Market | optional, for shop buttons |
 | [Night City Messenger](https://github.com/christinophrappuccino/night-city-messenger) | optional: 2.6.0 or later, for messenger buttons |
 | Neon Combat Manager, Neon At Home | optional, for buttons that open their windows (the Night City Map, Holocall, Home, Perk Tree...) |
+| Neon Vehicles | optional: 1.0.0 or later, the sheet the 2070s vehicles and ACPAs open on (seats, mounted guns, upgrades) |
 | [SmallTime](https://github.com/unsoluble/smalltime) | optional: 1.25.3 or later, for the world clock in the calendar |
 | [Simple Calendar Reborn](https://github.com/Fireblight-Studios/foundryvtt-simple-calendar) | optional: 2.5.5 or later, only for the month's name in Lifestyle when there is no Neon Hub calendar |
 | Night City: Style Over All, with Neon Style 2070 | optional: 0.2.0 or later, to read clothes by the Core Rules (see [Style Check](#style-check)) |
@@ -840,15 +841,16 @@ the Item Compendium (2070) chapter it's from:
   Conversions come in their own module ([Full Borg](#full-borg-its-own-module)). The FBC chrome
   itself (the Biosystem, coatings, plating, hydraulics) is here too.
 - **Neon Hub: Vehicles, ACPAs & Cyberpets (2070s)**, 204 actors. Every vehicle in the 2070
-  catalog, the bicycles and the iconic rides, and the six ACPA production models, set up in
-  the format of [MMuton's CPR Vehicle Actor Sheet](https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet)
-  (which has no Foundry V13 version of its own):
+  catalog, the bicycles and the iconic rides, and the six ACPA production models, set up for
+  **Neon Vehicles**' sheet (they carry the data of the older
+  [MMuton's CPR Vehicle Actor Sheet](https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet) too, and one dragged
+  into a world with only that module opens on it):
   SDP as HP, the vehicle's SP as an armor plate, MOVE, and crew seats from its seat count (a driver,
   cockpit or helm that moves the token, a gunner when it has onboard weapons, a passenger and the
   rest in the back), with bulletproof glass at 15 HP (30 for two installs). ACPAs have one pilot
   seat, with their onboard weapons mounted to it (each gun's attachments fitted, and a barrel or
   tube moving it to its new range table) and their cyberware installed. The eight cyberpets
-  are mooks with their stats, HP and the rest in their notes. Without the vehicle sheet they open on
+  are mooks with their stats, HP and the rest in their notes. Without a vehicle sheet module they open on
   CPR's mook sheet. Every actor has its own painted art on the sheet. The vehicles and ACPAs take a
   top-down token for the map, cut out on a clear background and sized by the ride (bikes and ACPAs
   one square, cars two, trucks, aircraft and boats three, ships and airships five); the cyberpets
@@ -963,7 +965,7 @@ upgrade's own install button in the Gear tab works too. Upgrades take no slots, 
 once, when the GM first loads the world after updating; `api.items.fixChromeSlots()` runs it again.
 
 Items are dragged into the world or onto sheets as usual. The vehicles' crew seats and glass can be
-changed on the vehicle sheet's setup.
+changed on the vehicle sheet.
 
 **Grenades.** As in Cyberpunk RED, a grenade is ammunition you throw with a **Thrown Weapon**
 (Athletics with DEX, the DV Thrown Weapon table, one grenade loaded at a time): equip the Thrown
@@ -1251,7 +1253,7 @@ through their APIs, with the calls their own macros make: Neon Combat Manager's 
 | In plain sight | `cyberware` `system.type` and `system.isInstalled`; `weapon` `system.equipped` and `system.concealable`; `armor` `system.bodyLocation.sp` |
 | Style names | the `CPR.global.clothing.style.*` translations, relabelled in the 2070s era |
 | DV tables | CPR's `dvRollTableCompendium` setting; tables are RollTables of text results (DV) over distance ranges, found by name |
-| Vehicle sheet | MMuton's `flags.mmutons-cyberpunk-red-vas.positions` (seats), `mountedPosition` and `installed` item flags, and `flags.core.sheetClass` `mmutons-cyberpunk-red-vas.VehicleSheet` |
+| Vehicles | Neon Vehicles, through its API (`game.modules.get("cpr-neon-vehicles").api`). Without it, the flags on the actor: `flags.cpr-neon-vehicles.vehicle` (seats) and its items' `seat` and `fitted`, or the older sheet's `flags.mmutons-cyberpunk-red-vas.positions` and its items' `mountedPosition`, `mounted` and `installed`. All of it in `scripts/vehicle-source.js` |
 | Ledger lines | `CPR.ledger.increaseSentence` / `decreaseSentence`, reason `"... - <user>"` |
 | Critical Injuries | `system.damageCrit` on weapons, chrome guns and underbarrels, `system.overrides.crit` on ammo: `count: 0` never causes one |
 | Books | `system.sources`, a list of `{ book, page }` |
@@ -1327,7 +1329,9 @@ npm run build:packs  # compile packs/_source/*/ (and full-borg/packs/_source/*/)
 
 With the Cyberpunk RED system's source at hand, `CPR_SYSTEM=<its src folder> npm run check` also checks that every system
 icon the packs use exists. `node tools/migrate-packs-v13.mjs` brings pack sources written for Cyberpunk RED 0.92 to 0.93's
-shape (it was run once for 1.43.0, and changes nothing on sources that are up to date).
+shape (it was run once for 1.43.0, and changes nothing on sources that are up to date). `node tools/vehicle-flags.mjs` gives
+the vehicles and ACPAs their Neon Vehicles data, read from the older sheet's by Neon Vehicles' own conversion: it needs that
+module's folder beside this one, or its path in `NEON_VEHICLES`. `tools/gen/items2070.py` runs it as part of generating the packs.
 
 Compendium items are edited as JSON in `packs/_source/`; the compiled `packs/lifestyle` and
 `packs/street-goods` folders aren't committed. The 2070s packs are generated from the book's source

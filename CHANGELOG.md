@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.45.0
+
+The 2070s vehicles and ACPAs move to **Neon Vehicles**. Checked with unit tests; untested at a live table. Back up a world
+before updating it.
+
+### New
+
+- **Vehicles and ACPAs open on Neon Vehicles' sheet**, with their seats, glass, mounted guns and fitted upgrades in place: a
+  fresh one needs no conversion. All 197 carry the older vehicle sheet's data as well, and keep their ids.
+- **A ride opens on the sheet that's there.** Dragged into a world with only the older vehicle sheet module, it opens on that one.
+
+### Changed
+
+- **Mounted upgrades** still set a vehicle's SDP, SP, MOVE, seats and glass, whichever of the two modules has the vehicle.
+  Neon Hub is the only one that applies these numbers. If Neon Vehicles refuses a change of seats (someone's sitting where a
+  seat would go), the GM is told why.
+- **A gun for a weapon mount** goes to the gunner's seat, else to the last seat that can fire and doesn't drive.
+- A gun of a vehicle whose seats were rebuilt goes to the first seat that can fire, not just the first.
+- An ACPA's cyberware counts as installed with either module. On Neon Vehicles' sheet, only a vehicle of the suit kind is a suit.
+
 ## 1.44.0
 
 Style Check works beside **Night City: Style Over All**. Checked with unit tests; untested at a live table.

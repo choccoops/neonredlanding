@@ -71,6 +71,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -123,6 +126,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -156,7 +162,7 @@
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -217,6 +223,87 @@
         "nomad": "3",
         "cost": "31,000eb",
         "upgrades": 2
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "land",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "8CNkrnaqRzsAnd2R",
+            "name": "Driver's Seat",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Drive Land Vehicle",
+              "Land Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          },
+          {
+            "id": "fBDGgM2ovFhb8rko",
+            "name": "Passenger Seat",
+            "kind": "passenger",
+            "places": 1,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          },
+          {
+            "id": "kSXrXAALHy73QpdO",
+            "name": "Back Seat",
+            "kind": "passenger",
+            "places": 2,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

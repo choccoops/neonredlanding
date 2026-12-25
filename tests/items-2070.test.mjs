@@ -229,12 +229,13 @@ test("the book's 2026-12-02 rulings: what went, what changed", () => {
   assert.deepEqual(["Ara-Sake No-Walking", "Constant-Shootin Guns Mutiny", "Mechromatica Hurricane", "Militiatech Tycoon"].map(type), ["smart", "power", "power", "tech"]);
 });
 
-test("vehicles and ACPAs open on MMuton's vehicle sheet with seats it understands", () => {
+test("vehicles and ACPAs open on Neon Vehicles' sheet, and carry the older vehicle sheet's data too", () => {
   const vas = "mmutons-cyberpunk-red-vas";
   const keys = ["id", "name", "maxOccupants", "canControlWeapons", "bulletproofGlass", "glassHpMax", "skills", "statMods", "grantsTokenControl"];
   for (const a of rides.docs.filter((d) => d.flags[vas])) {
     assert.equal(a.type, "mook");
-    assert.equal(a.flags.core.sheetClass, `${vas}.VehicleSheet`);
+    assert.equal(a.flags.core.sheetClass, "cpr-neon-vehicles.VehicleSheet");
+    assert.ok(a.flags["cpr-neon-vehicles"].vehicle.seats.length, `${a.name}: seats for Neon Vehicles`);
     const seats = a.flags[vas].positions;
     assert.ok(seats.length >= 1, a.name);
     for (const s of seats) for (const k of keys) assert.ok(k in s, `${a.name}: ${s.name} ${k}`);

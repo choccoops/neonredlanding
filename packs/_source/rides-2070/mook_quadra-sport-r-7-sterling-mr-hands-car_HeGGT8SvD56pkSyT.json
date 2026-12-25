@@ -71,6 +71,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -123,6 +126,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -175,6 +181,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -227,6 +236,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -279,6 +291,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -331,6 +346,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -383,6 +401,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -416,7 +437,7 @@
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -477,6 +498,87 @@
         "nomad": "7",
         "cost": "Super Luxury • DV29 - 25,000eb - 5 Months",
         "upgrades": 7
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "land",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "J3oej1LWjzhC0CiJ",
+            "name": "Driver's Seat",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Drive Land Vehicle",
+              "Land Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "udXwfHKoOJcA8nm7",
+            "name": "Passenger Seat",
+            "kind": "passenger",
+            "places": 1,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "fjo7MyrXnwzOOzbw",
+            "name": "Back Seat",
+            "kind": "passenger",
+            "places": 2,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

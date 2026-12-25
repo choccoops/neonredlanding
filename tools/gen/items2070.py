@@ -2,11 +2,11 @@
 
 Run: python3 -I items2070.py <module root> <book source dir>
 Writes packs/_source/items-2070 (Items), packs/_source/rides-2070 (vehicles, ACPAs and cyberpets as Actors for
-MMuton's vehicle sheet) and packs/_source/dv-tables-2070 (the 2070 Core Rules' range tables as CPR DV tables).
+Neon Vehicles, whose data tools/vehicle-flags.mjs adds, and the older vehicle sheet) and packs/_source/dv-tables-2070 (the 2070 Core Rules' range tables as CPR DV tables).
 Ids are derived from names, so re-running keeps every document's id. Items carry Active Effects read from the
 book's own "+2 Stealth"-style lines. Icons point at the CPR system's own; nothing else comes from its packs.
 """
-import glob, hashlib, html, json, os, re, shutil, string, sys
+import glob, hashlib, html, json, os, re, shutil, string, subprocess, sys
 
 ROOT, BOOK = sys.argv[1], sys.argv[2]
 sys.path[:0] = [os.path.join(BOOK, "data"), os.path.join(BOOK, "notes")]
@@ -2727,6 +2727,8 @@ if __name__ == "__main__":
     write("items-2070", list(ITEMS.values()), [f for k, f in FOLDERS.items() if k[0] == "items-2070" and f["_id"] in keep])
     write("rides-2070", list(ACTORS.values()), [f for k, f in FOLDERS.items() if k[0] == "rides-2070" and f["_id"] in keep])
     write("dv-tables-2070", TABLES, [])
+    # Each ride's seats, guns and fittings for Neon Vehicles too, by that module's own conversion.
+    subprocess.run(["node", os.path.join(ROOT, "tools/vehicle-flags.mjs")], check=True)
     ICONS.write_grenade_icons(os.path.join(ROOT, "assets/items/grenades"))
     ICONS.write_arrow_icons(os.path.join(ROOT, "assets/items/arrows"))
     if SYSDIR:

@@ -148,6 +148,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "I9uuQwliyhQqZLMQ"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "I9uuQwliyhQqZLMQ"
         }
       },
       "ownership": {
@@ -243,6 +246,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "I9uuQwliyhQqZLMQ"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "I9uuQwliyhQqZLMQ"
         }
       },
       "ownership": {
@@ -499,6 +505,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "I9uuQwliyhQqZLMQ"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "I9uuQwliyhQqZLMQ"
         }
       },
       "ownership": {
@@ -698,6 +707,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "I9uuQwliyhQqZLMQ"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "I9uuQwliyhQqZLMQ"
         }
       },
       "ownership": {
@@ -789,6 +801,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -859,6 +874,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -929,6 +947,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -999,6 +1020,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -1032,7 +1056,7 @@
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -1058,6 +1082,43 @@
       "acpa2070": {
         "cost": "39,474eb (Super Luxury)",
         "frame": "Omega / Hybrid Metalgear®"
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "suit",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "I9uuQwliyhQqZLMQ",
+            "name": "Pilot",
+            "kind": "suit",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Evasion",
+              "Athletics",
+              "Brawling",
+              "Melee Weapon",
+              "Heavy Weapons"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

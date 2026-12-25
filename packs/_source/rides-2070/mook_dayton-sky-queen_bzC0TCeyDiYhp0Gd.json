@@ -107,6 +107,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -159,6 +162,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -211,6 +217,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -263,6 +272,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -315,6 +327,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -367,6 +382,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -419,6 +437,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -471,6 +492,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -523,6 +547,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -575,6 +602,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -627,6 +657,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -679,6 +712,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -731,6 +767,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -783,6 +822,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -835,6 +877,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -887,6 +932,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -973,6 +1021,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "NePmIaZGCpiHPVUx"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "NePmIaZGCpiHPVUx"
         }
       },
       "ownership": {
@@ -1120,6 +1171,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "NePmIaZGCpiHPVUx"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "NePmIaZGCpiHPVUx"
         }
       },
       "ownership": {
@@ -1206,6 +1260,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "NePmIaZGCpiHPVUx"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "NePmIaZGCpiHPVUx"
         }
       },
       "ownership": {
@@ -1292,6 +1349,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "NePmIaZGCpiHPVUx"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "NePmIaZGCpiHPVUx"
         }
       },
       "ownership": {
@@ -1325,7 +1385,7 @@
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -1403,6 +1463,114 @@
         "cost": "4,961,000eb",
         "upgrades": 16,
         "rooms": 50
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "air",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "NePmIaZGCpiHPVUx",
+            "name": "Cockpit",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 30,
+              "max": 30
+            },
+            "crew": []
+          },
+          {
+            "id": "Agmty1LEtcYc5O5G",
+            "name": "Gunner",
+            "kind": "gunner",
+            "places": 1,
+            "drives": false,
+            "fires": true,
+            "movesToken": false,
+            "skills": [
+              "Heavy Weapons",
+              "Autofire",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 30,
+              "max": 30
+            },
+            "crew": []
+          },
+          {
+            "id": "epkdH9NFVXtIPXXK",
+            "name": "Co-Pilot",
+            "kind": "copilot",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": false,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 30,
+              "max": 30
+            },
+            "crew": []
+          },
+          {
+            "id": "b79iO33oBPPETcOB",
+            "name": "Cabin",
+            "kind": "cabin",
+            "places": 213,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 30,
+              "max": 30
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

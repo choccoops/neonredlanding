@@ -1,9 +1,9 @@
 import { MODULE_ID } from "../constants.js";
 import { Compat, Notify } from "../compat.js";
+import { VehicleSource } from "../vehicle-source.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const ITEMS_PACK = `${MODULE_ID}.items-2070`;
 
 /**
@@ -21,24 +21,24 @@ export const COMES_WITH = /mk\.? ?31|emg-?70|m-?156e? laramie/i;
 
 /** How many guns a vehicle's mounted mounts take (a Dual Weapon Mount takes two). `items`: plain data. */
 export function mountCount(items = []) {
-  return items.filter((i) => i.type === "itemUpgrade" && MOUNT.test(String(i.name ?? "")) && i.flags?.[VAS_ID]?.mounted)
+  return items.filter((i) => i.type === "itemUpgrade" && MOUNT.test(String(i.name ?? "")) && VehicleSource.isFitted(i))
     .reduce((n, i) => n + (/^dual/i.test(i.name) ? 2 : 1), 0);
 }
 
 /** The guns already on a vehicle's mounts: marked as such, or mounted on a seat and not an upgrade's own gun. */
-export const mountGuns = (items = []) => items.filter((i) => i.type === "weapon" && (i.flags?.[MODULE_ID]?.mount || (i.flags?.[VAS_ID]?.mountedPosition && !i.flags?.[MODULE_ID]?.onboard)));
+export const mountGuns = (items = []) => items.filter((i) => i.type === "weapon" && (i.flags?.[MODULE_ID]?.mount || (VehicleSource.mountedSeat(i) && !i.flags?.[MODULE_ID]?.onboard)));
 
 /** How many mounts have no gun. */
 export const emptyMounts = (items = []) => Math.max(0, mountCount(items) - mountGuns(items).length);
 
 /**
- * The seat a mounted gun is fired from: the Gunner's, else the last seat that isn't the driver's
- * and can work weapons, else the last that isn't the driver's, else the driver's.
+ * The seat a mounted gun is fired from: the Gunner's, else the last seat that fires and doesn't
+ * drive, else the last that isn't the first, else the first. `seats`: VehicleSource.seats().
  */
-export function gunSeat(positions = []) {
-  if (!positions.length) return null;
-  const rest = positions.slice(1);
-  return positions.find((p) => /gunner|turret/i.test(String(p.name ?? ""))) ?? [...rest].reverse().find((p) => p.canControlWeapons) ?? rest.at(-1) ?? positions[0];
+export function gunSeat(seats = []) {
+  if (!seats.length) return null;
+  const rest = seats.slice(1).reverse();
+  return seats.find((s) => s.kind === "gunner") ?? [...seats].reverse().find((s) => s.fires && !s.drives) ?? rest.find((s) => s.fires) ?? rest[0] ?? seats[0];
 }
 
 /**
@@ -73,7 +73,9 @@ export function unstocked(items = []) {
     && !ammo.some((a) => (i.system?.ammoVariety ?? []).includes(a.system?.variety)));
 }
 
-const plain = (i) => ({ id: i.id ?? i._id, _id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system });
+const plain = (i, parent) => ({ id: i.id ?? i._id, _id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system, parent });
+/** A vehicle's items as plain data that still knows whose they are. */
+const itemsOf = (actor) => [...(actor.items ?? [])].map((i) => plain(i, actor));
 
 export const RideMounts = {
   /** Vehicles asked about in this session (so closing the dialog doesn't bring it straight back). */
@@ -87,7 +89,7 @@ export const RideMounts = {
     Hooks.on("renderActorSheetV2", (sheet) => {
       const actor = sheet.actor ?? sheet.document;
       if (!game.user?.isGM || !this.fits(actor) || this.asked.has(actor.uuid)) return;
-      const empty = emptyMounts([...(actor.items ?? [])].map(plain));
+      const empty = emptyMounts(itemsOf(actor));
       if (!empty || Number(actor.flags?.[MODULE_ID]?.mountsLeftEmpty) === empty) return;
       this.asked.add(actor.uuid);
       this.prompt(actor).catch((err) => console.warn(`${MODULE_ID} | weapon mounts`, err));
@@ -141,7 +143,7 @@ export const RideMounts = {
     const out = { mounted: [], left: 0 };
     if (!game.user?.isGM || !this.fits(actor)) return out;
     const list = await this.offer();
-    let empty = emptyMounts([...(actor.items ?? [])].map(plain));
+    let empty = emptyMounts(itemsOf(actor));
     while (empty > 0 && list.length) {
       const id = await this.pick(actor, list, { empty });
       if (id === "") {
@@ -152,7 +154,7 @@ export const RideMounts = {
       const name = await this.mount(actor, id);
       if (!name) break;
       out.mounted.push(name);
-      empty = emptyMounts([...(actor.items ?? [])].map(plain));
+      empty = emptyMounts(itemsOf(actor));
     }
     out.left = empty;
     if (out.mounted.length) Notify.info(L("NEONHUB.RideMounts.Done", { vehicle: actor.name, list: out.mounted.join(", ") }));
@@ -165,7 +167,7 @@ export const RideMounts = {
    */
   async stock(actor) {
     if (!game.user?.isGM || !this.fits(actor)) return 0;
-    const need = unstocked([...(actor.items ?? [])].map(plain));
+    const need = unstocked(itemsOf(actor));
     if (!need.length) return 0;
     const pack = game.packs?.get(ITEMS_PACK);
     if (!pack) return 0;
@@ -199,14 +201,14 @@ export const RideMounts = {
     const data = typeof doc.toObject === "function" ? doc.toObject() : structuredClone(doc);
     delete data._id;
     delete data.folder;
-    const seat = gunSeat(actor.flags?.[VAS_ID]?.positions ?? []);
-    data.flags = { ...(data.flags ?? {}), [VAS_ID]: { ...(data.flags?.[VAS_ID] ?? {}), ...(seat ? { mountedPosition: seat.id } : {}) }, [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), mount: true } };
+    const seat = gunSeat(VehicleSource.seats(actor));
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), mount: true } };
     data.system = { ...data.system, equipped: "equipped" };
-    await actor.createEmbeddedDocuments("Item", [data]);
+    await actor.createEmbeddedDocuments("Item", [VehicleSource.itemFor(actor, data, { seat: seat?.id ?? null })]);
     // It comes loaded: rounds for it go aboard, and it's filled from them.
     await this.stock(actor);
     const { loadsFor } = await import("./ride-upgrades.js");
-    const load = loadsFor([...(actor.items ?? [])].map(plain));
+    const load = loadsFor(itemsOf(actor));
     if (load.length) await actor.updateEmbeddedDocuments("Item", load);
     if (actor.flags?.[MODULE_ID]?.mountsLeftEmpty !== undefined) await actor.update({ [`flags.${MODULE_ID}.-=mountsLeftEmpty`]: null });
     return data.name;

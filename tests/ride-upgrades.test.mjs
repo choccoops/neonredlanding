@@ -3,9 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { SHAPES, NEW, OLD, only } from "./helpers/shapes.mjs";
 
 const MOD = "cpr-neon-hub";
-const VAS = "mmutons-cyberpunk-red-vas";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const load = (pack) => readdirSync(path.join(root, "packs/_source", pack)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(path.join(root, "packs/_source", pack, f), "utf8")));
 const rides = load("rides-2070").filter((d) => d.flags?.[MOD]?.vehicle2070);
@@ -25,7 +25,7 @@ const { RideUpgrades, missingUpgrades, modelFor, FIT_SETTING, FIT_VERSION } = aw
 RideUpgrades.init();
 
 const ride = (name) => rides.find((d) => d.name.includes(name));
-const mounted = (d) => d.items.filter((i) => i.type === "itemUpgrade" && i.flags?.[VAS]?.mounted).map((i) => i.name);
+const mounted = (d) => d.items.filter((i) => i.type === "itemUpgrade" && i.flags?.[NEW]?.fitted && i.flags[OLD]?.mounted).map((i) => i.name);
 
 test("the Core Rules' vehicle upgrades are in the Item Compendium, in the module's own words", () => {
   const ups = items.filter((d) => d.type === "itemUpgrade" && d.system.type === "vehicle");
@@ -81,10 +81,30 @@ test("the GM's world is refitted once", async () => {
   game.packs.set(`${MOD}.rides-2070`, { getIndex: async () => rides.map((d) => ({ _id: d._id, name: d.name })), getDocument: async (id) => rides.find((d) => d._id === id) });
   await RideUpgrades.ready();
   assert.equal(made.length, mounted(cab).length);
-  assert.ok(made.every((i) => !("_id" in i) && i.flags[VAS].mounted));
+  assert.ok(made.every((i) => !("_id" in i) && i.flags[NEW].fitted && i.flags[OLD].mounted));
   assert.equal(settings.get(FIT_SETTING), FIT_VERSION);
   assert.equal(notes.length, 1);
   made.length = 0;
   await RideUpgrades.ready();
   assert.equal(made.length, 0, "not again");
 });
+
+for (const shape of SHAPES) {
+  test(`${shape}: a gun whose seat the copy no longer has goes to the first seat that fires`, async () => {
+    const model = rides.find((d) => d.items.some((i) => i.type === "weapon" && i.flags[MOD]?.onboard));
+    const d = only(shape, model);
+    // Its seats were rebuilt: other ids, and the first one doesn't fire.
+    const seats = shape === NEW
+      ? { vehicle: { v: 1, kind: "land", seats: [{ id: "n1", name: "Driver", places: 1, fires: false, crew: [] }, { id: "n2", name: "Gun", places: 1, fires: true, crew: [] }] } }
+      : { positions: [{ id: "n1", name: "Driver", canControlWeapons: false }, { id: "n2", name: "Gun", canControlWeapons: true }] };
+    const made = [];
+    const actor = { name: d.name, flags: { ...d.flags, [shape]: seats }, items: [], async createEmbeddedDocuments(t, data) { made.push(...data); }, async updateEmbeddedDocuments() {} };
+    game.actors = [actor];
+    game.packs.set(`${MOD}.rides-2070`, { getIndex: async () => rides.map((r) => ({ _id: r._id, name: r.name })), getDocument: async (id) => rides.find((r) => r._id === id) });
+    await RideUpgrades.refit();
+    const gun = made.find((i) => i.type === "weapon");
+    assert.equal(gun.flags[shape][shape === NEW ? "seat" : "mountedPosition"], "n2");
+    if (shape === OLD) assert.ok(made.every((i) => !i.flags[NEW]), "a vehicle on the old data gets no marks of the new");
+    game.actors = [];
+  });
+}

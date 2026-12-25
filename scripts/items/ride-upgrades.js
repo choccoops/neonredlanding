@@ -1,19 +1,18 @@
 import { MODULE_ID } from "../constants.js";
 import { Compat, Notify } from "../compat.js";
+import { VehicleSource } from "../vehicle-source.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 /**
  * A vehicle's listed upgrades, on its sheet. Until 1.28.0 the rides compendium wrote each model's
- * upgrades into its description only: the sheet's Upgrades tab (MMuton's vehicle sheet shows
- * itemUpgrades flagged `mounted`) was empty, and anything counting them (NOS tanks, a Combat Plow)
+ * upgrades into its description only: the vehicle sheet's upgrades (itemUpgrades marked as mounted) were empty, and anything counting them (NOS tanks, a Combat Plow)
  * found none. The compendium now ships them mounted; this fits the copies already in a world, once
  * per FIT_VERSION, from the compendium's model of the same source or name.
  */
 export const FIT_SETTING = "rideUpgradesMigration";
 /** 5: a gun on a Vehicle Heavy Weapon Mount comes loaded too. 4: those guns come loaded (a Rocket Pod with Armor-Piercing rockets, the rockets' basic grade). 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
 export const FIT_VERSION = 5;
-export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 
 const norm = (s) => String(s ?? "").replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
@@ -30,7 +29,7 @@ export function missingUpgrades(have = [], want = []) {
   for (const i of have) if (i?.type === "itemUpgrade") left.set(norm(i.name), (left.get(norm(i.name)) ?? 0) + 1);
   const out = [];
   for (const i of want) {
-    if (i?.type !== "itemUpgrade" || !i.flags?.[VAS_ID]?.mounted) continue;
+    if (i?.type !== "itemUpgrade" || !VehicleSource.isFitted(i)) continue;
     const n = left.get(norm(i.name)) ?? 0;
     if (n > 0) left.set(norm(i.name), n - 1);
     else out.push(i);
@@ -137,19 +136,19 @@ export const RideUpgrades = {
       try {
         const model = await pack.getDocument(entry._id);
         const want = [...(model?.items ?? [])].map((i) => (typeof i.toObject === "function" ? i.toObject() : i));
-        const add = missingUpgrades([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => rest);
+        const add = missingUpgrades([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => VehicleSource.itemFor(actor, rest));
         const fix = staleText([...(actor.items ?? [])].map((i) => ({ _id: i.id, name: i.name, type: i.type, system: i.system })), want);
         if (fix.length) await actor.updateEmbeddedDocuments("Item", fix);
-        const seats = actor.flags?.[VAS_ID]?.positions ?? [];
+        const seats = VehicleSource.seats(actor);
         const guns = missingOnboard([...(actor.items ?? [])].map((i) => ({ name: i.name, type: i.type })), want).map(({ _id, ...rest }) => {
-          // The model's seat ids are the copy's too unless its seats were rebuilt: then the first seat.
-          const seat = rest.flags?.[VAS_ID]?.mountedPosition;
-          if (seat && seats.length && !seats.some((p) => p.id === seat)) rest.flags[VAS_ID].mountedPosition = seats[0].id;
+          // The model's seat ids are the copy's too unless its seats were rebuilt: then the first seat that fires.
+          let seat = VehicleSource.mountedSeat(rest);
+          if (seat && seats.length && !seats.some((s) => s.id === seat)) seat = (seats.find((s) => s.fires) ?? seats[0]).id;
           // The model's gun points at the model's ammo: the copy's gets loaded from its own, below.
           if (rest.type === "weapon") {
             rest.system = { ...rest.system, magazine: { ...rest.system.magazine, value: 0 }, installedItems: { ...rest.system.installedItems, list: [] } };
           }
-          return rest;
+          return VehicleSource.itemFor(actor, rest, { seat });
         });
         add.push(...guns);
         if (add.length) await actor.createEmbeddedDocuments("Item", add);

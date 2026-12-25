@@ -107,6 +107,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -159,6 +162,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -211,6 +217,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -263,6 +272,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -315,6 +327,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -367,6 +382,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -453,6 +471,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "YI8rbY77pasdrwj0"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "YI8rbY77pasdrwj0"
         }
       },
       "ownership": {
@@ -547,7 +568,7 @@
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -624,6 +645,114 @@
         "nomad": "10 (MaxTac)",
         "cost": "63,000eb",
         "upgrades": 6
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "air",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "YI8rbY77pasdrwj0",
+            "name": "Cockpit",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "XD69Lz3ZJy0AsdQ0",
+            "name": "Gunner",
+            "kind": "gunner",
+            "places": 1,
+            "drives": false,
+            "fires": true,
+            "movesToken": false,
+            "skills": [
+              "Heavy Weapons",
+              "Autofire",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "R07Je9m2rBcDlC96",
+            "name": "Co-Pilot",
+            "kind": "copilot",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": false,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "pbJsk90svXKukEUN",
+            "name": "Cabin",
+            "kind": "cabin",
+            "places": 5,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

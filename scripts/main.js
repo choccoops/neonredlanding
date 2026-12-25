@@ -428,7 +428,7 @@ Hooks.once("init", () => {
 
     /**
      * The 2070s Item Compendium: compendiums "cpr-neon-hub.items-2070", "cpr-neon-hub.rides-2070" (vehicles,
-     * ACPAs and cyberpets for MMuton's vehicle sheet) and "cpr-neon-hub.dv-tables-2070" (the SoF 2045 range tables).
+     * ACPAs and cyberpets, for Neon Vehicles or the older vehicle sheet) and "cpr-neon-hub.dv-tables-2070" (the SoF 2045 range tables).
      * useDvTables(true|false): GM, point CPR's DV tables at the 2070 range tables or back at its own.
      * rangeMods.check(weapon, upgrade): why a Range Table Modification or Autofire attachment can't go in that weapon
      * (a message), or null. weaponMods.check is the same call. weaponMods.burstRounds(weapon, mode, upgrades, ammoVariety):

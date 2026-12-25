@@ -91,6 +91,10 @@ for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "compa
     for (const [re, use] of GONE) if (re.test(line)) fail(`${path.relative(root, file)}:${i + 1}: ${use}`);
   }
 }
+// Vehicle data: only the source file knows whose flags it's in.
+for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "vehicle-source.js")))) {
+  if (/mmutons-cyberpunk-red-vas|cpr-neon-vehicles/.test(await readFile(file, "utf8"))) fail(`${path.relative(root, file)}: names a vehicle sheet module (ask scripts/vehicle-source.js)`);
+}
 // Pack sources: run tools/migrate-packs-v13.mjs when one of these turns up.
 const icons = new Set(Object.keys(ICONS));
 const core = process.env.CPR_SYSTEM; // the system's src folder, to check every icon really is there

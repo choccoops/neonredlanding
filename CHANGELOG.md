@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.45.1
+
+Chapter numbers only; nothing plays differently.
+
+- **The Skill Chip cites Chapter 16.** *Style Over All* is now Chapter 15 of the rebuilt Core Rules, so Getting Better
+  (*Training*) moved to Chapter 16.
+
 ## 1.45.0
 
 The 2070s vehicles and ACPAs move to **Neon Vehicles**. Checked with unit tests; untested at a live table. Back up a world

@@ -142,7 +142,7 @@ export const BuiltIns = {
         const cls = typeof CONFIG === "undefined" ? null : CONFIG.Item?.documentClass;
         created.push(...(typeof cls?.createDocuments === "function"
           ? await cls.createDocuments(data, { parent: actor })
-          : await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true })));
+          : await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true, cprSkipMookAutoInstall: true })));
       }
     }
     // Only what's really there: an option something else removed meanwhile isn't listed.

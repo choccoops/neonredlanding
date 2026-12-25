@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Damage that would drop a target below 1 HP leaves them Unconscious at 1 HP instead. Once a Round, when it damages past armor, it also works like EMP ammo on one piece of cyberware (resist with DV13 Cybertech; DV15 on an Aimed Shot). A Critical Injury that lands the EMP shuts down 2 pieces.</p><p><strong>Class:</strong> Heavy Melee<br><strong>Range table:</strong> Melee<br><strong>Damage:</strong> 3d6</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

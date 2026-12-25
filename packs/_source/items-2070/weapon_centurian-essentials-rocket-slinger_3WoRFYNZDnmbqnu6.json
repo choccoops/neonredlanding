@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Fires only its own High Precision arrows (50eb each), which also count as High Velocity. −1d6 damage (3d6) past 50m, −2d6 (2d6) past 100m. No Cocking Lever or Reinforced String.</p><p><strong>Class:</strong> Excellent Quality Crossbow • POWER<br><strong>Range table:</strong> Assault Rifle<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Extended Magazine, Infrared Nightvision Scope, Sniping Scope, Power Rebuild<br><strong>Mods:</strong> Ramjet Conversion Kit</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

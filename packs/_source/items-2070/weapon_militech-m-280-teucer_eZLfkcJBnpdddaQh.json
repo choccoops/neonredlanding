@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 20,
-      "ammoData": null
+      "max": 20
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Its Tech Rebuild fires through Thin cover but can't see through it; you need another way to spot targets. Charging takes only half your MOVE (round down), given up before you move. Counts as Super Luxury for Tech Upgrades, repairs and maintenance.</p><p><strong>Class:</strong> EQ Assault Rifle • TECH<br><strong>Range table:</strong> Battle Rifle<br><strong>Damage:</strong> 5d6<br><strong>Alt. fire:</strong> Autofire (Assault Rifle 4), Suppressive Fire<br><strong>Built-in:</strong> Grenade Launcher Underbarrel, Infrared Nightvision Scope, Supercharger, Tech Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

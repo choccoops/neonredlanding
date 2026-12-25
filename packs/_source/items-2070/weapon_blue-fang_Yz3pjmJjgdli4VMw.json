@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Its cartridge holds 4 doses of experimental neurotoxin (100eb a spare cartridge). Loaded, a hit deals no damage; a meat target must beat DV19 Resist Torture/Drugs or lose 3 MOVE and DEX (min 0) for 1 Round. A head Aimed Shot makes it DV21 and 2 Rounds. Unloaded, it's an ordinary Medium Melee Weapon.</p><p><strong>Class:</strong> Iconic EQ Medium Melee<br><strong>Range table:</strong> Melee<br><strong>Damage:</strong> 2d6<br><strong>Fabrication:</strong> DV24 - 1,000eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -1,17 +1,6 @@
 import { MODULE_ID } from "../constants.js";
 import { NeonJournal } from "./journal-app.js";
 
-/** Foundry's journal sheet class: v12's global, or v13's AppV2 one. */
-function coreJournalSheet() {
-  return foundry.utils.getProperty(globalThis, "foundry.applications.sheets.journal.JournalEntrySheet")
-    ?? (typeof JournalSheet === "undefined" ? null : JournalSheet);
-}
-
-function sheetConfig() {
-  return foundry.utils.getProperty(globalThis, "foundry.applications.apps.DocumentSheetConfig")
-    ?? (typeof DocumentSheetConfig === "undefined" ? null : DocumentSheetConfig);
-}
-
 /**
  * The Neon Journal takes over opening journals: a journal sheet that, instead of drawing itself,
  * opens the entry in the Neon Journal. Everything Foundry does to open a journal (the sidebar,
@@ -29,15 +18,14 @@ export const JournalTakeover = {
       default: true
     });
 
-    const Base = coreJournalSheet();
-    const Config = sheetConfig();
-    if (!Base || !Config) return;
+    const Base = foundry.applications.sheets.journal.JournalEntrySheet;
+    const Config = foundry.applications.apps.DocumentSheetConfig;
 
     class NeonJournalSheet extends Base {
       render(...args) {
         // Compendium entries (and anything else not in the world's journal) open as usual.
         if (!NeonJournal.enabled || this.document.pack || !game.journal.has(this.document.id)) return super.render(...args);
-        // v12 sheets take (force, options); v13's one options object.
+        // Called with one options object, or the older (force, options).
         let [force, options = {}] = args;
         if (force && typeof force === "object") {
           options = force;
@@ -47,7 +35,7 @@ export const JournalTakeover = {
         if (force) {
           NeonJournal.open(this.document, { pageId: options.pageId ?? null, temp: !!options.tempOwnership }).catch((err) => console.error(`${MODULE_ID} | couldn't open the Neon Journal`, err));
         }
-        return this;
+        return Promise.resolve(this);
       }
     }
 

@@ -8,6 +8,8 @@ import { HouseholdStore } from "./ls-households.js";
 
 const { deepClone } = foundry.utils;
 
+/** Simple Calendar: the V13 fork (Reborn), or the original. Both answer as globalThis.SimpleCalendar. */
+const SC_IDS = ["foundryvtt-simple-calendar-reborn", "foundryvtt-simple-calendar"];
 /** World setting with the shared lifestyle month and the window theme. */
 export const LS_STATE_SETTING = "lifestyleState";
 export const LS_MANAGE_SETTING = "lifestylePlayerManage";
@@ -161,7 +163,7 @@ export const LifestyleStore = {
 
   /** "Month 3", or the Simple Calendar month name when that module is running. */
   monthLabel(month = this.month) {
-    const sc = game.modules.get("foundryvtt-simple-calendar")?.active ? globalThis.SimpleCalendar?.api : null;
+    const sc = SC_IDS.some((id) => game.modules.get(id)?.active) ? globalThis.SimpleCalendar?.api : null;
     if (sc && month === this.month) {
       try {
         const m = sc.getCurrentMonth?.();

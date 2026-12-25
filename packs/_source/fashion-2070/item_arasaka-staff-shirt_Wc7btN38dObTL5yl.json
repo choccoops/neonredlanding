@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "businesswear",
     "type": "top",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "neoMilitarism",
         "faction": "arasaka"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "shirt",
+        "colors": {
+          "primary": "#f2f2f2",
+          "accent": "#c8102e"
+        },
+        "faction": {
+          "arasaka": 40
+        }
       }
     }
   },

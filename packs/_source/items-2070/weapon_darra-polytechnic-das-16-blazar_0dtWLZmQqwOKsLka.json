@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 16,
-      "ammoData": null
+      "max": 16
     },
     "ammoVariety": [
       "shotgunShell",
@@ -55,10 +54,12 @@
     "description": {
       "value": "<p>Fire it twice in a Round without BODY 9+ or a cyberarm and you suffer Crushed Fingers (if you don't have it already).</p><p><strong>Class:</strong> Shotgun • POWER<br><strong>Alt. fire:</strong> Shotgun Shell<br><strong>Built-in:</strong> Drum Magazine, Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -66,7 +67,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -237,14 +237,13 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The open day's notes, enriched, with the note being written. */
   async #notesContext(active) {
     const day = this.noteDay ?? { year: active.year, month: active.month, day: active.day };
-    const TextEditor = Compat.TextEditor;
     const list = [];
     for (const n of NotesStore.visible(active, day)) {
       const plain = Handlebars.escapeExpression(n.text).replace(/\n/g, "<br>");
       list.push({
         id: n.id,
         title: n.title || L("NEONHUB.Calendar.Notes.Untitled"),
-        html: plain ? await TextEditor.enrichHTML(plain, { async: true }) : "",
+        html: plain ? await Compat.TextEditor.enrichHTML(plain) : "",
         shared: n.shared,
         gm: n.gm,
         mine: !n.gm && n.author === game.user.id,

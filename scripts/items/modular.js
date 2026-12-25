@@ -65,7 +65,7 @@ export const Modular = {
       Notify.warn(L("NEONHUB.Modular.EquipApart", { item: item.name }));
       return false;
     });
-    Hooks.on("renderActorSheet", (sheet, html) => {
+    Hooks.on("renderActorSheetV2", (sheet, html) => {
       try {
         this.decorate(sheet, html);
       } catch (err) {

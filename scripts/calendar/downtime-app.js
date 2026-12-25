@@ -111,10 +111,7 @@ export function allSpentAlert(call) {
   });
   document.body.append(el);
   setTimeout(close, 9000);
-  try {
-    const audio = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
-    audio?.play({ src: "sounds/notify.wav", volume: 0.6, autoplay: true, loop: false }, false);
-  } catch { /* no sound, no matter */ }
+  Compat.playLocal("sounds/notify.wav");
 }
 
 /* ------------------------------------------ */

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 1,
-      "ammoData": null
+      "max": 1
     },
     "ammoVariety": [
       "grenade"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Fires all Grenade ammunition, and Road Flares on the same range table: a Road Flare does no damage, can be seen for 3 miles in the air, and works as normal once it lands. Too bulky for Popup cyberware.</p><p><em>A marine flare gun that also takes a grenade, which is all most buyers wanted to know.</em></p><p><strong>Class:</strong> One-Handed Exotic Grenade Launcher • POWER<br><strong>Range table:</strong> Grenade Launcher<br><strong>Damage:</strong> 6d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

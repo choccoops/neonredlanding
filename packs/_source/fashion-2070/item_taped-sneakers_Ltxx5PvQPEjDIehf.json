@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "bagLadyChic",
     "type": "footwear",
     "usage": "equipped"
@@ -46,6 +48,17 @@
     "cpr-neon-hub": {
       "fashion": {
         "style": "entropism"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "shoes",
+        "colors": {
+          "primary": "#9aa0a6",
+          "accent": "#c0c4c8"
+        }
       }
     }
   },

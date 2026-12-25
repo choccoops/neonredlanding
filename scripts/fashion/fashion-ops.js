@@ -1,9 +1,11 @@
 import { MODULE_ID } from "../constants.js";
+import { Compat } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { cprSlug } from "../lifestyle/ls-data.js";
 import { CredStore } from "../cred/cred-store.js";
 import { LS_ERA_SETTING } from "../lifestyle/ls-store.js";
-import { STYLES, CLASSIC, FOLD, DISTRICTS, styleOf, analyze, fitIn, reads, district } from "./fashion-data.js";
+import { STYLES, CLASSIC, FOLD, DISTRICTS, styleOf, analyze, fitIn, reads, district, placeOf } from "./fashion-data.js";
+import { SOA_ID, SOA_SCENE_FLAG, FASHION_RULES_SETTING, soaActive, soaDistrict, soaFit } from "./soa.js";
 
 const { getProperty } = foundry.utils;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -17,6 +19,9 @@ export const ACTOR_FACTION_FLAG = "faction";
 /** Chrome you can see at a glance: limbs, borgware and external chrome (cybereyes count once). */
 const VISIBLE_CHROME = ["cyberArm", "cyberLeg", "borgware"];
 const FRAMES = /linear frame|grafted muscle/i;
+/** Where a piece's Style Over All slot is kept. Read as plain data: getFlag refuses the flags of a module that's off. */
+const SLOT_PATH = `flags.${SOA_ID}.styleData.scSlot`;
+const slotOf = (item) => getProperty(item, SLOT_PATH) ?? null;
 
 const skillLevel = (actor, name) => {
   const skill = actor.items.find((i) => i.type === "skill" && i.name === name);
@@ -35,6 +40,19 @@ const installed = (item) => {
 const NCPD = { id: "ncpd", name: "NCPD", kind: "other" };
 
 export const FashionOps = {
+  register() {
+    game.settings.register(MODULE_ID, FASHION_RULES_SETTING, {
+      name: "NEONHUB.Fashion.Settings.Rules",
+      hint: "NEONHUB.Fashion.Settings.RulesHint",
+      scope: "world",
+      config: true,
+      type: String,
+      choices: { auto: "NEONHUB.Fashion.Settings.RulesAuto", hub: "NEONHUB.Fashion.Settings.RulesHub" },
+      default: "auto",
+      onChange: () => Hooks.callAll(`${MODULE_ID}.fashionRulesChanged`)
+    });
+  },
+
   init() {
     // In the 2070s, the sheet's classic style names show their 2070 heir: "Kitsch (Asia Pop)".
     Hooks.once("setup", () => this.relabel());
@@ -61,6 +79,7 @@ export const FashionOps = {
     const clothing = items.filter((i) => i.type === "clothing" && i.system?.equipped === "equipped").map((i) => ({
       name: i.name,
       type: i.system.type,
+      slot: slotOf(i),
       style: styleOf(i.system, i.getFlag?.(MODULE_ID, FASHION_FLAG)),
       faction: i.getFlag?.(MODULE_ID, FASHION_FLAG)?.faction ?? null,
       price: Number(getProperty(i, "system.price.market")) || 0,
@@ -119,15 +138,18 @@ export const FashionOps = {
     };
   },
 
+  /** How a look fits a district. With Style Over All's rules in use, the modifier is theirs (rules: "soa"). */
   fit(actor, districtId, analysis = this.analyze(actor)) {
     const d = district(districtId);
-    return d ? fitIn(analysis, d, this.credContext(actor)) : null;
+    if (!d) return null;
+    const fit = fitIn(analysis, d, this.credContext(actor));
+    const soa = soaFit(actor, d.id);
+    return soa ? { ...fit, ...soa, rules: "soa" } : fit;
   },
 
   /** Every district, best fit first. */
   fits(actor, analysis = this.analyze(actor)) {
-    const ctx = this.credContext(actor);
-    return DISTRICTS.map((d) => fitIn(analysis, d, ctx)).sort((a, b) => b.fit - a.fit);
+    return DISTRICTS.map((d) => this.fit(actor, d.id, analysis)).sort((a, b) => b.fit - a.fit);
   },
 
   /** Factions a look can read as: Street Cred's (the GM's hidden ones only for the GM) and the NCPD. */
@@ -167,30 +189,52 @@ export const FashionOps = {
   },
 
   /**
+   * Keep the scene's district the same here and in Style Over All, whichever window it was set in. The active GM's
+   * client does it, and writes only where the two differ, so the update it causes changes nothing more.
+   * @param {Scene} scene
+   * @param {object} changes - from updateScene
+   */
+  async syncDistrict(scene, changes) {
+    if (!soaActive() || Compat.activeGM?.id !== game.user.id) return;
+    const mine = this.sceneDistrict(scene);
+    const own = changes?.flags?.[MODULE_ID] ?? {};
+    const theirs = scene.getFlag(SOA_ID, SOA_SCENE_FLAG) ?? {};
+    if (SCENE_DISTRICT_FLAG in own || `-=${SCENE_DISTRICT_FLAG}` in own) {
+      const key = soaDistrict(mine);
+      // Its venue belonged to the old district.
+      if ((theirs.district ?? null) !== key) await scene.setFlag(SOA_ID, SOA_SCENE_FLAG, { ...theirs, district: key, gate: null });
+    } else if (changes?.flags?.[SOA_ID]?.[SOA_SCENE_FLAG]) {
+      // A place Neon Hub doesn't have (Laguna Bend), or none: keep the district set here.
+      const id = DISTRICTS.find((d) => soaDistrict(d.id) === theirs.district)?.id;
+      if (id && id !== mine) await this.setSceneDistrict(scene, id);
+    }
+  },
+
+  /**
    * Clothing for sale: the 2070 fashion compendium and the world's own clothing items.
-   * @returns {Promise<{ name, type, style, faction, price, uuid, img }[]>}
+   * @returns {Promise<{ name, type, slot, style, faction, price, uuid, img }[]>}
    */
   async catalog() {
     const out = [];
     const pack = game.packs.get(FASHION_PACK);
     if (pack) {
-      const index = await pack.getIndex({ fields: ["system.type", "system.style", "system.price.market", `flags.${MODULE_ID}.${FASHION_FLAG}`] });
+      const index = await pack.getIndex({ fields: ["system.type", "system.style", "system.price.market", `flags.${MODULE_ID}.${FASHION_FLAG}`, SLOT_PATH] });
       for (const e of index) {
         if (e.type !== "clothing") continue;
         const flag = getProperty(e, `flags.${MODULE_ID}.${FASHION_FLAG}`);
-        out.push({ name: e.name, type: e.system?.type, style: styleOf(e.system, flag), faction: flag?.faction ?? null, price: Number(e.system?.price?.market) || 0, uuid: e.uuid, img: e.img });
+        out.push({ name: e.name, type: e.system?.type, slot: slotOf(e), style: styleOf(e.system, flag), faction: flag?.faction ?? null, price: Number(e.system?.price?.market) || 0, uuid: e.uuid, img: e.img });
       }
     }
     for (const i of game.items.filter((x) => x.type === "clothing" && x.testUserPermission(game.user, "LIMITED"))) {
       const flag = i.getFlag(MODULE_ID, FASHION_FLAG);
-      out.push({ name: i.name, type: i.system.type, style: styleOf(i.system, flag), faction: flag?.faction ?? null, price: Number(i.system.price?.market) || 0, uuid: i.uuid, img: i.img });
+      out.push({ name: i.name, type: i.system.type, slot: slotOf(i), style: styleOf(i.system, flag), faction: flag?.faction ?? null, price: Number(i.system.price?.market) || 0, uuid: i.uuid, img: i.img });
     }
     return out.filter((c) => c.type);
   },
 
   /**
    * Buy pieces for a character: pay through the wealth ledger, then add them, worn, taking off
-   * whatever they had on in those slots. Owners and the GM.
+   * whatever they had on in those places (gloves don't take a hat off). Owners and the GM.
    */
   async buy(actor, uuids) {
     if (!actor?.isOwner) throw new Error(L("NEONHUB.Error.NotAllowed"));
@@ -199,8 +243,9 @@ export const FashionOps = {
     const total = docs.reduce((s, d) => s + (Number(d.system.price?.market) || 0), 0);
     if (total > CPR.getWealth(actor)) throw new Error(L("NEONHUB.Fashion.Shop.TooPoor", { total }));
     if (total) await CPR.changeWealth(actor, -total, L("NEONHUB.Fashion.Shop.Reason", { items: docs.map((d) => d.name).join(", ") }));
-    const types = new Set(docs.map((d) => d.system.type));
-    const off = actor.items.filter((i) => i.type === "clothing" && i.system.equipped === "equipped" && types.has(i.system.type)).map((i) => ({ _id: i.id, "system.equipped": "carried" }));
+    const place = (i) => placeOf({ type: i.system.type, slot: slotOf(i) });
+    const places = new Set(docs.map(place));
+    const off = actor.items.filter((i) => i.type === "clothing" && i.system.equipped === "equipped" && places.has(place(i))).map((i) => ({ _id: i.id, "system.equipped": "carried" }));
     if (off.length) await actor.updateEmbeddedDocuments("Item", off);
     const data = docs.map((d) => {
       const o = d.toObject();

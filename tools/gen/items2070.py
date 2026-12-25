@@ -2,11 +2,11 @@
 
 Run: python3 -I items2070.py <module root> <book source dir>
 Writes packs/_source/items-2070 (Items), packs/_source/rides-2070 (vehicles, ACPAs and cyberpets as Actors for
-MMuton's vehicle sheet) and packs/_source/dv-tables-2070 (the 2070 Core Rules' range tables as CPR DV tables).
+Neon Vehicles, whose data tools/vehicle-flags.mjs adds, and the older vehicle sheet) and packs/_source/dv-tables-2070 (the 2070 Core Rules' range tables as CPR DV tables).
 Ids are derived from names, so re-running keeps every document's id. Items carry Active Effects read from the
 book's own "+2 Stealth"-style lines. Icons point at the CPR system's own; nothing else comes from its packs.
 """
-import glob, hashlib, html, json, os, re, shutil, string, sys
+import glob, hashlib, html, json, os, re, shutil, string, subprocess, sys
 
 ROOT, BOOK = sys.argv[1], sys.argv[2]
 sys.path[:0] = [os.path.join(BOOK, "data"), os.path.join(BOOK, "notes")]
@@ -17,7 +17,7 @@ import icons2070 as ICONS
 
 MOD = "cpr-neon-hub"
 SYS = "systems/cyberpunk-red-core/icons/compendium"
-MIGRATION = {"cyberpunk-red-core": {"_migration": {"current": 33}}}
+MIGRATION = {"cyberpunk-red-core": {"_migration": {"current": 50}}}
 SOURCE = "Item Compendium (2070)"
 B62 = string.ascii_letters + string.digits
 
@@ -240,9 +240,9 @@ def fix_text(s):
 
 
 # The system's own icon for a piece it also carries, where the type's default would be a blank box.
-NAMED_ICONS = {"ion cuffs": f"{SYS}/the_12_days_of_gearmas/ion_cuffs.svg", "timewarp": f"{SYS}/hornets_pharmacy/timewarp.svg",
+NAMED_ICONS = {"ion cuffs": f"{SYS}/gear/handcuffs.svg", "timewarp": f"{SYS}/drugs/generic_street_drugs.svg",
                "smart ears": f"{SYS}/gear/auto_leveldampeningear_protectors.svg",
-               "mercurius cyberchair": f"{SYS}/cyberchairs/cyberchair.svg", "spider cyberchair": f"{SYS}/cyberchairs/cyberchair.svg"}
+               "mercurius cyberchair": f"{ASSETS}/gear/cyberchair.svg", "spider cyberchair": f"{ASSETS}/gear/cyberchair.svg"}
 
 
 # Items Neon Hub already ships (Street Goods, Lifestyle 2070s, Fashion 2070s) aren't repeated here.
@@ -273,7 +273,7 @@ def item(type_, name, system, desc, path, src="", tag="", img=None, flags=None, 
     system = dict(system)
     desc = fix_text(desc)
     system.setdefault("description", {"value": desc + source_html(path[0])})
-    system.setdefault("source", {"book": SOURCE, "page": 0})
+    system.setdefault("sources", [{"book": SOURCE, "page": 0}])
     system.setdefault("revealed", True)
     system.setdefault("favorite", False)
     img = img or NAMED_ICONS.get(name.lower())
@@ -308,7 +308,7 @@ def item(type_, name, system, desc, path, src="", tag="", img=None, flags=None, 
 
 
 # ------------------------------------------------------------------ Active Effects
-# Read from the book's own bonus lines ("+2 Stealth", "COOL and TECH −2"), in CPR 0.92.4's effect format.
+# Read from the book's own bonus lines ("+2 Stealth", "COOL and TECH −2"), in CPR 0.93.2's effect format.
 STAT_KEYS = {"REF": "ref", "DEX": "dex", "MOVE": "move", "BODY": "body", "COOL": "cool", "TECH": "tech", "INT": "int", "WILL": "will"}
 SKILLS = ["Accounting", "Acting", "Air Vehicle Tech", "Animal Handling", "Archery", "Athletics", "Autofire", "Basic Tech", "Brawling", "Bribery",
           "Bureaucracy", "Business", "Composition", "Conceal/Reveal Object", "Concentration", "Contortionist", "Conversation", "Criminology",
@@ -514,7 +514,7 @@ COLORS = {"Weapons": "#ff2a6d", "Ammo & Explosives": "#ff8a1f", "Attachments & M
 
 
 def fixup_defaults():
-    # Use whichever default icons exist in the system (names checked against CPR 0.92.4).
+    # Use whichever default icons exist in the system (names checked against CPR 0.93.2).
     have = set(os.listdir(os.path.join(SYSDIR, "icons/compendium/default")))
     for t, path in list(IMG.items()):
         base = os.path.basename(path)
@@ -638,7 +638,7 @@ def add_martial_arts():
                              "core": False, "basic": False}, desc, ("Martial Arts", "Forms (Skills)"), tag=src, img=img)
         weapon = {"weaponSkill": name, "weaponType": "martialArts", "isRanged": False, "quality": "standard", "attackmod": 0, "damage": "1d6",
                   "rof": 2, "handsReq": 1, "canIgnoreArmor": True, "ignoreArmorPercent": 50, "ignoreBelowSP": 0, "unarmedAutomaticCalculation": True,
-                  "magazine": {"value": 0, "max": 0, "ammoData": None}, "ammoVariety": [], "usesType": "magazine",
+                  "magazine": {"value": 0, "max": 0}, "ammoVariety": [], "usesType": "magazine",
                   "fireModes": {"autoFire": 0, "suppressiveFire": False}, "concealable": {"concealable": True, "isConcealed": False},
                   "dvTable": "", "critFailEffect": "jammed", "equipped": "owned", "usage": "equipped", "price": {"market": 0}, "brand": "",
                   "installedItems": {"allowed": False, "allowedTypes": ["itemUpgrade"], "list": [], "slots": 0, "usedSlots": 0}}
@@ -730,8 +730,7 @@ def weapon_system(w, cls, cost, rebuild=None):
         # Excellent Quality +1; a Smart weapon +1 to ranged Attacks with it
         "attackmod": (1 if q == "excellent" else 0) + (1 if rebuild == "smart" and ranged else 0),
         "damage": dmg.group() if dmg else "0", "rof": max(1, num(w.get("rof"), 1)), "handsReq": max(1, num(w.get("hands"), 1)),
-        "magazine": {"value": 0, "max": (max(1, num(w.get("capacity"))) if wtype == "bow" else num(w.get("capacity"))) if ranged else 0,
-                     "ammoData": None},
+        "magazine": {"value": 0, "max": (max(1, num(w.get("capacity"))) if wtype == "bow" else num(w.get("capacity"))) if ranged else 0},
         "ammoVariety": AMMO_FOR.get(wtype, []) if ranged else [], "usesType": "magazine",
         "fireModes": {"autoFire": int(af.group(1)) if af else 0, "suppressiveFire": "Suppressive" in modes},
         "concealable": {"concealable": strip(w.get("conceal")).lower().startswith("yes"), "isConcealed": False},
@@ -1049,7 +1048,7 @@ CYBER_GUN_BY_AMMO = {"Projectile Launch System": {
 def cyber_gun(name):
     wtype, dmg, mag, skill, ammo, table = CYBER_GUNS[name]
     return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": True, "quality": "standard", "attackmod": 0,
-            "damage": dmg, "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": mag, "ammoData": None}, "ammoVariety": ammo, "usesType": "magazine",
+            "damage": dmg, "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": mag}, "ammoVariety": ammo, "usesType": "magazine",
             "fireModes": {"autoFire": 0, "suppressiveFire": False}, "dvTable": table, "critFailEffect": "jammed", "unarmedAutomaticCalculation": False,
             "concealable": {"concealable": True, "isConcealed": False}}
 
@@ -1057,7 +1056,7 @@ def cyber_gun(name):
 def cyber_weapon(name):
     wtype, dmg, rof, skill, q = CYBER_WEAPONS[name]
     return {"isWeapon": True, "weaponSkill": skill, "weaponType": wtype, "isRanged": False, "quality": q, "attackmod": 1 if q == "excellent" else 0,
-            "damage": dmg, "rof": rof, "handsReq": 1, "magazine": {"value": 0, "max": 0, "ammoData": None}, "ammoVariety": [], "usesType": "magazine",
+            "damage": dmg, "rof": rof, "handsReq": 1, "magazine": {"value": 0, "max": 0}, "ammoVariety": [], "usesType": "magazine",
             "fireModes": {"autoFire": 0, "suppressiveFire": False}, "dvTable": "", "critFailEffect": "jammed", "unarmedAutomaticCalculation": False,
             "concealable": {"concealable": True, "isConcealed": False}}
 
@@ -1217,7 +1216,7 @@ def add_vehicle(row, header, group, path, tag):
     kind = vehicle_kind(group, notes)
     bike = bool(re.search(r"\bbike|motorcycle|trike|scooter|bicycle", f"{name} {notes}", re.I)) and kind == "land"
     key, rel = ICONS.vehicle_icon(name, notes, kind)
-    img = f"{SYS}/{rel}" if rel else f"{ASSETS}/vehicles/{key}{'_iconic' if path[0] == 'Iconic Vehicles' else ''}.svg"
+    img = (rel if rel.startswith("modules/") else f"{SYS}/{rel}") if rel else f"{ASSETS}/vehicles/{key}{'_iconic' if path[0] == 'Iconic Vehicles' else ''}.svg"
     desc = para(inline(notes), fields_html({"Cost": d.get("Cost"), "Nomad": d.get("Nomad"), "SDP": d.get("SDP"), "SP": d.get("SP"), "Seats": d.get("Seats"),
                                             "MOVE": d.get("MOVE"), "Speed": d.get("Speed")}))
     vi = item("vehicle", name, {"sdp": sdp, "seats": seats, "speedCombat": move, "speedNarrative": strip(d.get("Speed")), "price": {"market": price(d.get("Cost"))},
@@ -1312,7 +1311,7 @@ def core_vehicle_upgrades():
             desc = para(inline(effect), fields_html({"Moto": moto, "Cost": cost, "Fits": fits})) + f"<p><small>{html.escape(CORE_RULES)}</small></p>"
             system = {"type": "vehicle", "size": 0, "price": {"market": price(cost)}, "installLocation": "mall", "brand": "",
                       "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False, "description": {"value": fix_text(desc)},
-                      "source": {"book": "Core Rules (2070)", "page": 0}}
+                      "sources": [{"book": "Core Rules (2070)", "page": 0}]}
             item("itemUpgrade", name, system, desc, ("Vehicles & Upgrades", "Vehicle Upgrades"), tag="CORE")
 
 
@@ -1512,7 +1511,7 @@ def install_plans():
             continue
         doc["system"].update({
             "weaponType": g["weaponType"], "weaponSkill": g["weaponSkill"], "damage": g["damage"], "rof": 1, "handsReq": 0, "isRanged": True,  # no hands of its own: CPR adds an underbarrel's to the gun's
-            "magazine": {"value": 0, "max": g["magazine"], "ammoData": None}, "ammoVariety": g["ammoVariety"], "usesType": "magazine",
+            "magazine": {"value": 0, "max": g["magazine"]}, "ammoVariety": g["ammoVariety"], "usesType": "magazine",
             "dvTable": g["dvTable"], "fireModes": {"autoFire": 0, "suppressiveFire": False}, "attackmod": 0, "critFailEffect": "jammed",
             "unarmedAutomaticCalculation": False,
             "installedItems": {"allowed": True, "allowedTypes": ["ammo"], "list": [], "slots": 3, "usedSlots": 0}})
@@ -1558,7 +1557,7 @@ def corpochrome():
             NOTES.append(f"corpochrome: {name} (based on {base_name}): {'no base piece' if not base else 'not in CORPOCHROME'}")
             continue
         own, sysd = doc["system"], json.loads(json.dumps(base["system"]))
-        for key in ("description", "source", "installLocation", "humanityLoss", "price"):
+        for key in ("description", "sources", "installLocation", "humanityLoss", "price"):
             sysd[key] = own[key]
         if sysd.get("isFoundational"):
             sysd["installedItems"]["slots"] = own["installedItems"]["slots"]  # its "gives N"
@@ -2099,8 +2098,8 @@ def dv_tables():
             if dv is None:
                 continue
             res_id = rid("result", name, lo)
-            results.append({"_id": res_id, "_key": f"!tables.results!{tid}.{res_id}", "type": "text", "text": str(dv), "range": [lo, hi],
-                            "weight": 1, "drawn": False, "img": "icons/svg/d20-black.svg", "documentCollection": "", "documentId": None, "flags": {}})
+            results.append({"_id": res_id, "_key": f"!tables.results!{tid}.{res_id}", "type": "text", "description": str(dv), "range": [lo, hi],
+                            "weight": 1, "drawn": False, "img": "icons/svg/d20-black.svg", "flags": {}})
         TABLES.append({"_id": tid, "_key": f"!tables!{tid}", "name": name, "img": f"{SYS}/default/Default_DV_Table.svg" if SYSDIR and os.path.exists(os.path.join(SYSDIR, "icons/compendium/default/Default_DV_Table.svg")) else "icons/svg/d20-grey.svg",
                        "description": f"<p>{kind}, by distance in m/yds. The 2070 Standard range tables (Core Rules (2070), Chapter 07).</p>" + "".join(note),
                        "formula": "", "replacement": True, "displayRoll": False, "results": results, "folder": None, "sort": len(TABLES) * 100,
@@ -2131,7 +2130,7 @@ def add_vehicle_class(row, header, tag):
                            "concealable": {"concealable": False, "isConcealed": False},
                            "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": 3, "usedSlots": 0}},
          desc, ("Vehicles & Upgrades", "Vehicles (for character sheets)", "Base Classes"), tag=tag,
-         img=f"{SYS}/{rel}" if rel else f"{ASSETS}/vehicles/{key}.svg")
+         img=(rel if rel.startswith("modules/") else f"{SYS}/{rel}") if rel else f"{ASSETS}/vehicles/{key}.svg")
 
 
 def route(ev):
@@ -2582,7 +2581,7 @@ def grenades():
             {"minimum": "1d6", "mode": "set", "value": GRENADE_DAMAGE.get(kind, "0")}
         doc["system"]["overrides"] = {"autofire": {"minimum": 3, "mode": "none", "value": -1}, "damage": damage}
     system = {"weaponSkill": "Athletics", "weaponType": "thrownWeapon", "isRanged": True, "quality": "standard", "attackmod": 0,
-              "damage": "6d6", "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": 1, "ammoData": None}, "ammoVariety": ["grenade"],
+              "damage": "6d6", "rof": 1, "handsReq": 1, "magazine": {"value": 0, "max": 1}, "ammoVariety": ["grenade"],
               "usesType": "magazine", "fireModes": {"autoFire": 0, "suppressiveFire": False}, "canIgnoreArmor": False, "ignoreArmorPercent": 0,
               "ignoreBelowSP": 0, "concealable": {"concealable": True, "isConcealed": False}, "dvTable": "DV Thrown Weapon",
               "critFailEffect": "jammed", "equipped": "owned", "usage": "equipped", "price": {"market": 0}, "brand": "",
@@ -2618,7 +2617,7 @@ def arrows():
             raise SystemExit(f"arrow {doc['name']!r}: give it an icon (SYSTEM_ARROWS or icons2070.ARROW_GLYPHS)")
         doc["name"] = f"Arrow ({kind})"  # the id stays the book name's
         ITEMS[("ammo", doc["name"].lower())] = ITEMS.pop(key)
-        doc["img"] = f"{SYS}/ammo/{SYSTEM_ARROWS[kind]}.png" if kind in SYSTEM_ARROWS else f"{ASSETS}/arrows/{ICONS.arrow_slug(kind)}.svg"
+        doc["img"] = f"{SYS}/ammo/{SYSTEM_ARROWS[kind]}.svg" if kind in SYSTEM_ARROWS else f"{ASSETS}/arrows/{ICONS.arrow_slug(kind)}.svg"
         doc["folder"] = where
         s = doc["system"]
         if s["amount"] == 1:  # priced as one; arrows come (and are priced) by the 10
@@ -2664,7 +2663,7 @@ def net_slug():
 # under foundational chrome in a body, never into gear (its own Spider says the same).
 CHAIR_SRC = "DLC: Cyberchairs"
 CHAIR_PATH = ("Gear & Goods", "Smart Gloves, Smart Optics & Cyberchairs")
-CHAIR_ICON = f"{SYS}/cyberchairs/cyberchair.svg"
+CHAIR_ICON = f"{ASSETS}/gear/cyberchair.svg"
 CHAIR_MOVE = 5
 ALSO_CHAIRS = ["Turbo Magnum Mobility Chair"]
 
@@ -2728,6 +2727,8 @@ if __name__ == "__main__":
     write("items-2070", list(ITEMS.values()), [f for k, f in FOLDERS.items() if k[0] == "items-2070" and f["_id"] in keep])
     write("rides-2070", list(ACTORS.values()), [f for k, f in FOLDERS.items() if k[0] == "rides-2070" and f["_id"] in keep])
     write("dv-tables-2070", TABLES, [])
+    # Each ride's seats, guns and fittings for Neon Vehicles too, by that module's own conversion.
+    subprocess.run(["node", os.path.join(ROOT, "tools/vehicle-flags.mjs")], check=True)
     ICONS.write_grenade_icons(os.path.join(ROOT, "assets/items/grenades"))
     ICONS.write_arrow_icons(os.path.join(ROOT, "assets/items/arrows"))
     if SYSDIR:

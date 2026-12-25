@@ -3,7 +3,7 @@
   "_key": "!items!ei1nmtQgfumu8H0v",
   "name": "Spider Cyberchair",
   "type": "gear",
-  "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+  "img": "modules/cpr-neon-hub/assets/items/gear/cyberchair.svg",
   "folder": "AtbBll9kD6s1lLDj",
   "sort": 21190,
   "system": {
@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>As the Mercurius, on legs, with room for 4 cyberlimb options that always count as paired.</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -34,7 +36,7 @@
       "_id": "xr5o0qzm2ygy1DrD",
       "_key": "!items.effects!ei1nmtQgfumu8H0v.xr5o0qzm2ygy1DrD",
       "name": "Spider Cyberchair",
-      "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+      "img": "modules/cpr-neon-hub/assets/items/gear/cyberchair.svg",
       "type": "base",
       "system": {},
       "changes": [
@@ -73,7 +75,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

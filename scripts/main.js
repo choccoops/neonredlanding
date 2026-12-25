@@ -69,6 +69,7 @@ import { ByAmmo } from "./items/by-ammo.js";
 import { DeckSlots } from "./items/deck-slots.js";
 import { PopupMounts } from "./items/popup-mounts.js";
 import { MookRides } from "./items/mook-rides.js";
+import { V13Migration } from "./items/v13-migration.js";
 import { BurstRounds, burstRounds, burstFireExtra, shellAutofire } from "./items/burst-rounds.js";
 import { Variants, variantOf } from "./items/variants.js";
 
@@ -85,8 +86,8 @@ Hooks.on("setupTileActions", (app) => {
 });
 
 Hooks.once("init", () => {
-  // Foundry v12 puts a tooltip's text into the page as HTML. Names and titles that players write go
-  // through this helper in the templates, so they arrive as plain text.
+  // A data-tooltip can carry markup. Names and titles that players write go through this helper in the
+  // templates, so they arrive as plain text.
   Handlebars.registerHelper("nhTip", (value) => Handlebars.escapeExpression(String(value ?? "")));
   HQStore.register();
   LifestyleStore.register();
@@ -103,6 +104,7 @@ Hooks.once("init", () => {
   ScreamOps.register();
   CredStore.register();
   TeamStore.register();
+  FashionOps.register();
   FashionOps.init();
   Items2070.register();
   WeaponMods.init();
@@ -123,6 +125,7 @@ Hooks.once("init", () => {
   Variants.init();
   FitNotices.init(); // after the hooks that refuse things, so it only speaks of what went in
   MookRides.init();
+  V13Migration.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
   UpgradeEffects.patch();
@@ -425,7 +428,7 @@ Hooks.once("init", () => {
 
     /**
      * The 2070s Item Compendium: compendiums "cpr-neon-hub.items-2070", "cpr-neon-hub.rides-2070" (vehicles,
-     * ACPAs and cyberpets for MMuton's vehicle sheet) and "cpr-neon-hub.dv-tables-2070" (the SoF 2045 range tables).
+     * ACPAs and cyberpets, for Neon Vehicles or the older vehicle sheet) and "cpr-neon-hub.dv-tables-2070" (the SoF 2045 range tables).
      * useDvTables(true|false): GM, point CPR's DV tables at the 2070 range tables or back at its own.
      * rangeMods.check(weapon, upgrade): why a Range Table Modification or Autofire attachment can't go in that weapon
      * (a message), or null. weaponMods.check is the same call. weaponMods.burstRounds(weapon, mode, upgrades, ammoVariety):
@@ -452,6 +455,8 @@ Hooks.once("init", () => {
       fixChromeSlots: () => ChromeSlots.migrate(),
       /** GM: give every Variable Scope Mount, Magrail Kit and Smart Scope in the world its slots (it runs by itself once). Returns the count. */
       fixHolders: () => Holders.migrate(),
+      /** GM: bring the world's copies of 2070 items to Cyberpunk RED 0.93: icons it dropped, and what can't cause Critical Injuries (it runs by itself once). Returns the count. */
+      fixV13: () => V13Migration.migrate(),
       /** GM: bring the world's copies of the compendium's upgrades and chrome up to date: effects on while fitted, and the effects and fixed numbers the compendium's items now carry (it runs by itself once). Returns the count. */
       fixUpgradeEffects: () => UpgradeEffects.migrate(),
       /**
@@ -609,6 +614,7 @@ Hooks.once("ready", () => {
   GigEvents.watch();
   // Ganger and Exec moved off the Role item: say so once, and name who still carries one (nothing is removed).
   TeamStore.ready(CredStore.characters().filter((a) => CredStore.earnedRole(a))).catch((err) => console.warn(`${MODULE_ID} | earned Roles`, err));
+  V13Migration.ready().catch((err) => console.warn(`${MODULE_ID} | V13 items`, err));
   ChromeSlots.ready().catch((err) => console.warn(`${MODULE_ID} | chrome upgrade slots`, err));
   Holders.ready().catch((err) => console.warn(`${MODULE_ID} | holder attachments`, err));
   // In turn: the copies' flags and effects first, then what reads them.
@@ -677,7 +683,9 @@ for (const hook of ["createItem", "updateItem", "deleteItem"]) {
 for (const hook of ["createToken", "deleteToken", "canvasReady"]) Hooks.on(hook, () => FashionApp.refreshFor(null));
 Hooks.on("updateScene", (scene, changes) => {
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) FashionApp.refresh();
+  FashionOps.syncDistrict(scene, changes).catch((err) => console.warn(`${MODULE_ID} | the scene's district didn't reach Style Over All`, err));
 });
+Hooks.on(`${MODULE_ID}.fashionRulesChanged`, () => FashionApp.refresh());
 Hooks.on(`${MODULE_ID}.lifestyleEraChanged`, () => LifestyleApp.refresh({ catalog: true }));
 // A world that becomes the 2070s loses the Time of the Red's weather (the GM can tick it back).
 Hooks.on(`${MODULE_ID}.lifestyleEraChanged`, () => WeatherStore.applyEra({ again: true }).catch((err) => console.warn(`${MODULE_ID} | weather era default failed`, err)));
@@ -739,18 +747,12 @@ Hooks.on("updateUser", (user, changes) => {
 
 /**
  * Calendar and Neon Clock buttons in the left toolbar's Token Controls, for everyone.
- * v12 passes an array of control groups; v13 an object of them keyed by name.
  */
 Hooks.on("getSceneControlButtons", (controls) => {
   const tool = { name: "neonHubCalendar", title: "NEONHUB.Calendar.Title", icon: "fa-solid fa-calendar-days", button: true, visible: true };
   // The Neon Clock's button, beside it: shows or hides the clock on this screen.
   const clock = { name: "neonHubClock", title: "NEONHUB.NeonClock.Toggle", icon: "fa-solid fa-clock", button: true, visible: NeonClock.on };
-  if (Array.isArray(controls)) {
-    const tools = controls.find((c) => c.name === "token")?.tools;
-    tools?.push({ ...tool, onClick: () => CalendarApp.toggle() }, { ...clock, onClick: () => NeonClock.toggle() });
-    return;
-  }
-  const token = controls.tokens ?? controls.token;
+  const token = controls.tokens;
   if (!token) return;
   token.tools.neonHubCalendar = { ...tool, order: Object.keys(token.tools).length, onChange: () => CalendarApp.toggle() };
   token.tools.neonHubClock = { ...clock, order: Object.keys(token.tools).length, onChange: () => NeonClock.toggle() };
@@ -868,25 +870,6 @@ const lifestyleForItem = (item) => game.user.isGM && item?.type === "gear";
 /** A character Street Cred keeps a record for. */
 const credFor = (actor) => CredStore.characters().some((a) => a.id === actor?.id);
 
-// CPR 0.92 sheets are Application V1.
-Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
-  const actor = sheet.actor ?? sheet.document;
-  if (!lifestyleForActor(actor)) return;
-  // Street Cred, Role Perks and Style Check are kept for the players' characters; on anyone else's sheet
-  // the windows would open on a different character.
-  if (credFor(actor)) {
-    buttons.unshift({ label: "NEONHUB.Fashion.Short", class: "neon-hub-fashion", icon: "fa-solid fa-shirt", onclick: () => FashionApp.open(actor) });
-    buttons.unshift({ label: "NEONHUB.Role.Short.Button", class: "neon-hub-role", icon: "fa-solid fa-id-badge", onclick: () => EarnedRoleApp.open(actor) });
-    buttons.unshift({ label: "NEONHUB.Cred.Short", class: "neon-hub-cred", icon: "fa-solid fa-ranking-star", onclick: () => CredApp.open(actor) });
-  }
-  buttons.unshift({ label: "NEONHUB.Lifestyle.Title", class: "neon-hub-lifestyle", icon: "fa-solid fa-wallet", onclick: () => LifestyleApp.open(actor) });
-});
-Hooks.on("getItemSheetHeaderButtons", (sheet, buttons) => {
-  const item = sheet.item ?? sheet.document;
-  if (!lifestyleForItem(item)) return;
-  buttons.unshift({ label: "NEONHUB.Lifestyle.Short", class: "neon-hub-lifestyle", icon: "fa-solid fa-wallet", onclick: () => LifestyleItemConfig.open(item) });
-});
-// Application V2 sheets (a later CPR release on Foundry v13+).
 Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
   if (!lifestyleForActor(sheet.document)) return;
   if (credFor(sheet.document)) {
@@ -921,12 +904,11 @@ const sceneContext = (_app, options) => {
     callback: (li) => Screens.setup(sceneFromLi(li))
   });
 };
-Hooks.on("getSceneDirectoryEntryContext", sceneContext);
 Hooks.on("getSceneContextOptions", sceneContext);
 
 function sceneFromLi(li) {
   const el = Compat.element(li);
-  const id = el?.dataset.documentId ?? el?.dataset.entryId ?? el?.dataset.sceneId;
+  const id = el?.dataset.entryId ?? el?.dataset.documentId ?? el?.dataset.sceneId;
   return game.scenes.get(id);
 }
 

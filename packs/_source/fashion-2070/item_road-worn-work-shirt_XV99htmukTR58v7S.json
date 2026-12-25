@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "nomadLeathers",
     "type": "top",
     "usage": "equipped"
@@ -46,6 +48,17 @@
     "cpr-neon-hub": {
       "fashion": {
         "style": "nomadLeathers"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "shirt",
+        "colors": {
+          "primary": "#8a6a45",
+          "accent": "#c9b48a"
+        }
       }
     }
   },

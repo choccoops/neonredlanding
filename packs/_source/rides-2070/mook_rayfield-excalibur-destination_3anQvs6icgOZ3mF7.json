@@ -47,11 +47,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -112,6 +112,89 @@
         "nomad": "6",
         "cost": "40,000eb",
         "upgrades": 0
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "air",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "JKyLiAhnrGIyuVHf",
+            "name": "Cockpit",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          },
+          {
+            "id": "MsdFeatJwZwsyNKw",
+            "name": "Co-Pilot",
+            "kind": "copilot",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": false,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          },
+          {
+            "id": "NLOrPWWTWJIm1kZE",
+            "name": "Cabin",
+            "kind": "cabin",
+            "places": 2,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

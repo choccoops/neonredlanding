@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "businesswear",
     "type": "jacket",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "neoMilitarism",
         "faction": "biotechnica"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "coat",
+        "colors": {
+          "primary": "#e8eaed",
+          "accent": "#3fae5a"
+        },
+        "faction": {
+          "biotechnica": 55
+        }
       }
     }
   },

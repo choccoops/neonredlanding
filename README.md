@@ -33,7 +33,7 @@ Eight tools for **Cyberpunk RED - CORE** on Foundry VTT:
 - **The 2070s Item Compendium.** Every weapon, ammo, attachment, armor, piece of cyberware, deck,
   program, drug and piece of gear in the *Cyberpunk: The Unification Era* Item Compendium as
   Cyberpunk RED items with Active Effects for their bonuses, its vehicles, ACPAs and cyberpets as
-  actors ready for MMuton's vehicle sheet, and the 2070 Core Rules' range tables as DV tables.
+  actors set up with crew seats and mounted weapons, and the 2070 Core Rules' range tables as DV tables.
 
 **Neon Hub: Full Borg** is a companion module in the same repository, released with Neon Hub: the
 Item Compendium's 2070 Full Body Conversions built on the sheet, and **Go Metal** to move a character
@@ -41,14 +41,16 @@ into one. See [Full Borg](#full-borg-its-own-module).
 
 | Requirement | Version |
 | --- | --- |
-| Foundry VTT | v12 (built with v13+ APIs in mind, see below) |
-| Cyberpunk RED - CORE | 0.92 (checked against the 0.92.4 source) |
-| Monk's Active Tile Triggers | 12.02 or later (required) |
+| Foundry VTT | V13 (for V12, stay on Neon Hub 1.42.0) |
+| Cyberpunk RED - CORE | 0.93.0 or later (checked against the 0.93.2 source) |
+| Monk's Active Tile Triggers | 13.06 or later (required) |
 | Neon Market | optional, for shop buttons |
-| [Night City Messenger](https://github.com/christinophrappuccino/night-city-messenger) | optional, for messenger buttons |
+| [Night City Messenger](https://github.com/christinophrappuccino/night-city-messenger) | optional: 2.6.0 or later, for messenger buttons |
 | Neon Combat Manager, Neon At Home | optional, for buttons that open their windows (the Night City Map, Holocall, Home, Perk Tree...) |
-| [SmallTime](https://github.com/unsoluble/smalltime) | optional: 1.24.0 on Foundry v12, for the world clock in the calendar |
-| [MMuton's CPR Vehicle Actor Sheet](https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet) | optional: 2.6, for the 2070s vehicles and ACPAs |
+| Neon Vehicles | optional: 1.0.0 or later, the sheet the 2070s vehicles and ACPAs open on (seats, mounted guns, upgrades) |
+| [SmallTime](https://github.com/unsoluble/smalltime) | optional: 1.25.3 or later, for the world clock in the calendar |
+| [Simple Calendar Reborn](https://github.com/Fireblight-Studios/foundryvtt-simple-calendar) | optional: 2.5.5 or later, only for the month's name in Lifestyle when there is no Neon Hub calendar |
+| Night City: Style Over All, with Neon Style 2070 | optional: 0.2.0 or later, to read clothes by the Core Rules (see [Style Check](#style-check)) |
 | Neon Hub: Full Borg | optional, for the 2070s Full Body Conversions (its own module, same release) |
 
 ![A landing page in the Night City chrome theme](docs/hub-page.webp)
@@ -431,7 +433,7 @@ the quality it reaches.
 **Data.** Item settings live in `flags.cpr-neon-hub.lifestyle`, a character's bills in
 `flags.cpr-neon-hub.lifestyleState`, and the month in a world setting. Neon Hub also mirrors
 active housing, lifestyle package and health plans into the actor's `system.lifestyle.housing`,
-`lifeStyle` and `traumaTeam` fields (part of CPR's data model, not shown on the 0.92 sheet).
+`lifeStyle` and `traumaTeam` fields (part of CPR's data model, not shown on its sheet).
 
 ## Calendar
 
@@ -497,7 +499,7 @@ phase lands on. Change it in the *Calendar time zone* setting. Each player can h
 their own settings.
 
 **Time of day, with SmallTime.** With [SmallTime](https://github.com/unsoluble/smalltime)
-enabled (1.24.0, its last release for Foundry v12; later ones need v13), the calendar runs on the
+enabled (1.25.3 or later), the calendar runs on the
 world clock that SmallTime shows:
 
 - **Days follow the clock.** Each time the world clock passes midnight, every calendar that moves
@@ -806,6 +808,13 @@ with. It sums up the crew (how much they look like one crew, the weakest link) a
 flashpoints: rival colors in front of that faction, a character Marked by someone in the room, or
 Heat with a cop present.
 
+**With Night City: Style Over All.** Both modules read the same clothes, so while it's active Style Check
+shows its modifier (+1 to Conversation, Persuasion, Bribery and Trading when the look fits) in place of the
++2 to −2, and the disguise button opens its Wardrobe, which rolls Acting. The score, reasons, warnings,
+Street Cred, Standing, Heat and shopping stay Neon Hub's. *Style Check: whose rules for clothes* in the
+module settings keeps Neon Hub's own rules. The scene's district is shared, whichever module it's set in.
+Style Over All needs **Neon Style 2070** to know most of these districts; one it doesn't know is worth 0.
+
 **About the numbers.** The district dress codes, faction looks, scores and the disguise check are
 Neon Hub's house rules built on the *Night City 2070* setting book and the *Item Compendium*.
 
@@ -833,13 +842,15 @@ the Item Compendium (2070) chapter it's from:
   itself (the Biosystem, coatings, plating, hydraulics) is here too.
 - **Neon Hub: Vehicles, ACPAs & Cyberpets (2070s)**, 204 actors. Every vehicle in the 2070
   catalog, the bicycles and the iconic rides, and the six ACPA production models, set up for
-  [MMuton's CPR Vehicle Actor Sheet](https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet):
+  **Neon Vehicles**' sheet (they carry the data of the older
+  [MMuton's CPR Vehicle Actor Sheet](https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet) too, and one dragged
+  into a world with only that module opens on it):
   SDP as HP, the vehicle's SP as an armor plate, MOVE, and crew seats from its seat count (a driver,
   cockpit or helm that moves the token, a gunner when it has onboard weapons, a passenger and the
   rest in the back), with bulletproof glass at 15 HP (30 for two installs). ACPAs have one pilot
   seat, with their onboard weapons mounted to it (each gun's attachments fitted, and a barrel or
   tube moving it to its new range table) and their cyberware installed. The eight cyberpets
-  are mooks with their stats, HP and the rest in their notes. Without the vehicle sheet they open on
+  are mooks with their stats, HP and the rest in their notes. Without a vehicle sheet module they open on
   CPR's mook sheet. Every actor has its own painted art on the sheet. The vehicles and ACPAs take a
   top-down token for the map, cut out on a clear background and sized by the ride (bikes and ACPAs
   one square, cars two, trucks, aircraft and boats three, ships and airships five); the cyberpets
@@ -949,12 +960,12 @@ Some lines are left in the text, for the GM to apply at the table:
 **Operating Systems and Enhancements.** Every piece of chrome has one Enhancement slot, which is also where an Operating
 System goes. Drag the OS or Enhancement from the Item Compendium onto the chrome's row in the Cyberware tab, and it
 goes on the sheet and into that piece. Or put it on the character, then click **Manage Upgrades** (the superpowers
-icon) on the chrome's row. Cyberpunk RED 0.92.4 doesn't show that button on chrome itself, so Neon Hub adds it. The
+icon) on the chrome's row. Cyberpunk RED (0.93.2 included) doesn't show that button on chrome itself, so Neon Hub adds it. The
 upgrade's own install button in the Gear tab works too. Upgrades take no slots, so "0 Option Slots" is fine. CPR's own chrome and older copies are opened to upgrades
 once, when the GM first loads the world after updating; `api.items.fixChromeSlots()` runs it again.
 
 Items are dragged into the world or onto sheets as usual. The vehicles' crew seats and glass can be
-changed on the vehicle sheet's setup.
+changed on the vehicle sheet.
 
 **Grenades.** As in Cyberpunk RED, a grenade is ammunition you throw with a **Thrown Weapon**
 (Athletics with DEX, the DV Thrown Weapon table, one grenade loaded at a time): equip the Thrown
@@ -1168,7 +1179,7 @@ await hub.cred.adjustReputation(actor, 1, "Took down a cyberpsycho"); // GM, thr
 await hub.cred.join(actor, "valentinos"); // GM: at +1 Standing or better
 hub.fashion.open(actor, { tab: "districts" }); // Style Check (look, districts, factions, shop, feed; GM: scene)
 await hub.fashion.analyze(actor);       // { score, grade, look, dominant, counts, cohesion, cost, missing, parts, kit }
-await hub.fashion.fit(actor, "kabuki"); // { fit, band, modifier, reasons, warnings }
+await hub.fashion.fit(actor, "kabuki"); // { fit, band, modifier, reasons, warnings }; rules: "soa" and dvUp when the modifier is Style Over All's
 await hub.fashion.reads(actor);         // [{ id, name, score }] strongest first
 hub.fashion.districts();                // the districts and their dress codes
 await hub.fashion.setSceneDistrict(canvas.scene, "japantown"); // GM
@@ -1212,8 +1223,8 @@ the Street Cred record.
 
 ## Data this module relies on
 
-**Monk's Active Tile Triggers.** Action data was read from MATT 12.02, the last v12 release, and
-checked unchanged in 14.01. Tiles use `flags["monks-active-tiles"]` with
+**Monk's Active Tile Triggers.** Action data was read from MATT 12.02 and
+checked unchanged in 14.01, so tiles built on Foundry V12 keep working. Tiles use `flags["monks-active-tiles"]` with
 `trigger: ["click", "hoverin", "hoverout"]`, `pointer: true` and `allowpaused: true`. MATT only
 shows the hand cursor for tiles with a hover trigger, so working buttons have one; their action
 list starts with a `_click` landing and ends with `_hoverin` and `_hoverout` landings that stop at
@@ -1230,7 +1241,7 @@ through their APIs, with the calls their own macros make: Neon Combat Manager's 
 `biomon.open()`, `stakes.open(actor)` and `conditions.openLab()`, and Neon At Home's `open(actor, tab)`,
 `biomonitor`, `deepDive`, `perkTree` and `spendIp`.
 
-**Cyberpunk RED - CORE 0.92.4.**
+**Cyberpunk RED - CORE 0.93.2.**
 
 | Data | Path |
 | --- | --- |
@@ -1238,12 +1249,14 @@ through their APIs, with the calls their own macros make: Neon Combat Manager's 
 | Humanity | `system.derivedStats.humanity.value / .max / .transactions`, then `actor.setMaxHumanity()` |
 | Roles | `system.roleInfo.activeRole` and items of type `role`, read only (a Ganger's or Exec's Rank is the Standing kept by Street Cred, not a Role item) |
 | Reputation | `system.reputation.value`, `system.reputation.transactions` (a ledger) |
-| Clothing | `clothing` items: `system.type`, `system.style`, `system.equipped`, `system.price.market`; the 2070 style and faction in `flags.cpr-neon-hub.fashion` |
+| Clothing | `clothing` items: `system.type`, `system.style`, `system.equipped`, `system.price.market`; the 2070 style and faction in `flags.cpr-neon-hub.fashion`; the slot in `flags.night-city-style-over-all.styleData.scSlot` |
 | In plain sight | `cyberware` `system.type` and `system.isInstalled`; `weapon` `system.equipped` and `system.concealable`; `armor` `system.bodyLocation.sp` |
 | Style names | the `CPR.global.clothing.style.*` translations, relabelled in the 2070s era |
 | DV tables | CPR's `dvRollTableCompendium` setting; tables are RollTables of text results (DV) over distance ranges, found by name |
-| Vehicle sheet | MMuton's `flags.mmutons-cyberpunk-red-vas.positions` (seats), `mountedPosition` and `installed` item flags, and `flags.core.sheetClass` `mmutons-cyberpunk-red-vas.VehicleSheet` |
+| Vehicles | Neon Vehicles, through its API (`game.modules.get("cpr-neon-vehicles").api`). Without it, the flags on the actor: `flags.cpr-neon-vehicles.vehicle` (seats) and its items' `seat` and `fitted`, or the older sheet's `flags.mmutons-cyberpunk-red-vas.positions` and its items' `mountedPosition`, `mounted` and `installed`. All of it in `scripts/vehicle-source.js` |
 | Ledger lines | `CPR.ledger.increaseSentence` / `decreaseSentence`, reason `"... - <user>"` |
+| Critical Injuries | `system.damageCrit` on weapons, chrome guns and underbarrels, `system.overrides.crit` on ammo: `count: 0` never causes one |
+| Books | `system.sources`, a list of `{ book, page }` |
 | Lifestyle items | `gear` items: `system.equipped` (`"equipped"` = active), `system.usage: "equipped"`, `system.amount`, `system.price.market` |
 | Lifestyle fields | `system.lifestyle.housing / lifeStyle / traumaTeam` `.cost` and `.description` |
 | Skill bonuses | Active Effect keys `bonuses.<skill>` named as CPR's `SystemUtils.slugify` names skills |
@@ -1259,7 +1272,7 @@ so the GM's hidden factions and relationships are hidden by the window, not secr
 A scene's district is on the scene (`flags.cpr-neon-hub.district`) and an NPC's faction tag on its
 actor (`flags.cpr-neon-hub.faction`).
 
-**SmallTime.** Read from SmallTime 1.24.0. It keeps the time of day in Foundry's world time
+**SmallTime.** Read from SmallTime 1.24.0 (1.25.3 is the first release this version of Neon Hub supports). It keeps the time of day in Foundry's world time
 (`game.time.worldTime`, midnight at every multiple of 86,400 seconds, no offset outside PF2e) and
 moves it with `game.time.advance`, so Neon Hub watches the core `updateWorldTime` hook and moves
 the clock the same way. It reads SmallTime's `small-step`, `large-step`, `time-format`,
@@ -1273,16 +1286,13 @@ calls the original `toggleAppVis("initial")`. Who may see and move the clock com
 `clockAuth`, `controlAuth` and `allow-trusted`; a Trusted Player's change goes to the GM over Neon
 Hub's socket, as SmallTime's does over its own.
 
-## Forward compatibility (Foundry v13+)
+## Foundry V13
 
-- Every window uses **ApplicationV2**.
-- `scripts/compat.js` resolves APIs that move into `foundry.*` in v13 (FilePicker, TextEditor,
-  renderTemplate, loadTemplates), falling back to the v12 globals.
-- Sidebar hooks are registered under both the v12 and v13 names, and sheet header buttons for both
-  Application V1 sheets (CPR 0.92) and V2 sheets.
-- MATT's tile and action format is the same in its v12 and v14 releases.
-- `module.json` declares v12 as verified with no maximum. When the CPR team ships their v13
-  release, test there and bump `verified`.
+- Every window uses **ApplicationV2**, and the module hooks Cyberpunk RED 0.93's ApplicationV2 sheets.
+- `scripts/compat.js` is the one place Foundry's own classes are looked up.
+- **Updating a world from Foundry V12:** back it up, update the system and let its own migration finish, then reload. On that
+  load Neon Hub brings the world's copies of its items up to date once: icons the system dropped, and the weapons and ammo
+  that can't cause Critical Injuries. A crit rule you changed yourself is left alone. `api.items.fixV13()` runs it again.
 
 ## Known limits
 
@@ -1312,10 +1322,16 @@ Releases are built by the workflows; you only need this to work on the module. W
 
 ```bash
 npm ci
-npm run check        # scripts parse, JSON is valid, every localization key exists
-npm test             # lifestyle rules unit tests
+npm run check        # scripts parse, JSON is valid, every localization key exists, nothing uses names V13 dropped
+npm test             # unit tests
 npm run build:packs  # compile packs/_source/*/ (and full-borg/packs/_source/*/) into Foundry compendium packs
 ```
+
+With the Cyberpunk RED system's source at hand, `CPR_SYSTEM=<its src folder> npm run check` also checks that every system
+icon the packs use exists. `node tools/migrate-packs-v13.mjs` brings pack sources written for Cyberpunk RED 0.92 to 0.93's
+shape (it was run once for 1.43.0, and changes nothing on sources that are up to date). `node tools/vehicle-flags.mjs` gives
+the vehicles and ACPAs their Neon Vehicles data, read from the older sheet's by Neon Vehicles' own conversion: it needs that
+module's folder beside this one, or its path in `NEON_VEHICLES`. `tools/gen/items2070.py` runs it as part of generating the packs.
 
 Compendium items are edited as JSON in `packs/_source/`; the compiled `packs/lifestyle` and
 `packs/street-goods` folders aren't committed. The 2070s packs are generated from the book's source

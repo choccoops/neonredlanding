@@ -10,10 +10,12 @@
     "description": {
       "value": "<p>The FBC's own skeleton. BODY becomes 10, changing HP and Death Save; other chrome's penalties still apply. It's built into this body, and can't be removed or replaced. As standard FBC chassis it costs no Humanity Loss and doesn't lower your Maximum Humanity: CPR counts any Borgware as −4, so this frame carries +4 to cancel it.</p><p><small>Item Compendium (2070) • Full Body Conversions</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false,
     "type": "borgware",
@@ -130,7 +132,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-full-borg": {

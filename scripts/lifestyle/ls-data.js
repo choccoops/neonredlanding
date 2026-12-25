@@ -310,7 +310,7 @@ export function excerpt(html, max = 160) {
 }
 
 /**
- * The key CPR gives a skill's bonus (actor.bonuses[key]), as SystemUtils.slugify does in 0.92.4:
+ * The key CPR gives a skill's bonus (actor.bonuses[key]), as SystemUtils.slugify does:
  * "Wardrobe & Style" -> "wardrobeAndStyle", "Resist Torture/Drugs" -> "resistTortureOrDrugs".
  */
 export function cprSlug(name) {

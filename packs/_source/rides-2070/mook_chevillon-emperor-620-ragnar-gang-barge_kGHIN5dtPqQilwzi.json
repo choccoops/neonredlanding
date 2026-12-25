@@ -55,7 +55,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         }
       },
@@ -83,10 +83,12 @@
         "description": {
           "value": "<p>SP13 (not the glass).</p><p><strong>Moto:</strong> 5<br><strong>Cost:</strong> 5,000eb (Luxury)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -94,7 +96,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -105,6 +107,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -133,10 +138,12 @@
         "description": {
           "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -144,7 +151,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -155,6 +162,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -184,11 +194,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -249,6 +259,87 @@
         "nomad": "9",
         "cost": "80,000eb",
         "upgrades": 2
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "land",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "dhlpHTPqyoSh4Uu8",
+            "name": "Driver's Seat",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Drive Land Vehicle",
+              "Land Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "ZYOGTTP3UbX2SyBH",
+            "name": "Passenger Seat",
+            "kind": "passenger",
+            "places": 1,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          },
+          {
+            "id": "h0ZAFjqWquF88gZF",
+            "name": "Back Seat",
+            "kind": "passenger",
+            "places": 2,
+            "drives": false,
+            "fires": false,
+            "movesToken": false,
+            "skills": [
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

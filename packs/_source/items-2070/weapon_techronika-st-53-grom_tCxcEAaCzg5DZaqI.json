@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 3,
-      "ammoData": null
+      "max": 3
     },
     "ammoVariety": [
       "shotgunShell",
@@ -55,10 +54,12 @@
     "description": {
       "value": "<p>Shotgun Shells only, no capacity attachments. Its Tech Rebuild charges without a Move Action. Without BODY 11+ or paired cyberarms, firing it gives you a Broken Arm. Never one-handed.</p><p><strong>Class:</strong> Poor Quality Shotgun • TECH<br><strong>Alt. fire:</strong> Shotgun Shell (4d6)<br><strong>Built-in:</strong> Shotgun Rechamber, Sling, Tech Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -66,7 +67,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

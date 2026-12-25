@@ -11,7 +11,7 @@ const items = split(load("items-2070"));
 const rides = split(load("rides-2070"));
 const tables = load("dv-tables-2070");
 
-// Cyberpunk RED - CORE 0.92.4's lists (module/system/config.js).
+// Cyberpunk RED - CORE 0.93.2's lists (module/system/config.js).
 const CPR = {
   types: ["ammo", "armor", "clothing", "cyberdeck", "cyberware", "drug", "gear", "itemUpgrade", "program", "skill", "vehicle", "weapon"],
   weaponTypes: ["assaultRifle", "bow", "grenadeLauncher", "heavyMelee", "heavyPistol", "heavySmg", "lightMelee", "martialArts", "medMelee", "medPistol",
@@ -32,7 +32,7 @@ test("the Item Compendium is all there", () => {
   assert.ok(rides.docs.length > 180, `${rides.docs.length} rides`);
 });
 
-test("every item uses Cyberpunk RED 0.92.4's own types and lists", () => {
+test("every item uses Cyberpunk RED 0.93.2's own types and lists", () => {
   for (const d of items.docs) {
     const s = d.system;
     const where = `${d.type} ${d.name}`;
@@ -59,7 +59,7 @@ test("every item uses Cyberpunk RED 0.92.4's own types and lists", () => {
     if (d.type === "itemUpgrade") assert.ok(CPR.upgradeTypes.includes(s.type), `${where}: ${s.type}`);
     if (d.type === "program") assert.ok(CPR.programClasses.includes(s.class), `${where}: ${s.class}`);
     if (d.type === "armor") assert.ok(s.isShield ? s.shieldHitPoints.max > 0 : s.bodyLocation.sp > 0 || s.headLocation.sp > 0, `${where}: has SP`);
-    assert.equal(d.flags["cyberpunk-red-core"]._migration.current, 33, where);
+    assert.equal(d.flags["cyberpunk-red-core"]._migration.current, 50, where);
   }
 });
 
@@ -152,15 +152,15 @@ test("ranged weapons fire on a table the DV pack has", () => {
     for (const r of t.results) {
       assert.ok(r.range[0] > last && r.range[1] >= r.range[0], `${t.name}: ranges climb`);
       last = r.range[1];
-      assert.match(r.text, /^\d*$/, `${t.name}: DVs are numbers`);
+      assert.match(r.description, /^\d*$/, `${t.name}: DVs are numbers`);
     }
   }
 });
 
 test("every table an autofire gun sits on has the Autofire table CPR looks for", () => {
-  // CPR 0.92.4's _setDvTable (cpr-loadable.js) switches to exactly "<table> (Autofire)".
+  // CPR 0.93.2's _setDvTable (cpr-loadable.js) switches to exactly "<table> (Autofire)".
   const byName = new Map(tables.map((t) => [t.name, t]));
-  const dvs = (name) => byName.get(name).results.map((r) => [r.range, r.text]);
+  const dvs = (name) => byName.get(name).results.map((r) => [r.range, r.description]);
   const autofire = items.docs.filter((d) => d.type === "weapon" && d.system.isRanged && d.system.fireModes?.autoFire > 0);
   assert.ok(autofire.length > 90, `${autofire.length} autofire guns`);
   for (const w of autofire) assert.ok(byName.has(`${w.system.dvTable} (Autofire)`), `${w.name}: ${w.system.dvTable} (Autofire)`);
@@ -229,12 +229,13 @@ test("the book's 2026-12-02 rulings: what went, what changed", () => {
   assert.deepEqual(["Ara-Sake No-Walking", "Constant-Shootin Guns Mutiny", "Mechromatica Hurricane", "Militiatech Tycoon"].map(type), ["smart", "power", "power", "tech"]);
 });
 
-test("vehicles and ACPAs open on MMuton's vehicle sheet with seats it understands", () => {
+test("vehicles and ACPAs open on Neon Vehicles' sheet, and carry the older vehicle sheet's data too", () => {
   const vas = "mmutons-cyberpunk-red-vas";
   const keys = ["id", "name", "maxOccupants", "canControlWeapons", "bulletproofGlass", "glassHpMax", "skills", "statMods", "grantsTokenControl"];
   for (const a of rides.docs.filter((d) => d.flags[vas])) {
     assert.equal(a.type, "mook");
-    assert.equal(a.flags.core.sheetClass, `${vas}.VehicleSheet`);
+    assert.equal(a.flags.core.sheetClass, "cpr-neon-vehicles.VehicleSheet");
+    assert.ok(a.flags["cpr-neon-vehicles"].vehicle.seats.length, `${a.name}: seats for Neon Vehicles`);
     const seats = a.flags[vas].positions;
     assert.ok(seats.length >= 1, a.name);
     for (const s of seats) for (const k of keys) assert.ok(k in s, `${a.name}: ${s.name} ${k}`);
@@ -296,7 +297,7 @@ test("bows load one arrow at a time, as Cyberpunk RED's do; arrows are the syste
   for (const core of ["Basic", "Armor-Piercing", "Biotoxin", "Expansive", "Incendiary", "Poison", "Rubber", "Sleep"]) {
     const a = arrows.find((d) => d.name === `Arrow (${core})`);
     assert.ok(a, `Arrow (${core})`);
-    assert.match(a.img, /^systems\/cyberpunk-red-core\/icons\/compendium\/ammo\/bow_.+\.png$/, `${a.name}: the system's icon`);
+    assert.match(a.img, /^systems\/cyberpunk-red-core\/icons\/compendium\/ammo\/bow_.+\.svg$/, `${a.name}: the system's icon`);
   }
   for (const a of arrows) {
     assert.match(a.name, /^Arrow \(.+\)$/);
@@ -399,7 +400,7 @@ test("Range Table Modifications: one upgrade per option, on a table the DV pack 
     assert.equal(m.system.size, 0, `${m.name}: slotless`);
     assert.equal(m.system.price.market, 100);
     assert.equal(m.folder, folder._id);
-    assert.equal(m.system.source.book, "Item Compendium (2070)");
+    assert.equal(m.system.sources[0].book, "Item Compendium (2070)");
     assert.ok(f.tables.includes(f.table), `${m.name}: it fits a weapon already on its own table`);
     assert.ok(f.tables.filter((t) => !t.includes("-") && !t.includes("(") && !t.includes("&")).every((t) => names.has(t)), `${m.name}: fits real tables`);
     assert.ok(m.name.toLowerCase().startsWith(f.option.toLowerCase()), `${m.name} is named for its option`);
@@ -526,7 +527,7 @@ test("chrome that is a weapon is one on the sheet: Mantis Blade, Gorilla Arm, Wo
 test("what the mook blocks carry is in the catalog: Interface RED gear, bodysculpting, the Nobunaga's rounds, the base vehicle classes", () => {
   const by = (type, name) => items.docs.find((d) => d.type === type && d.name === name);
   assert.equal(by("gear", "Ion Cuffs").system.price.market, 500);
-  assert.match(by("gear", "Ion Cuffs").img, /ion_cuffs\.svg$/);
+  assert.match(by("gear", "Ion Cuffs").img, /handcuffs\.svg$/);
   assert.equal(by("gear", "Smart Ears").system.price.market, 1000);
   assert.equal(by("gear", "Dog Tags").system.price.market, 10);
   const warp = by("drug", "Timewarp");
@@ -597,7 +598,7 @@ test("Cyberchairs: gear that sets MOVE to 5 while equipped, as the system's own;
     const d = chair(name);
     assert.ok(d, name);
     assert.deepEqual([d.system.price.market, d.system.usage, d.system.equipped], [cost, "equipped", "owned"], name);
-    assert.equal(d.img, "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg", name);
+    assert.equal(d.img, "modules/cpr-neon-hub/assets/items/gear/cyberchair.svg", name);
     assert.equal(d.effects.length, 1, name);
     const fx = d.effects[0];
     assert.deepEqual(fx.changes, [{ key: "system.stats.move.value", mode: 5, value: "5", priority: null }], `${name}: MOVE is set to 5, not added to`);

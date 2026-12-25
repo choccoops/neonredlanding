@@ -108,7 +108,7 @@
       <div class="nh-fashion-fit is-{{fit.side}}">
         <b>{{fit.fit}}</b>
         <span class="nh-cred-status">{{fit.band}}</span>
-        <span class="nh-cal-tag" data-tooltip="{{localize 'NEONHUB.Fashion.ModifierTip'}}">{{fit.modifier}}</span>
+        <span class="nh-cal-tag" data-tooltip="{{#if fit.soa}}{{localize 'NEONHUB.Fashion.ModifierTipSoa'}}{{else}}{{localize 'NEONHUB.Fashion.ModifierTip'}}{{/if}}">{{fit.modifier}}</span>
         <small>{{district.zone}} &middot; SC {{district.sc}} &middot; UC {{district.uc}}{{#if district.isScene}} &middot; {{localize "NEONHUB.Fashion.ThisScene"}}{{/if}}</small>
       </div>
       {{/if}}
@@ -186,8 +186,8 @@
             {{#if disguise.modifier}}<span class="nh-cal-tag">{{disguise.modifier}}</span>{{/if}}
           </div>
           <p class="hint">{{localize "NEONHUB.Fashion.Disguise.Wants" name=disguise.name styles=disguise.wants chrome=disguise.chrome}}</p>
-          <p class="hint">{{localize "NEONHUB.Fashion.Disguise.Rule" base=disguise.base}}</p>
-          {{#if disguise.canRoll}}<button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="disguise"><i class="fa-solid fa-masks-theater"></i> {{localize "NEONHUB.Fashion.Disguise.RollButton"}}</button>{{/if}}
+          <p class="hint">{{#if disguise.soa}}{{localize "NEONHUB.Fashion.Disguise.RuleSoa"}}{{else}}{{localize "NEONHUB.Fashion.Disguise.Rule" base=disguise.base}}{{/if}}</p>
+          {{#if disguise.canRoll}}<button type="button" class="nh-cal-btn nh-cal-btn-primary" data-action="disguise"><i class="fa-solid fa-masks-theater"></i> {{#if disguise.soa}}{{localize "NEONHUB.Fashion.Disguise.WardrobeButton"}}{{else}}{{localize "NEONHUB.Fashion.Disguise.RollButton"}}{{/if}}</button>{{/if}}
           {{/if}}
           <button type="button" class="nh-cal-btn" data-action="openCred"><i class="fa-solid fa-ranking-star"></i> {{localize "NEONHUB.Cred.Title"}}</button>
         </div>

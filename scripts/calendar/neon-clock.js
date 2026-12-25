@@ -128,7 +128,7 @@ export const NeonClock = {
     if (this.replacing) this.hideSmallTime();
     else if (before === "replace" && Clock.active) await this.showSmallTime();
     // The clock button in Token Controls comes and goes with it.
-    if (ui.controls?.rendered) ui.controls.initialize?.();
+    if (ui.controls?.rendered) ui.controls.render({ reset: true });
     this.render();
   },
 

@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 60,
-      "ammoData": null
+      "max": 60
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Loads only Expansive ammo and fires only Autofire and Suppressive Fire. Fire it twice within 2 Rounds and it drops to Poor Quality until you vent it (an Action). On its Autofire damage, a single 6 is enough for a Critical Injury. Only a Tech at Maker 8+ can modify or fabricate it. BODY 6+ unless mounted.</p><p><strong>Class:</strong> Exotic Machine Gun • POWER<br><strong>Alt. fire:</strong> Autofire (Machine Gun 4), Suppressive Fire<br><strong>Built-in:</strong> Bipod, Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 10,
-      "ammoData": null
+      "max": 10
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Every round also counts as Incendiary. Aimed Shots deal +1d6 (4d6), or +2d6 (5d6) if an Aimed Shot from it dealt damage last Round. Head Critical Injuries deal +5 Bonus Damage. Carrying the pair, reload both with one Action. Worn openly, +2 Wardrobe &amp; Style (doesn't stack with other Superchrome bonuses).</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 3d6<br><strong>Built-in:</strong> Quick Release, Power Rebuild, Ricochet Compensator<br><strong>Mods:</strong> Fashionista (w/ Superchrome Coating)<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -105,7 +106,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

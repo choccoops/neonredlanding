@@ -3,7 +3,7 @@
   "_key": "!items!uSjzywblNHzhvyoV",
   "name": "Deathstick",
   "type": "drug",
-  "img": "systems/cyberpunk-red-core/icons/compendium/gear/generic_street_drugs.svg",
+  "img": "systems/cyberpunk-red-core/icons/compendium/drugs/generic_street_drugs.svg",
   "folder": "FQW5vCzdta2bYB3o",
   "sort": 300,
   "system": {
@@ -11,10 +11,12 @@
       "value": "<p><strong>Primary (1 hour):</strong> you shrug off pain: +2 damage reduction, but your Death Save penalty is 1 higher.</p><p><strong>Secondary (DV15):</strong> addicted. −1 damage reduction and Death Save penalty 2 higher.</p>"
     },
     "favorite": false,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "usage": "snorted",
     "equipped": "owned",
@@ -34,7 +36,7 @@
       "_id": "mWBWeQffuZzKzD6q",
       "_key": "!items.effects!uSjzywblNHzhvyoV.mWBWeQffuZzKzD6q",
       "name": "Deathstick Primary",
-      "img": "systems/cyberpunk-red-core/icons/compendium/gear/generic_street_drugs.svg",
+      "img": "systems/cyberpunk-red-core/icons/compendium/drugs/generic_street_drugs.svg",
       "changes": [
         {
           "key": "bonuses.universalDamageReduction",
@@ -87,7 +89,7 @@
       "_id": "KBQR3UIwtwLXPQHG",
       "_key": "!items.effects!uSjzywblNHzhvyoV.KBQR3UIwtwLXPQHG",
       "name": "Deathstick Addiction",
-      "img": "systems/cyberpunk-red-core/icons/compendium/gear/generic_street_drugs.svg",
+      "img": "systems/cyberpunk-red-core/icons/compendium/drugs/generic_street_drugs.svg",
       "changes": [
         {
           "key": "bonuses.universalDamageReduction",
@@ -143,7 +145,7 @@
   },
   "_stats": {
     "systemId": "cyberpunk-red-core",
-    "systemVersion": "0.92.4",
-    "coreVersion": "12.331"
+    "systemVersion": "0.93.2",
+    "coreVersion": "13.351"
   }
 }

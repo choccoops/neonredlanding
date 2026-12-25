@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>The penalty to REF, DEX and MOVE is 1 less (−2 becomes −1; Metalgear's −3 becomes −2).</p><p><strong>Enhances:</strong> Dragoon Plating or Heavy Subdermal Plating</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false,
     "usage": "installed"
@@ -96,7 +98,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

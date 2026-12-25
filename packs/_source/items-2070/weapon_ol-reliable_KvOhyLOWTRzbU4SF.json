@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Loads Non-Basic ammo despite being Iconic. No capacity attachments. Aimed Shots deal +2d6 (6d6). Damage dice that land on 1 are rerolled until they don't. Critical Injuries deal +5 Bonus Damage. +1 to hit on its first Single Shot of a fight.</p><p><strong>Class:</strong> Iconic EQ Very Heavy Pistol • POWER<br><strong>Range table:</strong> Long Barrel Pistol<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Power Rebuild, Short Scope, Zenith<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

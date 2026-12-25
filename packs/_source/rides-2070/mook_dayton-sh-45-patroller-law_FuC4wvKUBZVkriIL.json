@@ -47,10 +47,12 @@
         "description": {
           "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -58,7 +60,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -69,6 +71,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -97,10 +102,12 @@
         "description": {
           "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -108,7 +115,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -119,6 +126,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -147,10 +157,12 @@
         "description": {
           "value": "<p>Front-facing Assault Rifle, Autofire only, 30 rounds. Driver fires as an Action. Multiple installs allowed.</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -158,7 +170,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -169,6 +181,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -192,8 +207,7 @@
         "handsReq": 2,
         "magazine": {
           "value": 30,
-          "max": 30,
-          "ammoData": null
+          "max": 30
         },
         "ammoVariety": [
           "rifle"
@@ -231,10 +245,12 @@
         "description": {
           "value": "<p>A front-facing Assault Rifle, Autofire only, 30 rounds. The driver fires it as an Action.</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -242,7 +258,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -254,6 +270,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "f0TaoMwIWtIjV8BP"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "f0TaoMwIWtIjV8BP"
         }
       },
       "ownership": {
@@ -293,10 +312,12 @@
         "description": {
           "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -304,7 +325,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -342,11 +363,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -375,6 +396,41 @@
         "nomad": "4",
         "cost": "21,000eb",
         "upgrades": 3
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "air",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "f0TaoMwIWtIjV8BP",
+            "name": "Cockpit",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 30,
+              "max": 30
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

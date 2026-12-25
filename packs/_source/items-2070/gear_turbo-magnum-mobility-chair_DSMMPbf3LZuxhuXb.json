@@ -3,7 +3,7 @@
   "_key": "!items!DSMMPbf3LZuxhuXb",
   "name": "Turbo Magnum Mobility Chair",
   "type": "gear",
-  "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+  "img": "modules/cpr-neon-hub/assets/items/gear/cyberchair.svg",
   "folder": "bEvpdA3flDtopwEp",
   "sort": 11480,
   "system": {
@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Also a Mercurius Cyberchair (base MOVE 5; a free hand or a neural link to drive it). It stops by itself when you Jack In. Runs 30 minutes on a 20eb battery when it isn't plugged in.</p><p><strong>Cost:</strong> 2,500eb (V. Expensive)<br><strong>Range:</strong> 2<br><strong>Safe time:</strong> 4 hours<br><strong>Slots:</strong> 1<br><strong>Decks:</strong> 1</p><p><small>Item Compendium (2070) • Netrunning</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -34,7 +36,7 @@
       "_id": "ncTZMcG66wowlxNh",
       "_key": "!items.effects!DSMMPbf3LZuxhuXb.ncTZMcG66wowlxNh",
       "name": "Turbo Magnum Mobility Chair",
-      "img": "systems/cyberpunk-red-core/icons/compendium/cyberchairs/cyberchair.svg",
+      "img": "modules/cpr-neon-hub/assets/items/gear/cyberchair.svg",
       "type": "base",
       "system": {},
       "changes": [
@@ -73,7 +75,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

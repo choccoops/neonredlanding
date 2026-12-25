@@ -27,11 +27,8 @@ const KIND_ICONS = { gig: "fa-solid fa-briefcase", screamsheet: "fa-solid fa-new
 const GIG_MOVES = { found: ["take", "complete", "fail"], active: ["complete", "fail"], completed: ["reopen"], failed: ["reopen"] };
 const MOVE_ICONS = { take: "fa-solid fa-handshake", complete: "fa-solid fa-circle-check", fail: "fa-solid fa-skull", reopen: "fa-solid fa-rotate-left" };
 
-/** The core v12 journal window, for "classic view" (v13 moved it). */
-function coreSheetClass() {
-  return foundry.utils.getProperty(globalThis, "foundry.applications.sheets.journal.JournalEntrySheet")
-    ?? (typeof JournalSheet === "undefined" ? null : JournalSheet);
-}
+/** Foundry's own journal window, for "classic view". */
+const coreSheetClass = () => foundry.applications.sheets.journal.JournalEntrySheet;
 
 /**
  * The Neon Journal: every journal in one window, with Neon Hub's sections (gigs, the story, the
@@ -338,7 +335,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
   async #pageContext(entry, page) {
     const kind = JournalStore.kind(page);
     const base = { id: page.id, name: page.name, kind: kind ?? page.type, canEdit: page.isOwner && kind !== "downtime", showTitle: page.title?.show ?? true };
-    const enrich = (html) => Compat.TextEditor.enrichHTML(html ?? "", { secrets: page.isOwner, relativeTo: page, async: true });
+    const enrich = (html) => Compat.TextEditor.enrichHTML(html ?? "", { secrets: page.isOwner, relativeTo: page });
     if (kind === "gig") return { ...base, isGig: true, gig: await this.#gigContext(entry, page, enrich) };
     if (kind === "session") {
       const s = JournalStore.data(page);
@@ -586,16 +583,13 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onShow() {
     const entry = this.entry;
     if (!entry || !game.user.isGM) return;
-    const Collection = foundry.utils.getProperty(globalThis, "foundry.documents.collections.Journal") ?? (typeof Journal === "undefined" ? null : Journal);
-    return Collection?.showDialog ? Collection.showDialog(entry) : entry.show(true);
+    return foundry.documents.collections.Journal.showDialog(entry);
   }
 
   static #onOwnership() {
     const entry = this.entry;
     if (!entry || !game.user.isGM) return;
-    const V2 = foundry.utils.getProperty(globalThis, "foundry.applications.apps.DocumentOwnershipConfig");
-    if (V2) return new V2({ document: entry }).render({ force: true });
-    if (typeof DocumentOwnershipConfig !== "undefined") return new DocumentOwnershipConfig(entry).render(true);
+    return new foundry.applications.apps.DocumentOwnershipConfig({ document: entry }).render({ force: true });
   }
 
   static async #onPlayers() {
@@ -617,7 +611,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     const entry = this.entry;
     const Sheet = coreSheetClass();
     if (!entry || !Sheet) return;
-    const sheet = Sheet.prototype instanceof ApplicationV2 ? new Sheet({ document: entry }) : new Sheet(entry);
+    const sheet = new Sheet({ document: entry });
     sheet.render(true);
   }
 
@@ -746,10 +740,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onPopout(event, target) {
     const src = target.dataset.src;
     if (!src) return;
-    const Popout = Compat.ImagePopout;
-    const title = this.entry?.name ?? "";
-    if (Popout.prototype instanceof ApplicationV2) new Popout({ src, window: { title } }).render({ force: true });
-    else new Popout(src, { title }).render(true);
+    new Compat.ImagePopout({ src, window: { title: this.entry?.name ?? "" } }).render({ force: true });
   }
 }
 

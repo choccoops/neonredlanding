@@ -9,7 +9,7 @@ export const SMALLTIME_ID = "smalltime";
 export const CLOCK_MOON_SETTING = "smalltimeMoon";
 
 /**
- * SmallTime integration (SmallTime 1.24, the last release for Foundry v12). The Neon Clock (neon-clock.js) is the
+ * SmallTime integration (SmallTime 1.25.3 or later on Foundry V13). The Neon Clock (neon-clock.js) is the
  * on-screen face of the same world clock, and keeps it without SmallTime too.
  *
  * SmallTime keeps the time of day in Foundry's world time, so that's the link: when the

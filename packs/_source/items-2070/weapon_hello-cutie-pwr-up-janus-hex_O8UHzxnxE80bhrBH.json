@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 2,
-      "ammoData": null
+      "max": 2
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Fires only <strong>Heavy Scent Balls</strong> (Chapter 02). A target with meat eyes makes DV15 Resist Torture/Drugs or takes −3 to ranged and melee attacks and sight Perception; on a success, −1. Lasts 1 hour, or until 10 minutes of flushing with water. Doesn't stack with Damaged Eye. No magazine attachments.</p><p><em>The idol group's own crowd-control sidearm, scented to order.</em></p><p><strong>Class:</strong> EQ Very Heavy Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 1d6<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

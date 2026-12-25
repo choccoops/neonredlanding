@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Store three voices you've heard for a minute or more. Its +2 to Acting applies to passing as them.</p><p><strong>Enhances:</strong> AudioVox</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false,
     "usage": "installed"
@@ -74,7 +76,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

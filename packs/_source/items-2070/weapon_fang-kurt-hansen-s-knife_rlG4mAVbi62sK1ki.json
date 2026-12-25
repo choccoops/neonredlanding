@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Once it damages someone, its attacks on them deal +1d6 (4d6) until the end of their next Turn. A Broken Leg from an Aimed Shot deals +5 Bonus Damage (10), can't be Quick Fixed, and its Treatment DV is +2. Thrown on the Shortbow table out to 35m, still halving SP.</p><p><strong>Class:</strong> Iconic EQ Heavy Melee<br><strong>Range table:</strong> Melee<br><strong>Damage:</strong> 3d6<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month (Or try to take it from Kurt Hansen, your call)</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

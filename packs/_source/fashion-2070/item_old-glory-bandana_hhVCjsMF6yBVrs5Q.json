@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "gangColors",
     "type": "hats",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "gangColors",
         "faction": "sixth-street"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "hat",
+        "colors": {
+          "primary": "#b22234",
+          "accent": "#3c3b6e"
+        },
+        "faction": {
+          "sixth_street": 40
+        }
       }
     }
   },

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 2,
-      "ammoData": null
+      "max": 2
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,18 +53,25 @@
     "description": {
       "value": "<p>Loads only its own rounds (10eb per 2), which don't ablate armor and can't cause Critical Injuries. Spend a second round on a shot for +1d6 (5d6).</p><p><strong>Class:</strong> Exotic PQ Very Heavy Pistol • POWER<br><strong>Range table:</strong> Snubnose Pistol<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Pistol Snub Barrel, Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "damageCrit": {
+      "threshold": 0,
+      "count": 0,
+      "bonus": 5
+    }
   },
   "effects": [],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Single Shot fires a 2-round burst (or empties the magazine). Every reload, reroll its stats: capacity 1d20 (min 2; a 20 means 26), damage 1d8 d6s, ablation 1d4 SP. It starts at 20 rounds, 3d6 and 1 SP. Reload it too often (GM) and it's Damaged. Its Critical Injuries roll 1d12 on the table (a 1 is no injury, Bonus Damage still applies), and Bonus Damage is 1d10. It loads Non-Basic ammo, but each day that ammo costs 1d100 × 5eb. No Pistol Autosear.</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • TECH<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> ?d6<br><strong>Built-in:</strong> Tech Rebuild<br><strong>Fabrication:</strong> DV24 - 1,000eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

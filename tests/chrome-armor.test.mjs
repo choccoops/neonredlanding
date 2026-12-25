@@ -192,7 +192,7 @@ test("on a character: installed chrome gets its armor item, and it goes when the
   await A.ChromeArmor.sync(actor);
   const [armor] = A.ChromeArmor.companions(actor);
   assert.equal(actor.log.filter((l) => l[0] === "create").length, 1, "made once");
-  assert.deepEqual(actor.log[0], ["create", ["NEONHUB.ChromeArmor.Name {\"chrome\":\"Subdermal Armor\"}"], { createInstalled: false, CPRsplitStack: true }]);
+  assert.deepEqual(actor.log[0], ["create", ["NEONHUB.ChromeArmor.Name {\"chrome\":\"Subdermal Armor\"}"], { createInstalled: false, CPRsplitStack: true, cprSkipMookAutoInstall: true }]);
   assert.deepEqual([armor.type, armor.system.equipped, armor.system.penalty, armor.system.isBodyLocation, armor.system.isHeadLocation, armor.system.bodyLocation, armor.system.headLocation, armor.system.installedItems.allowed],
     ["armor", "equipped", 0, true, true, { sp: 11, ablation: 0 }, { sp: 11, ablation: 0 }, false]);
   assert.deepEqual(armor.flags[MOD], { chromeArmorOf: "sub", chromeArmorState: { sp: 11, less: 0, firstExtra: 0 } });

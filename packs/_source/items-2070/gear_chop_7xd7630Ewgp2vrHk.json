@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>A credit chip holding electronic cash. WORM chops are preloaded and thrown away when empty; R/WM chops reload like a pocket bank. Cracking a secured one: Electronics/Security Tech, DV13 (bodega WORM) to DV21+ (bank R/WM); the cracker can then re-key it.</p><p><strong>Cost:</strong> 1eb (Dirt Cheap) + the money loaded</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -33,7 +35,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

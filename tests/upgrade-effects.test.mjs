@@ -340,7 +340,7 @@ test("a world's older copies: the install plan the compendium's item now carries
   assert.deepEqual(U.upgradeFix(copy("Popup Shotgun", "cyberware", before), model("Popup Shotgun", "cyberware")).update, {
     "system.weaponType": "shotgun", "system.weaponSkill": "Shoulder Arms", "system.isRanged": true, "system.damage": "5d6", "system.rof": 1,
     "system.ammoVariety": ["shotgunShell", "shotgunSlug"], "system.usesType": "magazine", "system.dvTable": "DV Shotgun", "system.fireModes": { autoFire: 0, suppressiveFire: false },
-    "system.magazine": { value: 0, max: 2, ammoData: null }, "system.isWeapon": true, "system.concealable": { concealable: true, isConcealed: false },
+    "system.magazine": { value: 0, max: 2 }, "system.isWeapon": true, "system.concealable": { concealable: true, isConcealed: false },
     "system.installedItems.allowedTypes": ["itemUpgrade", "ammo"]
   });
   assert.equal(U.upgradeFix(copy("Popup Shotgun", "cyberware"), model("Popup Shotgun", "cyberware")), null, "as shipped: nothing to do");
@@ -350,7 +350,7 @@ test("a world's older copies: the install plan the compendium's item now carries
   assert.deepEqual(under.update, {
     "system.weaponType": "rocketLauncher", "system.weaponSkill": "Heavy Weapons", "system.isRanged": true, "system.damage": "5d6", "system.rof": 1,
     "system.ammoVariety": ["rocket"], "system.usesType": "magazine", "system.dvTable": "DV Missile Launcher", "system.fireModes": { autoFire: 0, suppressiveFire: false },
-    "system.magazine": { value: 0, max: 3, ammoData: null }, "system.modifiers.secondaryWeapon": { configured: true }, "system.handsReq": 0, "system.installedItems.allowed": true,
+    "system.magazine": { value: 0, max: 3 }, "system.modifiers.secondaryWeapon": { configured: true }, "system.handsReq": 0, "system.installedItems.allowed": true,
     "system.installedItems.allowedTypes": ["ammo"], "system.installedItems.slots": 3
   });
   assert.equal(U.upgradeFix(copy("Micromissile Underbarrel"), model("Micromissile Underbarrel")), null);

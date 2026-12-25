@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 10,
-      "ammoData": null
+      "max": 10
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments, Non-Basic Ammunition only. Aimed Shots deal +1d6 (7d6). Without BODY 10+ or a mount, firing it gives you Torn Muscle.</p><p><strong>Class:</strong> Sniper Rifle • POWER<br><strong>Range table:</strong> Scout Rifle<br><strong>Damage:</strong> 6d6<br><strong>Built-in:</strong> Power Rebuild, Sniper Rifle Rechamber</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

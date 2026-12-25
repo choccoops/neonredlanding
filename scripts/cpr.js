@@ -5,7 +5,7 @@ const { getProperty, hasProperty, deepClone } = foundry.utils;
 
 /**
  * The few Cyberpunk RED - CORE data paths this module touches,
- * verified against the v0.92.4 source. Each checks before use so a system
+ * verified against the v0.93.2 source. Each checks before use so a system
  * update that renames a field degrades instead of throwing.
  */
 export const CPR = {

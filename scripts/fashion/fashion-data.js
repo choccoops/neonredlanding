@@ -25,6 +25,14 @@ export const TYPES = ["top", "bottoms", "jacket", "footwear", "jewelry", "mirror
 /** A full outfit of one style (Item Compendium): top, bottoms, footwear and jewelry. */
 export const CORE = ["top", "bottoms", "footwear", "jewelry"];
 export const ACCESSORIES = ["mirrorshades", "glasses", "contactLenses", "hats"];
+/** Style Over All's slots that are headwear. A mask is one: the compendium's Oni Mask is worn as the hat. */
+const HEADWEAR = ["hat", "hood", "veil", "mask"];
+/**
+ * The place a piece takes on the body: its type, except that gloves, scarves, belts, patches and the like are saved as
+ * "hats" for their price (CPR has no type for them) and take their own slot. Without a slot, a hat is a hat.
+ * @param {{ type: string, slot?: string|null }} piece
+ */
+export const placeOf = ({ type, slot = null }) => (type === "hats" && slot && !HEADWEAR.includes(slot) ? slot : type);
 
 /** Per-item prices (Item Compendium, Fashion Prices). */
 const P = (b, t, j, f, jw, s, g, c, h) => ({ bottoms: b, top: t, jacket: j, footwear: f, jewelry: jw, mirrorshades: s, glasses: g, contactLenses: c, hats: h });
@@ -157,7 +165,7 @@ export const lookOf = (faction) => FACTION_LOOKS[faction?.id] ?? KIND_LOOKS[fact
 /**
  * The kit: what a character has on, as plain data.
  * @typedef {object} Kit
- * @property {{ name: string, type: string, style: string, faction?: string|null, price: number, uuid?: string }[]} clothing - worn pieces
+ * @property {{ name: string, type: string, slot?: string|null, style: string, faction?: string|null, price: number, uuid?: string }[]} clothing - worn pieces
  * @property {{ visible: number, hidden: number, fashionware: number, frames: number }} chrome
  * @property {{ visible: number, hidden: number }} weapons
  * @property {{ visible: number }} armor
@@ -167,7 +175,7 @@ export function normalizeKit(raw = {}) {
   const n = (v) => Math.max(0, Math.round(Number(v) || 0));
   return {
     clothing: (raw.clothing ?? []).filter((c) => TYPES.includes(c.type)).map((c) => ({
-      name: String(c.name ?? ""), type: c.type, style: STYLES.includes(c.style) ? c.style : "kitsch", faction: c.faction || null, price: n(c.price), uuid: c.uuid ?? null
+      name: String(c.name ?? ""), type: c.type, slot: c.slot || null, style: STYLES.includes(c.style) ? c.style : "kitsch", faction: c.faction || null, price: n(c.price), uuid: c.uuid ?? null
     })),
     chrome: { visible: n(raw.chrome?.visible), hidden: n(raw.chrome?.hidden), fashionware: n(raw.chrome?.fashionware), frames: n(raw.chrome?.frames) },
     weapons: { visible: n(raw.weapons?.visible), hidden: n(raw.weapons?.hidden) },
@@ -418,7 +426,7 @@ const SHOP_ORDER = ["top", "bottoms", "footwear", "jewelry", "jacket", "mirrorsh
  * A shopping list: for each slot that's empty or off-style, the faction's own piece (when shopping
  * for a faction) or else the cheapest unbranded piece of the target style that still fits the budget.
  * @param {object} analysis
- * @param {{ type, style, faction, price, name, uuid }[]} catalog - pieces for sale
+ * @param {{ type, slot, style, faction, price, name, uuid }[]} catalog - pieces for sale
  * @param {{ style: string, faction?: string|null, budget: number }} target
  * @returns {{ buy: object[], spent: number, left: number, kit: object }} kit: the outfit after buying
  */
@@ -427,17 +435,17 @@ export function shoppingList(analysis, catalog, { style, faction = null, budget 
   const buy = [];
   let left = Math.max(0, Number(budget) || 0);
   for (const type of SHOP_ORDER) {
-    const worn = kit.clothing.find((p) => p.type === type);
+    const worn = kit.clothing.find((p) => placeOf(p) === type);
     const own = (c) => !!faction && c.faction === faction;
     if (worn && (own(worn) || (worn.style === style && !worn.faction))) continue;
     // The faction's own colors or uniform first, then unbranded pieces of the style, cheapest first.
-    const options = catalog.filter((c) => c.type === type && (own(c) || (c.style === style && !c.faction)))
+    const options = catalog.filter((c) => placeOf(c) === type && (own(c) || (c.style === style && !c.faction)))
       .sort((a, b) => own(b) - own(a) || a.price - b.price);
     const pick = options.find((c) => c.price <= left);
     if (!pick) continue;
     left -= pick.price;
     buy.push({ ...pick, replaces: worn?.name ?? null });
-    kit.clothing = [...kit.clothing.filter((p) => p.type !== type), { ...pick }];
+    kit.clothing = [...kit.clothing.filter((p) => placeOf(p) !== type), { ...pick }];
   }
   return { buy, spent: Math.max(0, Number(budget) || 0) - left, left, kit };
 }

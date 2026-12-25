@@ -271,18 +271,23 @@ FOLDER_ICONS = {
 }
 
 
-BIKE_ALIASES = {"smuggling compartment": "smuggling_upgrade"}
+# What the system has for a bicycle upgrade since 0.93 moved its bicycle icons to the DLC module (scripts/items/v13-data.js
+# has the same choices); the rest use ours for the folder.
+BIKE_ICONS = {"smuggling compartment": "upgrades/smuggling_upgrade", "cycle armor": "upgrades/armored_chassis",
+              "extended seat": "upgrades/seating_upgrade", "neon lighting": "gear/glowstick", "reinforced frame": "upgrades/heavy_chasis",
+              "security system": "upgrades/security_upgrade"}
+BIKE_OURS = {"electric pedal assist": "propulsion", "trailer": "vehicleUpgrade"}
 
 
 def upgrade_icon(name, path, sysdir=""):
     """(kind, system path or None): the system's own icon when the name matches one, else ours for its folder."""
     low = name.lower()
     leaf = path[-1] if path else ""
-    # a bicycle upgrade the system draws (Spinning Your Wheels), by name
     if leaf == "Bicycle Upgrades":
-        rel = f"spinning_your_wheels/{BIKE_ALIASES.get(low, re.sub(r'[^a-z0-9]+', '_', low).strip('_'))}.svg"
-        if not sysdir or os.path.exists(os.path.join(sysdir, "icons/compendium", rel)):
-            return None, rel
+        if low in BIKE_ICONS:
+            return None, f"{BIKE_ICONS[low]}.svg"
+        if low in BIKE_OURS:
+            return BIKE_OURS[low], None
     if leaf == "Melee Rebuilds":
         return ("propulsion" if "propulsion" in low else "monoEdge"), None
     # the system's icons are for weapons and vehicles and decks: keep cyberware and armor in their own
@@ -419,7 +424,7 @@ def vehicle_icon(name, notes, kind):
     n, t = name.lower(), notes.lower()
     both = f"{n} {t}"
     if "bicycle" in n:
-        return None, "spinning_your_wheels/bicycle.svg"
+        return None, "modules/cpr-neon-hub/assets/items/upgrades/bicycle.svg"  # ours: the system has no bicycle since 0.93
     if kind == "air":
         if "zep" in t:
             return None, "vehicles/blimp.svg"

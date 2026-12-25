@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 4,
-      "ammoData": null
+      "max": 4
     },
     "ammoVariety": [
       "shotgunShell",
@@ -55,18 +54,25 @@
     "description": {
       "value": "<p>No Aimed Shots. Burns fuel canisters (50eb each) that hit like Armor-Piercing slugs, can't cause Critical Injuries, and set anything they damage Deadly On Fire (6 a Turn). On a natural 1 it doesn't jam: it spits flame and sets you Mildly On Fire (2 a Turn).</p><p><strong>Class:</strong> PQ Exotic Heavy Weapon • POWER<br><strong>Range table:</strong> Long Barrel Shotgun<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "damageCrit": {
+      "threshold": 0,
+      "count": 0,
+      "bonus": 5
+    }
   },
   "effects": [],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

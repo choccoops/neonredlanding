@@ -89,7 +89,7 @@ test("copies in a world: a launcher bought before it was a gun becomes one, and 
   const before = { type: "cyberArm", size: 2, isWeapon: false, concealable: { concealable: false, isConcealed: false }, installedItems: { allowed: true, allowedTypes: ["itemUpgrade"], list: [], slots: 0, usedSlots: 0 } };
   const pgl = U.upgradeFix(copy("Popup Grenade Launcher", "cyberware", before), model("Popup Grenade Launcher", "cyberware")).update;
   assert.deepEqual([pgl["system.isWeapon"], pgl["system.weaponType"], pgl["system.weaponSkill"], pgl["system.damage"], pgl["system.magazine"], pgl["system.dvTable"], pgl["system.installedItems.allowedTypes"]],
-    [true, "grenadeLauncher", "Heavy Weapons", "6d6", { value: 0, max: 1, ammoData: null }, "DV Grenade Launcher", ["itemUpgrade", "ammo"]]);
+    [true, "grenadeLauncher", "Heavy Weapons", "6d6", { value: 0, max: 1 }, "DV Grenade Launcher", ["itemUpgrade", "ammo"]]);
   const pls = U.upgradeFix(copy("Projectile Launch System", "cyberware", before), model("Projectile Launch System", "cyberware")).update;
   assert.deepEqual([pls["system.isWeapon"], pls["system.ammoVariety"], pls[`flags.${MOD}.byAmmo`]], [true, ["grenade", "rocket"], named("Projectile Launch System").flags[MOD].byAmmo]);
   const lco = U.upgradeFix(copy("Launch Capacity Override", "itemUpgrade", { type: "cyberware", size: 0 }), model("Launch Capacity Override", "itemUpgrade")).update;

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 40,
-      "ammoData": null
+      "max": 40
     },
     "ammoVariety": [
       "medPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>SMG with Foregrip, Folding Structure, Heavy Barrel, Power Rebuild, Sling, cyclic internals (SMG 4) and Short Barrel, 30 rounds. Excellent Quality two-handed. Its Armor-Piercing rounds cost 60eb per 10. Ablates 1 extra SP.</p><p><strong>Based on:</strong> Militech M221 Saratoga (Military)</p><p><strong>Cost:</strong> 2,000eb</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

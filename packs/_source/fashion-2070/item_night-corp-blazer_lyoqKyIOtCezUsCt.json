@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "urbanFlash",
     "type": "jacket",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "neoKitsch",
         "faction": "night-corp"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "jacket",
+        "colors": {
+          "primary": "#1b2a6b",
+          "accent": "#9fb4ff"
+        },
+        "faction": {
+          "night_corp": 40
+        }
       }
     }
   },

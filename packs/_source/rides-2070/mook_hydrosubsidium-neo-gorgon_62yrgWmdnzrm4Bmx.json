@@ -68,7 +68,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         }
       },
@@ -91,8 +91,7 @@
         "handsReq": 1,
         "magazine": {
           "value": 0,
-          "max": 0,
-          "ammoData": null
+          "max": 0
         },
         "ammoVariety": [],
         "usesType": "magazine",
@@ -126,10 +125,12 @@
         "description": {
           "value": "<p>Anyone or anything it hits is <strong>Strong On Fire</strong> (4 a Turn; Hazards, Core Rules, Chapter 07). Having your name engraved on the blade costs 10eb more.</p><p><em>A heated blade for professionals, and it brands what it cuts.</em></p><p><strong>Class:</strong> EQ Exotic Medium Melee<br><strong>Damage:</strong> 2d6</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -137,7 +138,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -148,6 +149,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "LDTaxYltpWFrIHRe"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "LDTaxYltpWFrIHRe"
         }
       },
       "ownership": {
@@ -171,8 +175,7 @@
         "handsReq": 1,
         "magazine": {
           "value": 0,
-          "max": 1,
-          "ammoData": null
+          "max": 1
         },
         "ammoVariety": [
           "grenade"
@@ -208,10 +211,12 @@
         "description": {
           "value": "<p>Fires all Grenade ammunition, and Road Flares on the same range table: a Road Flare does no damage, can be seen for 3 miles in the air, and works as normal once it lands. Too bulky for Popup cyberware.</p><p><em>A marine flare gun that also takes a grenade, which is all most buyers wanted to know.</em></p><p><strong>Class:</strong> One-Handed Exotic Grenade Launcher • POWER<br><strong>Range table:</strong> Grenade Launcher<br><strong>Damage:</strong> 6d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -219,7 +224,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -231,6 +236,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "LDTaxYltpWFrIHRe"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "LDTaxYltpWFrIHRe"
         }
       },
       "ownership": {
@@ -254,8 +262,7 @@
         "handsReq": 1,
         "magazine": {
           "value": 0,
-          "max": 8,
-          "ammoData": null
+          "max": 8
         },
         "ammoVariety": [
           "vHeavyPistol"
@@ -293,18 +300,25 @@
         "description": {
           "value": "<p>No damage. On a hit, the target rolls DV15 Cybertech or the GM switches off 2 pieces of their cyberware or electronics for 1 minute; a disabled cyberlimb hangs limp. Hardened chrome shrugs it off. Its 8-shot battery recharges in an hour; spare packs 50eb.</p><p><em>A pistol-sized pulse emitter that cooks circuits and leaves the meat alone.</em></p><p><strong>Class:</strong> Exotic Very Heavy Pistol<br><strong>Range table:</strong> Pistol</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "damageCrit": {
+          "threshold": 0,
+          "count": 0,
+          "bonus": 5
+        }
       },
       "effects": [],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -316,6 +330,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "LDTaxYltpWFrIHRe"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "LDTaxYltpWFrIHRe"
         }
       },
       "ownership": {
@@ -344,10 +361,12 @@
         "description": {
           "value": "<p>A Range Table Modification for Pistols: the weapon fires on the Long Barrel Pistol range table (DV Long Barrel Pistol) instead of its own, and nothing else about it changes.</p><p>Takes no Attachment Slot and fits Exotic Weapons that use one of these tables. One Range Table Modification at a time: take the old one out before another goes in. None while a Conversion Kit is in.</p><p><strong>Fits:</strong> weapons on the Pistol, Snubnose Pistol or Long Barrel Pistol table<br><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -356,7 +375,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -403,8 +422,7 @@
         "handsReq": 1,
         "magazine": {
           "value": 0,
-          "max": 8,
-          "ammoData": null
+          "max": 8
         },
         "ammoVariety": [
           "vHeavyPistol"
@@ -442,18 +460,25 @@
         "description": {
           "value": "<p>No damage. On a hit, the target rolls DV15 Resist Torture/Drugs or suffers Damaged Ear (no Bonus Damage). Without ear protection, so do you. Its 8-shot battery recharges in an hour; spare packs 50eb.</p><p><em>A sonic projector for crowds and doorways. Buy the earplugs first.</em></p><p><strong>Class:</strong> Exotic Very Heavy Pistol<br><strong>Range table:</strong> Pistol</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "damageCrit": {
+          "threshold": 0,
+          "count": 0,
+          "bonus": 5
+        }
       },
       "effects": [],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -465,6 +490,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "LDTaxYltpWFrIHRe"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "LDTaxYltpWFrIHRe"
         }
       },
       "ownership": {
@@ -493,10 +521,12 @@
         "description": {
           "value": "<p>A Range Table Modification for Pistols: the weapon fires on the Long Barrel Pistol range table (DV Long Barrel Pistol) instead of its own, and nothing else about it changes.</p><p>Takes no Attachment Slot and fits Exotic Weapons that use one of these tables. One Range Table Modification at a time: take the old one out before another goes in. None while a Conversion Kit is in.</p><p><strong>Fits:</strong> weapons on the Pistol, Snubnose Pistol or Long Barrel Pistol table<br><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -505,7 +535,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -575,10 +605,12 @@
         "description": {
           "value": "<p>+2 to all Tech Skills. Doesn't stack.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 7 (2d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -586,7 +618,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -597,6 +629,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -643,10 +678,12 @@
         "description": {
           "value": "<p>A pop-up, independently tracking camera.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 7 (2d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -654,7 +691,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -665,6 +702,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -711,10 +751,12 @@
         "description": {
           "value": "<p>A Techtool in your fingers. Fits a meat arm.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -722,7 +764,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -733,6 +775,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -779,10 +824,12 @@
         "description": {
           "value": "<p>Grapple gun in the hand: 30m/yds line with 10 HP that holds twice your weight. No climbing penalty.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -790,7 +837,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -801,6 +848,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -847,10 +897,12 @@
         "description": {
           "value": "<p>Paired. Each m/yd of swimming costs 1 instead of 2.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -858,7 +910,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -869,6 +921,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -898,11 +953,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -928,6 +983,43 @@
       "acpa2070": {
         "cost": "36,900eb (Super Luxury)",
         "frame": "Omega / Light Metalgear®"
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "suit",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "LDTaxYltpWFrIHRe",
+            "name": "Pilot",
+            "kind": "suit",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Evasion",
+              "Athletics",
+              "Brawling",
+              "Melee Weapon",
+              "Heavy Weapons"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 4,
-      "ammoData": null
+      "max": 4
     },
     "ammoVariety": [
       "grenade"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Fires all Grenade ammunition. Two Reload Actions to reload. Requires BODY 11+ unless mounted. A Nomad can take one when they first install a Vehicle Heavy Weapon Mount.</p><p><em>A revolving launcher for squads who want the room empty before they enter it.</em></p><p><strong>Class:</strong> Exotic Grenade Launcher • POWER<br><strong>Range table:</strong> Grenade Launcher<br><strong>Damage:</strong> 6d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

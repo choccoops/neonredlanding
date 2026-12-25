@@ -1,14 +1,14 @@
 import { MODULE_ID } from "../constants.js";
-import { Compat } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
+import { VEHICLES_ID, VehicleSource } from "../vehicle-source.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const ARMOR_IMG = "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.svg";
 
 /**
  * What a vehicle's mounted upgrades do to its numbers (2070 Core Rules Ch.11, Item Compendium
  * Ch. Vehicles), applied for you. A vehicle is an actor with `flags.cpr-neon-hub.vehicle2070`; an
- * upgrade counts while MMuton's vehicle sheet has it mounted (`flags.<VAS>.mounted`).
+ * upgrade counts while the vehicle sheet has it mounted (vehicle-source.js knows where that's kept).
  *
  * - SDP: Heavy Chassis +20 each, Reinforced Frame +5, Titanic Hull by the vehicle's rooms.
  * - SP: Armored Chassis 13, Light Armored Chassis 10, Cycle Armor 7 (the highest counts); Bulwark
@@ -146,46 +146,48 @@ function hullSdp(t, rooms) {
  */
 export const lessAblation = (was, next) => (Number(next) > Number(was) ? Math.max(Number(was), Number(next) - 1) : Number(next));
 
-/** Is this a suit on the vehicle sheet: MMuton's sheet, and not one of the 2070 vehicles. */
+/** Is this a suit on a vehicle sheet, and not one of the 2070 vehicles? (The older sheet doesn't say what's a suit.) */
 export function isSuit(actor) {
-  const f = actor?.flags ?? {};
-  if (f[MODULE_ID]?.vehicle2070) return false;
-  return !!f[MODULE_ID]?.acpa2070 || String(f.core?.sheetClass ?? "").startsWith(`${VAS_ID}.`);
+  const f = actor?.flags?.[MODULE_ID];
+  if (!actor || f?.vehicle2070) return false;
+  return !!f?.acpa2070 || VehicleSource.kind(actor) === "suit" || VehicleSource.isLegacy(actor);
 }
 
 /**
- * The seats (MMuton's positions) with a seat count and a glass thickness applied: extra seats go
+ * The seats (VehicleSource.seats()) with a seat count and a glass thickness applied: extra seats go
  * on the last seat that isn't the driver's (a new Passenger Seat when there's only the driver's),
  * and every seat's glass is set, keeping damage it has taken.
  */
-export function seatsWith(positions = [], { seats = null, glass = null } = {}) {
-  const list = positions.map((p) => ({ ...p }));
+export function seatsWith(seats = [], { seats: count = null, glass = null } = {}) {
+  const list = seats.map((s) => ({ ...s }));
   if (glass !== null) {
-    for (const p of list) {
-      const was = Number(p.glassHpMax) || 0;
-      const hurt = Math.max(0, was - (Number(p.glassHp ?? was) || 0));
-      p.bulletproofGlass = glass > 0;
-      p.glassHpMax = glass;
-      p.glassHp = Math.max(0, glass - hurt);
+    for (const s of list) {
+      const hurt = Math.max(0, s.glass.max - s.glass.hp);
+      s.glass = { fitted: glass > 0, hp: Math.max(0, glass - hurt), max: glass };
     }
   }
-  if (seats !== null && list.length) {
-    const others = list.slice(0, -1).reduce((n, p) => n + (Number(p.maxOccupants) || 1), 0);
+  if (count !== null && list.length) {
+    const others = list.slice(0, -1).reduce((n, s) => n + s.places, 0);
     if (list.length === 1) {
-      const more = seats - (Number(list[0].maxOccupants) || 1);
-      if (more > 0) list.push({ ...list[0], id: `${list[0].id}-rear`, name: "Passenger Seat", maxOccupants: more, canControlWeapons: false, grantsTokenControl: false, skills: "Evasion", occupants: [] });
-    } else list[list.length - 1].maxOccupants = Math.max(1, seats - others);
+      const more = count - list[0].places;
+      if (more > 0) {
+        list.push({ ...list[0], id: `${list[0].id}-rear`, name: "Passenger Seat", kind: "passenger", places: more, drives: false, fires: false, movesToken: false,
+          skills: ["Evasion"], stats: [], links: { move: "none", ref: false }, glass: { ...list[0].glass }, crew: [] });
+      }
+    } else list.at(-1).places = Math.max(1, count - others);
   }
   return list;
 }
 
 /** The mounted upgrades' names on a vehicle. `items`: plain data ({ name, type, flags }). */
-export const mountedNames = (items = []) => items.filter((i) => i.type === "itemUpgrade" && i.flags?.[VAS_ID]?.mounted).map((i) => i.name);
+export const mountedNames = (items = []) => items.filter((i) => i.type === "itemUpgrade" && VehicleSource.isFitted(i)).map((i) => i.name);
 
 /** The vehicle's own armor among its items: flagged as such, or the generated "… Armor (SPn)". */
 export const armorOf = (items = []) => items.find((i) => i.type === "armor" && (i.flags?.[MODULE_ID]?.rideArmor || /\bArmor \(SP\d+\)$/.test(String(i.name ?? "")))) ?? null;
 
-const plain = (i) => ({ id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system });
+const plain = (i, parent) => ({ id: i.id ?? i._id, name: i.name, type: i.type, flags: i.flags, system: i.system, parent });
+/** A vehicle's items as plain data that still knows whose they are. */
+const itemsOf = (actor) => [...(actor.items ?? [])].map((i) => plain(i, actor));
 
 export const RideEffects = {
   _queue: new Map(),
@@ -196,16 +198,17 @@ export const RideEffects = {
   },
 
   init() {
-    const mountChanged = (item, changed) => changed?.flags?.[VAS_ID] !== undefined || "name" in (changed ?? {});
+    const mountChanged = (item, changed) => VehicleSource.changed(changed) || "name" in (changed ?? {});
     Hooks.on("updateItem", (item, changed) => {
       if (item.type !== "itemUpgrade" || !this.fits(item.parent) || !mountChanged(item, changed)) return;
       // The mount it had just before, to know the vehicle's numbers with nothing on it.
-      const was = changed?.flags?.[VAS_ID] && ("mounted" in changed.flags[VAS_ID] || "-=mounted" in changed.flags[VAS_ID]) ? !item.flags?.[VAS_ID]?.mounted : !!item.flags?.[VAS_ID]?.mounted;
-      this.queue(item.parent, { was: { id: item.id, mounted: was } });
+      this.queue(item.parent, { was: { id: item.id, mounted: VehicleSource.wasFitted(item, changed) } });
     });
     Hooks.on("createItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { was: { id: item.id, mounted: false } }));
-    Hooks.on("deleteItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { gone: item.flags?.[VAS_ID]?.mounted ? item.name : null }));
+    Hooks.on("deleteItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { gone: VehicleSource.isFitted(item) ? item.name : null }));
     Hooks.on("createActor", (actor) => this.fits(actor) && this.queue(actor));
+    // Neon Vehicles' record was taken off (a conversion undone): the older seats are the ones that count again.
+    Hooks.on("updateActor", (actor, changed) => this.fits(actor) && Object.keys(changed?.flags ?? {}).includes(`-=${VEHICLES_ID}`) && this.queue(actor));
     // A Stalwart Shell: every ablation of the vehicle's own armor is 1 less.
     Hooks.on("preUpdateItem", (item, changes) => {
       try {
@@ -217,7 +220,7 @@ export const RideEffects = {
     });
     // A suit: cyberware the sheet installs is installed for Cyberpunk RED too.
     Hooks.on("updateItem", (item, changed) => {
-      if (item.type !== "cyberware" || changed?.flags?.[VAS_ID] === undefined || !isSuit(item.parent)) return;
+      if (item.type !== "cyberware" || !VehicleSource.changed(changed) || !isSuit(item.parent)) return;
       this.syncChrome(item).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
     });
   },
@@ -231,7 +234,7 @@ export const RideEffects = {
   ablate(item, changes) {
     const actor = item?.parent;
     if (item?.type !== "armor" || !this.fits(actor)) return false;
-    const items = [...(actor.items ?? [])].map(plain);
+    const items = itemsOf(actor);
     if (armorOf(items)?.id !== item.id || !tally(mountedNames(items)).stalwart) return false;
     let changed = false;
     for (const part of ["bodyLocation", "headLocation"]) {
@@ -252,7 +255,7 @@ export const RideEffects = {
   /** GM: a suit's cyberware is installed (its effects on, its weapons live) while the sheet has it installed. */
   async syncChrome(item) {
     if (Compat.activeGM?.id !== game.user.id || item?.type !== "cyberware" || !isSuit(item.parent)) return false;
-    const on = !!item.flags?.[VAS_ID]?.installed;
+    const on = VehicleSource.isFitted(item);
     if (!!item.system?.isInstalled === on) return false;
     // Cyberpunk RED works "installed" out from the lists of what's installed where; it isn't a field to set.
     const suit = item.parent;
@@ -275,7 +278,7 @@ export const RideEffects = {
     for (const actor of this.vehicles()) {
       const kept = actor.flags[MODULE_ID].vehicle2070;
       // Seen before, and its base is current (or nothing it has mounted is counted differently now).
-      if (kept.base && !baseAt(kept.base, kept.baseV, mountedNames([...(actor.items ?? [])].map(plain)))) continue;
+      if (kept.base && !baseAt(kept.base, kept.baseV, mountedNames(itemsOf(actor)))) continue;
       try {
         await this.sync(actor);
         n++;
@@ -294,9 +297,9 @@ export const RideEffects = {
 
   /** A vehicle's numbers as they stand. */
   now(actor) {
-    const items = [...(actor.items ?? [])].map(plain);
+    const items = itemsOf(actor);
     const armor = armorOf(items);
-    const seats = (actor.flags?.[VAS_ID]?.positions ?? []).reduce((n, p) => n + (Number(p.maxOccupants) || 1), 0);
+    const seats = VehicleSource.seats(actor).reduce((n, s) => n + s.places, 0);
     return {
       rooms: Number(actor.flags?.[MODULE_ID]?.vehicle2070?.rooms) || 0,
       sdp: Number(actor.system?.derivedStats?.hp?.max) || 0,
@@ -309,7 +312,7 @@ export const RideEffects = {
   /** Work out and keep the vehicle's numbers with nothing mounted. `names`: what was mounted when its numbers were as they are. */
   async ensureBase(actor, names = null) {
     if (!this.fits(actor) || actor.flags[MODULE_ID].vehicle2070.base) return false;
-    const mounted = names ?? mountedNames([...(actor.items ?? [])].map(plain));
+    const mounted = names ?? mountedNames(itemsOf(actor));
     await actor.update({ [`flags.${MODULE_ID}.vehicle2070.base`]: baseFrom(this.now(actor), mounted), [`flags.${MODULE_ID}.vehicle2070.baseV`]: BASE_VERSION });
     return true;
   },
@@ -338,8 +341,8 @@ export const RideEffects = {
    */
   async sync(actor, { was = new Map(), gone = [] } = {}) {
     if (!this.fits(actor) || !game.user.isGM) return null;
-    const items = [...(actor.items ?? [])].map(plain);
-    const before = () => items.filter((i) => i.type === "itemUpgrade" && (was.has(i.id) ? was.get(i.id) : i.flags?.[VAS_ID]?.mounted)).map((i) => i.name).concat(gone);
+    const items = itemsOf(actor);
+    const before = () => items.filter((i) => i.type === "itemUpgrade" && (was.has(i.id) ? was.get(i.id) : VehicleSource.isFitted(i))).map((i) => i.name).concat(gone);
     const kept = actor.flags[MODULE_ID].vehicle2070;
     if (!kept.base) await this.ensureBase(actor, before());
     else if ((Number(kept.baseV) || 1) < BASE_VERSION) {
@@ -356,12 +359,15 @@ export const RideEffects = {
       update["system.derivedStats.hp.value"] = Math.max(0, Math.min(want.sdp, hp + (want.sdp - have.sdp)));
     }
     if (want.move !== have.move) update["system.stats.move.value"] = want.move;
-    const positions = actor.flags?.[VAS_ID]?.positions ?? [];
-    if (positions.length) {
-      const next = seatsWith(positions, { seats: want.seats, glass: want.glass });
-      if (JSON.stringify(next) !== JSON.stringify(positions)) update[`flags.${VAS_ID}.positions`] = next;
-    }
     if (Object.keys(update).length) await actor.update(update);
+    const seats = VehicleSource.seats(actor);
+    if (seats.length) {
+      const done = await VehicleSource.setSeats(actor, seatsWith(seats, { seats: want.seats, glass: want.glass }));
+      if (!done.ok) {
+        console.warn(`${MODULE_ID} | seats of ${actor.name}: ${done.reason}`);
+        if (done.message) Notify.warn(`${actor.name}: ${done.message}`);
+      }
+    }
     await this._armor(actor, items, want.sp);
     return want;
   },
@@ -386,7 +392,7 @@ export const RideEffects = {
   /** What a vehicle's upgrades make of it, without changing anything: { base, now, want, mounted }. */
   preview(actor) {
     if (!this.fits(actor)) return null;
-    const items = [...(actor.items ?? [])].map(plain);
+    const items = itemsOf(actor);
     const mounted = mountedNames(items);
     const now = this.now(actor);
     const kept = actor.flags[MODULE_ID].vehicle2070;

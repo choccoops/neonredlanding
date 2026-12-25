@@ -5,7 +5,7 @@
 export const DAY_SECONDS = 86400;
 export const DAY_MINUTES = 1440;
 
-/** SmallTime 1.24's defaults: steps, sunrise and sunset in minutes (after midnight). */
+/** SmallTime's defaults: steps, sunrise and sunset in minutes (after midnight). */
 export const SMALLTIME_DEFAULTS = { smallStep: 10, largeStep: 60, sunriseStart: 180, sunriseEnd: 420, sunsetStart: 1050, sunsetEnd: 1320, hour12: true };
 
 /** Midnights since world time 0 (negative before it). */

@@ -47,10 +47,12 @@
         "description": {
           "value": "<p>Windows become Thin bulletproof glass (15 HP); a second install makes them Thick (30 HP).</p><p><strong>Moto:</strong> 1<br><strong>Cost:</strong> 1,000eb (Very Expensive)<br><strong>Fits:</strong> All</p><p><small>Core Rules (2070) • Chapter 11</small></p>"
         },
-        "source": {
-          "book": "Core Rules (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Core Rules (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -58,7 +60,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -69,6 +71,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -98,11 +103,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -131,6 +136,41 @@
         "nomad": "2",
         "cost": "16,000eb",
         "upgrades": 1
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "air",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "dThZl5geoT1nIvG6",
+            "name": "Cockpit",
+            "kind": "driver",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Pilot Air Vehicle",
+              "Air Vehicle Tech",
+              "Evasion"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": true,
+              "hp": 15,
+              "max": 15
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

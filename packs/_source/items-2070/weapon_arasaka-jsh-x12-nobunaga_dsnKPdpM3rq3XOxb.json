@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 8,
-      "ammoData": null
+      "max": 8
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Loads only its own Armor-Piercing rounds (500eb per 10), which also count as High Precision and Incendiary. Working the bolt after each shot takes an Action.</p><p><strong>Class:</strong> EQ Sniper Rifle • POWER<br><strong>Range table:</strong> Scout Rifle<br><strong>Damage:</strong> 5d6<br><strong>Built-in:</strong> Extended Magazine, Magrail Kit (w/ Bipod &amp; Power Rebuild), Smartgun Link, Variable Scope Mount (w/ Infrared Nightvision Scope, Long Scope, &amp; Sniping Scope)</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

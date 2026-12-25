@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 30,
-      "ammoData": null
+      "max": 30
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Excellent Quality Assault Rifle with selective Burst Mod Internals and Power Rebuild, 30 rounds. A Single Shot can spend 2 more rounds to count as Armor-Piercing. Ablates 1 extra SP (stacks with the burst).</p><p><strong>Based on:</strong> Militech M251S Ajax</p><p><strong>Cost:</strong> 2,500eb</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

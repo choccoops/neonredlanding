@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 5,
-      "ammoData": null
+      "max": 5
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Its rounds carry damage through cover like an Explosive. BODY 13+ (or 11+ and Prone) unless mounted. On a natural 1, it doesn't jam; a shooter who isn't an FBC and has no Cyberskull takes the effects (not the Bonus Damage) of Concussion and Damaged Ear until the end of their next Turn.</p><p><strong>Class:</strong> PQ Sniper Rifle • TECH<br><strong>Range table:</strong> Sniper Rifle<br><strong>Damage:</strong> 6d6<br><strong>Built-in:</strong> Bipod, Sniper Rifle Rechamber, Sniping Scope, Tech Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

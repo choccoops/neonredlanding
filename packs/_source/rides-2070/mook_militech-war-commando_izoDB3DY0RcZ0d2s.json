@@ -69,7 +69,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         }
       },
@@ -92,8 +92,7 @@
         "handsReq": 2,
         "magazine": {
           "value": 0,
-          "max": 4,
-          "ammoData": null
+          "max": 4
         },
         "ammoVariety": [
           "rifle"
@@ -134,10 +133,12 @@
         "description": {
           "value": "<p><strong>Generic weapon</strong> (standard quality).</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -145,7 +146,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -157,6 +158,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "dDvyI4lr6vbcXvPM"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dDvyI4lr6vbcXvPM"
         }
       },
       "ownership": {
@@ -185,10 +189,12 @@
         "description": {
           "value": "<p>Any non-Exotic ranged weapon except a Smart weapon. Fitting or removing it takes an hour. Connect by Personal Link (Neuroport), Interface Plugs or a Subdermal Grip. +1 to Ranged Attacks. Plugging in is part of drawing the weapon; being disarmed just unplugs you. It doesn't make the gun a Smart weapon, so it can't use Improved Smart Ammunition.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -197,7 +203,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -233,10 +239,12 @@
         "description": {
           "value": "<p>A capacity attachment: it adds rounds to the weapon's base capacity, by weapon type: Pistol (all) +18, SMG (all) +20, Crossbow +11, Shotgun +12, Assault Rifle +25, Machine Gun +40, Sniper Rifle +8, Grenade Launcher +4, Rocket Launcher +2.</p><p>One capacity attachment per weapon. Crossbows can take one too; a loaded crossbow magazine holds one arrow type (you can still hand-load another with a free hand).</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -245,7 +253,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -281,10 +289,12 @@
         "description": {
           "value": "<p>Sniper Rifles only. Slotless and fits Exotic Weapons. Installing it is DV17 Weaponstech and it is permanent. Damage +1d6, to a maximum of 6d6.</p><p><strong>Cost:</strong> 300eb (Expensive)</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -293,7 +303,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -329,10 +339,12 @@
         "description": {
           "value": "<p>A Range Table Modification for Sniper Rifles: the weapon fires on the Scout Rifle range table (DV Scout Rifle) instead of its own, and nothing else about it changes.</p><p>Takes no Attachment Slot and fits Exotic Weapons that use one of these tables. One Range Table Modification at a time: take the old one out before another goes in. None while a Conversion Kit is in.</p><p><strong>Fits:</strong> weapons on the Sniper Rifle, Scout Rifle or Anti-materiel Rifle table<br><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -341,7 +353,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -385,8 +397,7 @@
         "handsReq": 2,
         "magazine": {
           "value": 0,
-          "max": 1,
-          "ammoData": null
+          "max": 1
         },
         "ammoVariety": [
           "rocket"
@@ -424,10 +435,12 @@
         "description": {
           "value": "<p>Uses <strong>Pilot Air Vehicle</strong>, not Heavy Weapons. Fires only Improved Smart Rockets. Comes with one.</p><p><em>A briefcase launcher that flies itself once you've picked the target.</em></p><p><strong>Class:</strong> EQ Exotic Rocket Launcher • SMART<br><strong>Range table:</strong> Rocket Launcher<br><strong>Damage:</strong> 8d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -435,7 +448,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -448,6 +461,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "dDvyI4lr6vbcXvPM"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dDvyI4lr6vbcXvPM"
         }
       },
       "ownership": {
@@ -476,10 +492,12 @@
         "description": {
           "value": "<p>A Range Table Modification for Launchers: the weapon fires on the Missile Launcher range table (DV Missile Launcher) instead of its own, and nothing else about it changes.</p><p>Takes no Attachment Slot and fits Exotic Weapons that use one of these tables. One Range Table Modification at a time: take the old one out before another goes in. None while a Conversion Kit is in.</p><p><strong>Fits:</strong> weapons on the Grenade Launcher, Rocket Launcher or Missile Launcher table<br><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -488,7 +506,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -533,8 +551,7 @@
         "handsReq": 2,
         "magazine": {
           "value": 0,
-          "max": 80,
-          "ammoData": null
+          "max": 80
         },
         "ammoVariety": [
           "rifle"
@@ -573,10 +590,12 @@
         "description": {
           "value": "<p>Two Reload Actions to reload. Requires BODY 10+ unless mounted or Prone. A Nomad may take it with their first Vehicle Heavy Weapon Mount.</p><p><em>The squad automatic that sits under the Mk. 31 in every Militech armory.</em></p><p><strong>Class:</strong> Machine Gun • POWER<br><strong>Range table:</strong> Assault Rifle<br><strong>Damage:</strong> 4d6<br><strong>Alt. fire:</strong> Autofire (Machine Gun 4), Suppressive Fire<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -584,7 +603,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -596,6 +615,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "dDvyI4lr6vbcXvPM"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dDvyI4lr6vbcXvPM"
         }
       },
       "ownership": {
@@ -624,10 +646,12 @@
         "description": {
           "value": "<p>Any non-Exotic ranged weapon except a Smart weapon. Fitting or removing it takes an hour. Connect by Personal Link (Neuroport), Interface Plugs or a Subdermal Grip. +1 to Ranged Attacks. Plugging in is part of drawing the weapon; being disarmed just unplugs you. It doesn't make the gun a Smart weapon, so it can't use Improved Smart Ammunition.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -636,7 +660,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -672,10 +696,12 @@
         "description": {
           "value": "<p>Any ranged weapon except bows. Wielded two-handed, the weapon doubles as a Grenade Launcher holding 1 grenade. Can't be concealed.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false,
         "equipped": "owned"
@@ -684,7 +710,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -715,8 +741,7 @@
         "handsReq": 2,
         "magazine": {
           "value": 0,
-          "max": 25,
-          "ammoData": null
+          "max": 25
         },
         "ammoVariety": [
           "rifle"
@@ -752,10 +777,12 @@
         "description": {
           "value": "<p><em>A battle rifle for working Solos, overbuilt on purpose so the rivals stay in a cheaper bracket.</em></p><p><strong>Class:</strong> EQ Assault Rifle • SMART<br><strong>Range table:</strong> Battle Rifle<br><strong>Damage:</strong> 5d6<br><strong>Alt. fire:</strong> Autofire (Assault Rifle 4), Suppressive Fire<br><strong>Built-in:</strong> Smart Rebuild, Sniping Scope</p><p><small>Item Compendium (2070) • Weapons</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -763,7 +790,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -775,6 +802,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "mountedPosition": "dDvyI4lr6vbcXvPM"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dDvyI4lr6vbcXvPM"
         }
       },
       "ownership": {
@@ -821,10 +851,12 @@
         "description": {
           "value": "<p>Speedware (only one per user). Activate as an Action: +3 Initiative for 1 minute (raise your current Initiative by 3 if you're already in a fight; it drops back when it ends). 1-hour cooldown.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 14 (4d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -872,7 +904,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -883,6 +915,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -929,10 +964,12 @@
         "description": {
           "value": "<p>Paired. Darkness, smoke and fog penalties drop to 0. Tells warm bodies from cold metal; can't see through cover.</p><p><strong>Install:</strong> Mall • <strong>HL:</strong> 3 (1d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -940,7 +977,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -951,6 +988,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -997,10 +1037,12 @@
         "description": {
           "value": "<p>A radio in your skull: talk to anyone on your frequency within 1 mile.</p><p><strong>Install:</strong> Mall • <strong>HL:</strong> 2 (1d6/2)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -1008,7 +1050,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -1019,6 +1061,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -1065,10 +1110,12 @@
         "description": {
           "value": "<p>+1 to Aimed Shots. Doesn't stack.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 3 (1d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -1116,7 +1163,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -1127,6 +1174,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -1173,10 +1223,12 @@
         "description": {
           "value": "<p>Beeps at an active radar beam within 100m/yds.</p><p><strong>Install:</strong> Clinic • <strong>HL:</strong> 2 (1d6/2)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -1184,7 +1236,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -1195,6 +1247,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -1241,10 +1296,12 @@
         "description": {
           "value": "<p>Scramble outgoing comms; descramble incoming.</p><p><strong>Install:</strong> Mall • <strong>HL:</strong> 2 (1d6/2)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
         },
-        "source": {
-          "book": "Item Compendium (2070)",
-          "page": 0
-        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
         "revealed": true,
         "favorite": false
       },
@@ -1252,7 +1309,7 @@
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
-            "current": 33
+            "current": 50
           }
         },
         "cpr-neon-hub": {
@@ -1263,6 +1320,9 @@
         },
         "mmutons-cyberpunk-red-vas": {
           "installed": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
         }
       },
       "ownership": {
@@ -1292,11 +1352,11 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "core": {
-      "sheetClass": "mmutons-cyberpunk-red-vas.VehicleSheet"
+      "sheetClass": "cpr-neon-vehicles.VehicleSheet"
     },
     "mmutons-cyberpunk-red-vas": {
       "positions": [
@@ -1322,6 +1382,43 @@
       "acpa2070": {
         "cost": "37,774eb (Super Luxury)",
         "frame": "Beta / Hybrid Metalgear®"
+      }
+    },
+    "cpr-neon-vehicles": {
+      "vehicle": {
+        "v": 1,
+        "kind": "suit",
+        "speed": "",
+        "crewLocked": false,
+        "seats": [
+          {
+            "id": "dDvyI4lr6vbcXvPM",
+            "name": "Pilot",
+            "kind": "suit",
+            "places": 1,
+            "drives": true,
+            "fires": true,
+            "movesToken": true,
+            "skills": [
+              "Evasion",
+              "Athletics",
+              "Brawling",
+              "Melee Weapon",
+              "Heavy Weapons"
+            ],
+            "stats": [],
+            "links": {
+              "move": "none",
+              "ref": false
+            },
+            "glass": {
+              "fitted": false,
+              "hp": 0,
+              "max": 0
+            },
+            "crew": []
+          }
+        ]
       }
     }
   },

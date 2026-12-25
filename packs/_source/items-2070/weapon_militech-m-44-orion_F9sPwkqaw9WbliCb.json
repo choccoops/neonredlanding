@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 4,
-      "ammoData": null
+      "max": 4
     },
     "ammoVariety": [
       "arrow"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Cocks itself from its four-arrow magazine; a new magazine is a Reload Action.</p><p><em>Militech's recon crossbow, for the shot that has to land without telling anyone where it came from.</em></p><p><strong>Class:</strong> EQ Crossbow • SMART<br><strong>Range table:</strong> Longbow<br><strong>Damage:</strong> 5d6<br><strong>Built-in:</strong> Smart Rebuild, Sniping Scope</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

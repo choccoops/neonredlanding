@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 5,
-      "ammoData": null
+      "max": 5
     },
     "ammoVariety": [
       "arrow"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Its five-arrow cassette cocks itself, so it fires one-handed from a full load. A new cassette is a Reload Action. One arrow type per cassette.</p><p><em>Darra's answer to the holdout pistol, sold to people who'd rather not be heard using one.</em></p><p><strong>Class:</strong> One-Handed Crossbow • SMART<br><strong>Range table:</strong> Shortbow<br><strong>Damage:</strong> 3d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

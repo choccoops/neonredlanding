@@ -3,7 +3,7 @@
   "_key": "!items!1GGCzyqGo80sq9kH",
   "name": "Arrow (Improved Smart)",
   "type": "ammo",
-  "img": "systems/cyberpunk-red-core/icons/compendium/ammo/bow_smart.png",
+  "img": "systems/cyberpunk-red-core/icons/compendium/ammo/bow_smart.svg",
   "folder": "QGIjpA7AyhOoeN9z",
   "sort": 4390,
   "system": {
@@ -33,10 +33,12 @@
     "description": {
       "value": "<p>Arrows. Improved Smart Ammunition for bows and crossbows, with fins that steer in flight. Smart weapons only; a Smartgun Link doesn't count. Ignore visual obscurement, and a miss by 5 or less retries at 14 + 1d10 (+ LUCK). Spent once fired: the guidance burns out, so they can't be recovered. The guidance does nothing in melee (Arrow Proficiency).</p><p><strong>Cost:</strong> 50eb (Costly) each (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -44,7 +46,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

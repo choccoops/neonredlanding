@@ -8,7 +8,7 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 /**
  * What an upgrade does counts while it's fitted (Item Compendium: Armor & Shields, Attachments &
  * Mods, Cyberware Enhancements). The compendium carries the numbers; three things in Cyberpunk RED
- * 0.92.4 stood between them and the sheet:
+ * stood between them and the sheet:
  *
  * - An upgrade's Active Effects. CPR ties an item's effects to how it's "used"; for an upgrade it
  *   only offers Always and Toggled, though its own check honours Installed for anything that goes
@@ -238,7 +238,7 @@ export function weaponFix(copy, model) {
   if (!chrome && !under) return {};
   const out = {};
   for (const f of GUN_FIELDS) if (ms[f] !== undefined) out[`system.${f}`] = ms[f];
-  if (ms.magazine) out["system.magazine"] = { value: 0, max: Number(ms.magazine.max) || 0, ammoData: null };
+  if (ms.magazine) out["system.magazine"] = { value: 0, max: Number(ms.magazine.max) || 0 };
   const types = [...(cs.installedItems?.allowedTypes ?? [])];
   if (chrome) {
     out["system.isWeapon"] = true;

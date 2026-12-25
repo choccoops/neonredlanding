@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "businesswear",
     "type": "jacket",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "neoMilitarism",
         "faction": "ncpd"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "jacket",
+        "colors": {
+          "primary": "#1f3a93",
+          "accent": "#d1d5db"
+        },
+        "faction": {
+          "ncpd": 55
+        }
       }
     }
   },

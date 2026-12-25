@@ -1,5 +1,78 @@
 # Changelog
 
+## 1.45.0
+
+The 2070s vehicles and ACPAs move to **Neon Vehicles**. Checked with unit tests; untested at a live table. Back up a world
+before updating it.
+
+### New
+
+- **Vehicles and ACPAs open on Neon Vehicles' sheet**, with their seats, glass, mounted guns and fitted upgrades in place: a
+  fresh one needs no conversion. All 197 carry the older vehicle sheet's data as well, and keep their ids.
+- **A ride opens on the sheet that's there.** Dragged into a world with only the older vehicle sheet module, it opens on that one.
+
+### Changed
+
+- **Mounted upgrades** still set a vehicle's SDP, SP, MOVE, seats and glass, whichever of the two modules has the vehicle.
+  Neon Hub is the only one that applies these numbers. If Neon Vehicles refuses a change of seats (someone's sitting where a
+  seat would go), the GM is told why.
+- **A gun for a weapon mount** goes to the gunner's seat, else to the last seat that can fire and doesn't drive.
+- A gun of a vehicle whose seats were rebuilt goes to the first seat that can fire, not just the first.
+- An ACPA's cyberware counts as installed with either module. On Neon Vehicles' sheet, only a vehicle of the suit kind is a suit.
+
+## 1.44.0
+
+Style Check works beside **Night City: Style Over All**. Checked with unit tests; untested at a live table.
+
+### New
+
+- **One modifier for one outfit.** With Style Over All active, Style Check shows its modifier for fitting into a district
+  (the Core Rules' +1) in place of Neon Hub's +2 to −2, and the disguise button opens its Wardrobe, where passing as someone
+  is an Acting roll. The score, the reasons, Street Cred, Standing, Heat and shopping stay as they were. The setting
+  *Style Check: whose rules for clothes* keeps Neon Hub's own instead. Without Style Over All, nothing changes.
+- **One district for the scene.** Set in either module, the scene's district is set in both.
+- **The Fashion (2070s) compendium** carries what Style Over All reads: each piece's slot, two colors and faction. Pieces
+  already on characters don't; add them again from the compendium.
+
+### Fixed
+
+- **Gloves don't take your hat off.** Gloves, scarves, ties, belts, patches and respirators are saved as hats for their
+  price. Buying one in Style Check replaces a piece in the same place, the shopping list doesn't take one for a hat, and
+  the Look tab lists them as accessories.
+
+## 1.43.0
+
+For **Foundry V13** and **Cyberpunk RED - CORE 0.93** (checked against the 0.93.2 source). Foundry V12 worlds stay on
+1.42.0. Checked with unit tests; untested at a live table. Back up a world before updating it.
+
+### Changed
+
+- **Requires** Foundry V13, Cyberpunk RED 0.93.0 or later and Monk's Active Tile Triggers 13.06 or later. Optional modules:
+  Night City Messenger 2.6.0, SmallTime 1.25.3, or later.
+- **Sheets.** Neon Hub's buttons (Lifestyle, Street Cred, Role Perks, Style Check) are in the header menu of Cyberpunk RED's
+  new sheets, and what it adds inside them works there: Manage Upgrades on chrome, a mook's rides, modular guns, and
+  the question about an empty weapon mount.
+- **Compendiums** are in Cyberpunk RED 0.93's format: the book an item comes from, magazines, and the DV and screamsheet tables.
+- **Icons.** 0.93 moved some art to its separate DLC module. The bicycles and their upgrades, cyberchairs, Ion Cuffs, Timewarp
+  and street drugs use art from the core system or Neon Hub's own, so the DLC module isn't needed.
+- **Simple Calendar Reborn**, the V13 fork, gives Lifestyle its month name as Simple Calendar did.
+- MMuton's vehicle sheet is no longer recommended: it has no V13 version. The vehicles keep their seats and mounts.
+
+### New
+
+- **What can't cause Critical Injuries, doesn't.** Cyberpunk RED 0.93 lets an item say so. It is set on rubber rounds, ammo that
+  deals no damage or only poisons, the Crisp-ER, Draw-N-Quarter, Fisher Kitty, Thundercat, Stun Batons, Flamethrowers, the
+  Air Pistol, Microwavers, Shriekers, the Arc-Thrower Cyberarm, net launchers, and the Flamethrower, Stun Gun, Microwaver,
+  Shrieker and NET Launcher Underbarrels.
+- **Worlds are brought up to date once**, on the first load after the system's own migration: those icons, and that crit rule on
+  copies still at the system's default. `api.items.fixV13()` runs it again.
+
+### Fixed
+
+- **Chrome guns and underbarrels spend ammunition.** Cyberpunk RED 0.93.2 only takes rounds from items of type weapon, so
+  a Popup Shotgun or a Shotgun Underbarrel would never have run dry.
+- With a mook's sheet open, armor made for its chrome isn't treated as something dropped on the sheet.
+
 ## 1.42.0
 
 An audit of the whole module, the rulebooks' latest changes, and a compendium of animated screens. Checked with

@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 12,
-      "ammoData": null
+      "max": 12
     },
     "ammoVariety": [
       "medPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p><strong>No Aimed Shots.</strong> Loads only <strong>2nd Amendment Blind Box Magazines</strong>, and comes fully loaded. Each Attack fires a random round: once you declare the Attack and roll, the GM rolls on the <strong>Blind Box</strong> table (below). <strong>Junk Ammo</strong> makes the gun roll a Malfunction. A <strong>Critical Success</strong> fires <strong>GACHA! Ammunition</strong>, whatever the table says. A <strong>Critical Failure</strong> misfires: it fires Junk Ammo, jams, and rolls <strong>two</strong> Malfunctions.</p><p><em>Born of a marketing campaign for 2nd Amendment, BudgetArms' new brick-and-mortar store: a line of pistols. Results may vary...</em></p><p><strong>Class:</strong> Exotic Poor Quality Medium Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 2d6<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

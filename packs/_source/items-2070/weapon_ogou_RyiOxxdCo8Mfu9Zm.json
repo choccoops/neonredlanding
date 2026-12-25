@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 18,
-      "ammoData": null
+      "max": 18
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Single Shot fires a 2-round burst (or empties the magazine). Loads only its own Improved Smart rounds (100eb per 10), which also count as Armor-Piercing. 5s count as 6s for Critical Injuries, and Critical Injuries roll three times (rerolling repeats) and you choose. With one hand free, reload by giving up your Move Action.</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • SMART<br><strong>Range table:</strong> Snubnose Pistol<br><strong>Damage:</strong> 3d6<br><strong>Built-in:</strong> Smart Rebuild<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

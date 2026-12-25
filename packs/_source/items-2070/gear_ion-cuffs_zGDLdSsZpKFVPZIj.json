@@ -3,7 +3,7 @@
   "_key": "!items!zGDLdSsZpKFVPZIj",
   "name": "Ion Cuffs",
   "type": "gear",
-  "img": "systems/cyberpunk-red-core/icons/compendium/the_12_days_of_gearmas/ion_cuffs.svg",
+  "img": "systems/cyberpunk-red-core/icons/compendium/gear/handcuffs.svg",
   "folder": "V8UaRWkrzELNmKxC",
   "sort": 13380,
   "system": {
@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Handcuffs for chromed suspects. The limbs still move, but every non-hardened option in a non-hardened Cyberlimb they bind stops working until the cuffs come off. Easily broken with BODY 13 or higher.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -33,7 +35,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

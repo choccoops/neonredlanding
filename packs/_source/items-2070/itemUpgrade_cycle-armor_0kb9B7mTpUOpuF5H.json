@@ -3,7 +3,7 @@
   "_key": "!items!0kb9B7mTpUOpuF5H",
   "name": "Cycle Armor",
   "type": "itemUpgrade",
-  "img": "systems/cyberpunk-red-core/icons/compendium/spinning_your_wheels/cycle_armor.svg",
+  "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/armored_chassis.svg",
   "folder": "t7PFxMGYq9ZRk0ks",
   "sort": 17910,
   "system": {
@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Plating gives the bike SP 7, and the Enclosure if it has one. Requires Reinforced Frame.</p><p><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -33,7 +35,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

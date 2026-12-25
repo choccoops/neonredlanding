@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 150,
-      "ammoData": null
+      "max": 150
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Armor-Piercing only, at the price of Basic (this gun only). Autofire and Suppressive Fire only. Autofire uses 15 rounds; with fewer left it empties as Machine Gun 3. +2 on Suppressive Fire. If it Autofired last Round, its rating climbs by 1 (up to Machine Gun 7), using 5 more rounds per step. At ratings 6 and 7, a single 6 on the damage is a Critical Injury. Reloading takes three Reload Actions. Unmounted, without BODY 10+ or paired cyberarms, −2 MOVE while held.</p><p><strong>Class:</strong> Excellent Quality Machine Gun • POWER<br><strong>Alt. fire:</strong> Autofire (Machine Gun 4), Suppressive Fire<br><strong>Built-in:</strong> Auto-Compensator, Bipod, Power Rebuild, TUp (ROF 1, Very Heavy Melee) Stun Bayonet<br><strong>Fabrication:</strong> Hansen’s not goin’ to let this one off its leash. (Cannot be fabricated, must be gifted or scavenged)</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { ICONS } from "../scripts/items/v13-data.js";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let failed = 0;
@@ -71,6 +72,44 @@ for (const { dir, prefix } of MODULES) {
     for (const m of code.matchAll(/data-action="(close|tab|toggleControls)"/g)) fail(`${path.relative(root, file)}: data-action="${m[1]}" is reserved by ApplicationV2`);
   }
 }
+
+// Foundry V13 / Cyberpunk RED 0.93: names that are gone and would fail without a word.
+const GONE = [
+  [/["'](render|get)(Actor|Item)Sheet(HeaderButtons)?["']/, "an Application V1 sheet hook (use the ...V2 one)"],
+  [/getSceneDirectoryEntryContext/, "V12's name for getSceneContextOptions"],
+  [/Math\.clamped/, "Math.clamp"],
+  [/(?<![.\w])(AudioHelper|FilePicker|TextEditor|ImagePopout|FormDataExtended|renderTemplate|loadTemplates|loadTexture|JournalSheet)\s*[.(]/, "a V12 global (use Compat, or its foundry.* name)"],
+  [/instanceof Token\b/, "foundry.canvas.placeables.Token"],
+  [/ui\.controls\S*\.initialize/, "ui.controls.render({ reset: true })"],
+  [/system\??\.source\b/, "system.sources"],
+  [/cyberpunk-red-core\.(core|dlc)_/, "a compendium 0.93 renamed or moved"]
+];
+for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "compat.js")))) {
+  const lines = (await readFile(file, "utf8")).split("\n");
+  for (const [i, line] of lines.entries()) {
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+    for (const [re, use] of GONE) if (re.test(line)) fail(`${path.relative(root, file)}:${i + 1}: ${use}`);
+  }
+}
+// Pack sources: run tools/migrate-packs-v13.mjs when one of these turns up.
+const icons = new Set(Object.keys(ICONS));
+const core = process.env.CPR_SYSTEM; // the system's src folder, to check every icon really is there
+const seenIcons = new Set();
+for (const file of json.filter((f) => f.includes("_source"))) {
+  const old = new Set();
+  JSON.parse(await readFile(file, "utf8"), function (key, value) {
+    if (key === "source" && value && typeof value === "object" && "book" in value) old.add("system.source");
+    if (key === "ammoData" && value === null) old.add("magazine.ammoData: null");
+    if (key === "documentCollection") old.add("a table result in V12's shape");
+    if (typeof value === "string") {
+      if (icons.has(value) || value.startsWith("modules/cyberpunk-red-dlc/")) old.add(value);
+      if (/^systems\/cyberpunk-red-core\/\S+\.(svg|png|webp)$/.test(value)) seenIcons.add(value);
+    }
+    return value;
+  });
+  for (const what of old) fail(`${path.relative(root, file)}: ${what}`);
+}
+if (core) for (const icon of seenIcons) if (!existsSync(path.join(core, icon.replace("systems/cyberpunk-red-core/", "")))) fail(`the system has no ${icon}`);
 
 console.log(`${scripts.length} scripts, ${json.length} JSON files, ${used.size} localization keys checked`);
 if (failed) {

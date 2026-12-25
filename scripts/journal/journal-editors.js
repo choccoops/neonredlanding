@@ -34,7 +34,7 @@ function readForm(form) {
   return foundry.utils.expandObject(flat);
 }
 
-/** The rich-text editor element (v12+), or null to fall back to a textarea. */
+/** The rich-text editor element, or null to fall back to a textarea. */
 function proseMirror() {
   return foundry.utils.getProperty(globalThis, "foundry.applications.elements.HTMLProseMirrorElement") ?? null;
 }

@@ -3,9 +3,10 @@ import { Compat, Notify } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { CredStore } from "../cred/cred-store.js";
 import { FashionOps } from "./fashion-ops.js";
+import { soaRules } from "./soa.js";
 import {
   TYPES, CORE, DISTRICTS, district, analyze, fitIn, readAs, disguiseOf, disguiseBase, watcherBase, crewCohesion, targetStyle,
-  shoppingList, feedTopics, seeded, rulesOf, lookOf
+  shoppingList, feedTopics, seeded, rulesOf, lookOf, placeOf
 } from "./fashion-data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -27,6 +28,8 @@ const factionName = (id) => FashionOps.faction(id)?.name ?? (game.user.isGM ? Cr
 const reasonText = (r) => L(`NEONHUB.Fashion.Reason.${r.key}`, { ...r.data, style: styleName(r.data?.style), faction: factionName(r.data?.faction) });
 const warningText = (w) => L(`NEONHUB.Fashion.Warning.${w.key}`, { ...w.data, faction: factionName(w.data?.faction), rival: w.data?.rival ? factionName(w.data.rival) : "" });
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
+/** A fit's modifier; "DV +2" where Style Over All raises the DV instead. */
+const modifierText = (f) => (f.dvUp ? L("NEONHUB.Fashion.DvUp", { n: f.dvUp }) : signed(f.modifier));
 const eb = (n) => `${Number(n || 0).toLocaleString()}eb`;
 
 /** The street feed for a look in a district: a few in-world comments, the same until the look changes. */
@@ -158,14 +161,13 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       weapons: an.kit.weapons,
       armor: an.kit.armor.visible
     };
+    const pieceRow = (p) => ({ name: p.name, style: styleName(p.style), styleKey: p.style, price: eb(p.price), faction: p.faction ? factionName(p.faction) : null, uuid: p.uuid });
     context.slots = TYPES.map((type) => {
-      const p = an.kit.clothing.find((c) => c.type === type);
-      return {
-        type: L(`NEONHUB.Fashion.Type.${type}`),
-        core: CORE.includes(type),
-        piece: p ? { name: p.name, style: styleName(p.style), styleKey: p.style, price: eb(p.price), faction: p.faction ? factionName(p.faction) : null, uuid: p.uuid } : null
-      };
+      const p = an.kit.clothing.find((c) => placeOf(c) === type);
+      return { type: L(`NEONHUB.Fashion.Type.${type}`), core: CORE.includes(type), piece: p ? pieceRow(p) : null };
     });
+    // Gloves, scarves, belts...: not in CPR's list of types, so each gets a line of its own while it's worn.
+    for (const p of an.kit.clothing.filter((c) => !TYPES.includes(placeOf(c)))) context.slots.push({ type: L("NEONHUB.Fashion.Type.accessory"), core: false, piece: pieceRow(p) });
     const d = district(this.districtId);
     context.fit = fit && this.#fitRow(fit);
     context.district = { name: d.name, zone: L(`NEONHUB.Fashion.Zone.${d.zone}`), sc: d.sc, uc: d.uc, isScene: d.id === sceneDistrict, rules: rulesOf(d) };
@@ -181,15 +183,17 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const score = readAs(an, target);
         const dg = disguiseOf(score);
         const look = lookOf(target);
+        const soa = !!soaRules(); // passing as someone is Style Over All's Acting roll
         context.disguise = {
           id: target.id,
           name: target.name,
           score,
           key: dg.key,
           band: L(`NEONHUB.Fashion.Disguise.${dg.key}`),
-          modifier: dg.modifier === null ? null : signed(dg.modifier),
-          canRoll: dg.modifier !== null && actor.isOwner,
-          base: disguiseBase(an.kit),
+          soa,
+          modifier: soa || dg.modifier === null ? null : signed(dg.modifier),
+          canRoll: (soa || dg.modifier !== null) && actor.isOwner,
+          base: soa ? null : disguiseBase(an.kit),
           wants: Object.entries(look.styles).sort((a, b) => b[1] - a[1]).map(([s, share]) => `${styleName(s)} ${Math.round(share * 100)}%`).join(", "),
           chrome: L(`NEONHUB.Fashion.Chrome.${look.chrome}`)
         };
@@ -246,7 +250,8 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       fit: signed(f.fit),
       side: f.fit > 0 ? "pos" : f.fit < 0 ? "neg" : "zero",
       band: L(`NEONHUB.Fashion.Fit.${f.band}`),
-      modifier: signed(f.modifier),
+      modifier: modifierText(f),
+      soa: f.rules === "soa",
       bar: { left: f.fit >= 0 ? 50 : 50 - Math.abs(f.fit) * 5, width: Math.abs(f.fit) * 5 },
       reasons: f.reasons.map((r) => ({ text: reasonText(r), n: signed(r.n), side: r.n > 0 ? "pos" : "neg" })),
       warnings: f.warnings.map(warningText)
@@ -281,8 +286,8 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         actor: a
       };
       if (a.type === "character" && a.hasPlayerOwner) {
-        const fit = d ? fitIn(an, d, FashionOps.credContext(a)) : null;
-        Object.assign(row, fit ? { fit: signed(fit.fit), side: fit.fit > 0 ? "pos" : fit.fit < 0 ? "neg" : "zero", band: L(`NEONHUB.Fashion.Fit.${fit.band}`), modifier: signed(fit.modifier), warnings: fit.warnings.map(warningText), fitValue: fit.fit } : {});
+        const fit = d ? FashionOps.fit(a, d.id, an) : null;
+        Object.assign(row, fit ? { fit: signed(fit.fit), side: fit.fit > 0 ? "pos" : fit.fit < 0 ? "neg" : "zero", band: L(`NEONHUB.Fashion.Fit.${fit.band}`), modifier: modifierText(fit), warnings: fit.warnings.map(warningText), fitValue: fit.fit } : {});
         pcs.push(row);
       } else {
         const known = FashionOps.knownFaction(a, an);
@@ -366,9 +371,11 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /** Roll the disguise check: COOL + Wardrobe & Style + 1d10 + the look's modifier. */
+  /** Roll the disguise check: COOL + Wardrobe & Style + 1d10 + the look's modifier. Or Style Over All's Wardrobe, at Pass as. */
   static async #onDisguise() {
     const actor = this.actor;
+    const soa = soaRules();
+    if (soa) return soa.openWardrobe(actor, { fold: "pass" });
     const faction = FashionOps.faction(this.disguiseAs) ?? FashionOps.faction(FashionOps.reads(actor)[0]?.id);
     if (!faction) return;
     const an = FashionOps.analyze(actor);

@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 3,
-      "ammoData": null
+      "max": 3
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments. Fires Improved Smart Ammunition as if Smart Rebuilt. Its Tech scope sees outlines through one layer of Thin or Thick cover. Aimed Shots deal +1d6 (7d6). Charged, it halves SP but can't shoot through cover. A charged hit with Improved Smart rounds earns a free second attack (no ammo, can be Aimed) at a different target within 10m. If it made a charged attack last Round, it charges without a Move Action. Mounted on a vehicle or similar power source, it counts as silenced. Only a Tech at Maker 7+ can modify or fabricate it.</p><p><strong>Class:</strong> EQ Sniper Rifle • TECH<br><strong>Range table:</strong> Anti-materiel Rifle<br><strong>Damage:</strong> 6d6<br><strong>Built-in:</strong> Smartgun Link, Sniper Rifle Rechamber, Sniper Long Barrel, Sniping Scope, Tech Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

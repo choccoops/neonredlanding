@@ -370,7 +370,7 @@ export const ChromeArmor = {
     if (res.update.length) await actor.updateEmbeddedDocuments("Item", res.update);
     if (res.create.length) {
       const data = res.create.map((p) => companionData(p, L("NEONHUB.ChromeArmor.Name", { chrome: p.name })));
-      await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true });
+      await actor.createEmbeddedDocuments("Item", data, { createInstalled: false, CPRsplitStack: true, cprSkipMookAutoInstall: true });
     }
     const n = res.remove.length + res.update.length + res.create.length;
     if (n) await this.track(actor);

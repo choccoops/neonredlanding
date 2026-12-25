@@ -84,11 +84,11 @@ test("the GM opening a vehicle with an empty mount is asked, and the weapon goes
   const pick = M.RideMounts.pick;
   // The GM leaves it empty: remembered, and not asked again while the mounts stay the same.
   M.RideMounts.pick = async (a, list, o) => (asked.push(o.empty), "");
-  hooks.renderActorSheet({ actor });
+  hooks.renderActorSheetV2({ actor });
   await new Promise((r) => setTimeout(r, 20));
   assert.deepEqual([asked, actor.flags[MOD].mountsLeftEmpty], [[1], 1]);
   M.RideMounts.asked.clear();
-  hooks.renderActorSheet({ actor });
+  hooks.renderActorSheetV2({ actor });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(asked.length, 1, "left empty: not asked again");
   // Asked for by hand: the HMG is mounted.
@@ -108,9 +108,9 @@ test("the GM opening a vehicle with an empty mount is asked, and the weapon goes
   assert.equal(M.emptyMounts(actor.items), 0);
   // Nothing more to ask; a player is never asked; a vehicle with its gun isn't either.
   M.RideMounts.asked.clear();
-  hooks.renderActorSheet({ actor });
+  hooks.renderActorSheetV2({ actor });
   game.user.isGM = false;
-  hooks.renderActorSheet({ actor: { ...actor, items: d.items.filter((i) => !i.flags?.[MOD]?.mount) } });
+  hooks.renderActorSheetV2({ actor: { ...actor, items: d.items.filter((i) => !i.flags?.[MOD]?.mount) } });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(asked.length, 2);
   game.user.isGM = true;

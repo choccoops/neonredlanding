@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Two-handed Very Heavy Melee Weapon with Bladesmith (Barbed) and Haemocide. No Aimed Shots, but every hit also works like Burrowing and Explosive ammo (−2 to hit). Both Weapon Mod places are full (Mod Nexus adds one).</p><p><strong>Based on:</strong> Generic Two-Handed Very Heavy Melee Weapon</p><p><strong>Category • Fabrication:</strong> Very Expensive • DV24 - 1,000eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

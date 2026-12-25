@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 30,
-      "ammoData": null
+      "max": 30
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Single Shot fires a 3-round burst; with fewer than 3 left, it empties the magazine for 3d6. Autofire uses 6 rounds instead of 10.</p><p><strong>Class:</strong> EQ Heavy SMG • SMART<br><strong>Range table:</strong> Subcompact SMG<br><strong>Damage:</strong> 4d6<br><strong>Alt. fire:</strong> Autofire (SMG 4), Suppressive Fire<br><strong>Built-in:</strong> Efficient Autosear, Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

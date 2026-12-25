@@ -2,6 +2,16 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.44.0
+
+- Released with Neon Hub 1.44.0. No changes to Full Borg.
+
+## 1.43.0
+
+- **For Foundry V13 and Cyberpunk RED 0.93.** Needs Neon Hub 1.43.0. On Foundry V12, stay on 1.42.0.
+- **Go Metal** sits in the header menu of Cyberpunk RED's new character and mook sheets.
+- The bodies, packages and parts are in Cyberpunk RED 0.93's item format.
+
 ## 1.42.0
 
 - **Leaving or switching a body takes its fixed options with it.** The options Neon Hub fits to a body's pieces

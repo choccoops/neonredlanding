@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<!-- Neon Hub: a cyberchair. Drawn in the style of the Cyberpunk RED system's gear icons. -->
+<defs><filter id="nh-shade" x="-0.17" y="-0.17" width="1.33" height="1.33" style="color-interpolation-filters:sRGB"><feFlood flood-color="rgb(58,63,94)" result="flood"/><feComposite in="flood" in2="SourceGraphic" operator="out" result="c1"/><feGaussianBlur in="c1" stdDeviation="15" result="blur"/><feComposite in="blur" in2="SourceGraphic" operator="atop"/></filter></defs>
+<rect width="512" height="512" fill="#1b1f21"/>
+<g fill="#e64539" stroke="none" filter="url(#nh-shade)">
+<path d="M118 84h76l22 158h140q18 0 18 18v26H188q-14 0-16-14L150 106h-32z"/>
+<path d="M226 178h112q12 0 12 12v14H230z"/>
+<path d="M338 286h36l30 98h42v26h-62q-8 0-12-10z"/>
+<g fill="none" stroke="#e64539"><circle cx="226" cy="350" r="82" stroke-width="22"/><circle cx="226" cy="350" r="24" stroke-width="16"/><path stroke-width="12" d="M226 326v-54M226 374v54M202 350h-54M250 350h54"/><circle cx="358" cy="420" r="22" stroke-width="14"/></g>
+</g>
+</svg>

@@ -100,7 +100,7 @@ test("the fix-up: once per world on the GM's client, sheets, unlinked tokens and
   assert.deepEqual(old.sourced, { "system.installedItems.allowed": true });
 });
 
-// CPR 0.92.4's own Sandevistan (core/cyberware/cyberware.sandevistan.yaml): no Neon Hub flag, "installed items" off.
+// CPR's own Sandevistan (core/cyberware/cyberware.sandevistan.yaml): no Neon Hub flag, "installed items" off.
 const cprSandevistan = () => chrome("Sandevistan", { allowed: false, allowedTypes: ["itemUpgrade"], slots: 3 }, { "cyberpunk-red-core": {} });
 
 test("chrome without Neon Hub's flag is recognised by its name in the Item Compendium (2070s)", () => {
@@ -151,9 +151,9 @@ test("every piece of chrome that takes upgrades gets the button; the picker offe
   assert.equal(isUpgradeDrop({ type: "weapon" }), false);
 });
 
-// Why the button exists: CPR 0.92.4's Cyberware tab filters upgrades by `type` (always "itemUpgrade") where it means
+// Why the button exists: CPR's Cyberware tab filters upgrades by `type` (always "itemUpgrade") where it means
 // `system.type`, so it never shows its own. When CPR fixes that, this fails and Neon Hub's button can go.
-const CPR_SRC = process.env.CPR_SYSTEM ?? "/home/eduardo/Documents/cprredfoundry/fvtt-cyberpunk-red-core-v0.92.4/src";
+const CPR_SRC = process.env.CPR_SYSTEM ?? path.resolve(root, "../../reference/cyberpunk-red-core-v0.93.2/src");
 test("CPR's Cyberware tab still hides Manage Upgrades on chrome", (t) => {
   const dir = path.join(CPR_SRC, "templates/actor/character/right-pane/tabs/cyberware");
   if (!existsSync(dir)) return t.diagnostic("CPR source not found; skipped");
@@ -203,13 +203,15 @@ function fakeSheet({ withOS = true } = {}) {
   };
   return { actor, calls, doc, row, sande };
 }
+/** V13 hands render hooks an HTMLElement (fakeSheet declares the class). */
+const elementOf = (o) => Object.assign(new HTMLElement(), o);
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const dropEvent = (data) => ({ stopped: false, prevented: false, data, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } });
 
 test("the button lands on the right rows and opens CPR's own upgrade picker", async () => {
   const { actor, calls, row } = fakeSheet();
   const rows = [row("s"), row("c"), row("s", {})];
-  ChromeSlots.decorate({ actor, isEditable: true }, [{ querySelectorAll: () => rows }]);
+  ChromeSlots.decorate({ actor, isEditable: true }, elementOf({ querySelectorAll: () => rows }));
   assert.equal(rows[0].actions.added.length, 1, "the Sandevistan gets one");
   assert.equal(rows[1].actions.added.length, 0, "closed chrome doesn't");
   assert.equal(rows[2].actions.added.length, 0, "a row that already has CPR's button doesn't get a second");
@@ -219,17 +221,17 @@ test("the button lands on the right rows and opens CPR's own upgrade picker", as
   await button.listeners.click({ preventDefault() {}, stopPropagation() {} });
   await tick();
   assert.deepEqual(calls.opened, [["s", "itemUpgrade"]]);
-  ChromeSlots.decorate({ actor, isEditable: true }, [{ querySelectorAll: () => [rows[0]] }]);
+  ChromeSlots.decorate({ actor, isEditable: true }, elementOf({ querySelectorAll: () => [rows[0]] }));
   assert.equal(rows[0].actions.added.length, 1, "a re-render doesn't stack a second button");
   const ro = row("s");
-  ChromeSlots.decorate({ actor, isEditable: false }, [{ querySelectorAll: () => [ro] }]);
+  ChromeSlots.decorate({ actor, isEditable: false }, elementOf({ querySelectorAll: () => [ro] }));
   assert.equal(ro.actions.added.length, 0, "nothing on a sheet you can't edit");
 });
 
 test("with no upgrade on the sheet the button still shows, and says how to get one there", async () => {
   const { actor, calls, row } = fakeSheet({ withOS: false });
   const r = row("s");
-  ChromeSlots.decorate({ actor, isEditable: true }, [{ querySelectorAll: () => [r] }]);
+  ChromeSlots.decorate({ actor, isEditable: true }, elementOf({ querySelectorAll: () => [r] }));
   assert.equal(r.actions.added.length, 1);
   await r.actions.added[0].listeners.click({ preventDefault() {}, stopPropagation() {} });
   await tick();
@@ -246,11 +248,10 @@ test("an upgrade dropped on a chrome row goes into that piece; anything else is 
   const index = { "Compendium.cpr-neon-hub.items-2070.Item.f": { type: "itemUpgrade" }, "Compendium.x.Item.scope": { type: "itemUpgrade" }, "Compendium.x.Item.gun": { type: "weapon" } };
   globalThis.fromUuidSync = (u) => index[u] ?? actor.items.find((i) => `Actor.V.Item.${i.id}` === u) ?? null;
   globalThis.fromUuid = async (u) => docs[u] ?? actor.items.find((i) => `Actor.V.Item.${i.id}` === u) ?? null;
-  // Compat.getDragEventData reads the event through Foundry's TextEditor (found with foundry.utils.getProperty).
-  globalThis.foundry = { utils: { getProperty: (o, k) => k.split(".").reduce((x, p) => x?.[p], o) } };
-  globalThis.TextEditor = { getDragEventData: (e) => e.data };
+  // Compat.getDragEventData reads the event through Foundry's TextEditor.
+  globalThis.foundry = { applications: { ux: { TextEditor: { implementation: { getDragEventData: (e) => e.data } } } } };
   const r = row("s");
-  ChromeSlots.decorate({ actor, isEditable: true }, [{ querySelectorAll: () => [r] }]);
+  ChromeSlots.decorate({ actor, isEditable: true }, elementOf({ querySelectorAll: () => [r] }));
 
   const fromPack = dropEvent({ type: "Item", uuid: "Compendium.cpr-neon-hub.items-2070.Item.f" });
   r.listeners.drop(fromPack);

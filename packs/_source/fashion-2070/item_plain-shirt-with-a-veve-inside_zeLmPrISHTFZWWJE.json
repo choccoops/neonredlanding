@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "bagLadyChic",
     "type": "top",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "entropism",
         "faction": "voodoo-boys"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "shirt",
+        "colors": {
+          "primary": "#1f3d36",
+          "accent": "#c9b48a"
+        },
+        "faction": {
+          "voodoo_boys": 20
+        }
       }
     }
   },

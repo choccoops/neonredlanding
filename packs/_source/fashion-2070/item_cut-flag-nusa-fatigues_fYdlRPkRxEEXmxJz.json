@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "businesswear",
     "type": "top",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "neoMilitarism",
         "faction": "barghest"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "shirt",
+        "colors": {
+          "primary": "#4b5340",
+          "accent": "#6b7050"
+        },
+        "faction": {
+          "barghest": 40
+        }
       }
     }
   },

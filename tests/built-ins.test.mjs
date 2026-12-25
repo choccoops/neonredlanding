@@ -74,7 +74,7 @@ test("landing on a sheet: its options are added and installed in it, once", asyn
   hooks.createItem(eyes, {}, "someone else");
   hooks.createItem(eyes, {}, "gm");
   assert.equal(await B.BuiltIns.add(eyes), 0, "the hook's own run did it");
-  assert.deepEqual(actor.created, [{ names: ["Color Shift", "Image Enhance"], options: { createInstalled: false, CPRsplitStack: true } }]);
+  assert.deepEqual(actor.created, [{ names: ["Color Shift", "Image Enhance"], options: { createInstalled: false, CPRsplitStack: true, cprSkipMookAutoInstall: true } }]);
   assert.deepEqual([eyes.system.installedItems.list, eyes.system.installedItems.usedSlots, eyes.flags[MOD].builtInsDone], [["new1", "new2"], 0, true]);
   // Its owner pulls one out: it isn't put back.
   eyes.system.installedItems.list = ["new1"];

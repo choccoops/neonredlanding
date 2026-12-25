@@ -153,9 +153,18 @@ export const BurstRounds = {
         wrapped[WRAPPED] = true;
         this.bulletConsumption = wrapped;
       }
+      // 0.93 takes the rounds off through setWeaponAmmo, which only acts on items of type "weapon": chrome guns and
+      // underbarrels would never run dry. They write their own magazine, as 0.92 did for every type.
+      if (this.type !== "weapon" && typeof this.dischargeItem === "function") this.dischargeItem = BurstRounds.discharge;
       return out;
     };
     return true;
+  },
+
+  /** Take a roll's rounds out of `this` item's magazine, never below empty (put on chrome guns and underbarrels). */
+  discharge(cprRoll) {
+    const left = Number(this.system?.magazine?.value) || 0;
+    return this.update({ "system.magazine.value": Math.max(left - this.bulletConsumption(cprRoll), 0) });
   },
 
   /** What this item's Autofire or Suppressive Fire spends now (its fire mode is the actor's flag, as CPR keeps it). */

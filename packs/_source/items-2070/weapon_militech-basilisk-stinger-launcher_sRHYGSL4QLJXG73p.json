@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 1,
-      "ammoData": null
+      "max": 1
     },
     "ammoVariety": [
       "rocket"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Improved Smart damage to vehicles rerolls 1s until they don't land on 1. Comes with one Improved Smart Rocket.</p><p><strong>Class:</strong> EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Long Tube, Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

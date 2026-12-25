@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 20,
-      "ammoData": null
+      "max": 20
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Improved Smart Ammunition only. An Aimed Shot fires 4 rounds for +2d6 (4d6). Autofire uses 6 rounds instead of 10. If it Autofired last Round, it now Autofires as SMG 4 and a single 6 on the damage is a Critical Injury.</p><p><strong>Class:</strong> Iconic Heavy SMG • SMART<br><strong>Range table:</strong> Subcompact SMG<br><strong>Damage:</strong> 2d6<br><strong>Alt. fire:</strong> Autofire (SMG 3), Suppressive Fire<br><strong>Built-in:</strong> Efficient Autosear, Silencer, Smart Rebuild, SMG Snub Barrel<br><strong>Fabrication:</strong> DV24 - 2,500eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

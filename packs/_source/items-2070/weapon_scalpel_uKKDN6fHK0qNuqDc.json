@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Critical Injuries deal +5 Bonus Damage (10) and add EMP ammo's effect on one piece of cyberware. With a Sandevistan active, +1 to Aimed Shots and 5s count as 6s for Critical Injuries. You can choose to leave someone it drops at 1 HP, Unconscious.</p><p><strong>Class:</strong> Iconic EQ Heavy Melee<br><strong>Range table:</strong> Melee<br><strong>Damage:</strong> 3d6<br><strong>Fabrication:</strong> DV24 - 2,500eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

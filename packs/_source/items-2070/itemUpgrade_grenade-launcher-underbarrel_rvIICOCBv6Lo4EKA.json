@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Any ranged weapon except bows. Wielded two-handed, the weapon doubles as a Grenade Launcher holding 1 grenade. Can't be concealed.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false,
     "weaponType": "grenadeLauncher",
@@ -36,8 +38,7 @@
     "isRanged": true,
     "magazine": {
       "value": 0,
-      "max": 1,
-      "ammoData": null
+      "max": 1
     },
     "ammoVariety": [
       "grenade"
@@ -70,7 +71,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

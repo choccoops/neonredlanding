@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 9,
-      "ammoData": null
+      "max": 9
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Heavy Pistol with Long Barrel, Tech Rebuild and Zenith, 12 rounds. A charge lasts until the end of the Turn you fire; charged, it stays ROF2 and fires 3-round bursts. Ablates 1 extra SP (2 charged).</p><p><strong>Based on:</strong> Militech M-76E Omaha</p><p><strong>Cost:</strong> 1,500eb</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

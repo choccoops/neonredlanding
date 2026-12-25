@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "gangColors",
     "type": "bottoms",
     "usage": "equipped"
@@ -46,6 +48,17 @@
     "cpr-neon-hub": {
       "fashion": {
         "style": "gangColors"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "pants",
+        "colors": {
+          "primary": "#111111",
+          "accent": "#8c1c13"
+        }
       }
     }
   },

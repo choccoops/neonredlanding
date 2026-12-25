@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "shotgunShell",
@@ -55,10 +54,12 @@
     "description": {
       "value": "<p>Autofire uses 3 shells instead of 4.</p><p><strong>Class:</strong> Shotgun • SMART<br><strong>Alt. fire:</strong> Autofire (Machine Pistol 3), Shotgun Shell<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -66,7 +67,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

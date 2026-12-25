@@ -84,7 +84,7 @@ export const RideMounts = {
   },
 
   init() {
-    Hooks.on("renderActorSheet", (sheet) => {
+    Hooks.on("renderActorSheetV2", (sheet) => {
       const actor = sheet.actor ?? sheet.document;
       if (!game.user?.isGM || !this.fits(actor) || this.asked.has(actor.uuid)) return;
       const empty = emptyMounts([...(actor.items ?? [])].map(plain));
@@ -109,8 +109,8 @@ export const RideMounts = {
       content: `<p>${L("NEONHUB.RideMounts.Hint", { vehicle: esc(actor.name), n: empty })}</p>
         <div class="form-group"><input type="search" name="filter" placeholder="${L("NEONHUB.RideMounts.Filter")}" autocomplete="off"></div>
         <div class="form-group"><select name="weapon" size="12" style="width:100%;height:auto">${options}</select></div>`,
-      render: (event, arg) => {
-        const root = arg instanceof HTMLElement ? arg : arg?.element ?? event?.target ?? null;
+      render: (event, dialog) => {
+        const root = dialog?.element;
         const input = root?.querySelector?.("input[name=filter]");
         const select = root?.querySelector?.("select[name=weapon]");
         if (!input || !select) return;

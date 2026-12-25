@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 1,
-      "ammoData": null
+      "max": 1
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments. Charges without a Move Action. Charged, it can't see or fire through cover but still halves SP. Fires its own Explosive rounds (50eb each) that also count as Incendiary and allow Aimed Shots (still −2), carrying damage through cover. Critical Injuries deal +5 Bonus Damage (10). Without BODY 10+ or a cyberarm, firing it gives you a Broken Arm.</p><p><strong>Class:</strong> Iconic EQ Very Heavy Pistol • TECH<br><strong>Range table:</strong> Long Barrel Pistol<br><strong>Damage:</strong> 6d6<br><strong>Built-in:</strong> Tech Rebuild<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

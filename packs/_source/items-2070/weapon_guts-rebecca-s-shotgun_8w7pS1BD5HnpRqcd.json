@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "shotgunShell",
@@ -55,10 +54,12 @@
     "description": {
       "value": "<p>Shotgun Shells only. 5s count as 6s for Critical Injuries. Ablates 2 extra SP (3). Its Critical Injuries roll until three that aren't Foreign Object come up, and the victim takes two of your choice (Bonus Damage from one). Each living target it puts in Mortally Wounded adds +1d6 to its shells for the rest of the fight, up to 7d6; the bonus resets when combat ends or after it fires a 7d6 shell. Without BODY 10+ or paired cyberarms, firing it throws you back 2m with a Broken Arm. Fired downward as a ROF1 Action while jumping or climbing, it moves you 2m any way you like, up included. −2 MOVE while held (min 4).</p><p><strong>Class:</strong> Iconic EQ Shotgun • POWER<br><strong>Alt. fire:</strong> Shotgun Shell (4d6)<br><strong>Built-in:</strong> Power Rebuild, Shotgun Rechamber<br><strong>Fabrication:</strong> DV29 - 10,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -66,7 +67,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

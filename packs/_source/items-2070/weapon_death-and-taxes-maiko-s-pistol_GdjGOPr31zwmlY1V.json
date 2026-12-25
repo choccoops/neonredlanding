@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 10,
-      "ammoData": null
+      "max": 10
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Single Shot fires a 2-round burst (or empties the magazine). Aimed Shots deal 5d6, dropping the lowest. Every shot costs you 2 HP (ignores armor, can't take you below 1). While you're Seriously or Mortally Wounded, its rounds also count as Poison ammo.</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 4d6, Drop Lowest<br><strong>Built-in:</strong> Power Rebuild, Smartgun Link<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

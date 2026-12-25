@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments, no Pistol Autosear. −2 to every attack, and −1d6 (3d6) past 6m. Switch its laser on or off as an Action: on and two-handed, it's Excellent Quality but −2 to your Stealth (−4 against infrared or nightvision). BODY 6+ or a cyberarm unless mounted.</p><p><strong>Class:</strong> Very Heavy Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Laser Sight, Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -105,7 +106,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

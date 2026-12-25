@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 8,
-      "ammoData": null
+      "max": 8
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Very Heavy Pistol with Power Rebuild, 8 rounds. Loads Explosive ammo despite being Iconic. Sets what it damages Strongly On Fire. No Pistol Autosear.</p><p><strong>Based on:</strong> Metel</p><p><strong>Category • Fabrication:</strong> Expensive • DV21 - 500eb - 1 Week</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

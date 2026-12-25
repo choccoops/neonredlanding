@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 6,
-      "ammoData": null
+      "max": 6
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments, no ricochets. Aimed Shots deal +1d6 (4d6), and a meat target must also beat DV17 Resist Torture/Drugs or take 3d6 more, ignoring armor. With one hand free, reload by giving up your Move Action.</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • POWER<br><strong>Range table:</strong> Long Barrel Pistol<br><strong>Damage:</strong> 3d6<br><strong>Built-in:</strong> Power Rebuild, Silencer<br><strong>Fabrication:</strong> DV24 - 2,500eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

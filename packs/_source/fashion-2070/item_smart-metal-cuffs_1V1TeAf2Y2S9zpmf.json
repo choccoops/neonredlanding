@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "urbanFlash",
     "type": "jewelry",
     "usage": "equipped"
@@ -46,6 +48,17 @@
     "cpr-neon-hub": {
       "fashion": {
         "style": "neoKitsch"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "wristband",
+        "colors": {
+          "primary": "#c0c4c8",
+          "accent": "#d4a53a"
+        }
       }
     }
   },

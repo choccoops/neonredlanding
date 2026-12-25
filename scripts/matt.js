@@ -7,8 +7,8 @@ import { Notify } from "./compat.js";
 /**
  * Everything that knows Monk's Active Tile Triggers' data format.
  *
- * Action shapes were read from MATT 12.02 (the last release for Foundry v12) and
- * checked unchanged in MATT 14.01, so tiles built now keep working after the upgrade.
+ * Action shapes were read from MATT 12.02 and checked unchanged in MATT 14.01, on either side of the V13
+ * releases (13.06 and later), so tiles built on Foundry V12 keep working.
  * Entity references are stored the way MATT's own action editor stores them: { id: <uuid>, name }.
  */
 export const MATT = {
@@ -234,7 +234,7 @@ export const MATT = {
           type: "select",
           subtype: "entity",
           options: { show: ["previous"] },
-          restrict: (entity) => entity instanceof Actor || entity instanceof Token || entity instanceof TokenDocument,
+          restrict: (entity) => entity instanceof Actor || entity instanceof foundry.canvas.placeables.Token || entity instanceof TokenDocument,
           required: true,
           defaultType: "actors",
           placeholder: i18n("NEONHUB.Matt.PickShop")
@@ -246,7 +246,7 @@ export const MATT = {
         const { action } = args;
         const entities = await app.getEntities(args, "actors");
         // An unlinked token's shop belongs to that token: send the token, which Neon Market resolves itself.
-        const source = entities.map((e) => (e instanceof Token ? e.document : e)).find((e) => e instanceof Actor || (e instanceof TokenDocument && e.actor));
+        const source = entities.map((e) => (e instanceof foundry.canvas.placeables.Token ? e.document : e)).find((e) => e instanceof Actor || (e instanceof TokenDocument && e.actor));
         if (!source) return;
         const actor = source instanceof TokenDocument ? source.actor : source;
         const users = app.getForPlayers(action.data.showto || "trigger", args);

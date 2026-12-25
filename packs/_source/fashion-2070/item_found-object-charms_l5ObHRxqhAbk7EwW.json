@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "bagLadyChic",
     "type": "jewelry",
     "usage": "equipped"
@@ -46,6 +48,17 @@
     "cpr-neon-hub": {
       "fashion": {
         "style": "entropism"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "charm",
+        "colors": {
+          "primary": "#8c8c8c",
+          "accent": "#8a4b2a"
+        }
       }
     }
   },

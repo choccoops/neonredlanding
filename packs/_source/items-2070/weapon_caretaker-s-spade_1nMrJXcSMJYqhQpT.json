@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>Without BODY 10+, −2 MOVE while held. With BODY 12+, anyone it hits must beat DV15 Athletics or go Prone. You can choose to leave someone it drops at 1 HP, Unconscious. Drop a target below 0 HP or knock them out and you recover 10 HP.</p><p><strong>Class:</strong> Iconic Very Heavy Melee<br><strong>Range table:</strong> Melee<br><strong>Damage:</strong> 4d6<br><strong>Fabrication:</strong> DV24 - 1,000eb - 2 Weeks</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

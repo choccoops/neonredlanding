@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 8,
-      "ammoData": null
+      "max": 8
     },
     "ammoVariety": [
       "arrow"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Spend a second bolt on a shot to ablate 1 extra SP (2, or 3 with Armor-Piercing). It fires only from its fixed Extended Magazine (removing it destroys the bow beyond repair), so no hand-loading; empty, refill it with a Reload Action.</p><p><strong>Class:</strong> Crossbow • POWER<br><strong>Range table:</strong> Shortbow<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Extended Magazine, Infrared Nightvision Scope, Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

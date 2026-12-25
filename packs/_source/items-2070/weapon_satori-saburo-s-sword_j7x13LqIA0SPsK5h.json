@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 0,
-      "ammoData": null
+      "max": 0
     },
     "ammoVariety": [],
     "usesType": "magazine",
@@ -52,10 +51,12 @@
     "description": {
       "value": "<p>If this sword or Nehan gave the target a Critical Injury last Round, its next one deals +10 Bonus Damage (15) and heals you 5 HP. Before it's drawn in a fight, make one <strong>Fluid Strike</strong> (ROF1, once a fight): draw and cut in one motion for +2d6 (5d6), with 4s and 5s counting as 6s for Critical Injuries. Carried openly, +2 to Facedowns against anyone who knows whose sword it is (+4 if they're Arasaka).</p><p><strong>Class:</strong> Iconic EQ Heavy Melee<br><strong>Range table:</strong> 4m/yds<br><strong>Damage:</strong> 3d6<br><strong>Mods:</strong> Bladesmith (Sharpened)<br><strong>Fabrication:</strong> You gotta get past Smasher first, choomba (Cannot be Fabricated, must be gifted or scavenged).</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -63,7 +64,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

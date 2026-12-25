@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 12,
-      "ammoData": null
+      "max": 12
     },
     "ammoVariety": [
       "vHeavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Excellent Quality when held in two hands. Fires only Non-Basic Arrows, from a magazine you reload like a Very Heavy Pistol's. The magazine holds up to 4 ammo types at once; pick one each shot. No Pistol Autosear.</p><p><strong>Class:</strong> Very Heavy Pistol • SMART<br><strong>Range table:</strong> Long Barrel Pistol<br><strong>Damage:</strong> 4d6<br><strong>Built-in:</strong> Foregrip, Magrail Kit (w/ Infrared Nightvision Scope &amp; Silencer), Short Scope, Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

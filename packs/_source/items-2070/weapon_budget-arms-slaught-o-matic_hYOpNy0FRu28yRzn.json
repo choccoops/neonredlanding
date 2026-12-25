@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 36,
-      "ammoData": null
+      "max": 36
     },
     "ammoVariety": [
       "medPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Comes loaded with 36 Basic rounds. Removing or replacing them destroys it beyond repair.</p><p><strong>Class:</strong> Poor Quality SMG • POWER<br><strong>Range table:</strong> Subcompact SMG<br><strong>Damage:</strong> 2d6<br><strong>Alt. fire:</strong> Autofire (Machine Pistol 3), Suppressive Fire<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

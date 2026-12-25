@@ -121,7 +121,7 @@ def effect(owner_id, name, changes, disabled=False):
 
 def base_doc(type_, name, system, desc, path, img, flags=None, effects=None):
     iid = G.rid("fb-item", type_, name.lower())
-    system = {"description": {"value": desc + G.source_html(CHAPTER)}, "source": {"book": G.SOURCE, "page": 0}, "revealed": True,
+    system = {"description": {"value": desc + G.source_html(CHAPTER)}, "sources": [{"book": G.SOURCE, "page": 0}], "revealed": True,
               "favorite": False, **system}
     doc = {"_id": iid, "_key": f"!items!{iid}", "name": name, "type": type_, "img": img, "folder": folder("fbc-2070", path), "sort": 0,
            "system": system, "effects": [], "flags": {**G.MIGRATION, FB: {"source2070": {"book": G.SOURCE, "chapter": CHAPTER}, **(flags or {})}},

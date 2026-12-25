@@ -1,7 +1,7 @@
 import { MODULE_ID } from "../constants.js";
 
 /**
- * A mook's ride on its sheet. A mook can own a vehicle item like any other, but Cyberpunk RED 0.92.4's mook sheet
+ * A mook's ride on its sheet. A mook can own a vehicle item like any other, but Cyberpunk RED's mook sheet
  * only lists ammo, clothing, cyberdecks, drugs, gear, upgrades and NET architectures under Special Gear, so a vehicle
  * (the Mook Pack's nomads' bikes, the Trauma Team Pilot's Atlus, or one a GM drops on) was there and never shown.
  * This adds the vehicles to the end of that list, opening the item on a click like the sheet's own entries.
@@ -11,7 +11,7 @@ export const vehiclesOf = (actor) =>
 
 export const MookRides = {
   init() {
-    Hooks.on("renderActorSheet", (sheet, html) => {
+    Hooks.on("renderActorSheetV2", (sheet, html) => {
       try {
         this.decorate(sheet, html);
       } catch (err) {

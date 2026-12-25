@@ -91,7 +91,7 @@ test("a screamsheet saved from a stale edit window stays published and keeps rol
 });
 
 test("templates: text people write never goes into a tooltip unescaped", () => {
-  // Foundry v12 writes data-tooltip into the page as HTML. Anything but a localized string or a
+  // A data-tooltip can carry markup. Anything but a localized string or a
   // plain number has to go through the nhTip helper.
   const safe = /^(localize\b|nhTip\b|#if\b|\/if\b|else\b|#unless\b|\/unless\b|#each\b|\/each\b|@last\b)/;
   const known = new Set(["an.gradeLabel", "date.moon.label", "role.rule", "rep.level", "kindLabel", "gig.progress.done", "gig.progress.total"]);

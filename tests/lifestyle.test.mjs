@@ -161,7 +161,7 @@ test("billStatus", () => {
   assert.equal(billStatus({ paidMonth: 3, month: 3, wallet: -1 }), "debt");
 });
 
-test("cprSlug matches CPR 0.92.4 SystemUtils.slugify", () => {
+test("cprSlug matches CPR SystemUtils.slugify", () => {
   assert.equal(cprSlug("Streetwise"), "streetwise");
   assert.equal(cprSlug("Wardrobe & Style"), "wardrobeAndStyle");
   assert.equal(cprSlug("Electronics/Security Tech"), "electronicsAndSecurityTech");

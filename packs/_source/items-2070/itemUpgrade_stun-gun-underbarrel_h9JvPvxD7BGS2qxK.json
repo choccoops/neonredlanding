@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Two-handed, the gun doubles as a Stun Gun fired with the gun's own Skill. 4-shot battery (recharges in an hour; spares 50eb). Not concealable.</p><p><strong>Cost:</strong> 100eb<br><strong>Fits:</strong> All Ranged Weapons except Bows</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false,
     "weaponType": "heavyPistol",
@@ -36,8 +38,7 @@
     "isRanged": true,
     "magazine": {
       "value": 0,
-      "max": 4,
-      "ammoData": null
+      "max": 4
     },
     "ammoVariety": [
       "battery"
@@ -64,13 +65,18 @@
       "secondaryWeapon": {
         "configured": true
       }
+    },
+    "damageCrit": {
+      "threshold": 0,
+      "count": 0,
+      "bonus": 5
     }
   },
   "effects": [],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "gangColors",
     "type": "hats",
     "usage": "equipped"
@@ -47,6 +49,21 @@
       "fashion": {
         "style": "gangColors",
         "faction": "tyger-claws"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "mask",
+        "colors": {
+          "primary": "#c8102e",
+          "accent": "#111111"
+        },
+        "faction": {
+          "kimen_gumi": 55,
+          "tyger_claws": 20
+        }
       }
     }
   },

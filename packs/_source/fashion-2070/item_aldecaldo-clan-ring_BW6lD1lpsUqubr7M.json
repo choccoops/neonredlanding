@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "nomadLeathers",
     "type": "jewelry",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "nomadLeathers",
         "faction": "aldecaldos"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "ring",
+        "colors": {
+          "primary": "#8c8c8c",
+          "accent": "#b8472a"
+        },
+        "faction": {
+          "aldecaldos": 40
+        }
       }
     }
   },

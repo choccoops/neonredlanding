@@ -3,7 +3,7 @@
   "_key": "!items!eUiVHWTy1phIozO0",
   "name": "Folding Frame",
   "type": "itemUpgrade",
-  "img": "systems/cyberpunk-red-core/icons/compendium/spinning_your_wheels/folding_frame.svg",
+  "img": "modules/cpr-neon-hub/assets/items/upgrades/bicycle.svg",
   "folder": "t7PFxMGYq9ZRk0ks",
   "sort": 17950,
   "system": {
@@ -22,10 +22,12 @@
     "description": {
       "value": "<p>Folds into a package the size of a large briefcase. Not with Enclosure, Reinforced Frame or Smuggling Compartment.</p><p><strong>Cost:</strong> 100eb</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -33,7 +35,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

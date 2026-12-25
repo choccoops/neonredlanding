@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 18,
-      "ammoData": null
+      "max": 18
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Loads Non-Basic ammo despite being Iconic. Single Shot fires a 3-round burst; won't fire with fewer than 3. Ablates 1 extra SP. Aimed Shots deal +1d6 (6d6). Its first damage roll each fight counts 5s as 6s. Seriously or Mortally Wounded, it overclocks: +1 to hit and damage 1s are rerolled until they don't. The Round it runs dry, roll 1d6 under your current LUCK: on a success, 9 rounds magically turn up.</p><p><strong>Class:</strong> Iconic EQ Assault Rifle • POWER<br><strong>Range table:</strong> Battle Rifle<br><strong>Damage:</strong> 5d6<br><strong>Built-in:</strong> Biometric Lock, Power Rebuild, TUp (Does not require Subdermal Grip or Interface Plugs) Smartgun Link<br><strong>Fabrication:</strong> DV29 - 10,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

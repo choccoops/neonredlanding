@@ -49,8 +49,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 32,
-      "ammoData": null
+      "max": 32
     },
     "ammoVariety": [
       "shotgunShell",
@@ -67,18 +66,25 @@
     "description": {
       "value": "<p>Foundation. A handless cyberarm (HL 14, Hospital) with 0 option slots. Fires only as a Shotgun Shell, for 4d6, from a 32-charge BatteryBrick (100eb, recharges in an hour). No crits, no ablation; a target that would drop below 1 HP is Unconscious at 1. Swapping the battery is an Action, no hand needed.</p><p><strong>Install:</strong> Hospital • <strong>HL:</strong> 14 (4d6)</p><p><small>Item Compendium (2070) • Cyberware</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "damageCrit": {
+      "threshold": 0,
+      "count": 0,
+      "bonus": 5
+    }
   },
   "effects": [],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

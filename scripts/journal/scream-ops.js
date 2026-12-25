@@ -4,7 +4,7 @@ import { Messenger } from "../messenger.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
 import { STORY_TYPES, normalizeScreamsheet, parseResult, followUps, storyGroups, rowId } from "./journal-data.js";
 import { JournalStore, formatDate } from "./journal-store.js";
-import { Notify } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -132,7 +132,7 @@ export const ScreamOps = {
       while (got < count && tries < count * 6) {
         tries++;
         const { results } = await table.roll();
-        const text = results.map((r) => r.text ?? r.description ?? r.name ?? "").join(" | ");
+        const text = results.map((r) => r.description || r.name || "").join(" | ");
         const story = parseResult(text);
         if (!story.headline || seen.has(story.headline.toLowerCase())) continue;
         seen.add(story.headline.toLowerCase());
@@ -235,8 +235,5 @@ export function screamAlert({ uuid, masthead, issue, headlines = [] }) {
   });
   document.body.append(el);
   setTimeout(close, 14000);
-  try {
-    const audio = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
-    audio?.play({ src: "sounds/notify.wav", volume: 0.6, autoplay: true, loop: false }, false);
-  } catch { /* no sound, no matter */ }
+  Compat.playLocal("sounds/notify.wav");
 }

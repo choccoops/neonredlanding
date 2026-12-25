@@ -13,21 +13,10 @@ export const FBC_FLAG = "fbc";
 /** Item flag on every piece a body put in: the body actor's id. */
 export const BODY_FLAG = "body";
 
-/**
- * Notifications that show a name as it's written: Foundry v12 inserts the message as HTML (v13 escapes it
- * itself), so a body or character called "<b>Rex</b>" would be read as markup.
- */
+/** Notifications (Foundry escapes the message, so a name shows as it's written). */
 function toast(type, message, options) {
   const notes = typeof ui === "undefined" ? null : ui.notifications;
-  if (!notes?.[type]) return null;
-  let generation = 12;
-  try {
-    generation = Number(game.release?.generation ?? 12);
-  } catch {
-    // no game yet: treated as v12
-  }
-  const plain = String(message ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  return notes[type](generation >= 13 ? message : plain, options);
+  return notes?.[type] ? notes[type](message, options) : null;
 }
 
 export const Notify = {

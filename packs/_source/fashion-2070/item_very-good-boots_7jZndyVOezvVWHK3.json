@@ -33,10 +33,12 @@
     },
     "providesHardening": false,
     "revealed": true,
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "style": "gangColors",
     "type": "footwear",
     "usage": "equipped"
@@ -47,6 +49,20 @@
       "fashion": {
         "style": "gangColors",
         "faction": "mox"
+      }
+    },
+    "night-city-style-over-all": {
+      "styleData": {
+        "schema": 3,
+        "_source": "pack",
+        "scSlot": "boots",
+        "colors": {
+          "primary": "#111111",
+          "accent": "#ff3fa4"
+        },
+        "faction": {
+          "the_mox": 40
+        }
       }
     }
   },

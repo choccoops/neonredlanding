@@ -5,7 +5,7 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 /**
  * Chrome takes upgrades (2070 Core Rules Ch09: every piece has one Enhancement slot, which is also
- * where an Operating System goes). Two things in Cyberpunk RED 0.92.4 stood in the way:
+ * where an Operating System goes). Two things in Cyberpunk RED stand in the way (0.93.2 included):
  *
  * - CPR only lets an upgrade into an item whose "installed items" switch is on. The Item Compendium's
  *   chrome used to ship with it off, and so does CPR's own (its Sandevistan, Kerenzikov, Berserk...).
@@ -86,7 +86,7 @@ export const ChromeSlots = {
       const fix = slotFix(item, this.names);
       if (fix) item.updateSource(fix);
     });
-    Hooks.on("renderActorSheet", (sheet, html) => {
+    Hooks.on("renderActorSheetV2", (sheet, html) => {
       try {
         this.decorate(sheet, html);
       } catch (err) {

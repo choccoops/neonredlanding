@@ -2176,6 +2176,14 @@
       "MostlyLook": "Mostly {style} ({percent}%)",
       "Where": "Where",
       "ModifierTip": "Suggested modifier to social Checks with the locals (Persuasion, Bribery, Streetwise, Trading, Wardrobe & Style): house rule",
+      "ModifierTipSoa": "Style Over All's modifier: +1 to Conversation, Persuasion, Bribery and Trading when the look fits. Neon Hub adds none of its own.",
+      "DvUp": "DV +{n}",
+      "Settings": {
+        "Rules": "Style Check: whose rules for clothes",
+        "RulesHint": "Whose modifier for fitting into a district, and whose disguise roll, when Night City: Style Over All is active. Its rules are the Core Rules' +1 and Acting. Street Cred, Standing, Heat and shopping stay with Neon Hub. Without Style Over All, Neon Hub's own rules always apply.",
+        "RulesAuto": "Style Over All's, when it's active",
+        "RulesHub": "Always Neon Hub's own"
+      },
       "ThisScene": "this scene",
       "Empty": "nothing",
       "Missing": "A full outfit needs: {types}.",
@@ -2201,7 +2209,8 @@
         "mirrorshades": "Mirrorshades",
         "glasses": "Glasses",
         "contactLenses": "Contacts",
-        "hats": "Hat"
+        "hats": "Hat",
+        "accessory": "Accessory"
       },
       "Grade": {
         "Title": "Grade",
@@ -2270,7 +2279,9 @@
         "hopeless": "Hopeless",
         "Wants": "{name} wear {styles}. Chrome: {chrome}.",
         "Rule": "House rule: COOL + Wardrobe & Style ({base}) + 1d10 + the look's modifier, against the watcher's INT + Human Perception + 1d10 (+2 if they're one of them). A tie goes to the watcher.",
+        "RuleSoa": "Style Over All's rule: COOL + Acting + 1d10 sets the DV to see through you. Pick who you're passing as in its Wardrobe and roll there.",
         "RollButton": "Roll the disguise",
+        "WardrobeButton": "Open the Wardrobe",
         "Roll": "Passing as {name}",
         "Against": "Against {watcher}.",
         "WatcherFormula": "the watcher's INT + Human Perception + 1d10 (+2 if they're one of them)",
@@ -2451,7 +2462,7 @@
     "Items": {
       "OfferTitle": "The 2070s range tables",
       "OfferBody": "Neon Hub's Item Compendium fires on the 2070 Core Rules' range tables (Chapter 07): Snubnose and Long Barrel Pistols, Subcompact SMGs, Carbines, Battle, Marksman and Scout Rifles, Longbows, Missile Launchers and more, with CPR's own table names kept for its weapons. Use them as Cyberpunk RED's DV tables? You can switch back any time in CPR's compendium settings, or with <code>game.modules.get(\"cpr-neon-hub\").api.items.useDvTables(false)</code>.",
-      "NoVas": "The vehicles and ACPAs are set up for MMuton's CPR Vehicle Actor Sheet, which isn't active in this world. Without it they open on the system's own mook sheet.",
+      "NoVas": "The vehicles and ACPAs are set up with crew seats and mounted weapons for a vehicle sheet, and none is active in this world. Without one they open on the system's own mook sheet.",
       "DvOn": "Cyberpunk RED now uses the 2070s range tables.",
       "DvOff": "Cyberpunk RED is back on its own DV tables.",
       "NoDvSetting": "This version of Cyberpunk RED has no DV table compendium setting."
@@ -2484,6 +2495,9 @@
         "cybereyeOption": "{holder} holds Cybereye Options only: {item} isn't one.",
         "chip": "{holder} has one socket for a Memory Chip or a Skill Chip: {item} isn't one."
       }
+    },
+    "V13": {
+      "Fixed": "Neon Hub: {count} items in this world were brought up to date for Cyberpunk RED 0.93: icons the system dropped, and weapons and ammunition that can't cause Critical Injuries."
     },
     "UpgradeEffects": {
       "Fixed": "Neon Hub: {count} upgrades and pieces of chrome in this world were brought up to date with the Item Compendium. An upgrade's effects now count while it's fitted."

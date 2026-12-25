@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 4,
-      "ammoData": null
+      "max": 4
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,18 +53,25 @@
     "description": {
       "value": "<p>Fired with <strong>Archery</strong>; can't hit past 50m/yds. Its cabled mini-harpoons can't cause Critical Injuries, and stick on any hit, even one armor stops. As an Action, <strong>electrify</strong> it: 2d6 straight to the HP of a target stuck with two, 3d6 with three or more. A harpoon takes an Action to pull out, and comes free past 50m/yds. Reloading reels them all back. No magazine attachments.</p><p><em>A cat-shaped harpoon pistol with a past it would rather not discuss.</em></p><p><strong>Class:</strong> Exotic Heavy Pistol • POWER<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 2d6<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "damageCrit": {
+      "threshold": 0,
+      "count": 0,
+      "bonus": 5
+    }
   },
   "effects": [],
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

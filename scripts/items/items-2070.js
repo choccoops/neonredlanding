@@ -8,7 +8,7 @@ export const RIDES_PACK = `${MODULE_ID}.rides-2070`;
 export const DV_PACK = `${MODULE_ID}.dv-tables-2070`;
 export const VAS_ID = "mmutons-cyberpunk-red-vas";
 const OFFERED_SETTING = "dvTablesOffered";
-/** CPR's own setting for the compendium its DV tables come from (CPR 0.92.4). */
+/** CPR's own setting for the compendium its DV tables come from. */
 const CPR_DV_SETTING = "dvRollTableCompendium";
 const CPR_DV_DEFAULT = "cyberpunk-red-core.internal_dv-tables";
 

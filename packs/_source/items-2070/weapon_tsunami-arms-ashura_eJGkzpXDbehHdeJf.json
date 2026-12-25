@@ -17,8 +17,7 @@
     "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 1,
-      "ammoData": null
+      "max": 1
     },
     "ammoVariety": [
       "rifle"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>No capacity attachments, Improved Smart Ammunition only. Linked to its Smart Rebuild, +1 to Aimed Shots. On a head Aimed Shot, 5s count as 6s for Critical Injuries.</p><p><strong>Class:</strong> EQ Sniper Rifle • SMART<br><strong>Range table:</strong> Sniper Rifle<br><strong>Damage:</strong> 6d6<br><strong>Built-in:</strong> Smart Rebuild, Sniper Rifle Rechamber, Sniping Scope</p><p><small>Item Compendium (2070) • Weapons</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

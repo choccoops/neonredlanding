@@ -17,8 +17,7 @@
     "handsReq": 1,
     "magazine": {
       "value": 0,
-      "max": 30,
-      "ammoData": null
+      "max": 30
     },
     "ammoVariety": [
       "heavyPistol"
@@ -54,10 +53,12 @@
     "description": {
       "value": "<p>Improved Smart Ammunition only. Single Shot fires a 3-round burst; with fewer than 3 left it empties the magazine for 2d6. A natural 1 never implodes. Set its mode when you get it, locked for a month (or until its biometric owner dies): <strong>Puppy-Loving Pacifist</strong> (+2 to Leg and Held Item Aimed Shots, no head shots) or <strong>Stone Cold Killer</strong> (+2 to head Aimed Shots, no Leg or Held Item shots). Its talking onboard assistant has opinions: the GM may have it fire on its own, put you at −2 for a fight, or chat loudly during a sneak.</p><p><strong>Class:</strong> Iconic EQ Heavy Pistol • SMART<br><strong>Range table:</strong> Pistol<br><strong>Damage:</strong> 3d6<br><strong>Alt. fire:</strong> Autofire (Machine Pistol 4), Suppressive Fire<br><strong>Built-in:</strong> Auto-Compensator, Biometric Lock, Pistol Autosear, Smart Rebuild (w/ Advanced Smartlink)<br><strong>Fabrication:</strong> DV29 - 5,000eb - 1 Month</p><p><small>Item Compendium (2070) • Iconics</small></p>"
     },
-    "source": {
-      "book": "Item Compendium (2070)",
-      "page": 0
-    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
     "revealed": true,
     "favorite": false
   },
@@ -65,7 +66,7 @@
   "flags": {
     "cyberpunk-red-core": {
       "_migration": {
-        "current": 33
+        "current": 50
       }
     },
     "cpr-neon-hub": {

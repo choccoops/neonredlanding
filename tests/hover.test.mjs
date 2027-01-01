@@ -55,11 +55,71 @@ test("only the topmost button lights up, and hidden ones never do for players", 
   HubHover.leave();
 });
 
-test("off the token layer, buttons show as they are", () => {
+test("buttons light up on any layer, with the hand MATT only gives on the token layer", () => {
+  const a = makeTile("a", 0, 0);
+  stage([a], { x: 50, y: 25 });
+  canvas.tokens.active = false;
+  canvas.app.view = { style: { cursor: "" } };
+  HubHover.move();
+  assert.equal(a.mesh.texture, lit);
+  assert.equal(canvas.app.view.style.cursor, "pointer");
+  HubHover.leave();
+  assert.equal(a.mesh.texture, normal);
+  assert.equal(canvas.app.view.style.cursor, "");
+});
+
+test("a GM on the Tiles layer sees buttons as they are", () => {
   const a = makeTile("a", 0, 0);
   stage([a], { x: 50, y: 25 });
   HubHover.move();
   canvas.tokens.active = false;
+  canvas.tiles.active = true;
+  game.user.isGM = true;
   HubHover.move();
   assert.equal(a.mesh.texture, normal);
+  game.user.isGM = false;
+});
+
+/** A button on a viewed scene that isn't the active one, recording what MATT is asked to run. */
+function clickable() {
+  const a = makeTile("a", 0, 0), runs = [];
+  Object.assign(a.document, {
+    id: "a",
+    flags: { "monks-active-tiles": { actions: [{}] } },
+    checkClick: (pt, method, event) => ({ tile: a.document, args: { method, pt, options: { event } } }),
+    trigger: (args) => runs.push(args.method)
+  });
+  stage([a], { x: 50, y: 25 });
+  canvas.scene = { active: false, tiles: [a.document] };
+  game.users = { activeGM: { id: "gm" } };
+  HubHover.pressed = { x: 10, y: 10 };
+  return { a, runs, click: { target: { id: "board" }, clientX: 10, clientY: 10, detail: 1 } };
+}
+
+test("a click runs the button once whatever the layer, for players and the GM", () => {
+  const { runs, click } = clickable();
+  assert.equal(HubHover.clicked(click), false, "MATT runs it on the token layer");
+  assert.deepEqual(runs, []);
+  canvas.tokens.active = false;
+  assert.equal(HubHover.clicked(click), true);
+  game.user.isGM = true;
+  assert.equal(HubHover.clicked(click), true);
+  assert.deepEqual(runs, ["click", "click"]);
+  canvas.tiles.active = true;
+  assert.equal(HubHover.clicked(click), false, "a GM arranging tiles");
+  game.user.isGM = false;
+  assert.equal(runs.length, 2);
+});
+
+test("drags, second clicks, things lying on the button and MATT's refusals don't run it", () => {
+  const { a, runs, click } = clickable();
+  canvas.tokens.active = false;
+  assert.equal(HubHover.clicked({ ...click, clientX: 60 }), false, "a template dragged out");
+  assert.equal(HubHover.clicked({ ...click, detail: 2 }), false, "a double click");
+  canvas.activeLayer = { hover: {} };
+  assert.equal(HubHover.clicked(click), false, "a template's own handle");
+  canvas.activeLayer = { hover: null };
+  a.document.checkClick = () => null;
+  assert.equal(HubHover.clicked(click), false, "MATT says no");
+  assert.deepEqual(runs, []);
 });

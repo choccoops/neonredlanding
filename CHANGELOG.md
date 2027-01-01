@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.46.7
+
+### Fixed
+
+- **Hub buttons answer on any canvas layer.** They used to light up and click only while the Token layer was selected, so a
+  player with Measured Templates (or any other tool) picked got nothing. They now work on every layer, on hub scenes and
+  home screens, whether or not the scene is the active one. A GM on the Tiles layer still selects tiles, to edit the hub.
+
 ## 1.46.6
 
 ### Fixed

@@ -692,6 +692,8 @@ def weapon_type(cls, skill, rng):
     text = f"{cls} {rng}".lower()
     if "grenade launcher" in cls.lower():  # the MAW: a launcher that fires on the SMG table
         return "grenadeLauncher"
+    if "rocket launcher" in cls.lower():  # the Nokota Condor: a launcher that fires on the Sniper Rifle table
+        return "rocketLauncher"
     if skill in MELEE_SKILLS and "melee" not in text and skill != "Melee Weapon":
         return "martialArts" if skill == "Martial Arts" else "lightMelee"
     for k, v in WTYPE:

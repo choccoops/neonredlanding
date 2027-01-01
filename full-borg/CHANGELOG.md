@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.46.5
+
+Released with Neon Hub 1.46.5. No changes of its own.
+
 ## 1.46.4
 
 - Checked as a player uses it: Go Metal stays the GM's, and nothing needed changing. Released with Neon Hub 1.46.4.

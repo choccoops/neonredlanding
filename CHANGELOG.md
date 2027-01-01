@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.46.5
+
+### Fixed
+
+Found running the player checks live with two clients.
+
+- **Neon Journal rows show their page count** when another module has a Handlebars helper called `sub` (Night City Messenger does); they showed "NaN".
+
 ## 1.46.4
 
 ### Fixed

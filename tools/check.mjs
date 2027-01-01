@@ -6,6 +6,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { ICONS } from "../scripts/items/v13-data.js";
+import { accidentalCancels } from "./stoppable-hooks.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let failed = 0;
@@ -91,6 +92,12 @@ for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "compa
     for (const [re, use] of GONE) if (re.test(line)) fail(`${path.relative(root, file)}:${i + 1}: ${use}`);
   }
 }
+// A listener that returns false by accident on a hook that can be cancelled.
+for (const file of scripts) {
+  for (const { line, hook } of accidentalCancels(await readFile(file, "utf8"))) {
+    fail(`${path.relative(root, file)}:${line}: "${hook}" stops at a listener that returns false. Put the arrow function's body in braces, or say it's meant with a "// may-cancel: why" comment`);
+  }
+}
 // Vehicle data: only the source file knows whose flags it's in.
 for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "vehicle-source.js")))) {
   if (/mmutons-cyberpunk-red-vas|cpr-neon-vehicles/.test(await readFile(file, "utf8"))) fail(`${path.relative(root, file)}: names a vehicle sheet module (ask scripts/vehicle-source.js)`);
@@ -104,6 +111,7 @@ for (const file of json.filter((f) => f.includes("_source"))) {
   JSON.parse(await readFile(file, "utf8"), function (key, value) {
     if (key === "source" && value && typeof value === "object" && "book" in value) old.add("system.source");
     if (key === "ammoData" && value === null) old.add("magazine.ammoData: null");
+    if (key === "usage" && value === "none") old.add("system.usage: \"none\", which the system refuses (a validation error each time it's read)");
     if (key === "documentCollection") old.add("a table result in V12's shape");
     if (typeof value === "string") {
       if (icons.has(value) || value.startsWith("modules/cyberpunk-red-dlc/")) old.add(value);

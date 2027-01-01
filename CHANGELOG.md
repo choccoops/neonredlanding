@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.46.2
+
+An audit of Neon Hub and Full Borg against Foundry 13.351, Cyberpunk RED 0.93.3 and Monk's Active Tile Triggers 13.06 before the
+first live table. Checked with unit tests and against those versions' own code.
+
+### Fixed
+
+- **Opening a window for the first time no longer throws an error.** Headquarters, Lifestyle settings, Street Cred, Role Perks, Style
+  Check, Downtime, the journal editors and Full Borg's Go Metal asked Foundry to bring a window forward before it was drawn. A new
+  Headquarters now opens on its Setup tab, as it should.
+- **"Activate the scene" on a hub button or a Start button works when a player clicks it.** Only that player was taken there, and
+  the scene stayed inactive. Hub pages already built need one rebuild, and a Start button needs its setup saved again.
+- **Shotguns that only load shells deal damage.** The Techtronika ST-53 Grom, Dezerter and Guts deal 4d6, the Arasaka JKE-8 Musashi
+  and DAS-16 Blazar 3d6; all five had 0, and took slugs. Chaos starts at 3d6 and 20 rounds, as its card says, and the ModBall Gun
+  loads ModBalls. Guns that only fire Autofire still show no damage of their own: their cards give none. Copies already in a world
+  keep their old numbers: drag in fresh ones.
+- **Three therapies and Immunoblockers** no longer log a validation error when the Lifestyle (2070s) compendium reads them. Their
+  usage was one the system refuses; it read them as "toggled", which is what they now say.
+- **A player can't sign a request as the GM.** The module took the sender's name from the message itself; it now takes it from
+  Foundry's server.
+- A screamsheet with a very long headline reaches Night City Messenger's inboxes: its subject is cut to what it accepts.
+
+### For developers
+
+- `npm run check` flags a listener that could cancel one of Foundry's stoppable hooks by accident, and an item usage the system
+  refuses. Three listeners on `canvasReady` were tidied for it; none of them was stopping anything.
+
 ## 1.46.1
 
 A wider choice for an empty weapon mount, and the Nokota Condor fixed. Checked with unit tests; untested at a live table.

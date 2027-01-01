@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CATEGORIES, LIFESTYLE_TIERS, LOAN_KINDS, FURNISHES, LS_FLAG, normalizeLifestyle, ITEM_ERAS, HOUSING_ENVS, PACKAGE_ENVS } from "./ls-data.js";
 import { SCARCITY } from "./ls-2070.js";
 
@@ -45,8 +45,7 @@ export class LifestyleItemConfig extends HandlebarsApplicationMixin(ApplicationV
       app = new this(item);
       this.instances.set(item.uuid, app);
     }
-    app.render({ force: true });
-    app.bringToFront?.();
+    showWindow(app);
     return app;
   }
 

@@ -172,6 +172,7 @@ test("the Start button is a Monk's Active Tile Triggers 'go to scene' action", (
   assert.equal(view[0].data.for, "trigger", "only whoever clicked is taken there");
   assert.equal(MATT.buildActions(D.startButton({ start: "Scene.hub1", startMode: "everyone" }), {})[0].data.for, "everyone");
   assert.equal(MATT.buildActions(D.startButton({ start: "Scene.hub1", startMode: "activate" }), {})[0].data.activate, true);
+  assert.equal(MATT.buildActions(D.startButton({ start: "Scene.hub1", startMode: "activate" }), {})[0].data.for, "everyone", "MATT only activates when the GM running it is among these");
 });
 
 /* ------------------------------------------ */

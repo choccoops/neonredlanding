@@ -21,7 +21,7 @@ export class HubSocket {
   static #queue = Promise.resolve();
 
   static init() {
-    game.socket.on(SOCKET_NAME, (msg) => this.#onMessage(msg));
+    game.socket.on(SOCKET_NAME, (msg, userId) => this.#onMessage(msg, userId));
   }
 
   static register(op, handler, { ask = null } = {}) {
@@ -38,7 +38,7 @@ export class HubSocket {
     if (!targets || targets.includes(game.user.id)) this.#runEvent(event, payload, game.user);
     const others = targets ? targets.filter((id) => id !== game.user.id) : null;
     if (others && !others.length) return;
-    game.socket.emit(SOCKET_NAME, { kind: "event", event, payload, userIds: others, senderId: game.user.id });
+    game.socket.emit(SOCKET_NAME, { kind: "event", event, payload, userIds: others });
   }
 
   static async request(op, payload, { timeout = REQUEST_TIMEOUT } = {}) {
@@ -52,7 +52,7 @@ export class HubSocket {
         reject(new Error(game.i18n.localize("NEONHUB.Error.Timeout")));
       }, timeout);
       this.#pending.set(requestId, { resolve, reject, timer });
-      game.socket.emit(SOCKET_NAME, { kind: "request", requestId, op, payload, timeout, senderId: game.user.id, gmId: gm.id });
+      game.socket.emit(SOCKET_NAME, { kind: "request", requestId, op, payload, timeout, gmId: gm.id });
     });
   }
 
@@ -92,11 +92,16 @@ export class HubSocket {
     }
   }
 
-  static async #onMessage(msg) {
+  /**
+   * @param {object} msg
+   * @param {string} userId - who sent it, as Foundry's server stamps it on every module message. A sender named in the
+   *   message itself could be anyone: a player's console could have signed a request as the GM.
+   */
+  static async #onMessage(msg, userId) {
     if (!msg || typeof msg !== "object") return;
     if (msg.kind === "request") {
       if (msg.gmId !== game.user.id) return;
-      const user = game.users.get(msg.senderId);
+      const user = game.users.get(userId);
       let reply;
       try {
         if (!user) throw new Error("Unknown user");
@@ -105,11 +110,11 @@ export class HubSocket {
         console.warn(`${MODULE_ID} | request "${msg.op}" from ${user?.name} failed:`, err);
         reply = { ok: false, error: err?.message ?? String(err) };
       }
-      game.socket.emit(SOCKET_NAME, { kind: "response", requestId: msg.requestId, targetId: msg.senderId, ...reply });
+      game.socket.emit(SOCKET_NAME, { kind: "response", requestId: msg.requestId, targetId: userId, ...reply });
       return;
     }
     if (msg.kind === "response") {
-      if (msg.targetId !== game.user.id) return;
+      if (msg.targetId !== game.user.id || !game.users.get(userId)?.isGM) return;
       const pending = this.#pending.get(msg.requestId);
       if (!pending) return;
       clearTimeout(pending.timer);
@@ -120,7 +125,7 @@ export class HubSocket {
     }
     if (msg.kind === "event") {
       if (Array.isArray(msg.userIds) && !msg.userIds.includes(game.user.id)) return;
-      await this.#runEvent(msg.event, msg.payload, game.users.get(msg.senderId));
+      await this.#runEvent(msg.event, msg.payload, game.users.get(userId));
     }
   }
 }

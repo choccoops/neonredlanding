@@ -19,7 +19,9 @@ export const HubHover = {
   init() {
     // Same pointer source as MATT's own hover triggers.
     document.body.addEventListener("pointermove", () => this.move());
-    Hooks.on("canvasReady", () => this.prepare());
+    Hooks.on("canvasReady", () => {
+      this.prepare();
+    });
     Hooks.on("canvasTearDown", () => this.reset());
     Hooks.on("createTile", (doc) => this.changed(doc));
     Hooks.on("updateTile", (doc) => this.changed(doc));

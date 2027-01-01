@@ -19,7 +19,7 @@ globalThis.game = {
 const { HubSocket, REQUEST_TIMEOUT } = await import("../scripts/socket.js");
 HubSocket.init();
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
-const ask = (op, payload = {}, timeout) => listener({ kind: "request", requestId: `q${sent.length}${Math.random()}`, op, payload, timeout, senderId: "p1", gmId: "gm" });
+const ask = (op, payload = {}, timeout) => listener({ kind: "request", requestId: `q${sent.length}${Math.random()}`, op, payload, timeout, gmId: "gm" }, "p1");
 
 test("a request's expiry leaves a margin before the player's own timer", () => {
   assert.equal(HubSocket.expiry(10_000, 1000), 9000);
@@ -91,4 +91,15 @@ test("the GM's own requests run in order and never expire", async () => {
   HubSocket.register("mine", async (payload) => ran.push(payload.n));
   await Promise.all([HubSocket.request("mine", { n: 1 }), HubSocket.request("mine", { n: 2 })]);
   assert.deepEqual(ran, [1, 2]);
+});
+
+test("who sent a message is the server's word, not the message's", async () => {
+  const seen = [];
+  HubSocket.register("who", async (payload, user) => seen.push(user.id));
+  HubSocket.on("ping", (payload, sender) => seen.push(sender?.id));
+  sent.length = 0;
+  await listener({ kind: "request", requestId: "x", op: "who", payload: {}, senderId: "gm", gmId: "gm" }, "p1");
+  await listener({ kind: "event", event: "ping", payload: {}, userIds: null, senderId: "gm" }, "p1");
+  assert.deepEqual(seen, ["p1", "p1"], "a player can't sign as the GM");
+  assert.equal(sent[0].targetId, "p1", "and the answer goes back to them");
 });

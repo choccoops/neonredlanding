@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.46.2
+
+- Opening Go Metal for the first time no longer throws an error (it was brought forward before Foundry had drawn it).
+
 ## 1.46.1
 
 - Released with Neon Hub 1.46.1. No changes to Full Borg.

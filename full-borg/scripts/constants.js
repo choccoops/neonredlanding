@@ -24,3 +24,14 @@ export const Notify = {
   warn: (message, options) => toast("warn", message, options),
   error: (message, options) => toast("error", message, options)
 };
+
+/**
+ * Open a window, or bring it forward when it's open already. Foundry draws a window in its own time and can only bring
+ * forward one that has been drawn (bringToFront throws before that), so that waits for the drawing.
+ * @returns {Promise} settles once the window is up; callers that hand back the window don't have to wait for it
+ */
+export async function showWindow(app) {
+  await app.render({ force: true });
+  if (app.rendered) app.bringToFront();
+  return app;
+}

@@ -734,13 +734,24 @@ def weapon_system(w, cls, cost, rebuild=None):
     modes = strip(w.get("modes"))
     af = re.search(r"Autofire \([^)]*?(\d+)\)", modes)
     dmg = re.search(r"\d+d\d+", strip(w.get("damage")))
+    dmg = dmg.group() if dmg else "0"
+    capacity = num(w.get("capacity"))
+    ammo = AMMO_FOR.get(wtype, [])
+    # "Shell Only" guns print no damage of their own: a Shotgun Shell's is in the firing modes, 3d6 where it names none.
+    if "shell only" in strip(w.get("capacity")).lower():
+        shell = re.search(r"Shotgun Shell \((\d+d6)", modes)
+        dmg, ammo = (shell.group(1) if shell else "3d6"), ["shotgunShell"]
+    elif "modball" in strip(w.get("capacity")).lower():
+        ammo = ["paintball"]
+    if "?" in strip(w.get("damage")):  # Chaos: rerolled at each reload; what it holds and deals before the first
+        dmg, capacity = "3d6", 20
     return wtype, q, {
         "weaponSkill": skill, "weaponType": wtype, "isRanged": ranged, "quality": q,
         # Excellent Quality +1; a Smart weapon +1 to ranged Attacks with it
         "attackmod": (1 if q == "excellent" else 0) + (1 if rebuild == "smart" and ranged else 0),
-        "damage": dmg.group() if dmg else "0", "rof": max(1, num(w.get("rof"), 1)), "handsReq": max(1, num(w.get("hands"), 1)),
-        "magazine": {"value": 0, "max": (max(1, num(w.get("capacity"))) if wtype == "bow" else num(w.get("capacity"))) if ranged else 0},
-        "ammoVariety": AMMO_FOR.get(wtype, []) if ranged else [], "usesType": "magazine",
+        "damage": dmg, "rof": max(1, num(w.get("rof"), 1)), "handsReq": max(1, num(w.get("hands"), 1)),
+        "magazine": {"value": 0, "max": (max(1, capacity) if wtype == "bow" else capacity) if ranged else 0},
+        "ammoVariety": ammo if ranged else [], "usesType": "magazine",
         "fireModes": {"autoFire": int(af.group(1)) if af else 0, "suppressiveFire": "Suppressive" in modes},
         "concealable": {"concealable": strip(w.get("conceal")).lower().startswith("yes"), "isConcealed": False},
         "dvTable": dv_table(w.get("range", ""), ranged, cls), "critFailEffect": "jammed", "equipped": "owned", "usage": "equipped",

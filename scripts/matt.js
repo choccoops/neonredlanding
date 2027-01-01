@@ -7,8 +7,8 @@ import { Notify } from "./compat.js";
 /**
  * Everything that knows Monk's Active Tile Triggers' data format.
  *
- * Action shapes were read from MATT 12.02 and checked unchanged in MATT 14.01, on either side of the V13
- * releases (13.06 and later), so tiles built on Foundry V12 keep working.
+ * Action shapes were read from MATT 12.02 and checked against 13.06 (Foundry V13) and 14.01, so tiles built on
+ * Foundry V12 keep working.
  * Entity references are stored the way MATT's own action editor stores them: { id: <uuid>, name }.
  */
 export const MATT = {
@@ -115,7 +115,9 @@ export const MATT = {
         push("scene", {
           sceneid: this.ref(a.target),
           activate: a.sceneMode === "activate",
-          for: a.sceneMode === "everyone" ? "everyone" : "trigger"
+          // The GM's client runs the action, and MATT only activates when that GM is among the users it's for:
+          // with "trigger", a player's click took them there alone and left the scene inactive.
+          for: ["everyone", "activate"].includes(a.sceneMode) ? "everyone" : "trigger"
         });
         break;
       case "journal": {

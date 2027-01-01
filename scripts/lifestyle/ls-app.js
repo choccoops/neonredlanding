@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { HQApp } from "../hq/hq-app.js";
 import { HQStore } from "../hq/hq-data.js";
@@ -106,8 +106,7 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const app = (this.instance ??= new this());
     app.actorId = actor?.id ?? null;
     app.tab = tab ?? (actor ? (app.tab === "month" ? "current" : app.tab) : "month");
-    await app.render({ force: true });
-    app.bringToFront?.();
+    await showWindow(app);
     return app;
   }
 

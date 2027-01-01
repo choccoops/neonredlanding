@@ -198,7 +198,7 @@ export const ScreamOps = {
           to: `${slug(actor.name)}@nightcity.net`,
           from: `${slug(sheet.masthead)}@screamsheet.net`,
           fromName: sheet.masthead,
-          subject: headlines[0] ? `${title}: ${headlines[0].headline}` : title,
+          subject: (headlines[0] ? `${title}: ${headlines[0].headline}` : title).slice(0, 200), // it refuses a longer one
           body,
           priority: headlines.some((st) => st.type === "breaking") ? "urgent" : "normal"
         });

@@ -681,7 +681,9 @@ for (const hook of ["createItem", "updateItem", "deleteItem"]) {
     if (item.parent instanceof Actor && (item.type === "role" || item.flags?.[MODULE_ID]?.corpPerk)) EarnedRoleApp.refresh();
   });
 }
-for (const hook of ["createToken", "deleteToken", "canvasReady"]) Hooks.on(hook, () => FashionApp.refreshFor(null));
+for (const hook of ["createToken", "deleteToken", "canvasReady"]) Hooks.on(hook, () => {
+  FashionApp.refreshFor(null);
+});
 Hooks.on("updateScene", (scene, changes) => {
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) FashionApp.refresh();
   FashionOps.syncDistrict(scene, changes).catch((err) => console.warn(`${MODULE_ID} | the scene's district didn't reach Style Over All`, err));

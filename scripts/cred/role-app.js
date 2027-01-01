@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CredStore } from "./cred-store.js";
 import { TeamStore } from "./team-store.js";
 import { rankAt, signed } from "./cred-data.js";
@@ -71,8 +71,7 @@ export class EarnedRoleApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const uuid = typeof actor === "string" ? actor : actor?.uuid ?? null;
     this.instance ??= new this({ actorUuid: uuid });
     if (uuid) this.instance.actorUuid = uuid;
-    this.instance.render({ force: true });
-    this.instance.bringToFront?.();
+    showWindow(this.instance);
     return this.instance;
   }
 

@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { CredStore } from "../cred/cred-store.js";
 import { FashionOps } from "./fashion-ops.js";
@@ -101,8 +101,7 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.instance ??= new this({ actorUuid: uuid });
     if (uuid) this.instance.actorUuid = uuid;
     if (tab) this.instance.tab = tab;
-    this.instance.render({ force: true });
-    this.instance.bringToFront?.();
+    showWindow(this.instance);
     return this.instance;
   }
 

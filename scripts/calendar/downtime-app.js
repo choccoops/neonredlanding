@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { HubSocket } from "../socket.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
 import { addDays } from "./cal-dates.js";
@@ -146,8 +146,7 @@ export class DowntimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static open() {
     this.instance ??= new this();
-    this.instance.render({ force: true });
-    this.instance.bringToFront?.();
+    showWindow(this.instance);
     return this.instance;
   }
 

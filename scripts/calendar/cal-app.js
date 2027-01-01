@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CalendarStore } from "./cal-store.js";
 import { CalendarOps } from "./cal-ops.js";
 import { calendarDialog } from "./cal-dialogs.js";
@@ -91,8 +91,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async open() {
     this.instance ??= new this();
-    await this.instance.render({ force: true });
-    this.instance.bringToFront?.();
+    await showWindow(this.instance);
     if (this.instance.popout) CalendarMonthApp.open(this.instance);
     return this.instance;
   }

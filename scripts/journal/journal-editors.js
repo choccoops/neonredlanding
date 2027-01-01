@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { HQStore } from "../hq/hq-data.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
 import { REWARD_KINDS, SPLITS, STORY_TYPES, LORE_TYPES, normalizeGig, normalizeSession, normalizeScreamsheet, normalizeLore, normalizeProfile, normalizeDiary, mergeGigDraft, mergeScreamDraft, unpaid, rowId } from "./journal-data.js";
@@ -78,8 +78,7 @@ class RecordForm extends HandlebarsApplicationMixin(ApplicationV2) {
       app = new this(page);
       this.instances.set(page.uuid, app);
     }
-    app.render({ force: true });
-    app.bringToFront?.();
+    showWindow(app);
     return app;
   }
 

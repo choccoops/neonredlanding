@@ -73,7 +73,9 @@ export const NeonClock = {
     this.smallTimeToggle = takeOverSmallTime(globalThis.SmallTimeApp, { replacing: () => this.replacing, toggle: () => this.toggle() });
     Hooks.on("updateWorldTime", () => this.tick());
     // SmallTime works out who may see and move its clock on canvasReady; read it once it has.
-    Hooks.on("canvasReady", () => setTimeout(() => this.render(), 0));
+    Hooks.on("canvasReady", () => {
+      setTimeout(() => this.render(), 0);
+    });
     for (const hook of ["calendarChanged", "weatherChanged"]) Hooks.on(`${MODULE_ID}.${hook}`, () => this.render());
     Hooks.on("updateSetting", (setting) => {
       if (setting.key?.startsWith(`${SMALLTIME_ID}.`)) this.render();

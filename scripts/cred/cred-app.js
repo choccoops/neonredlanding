@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CredStore, actorOf } from "./cred-store.js";
 import {
   FACTION_KINDS, rankAt, standingBand, heatBand, bondBand, discountAt, signed, barOf, capOf, joinProblem, clamp
@@ -183,8 +183,7 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const uuid = typeof actor === "string" ? actor : actor?.uuid ?? null;
     this.instance ??= new this({ actorUuid: uuid });
     if (uuid) this.instance.actorUuid = uuid;
-    this.instance.render({ force: true });
-    this.instance.bringToFront?.();
+    showWindow(this.instance);
     return this.instance;
   }
 

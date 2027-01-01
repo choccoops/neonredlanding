@@ -1,4 +1,4 @@
-import { MODULE_ID, TEMPLATE_PATH, Notify } from "./constants.js";
+import { MODULE_ID, TEMPLATE_PATH, Notify, showWindow } from "./constants.js";
 import { FBCOps } from "./fbc-ops.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -49,8 +49,7 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (bodyId) app.bodyId = bodyId;
       if (packageItemId) app.packageItemId = packageItemId;
     }
-    app.render({ force: true });
-    app.bringToFront?.();
+    showWindow(app);
     return app;
   }
 

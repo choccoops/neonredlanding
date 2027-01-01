@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { SECTIONS, GIG_STATUSES, LORE_TYPES, objectiveGroups, progress, unpaid, storyGroups } from "./journal-data.js";
 import { WorldOps } from "./world-ops.js";
 import { CPR } from "../cpr.js";
@@ -122,8 +122,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     } else if (section && SECTIONS.includes(section)) {
       app.go({ section, entryId: null, pageId: null });
     }
-    await app.render({ force: true });
-    app.bringToFront?.();
+    await showWindow(app);
     return app;
   }
 

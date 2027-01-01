@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_PATH, THEMES, DEFAULT_THEME } from "../constants.js";
-import { Compat, Notify } from "../compat.js";
+import { Compat, Notify, showWindow } from "../compat.js";
 import { CPR } from "../cpr.js";
 import { CredStore } from "../cred/cred-store.js";
 import { TeamStore } from "../cred/team-store.js";
@@ -62,7 +62,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* ---------------------------------------- */
 
-  static open(id) {
+  static open(id, { tab = null } = {}) {
     const hq = HQStore.get(id);
     if (!hq) return Notify.warn(L("NEONHUB.Error.NoHQ"));
     if (!canView(hq)) return Notify.warn(L("NEONHUB.Error.NotCrew"));
@@ -71,8 +71,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
       app = new this(id);
       this.instances.set(id, app);
     }
-    app.render({ force: true });
-    app.bringToFront?.();
+    if (tab) app.tab = tab;
+    showWindow(app);
     return app;
   }
 
@@ -80,9 +80,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async create() {
     if (!game.user.isGM) return;
     const hq = await HQStore.save(newHQ());
-    const app = this.open(hq.id);
-    if (app) app.tab = "setup";
-    app?.render();
+    this.open(hq.id, { tab: "setup" });
     return hq;
   }
 

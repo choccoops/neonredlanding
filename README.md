@@ -42,7 +42,7 @@ into one. See [Full Borg](#full-borg-its-own-module).
 | Requirement | Version |
 | --- | --- |
 | Foundry VTT | V13 (for V12, stay on Neon Hub 1.42.0) |
-| Cyberpunk RED - CORE | 0.93.0 or later (checked against the 0.93.2 source) |
+| Cyberpunk RED - CORE | 0.93.0 or later (checked against the 0.93.3 source) |
 | Monk's Active Tile Triggers | 13.06 or later (required) |
 | Neon Market | optional, for shop buttons |
 | [Night City Messenger](https://github.com/christinophrappuccino/night-city-messenger) | optional: 2.6.0 or later, for messenger buttons |
@@ -1241,7 +1241,7 @@ through their APIs, with the calls their own macros make: Neon Combat Manager's 
 `biomon.open()`, `stakes.open(actor)` and `conditions.openLab()`, and Neon At Home's `open(actor, tab)`,
 `biomonitor`, `deepDive`, `perkTree` and `spendIp`.
 
-**Cyberpunk RED - CORE 0.93.2.**
+**Cyberpunk RED - CORE 0.93.3.**
 
 | Data | Path |
 | --- | --- |

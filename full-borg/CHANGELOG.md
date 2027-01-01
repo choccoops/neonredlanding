@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.45.2
+
+- Released with Neon Hub 1.45.2. No changes to Full Borg; checked against the Cyberpunk RED 0.93.3 source.
+
 ## 1.45.1
 
 - Released with Neon Hub 1.45.1. No changes to Full Borg.

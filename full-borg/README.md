@@ -7,7 +7,7 @@ and needs it.
 | Requirement | Version |
 | --- | --- |
 | Foundry VTT | V13 |
-| Cyberpunk RED - CORE | 0.93.0 or later (checked against the 0.93.2 source) |
+| Cyberpunk RED - CORE | 0.93.0 or later (checked against the 0.93.3 source) |
 | Neon Hub | the same release (1.43.0 or later) |
 
 **Manifest URL:** `https://github.com/choccoops/neonredlanding/releases/latest/download/cpr-neon-full-borg.json`

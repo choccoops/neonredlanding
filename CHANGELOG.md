@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.45.2
+
+Vehicle fixes from the rebuilt Item Compendium. Checked with unit tests; untested at a live table.
+
+### Fixed
+
+- **Six armored vehicles show their SP 13**: Chevillon Thrax 388 Jefferson, Brennan Apollo Barghest, Mizutani Shion 'Coyote',
+  Quadra Type-66 Avenger, Quadra Type-66 Reaver and Yaiba ASM-R250 Muramasa. They listed an Armored Chassis with no SP. Each
+  now comes with its armor on, and its description says so.
+- **The Militech-internal Basilisk carries a Mini-Swarm Launcher**, not a "Multi-Swarm Launcher".
+- **One name for the 2045 core book.** Seventeen Lifestyle (2045) items gave their source as "Core"; they now say "Cyberpunk
+  RED", so Cyberpunk RED 0.93.3's new Sourcebooks tab switches them with the rest of that book.
+
+Copies already in a world keep their old text (Neon Hub had already given those six vehicles their SP 13 once the GM loaded the
+world); drag in a fresh one for the new.
+
+### Checked
+
+- **Cyberpunk RED 0.93.3 and Night City Messenger 2.6.4** were read through for changes that touch Neon Hub. Nothing needed
+  changing.
+
 ## 1.45.1
 
 Chapter numbers only; nothing plays differently.

@@ -5,7 +5,7 @@ import { CredStore } from "../cred/cred-store.js";
 import { TeamStore } from "../cred/team-store.js";
 import {
   HQStore, IMPROVEMENTS, HQ_COST, MORALE_LEVELS, DIVE_SUITE_TIERS, newHQ, purchaseBlocker, upgradeBlocker, maxUpgrades,
-  beds, monthlyRent, rentSettled, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, logEntry
+  beds, monthlyRent, rentSettled, moraleLevel, activeMoraleLevels, luckBonus, healingBodyBonus, lifestyleDiscount, canView, isCrew, logEntry
 } from "./hq-data.js";
 import { HQOps } from "./hq-ops.js";
 import { CalendarStore } from "../calendar/cal-store.js";
@@ -121,7 +121,8 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const hq = this.hq;
-    if (!hq) return { missing: true };
+    // Off the crew while the window was open: it closes its books to them.
+    if (!hq || !canView(hq)) return { missing: true, reason: L(hq ? "NEONHUB.Error.NotCrew" : "NEONHUB.Error.NoHQ") };
     const isGM = game.user.isGM;
     const theme = THEMES[hq.theme] ?? THEMES[DEFAULT_THEME];
 
@@ -164,6 +165,7 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       hq,
       isGM,
+      canAsk: isCrew(hq),
       tab: { improvements: this.tab === "improvements", setup: this.tab === "setup", log: this.tab === "log" },
       themeClass: `theme-${hq.theme}${theme.light ? " is-light" : ""}`,
       style: `--nh-accent:${theme.accent};--nh-accent-2:${theme.accent2};--nh-bg:${theme.bg};--nh-bg-2:${theme.bg2};--nh-panel:${theme.panel};--nh-text:${theme.text};--nh-muted:${theme.muted};--nh-display:"${theme.display}";`,
@@ -465,14 +467,19 @@ export class HQApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onOpenCrew(event, target) {
     const actor = await fromUuid(target.dataset.uuid);
-    if (actor?.testUserPermission(game.user, "LIMITED")) actor.sheet.render(true);
+    if (!actor) return;
+    if (!actor.testUserPermission(game.user, "LIMITED")) return Notify.info(L("NEONHUB.Error.NotShared", { name: actor.name }));
+    actor.sheet.render(true);
   }
 
   static async #onOpenLink(event, target) {
     const doc = await fromUuid(target.dataset.uuid);
     if (!doc) return;
+    // Scene#view asks nobody: without this a player's click shows them a NET Architecture the GM still keeps hidden.
+    const open = doc instanceof Scene && doc.active ? true : doc.testUserPermission?.(game.user, "LIMITED");
+    if (!open) return Notify.info(L("NEONHUB.Error.NotShared", { name: doc.name }));
     if (doc instanceof Scene) return doc.view();
-    if (doc.testUserPermission?.(game.user, "LIMITED")) doc.sheet?.render(true);
+    doc.sheet?.render(true);
   }
 
   static async #onClearLink() {

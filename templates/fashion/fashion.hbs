@@ -197,7 +197,7 @@
       {{#if is_shop}}
       <div class="nh-fashion-shop-head">
         <label>{{localize "NEONHUB.Fashion.Shop.For"}} <select name="shopFor">{{#each shop.targets}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label>{{localize "NEONHUB.Fashion.Shop.Budget"}} <input type="number" name="budget" min="0" step="10" value="{{shop.budget}}"> <small>{{localize "NEONHUB.Fashion.Shop.Wallet" wallet=shop.wallet}}</small></label>
+        <label>{{localize "NEONHUB.Fashion.Shop.Budget"}} <input type="number" name="budget" min="0" step="10" value="{{shop.budget}}"> {{#if shop.wallet}}<small>{{localize "NEONHUB.Fashion.Shop.Wallet" wallet=shop.wallet}}</small>{{/if}}</label>
       </div>
       <p class="hint">{{localize "NEONHUB.Fashion.Shop.Target" style=shop.style}}</p>
       <ol class="nh-fashion-buy">

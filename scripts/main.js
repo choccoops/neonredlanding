@@ -77,6 +77,12 @@ import { Variants, variantOf } from "./items/variants.js";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
 
+/** GM: open a window on other people's screens, for the API's show calls. */
+function showOn(event, payload, userIds) {
+  if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
+  return HubSocket.emit(event, payload, userIds);
+}
+
 // MATT fires this during its own init, so it has to be hooked as soon as the script loads.
 Hooks.on("setupTileActions", (app) => {
   try {
@@ -182,7 +188,7 @@ Hooks.once("init", () => {
     /** Open the Headquarters this user can see: straight in when there's one, else a choice (GMs can start a new one). */
     chooseHQ: () => chooseHQ(),
     /** GM: open a Headquarters on players' screens (all, or the listed user ids). */
-    showHQ: (id, userIds = null) => HubSocket.emit("openHQ", { id }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+    showHQ: (id, userIds = null) => showOn("openHQ", { id }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
     listHQs: () => HQStore.visibleTo(),
     getHQ: (id) => HQStore.get(id),
     /**
@@ -216,7 +222,7 @@ Hooks.once("init", () => {
     /** Open the Lifestyle window on this client (an Actor or uuid; default: your own character). */
     openLifestyle: (actor = null) => LifestyleApp.open(actor),
     /** GM: open each listed user's own Lifestyle window (default: every connected player). */
-    showLifestyle: (userIds = null) => HubSocket.emit("openLifestyle", {}, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+    showLifestyle: (userIds = null) => showOn("openLifestyle", {}, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
     /** This month's bill for a character: { items, bill: { lines, groups, discount, total }, wallet, status, ... }. */
     lifestyleBill: async (actor) => LifestyleOps.billFor(typeof actor === "string" ? await fromUuid(actor) : actor),
     /** Pay this month's lifestyle bill for a character (owners and GM). */
@@ -230,7 +236,7 @@ Hooks.once("init", () => {
     /** Open the calendar window on this client. */
     openCalendar: () => CalendarApp.open(),
     /** GM: open it on every connected player's screen (or the listed user ids). */
-    showCalendar: (userIds = null) => HubSocket.emit("openCalendar", {}, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+    showCalendar: (userIds = null) => showOn("openCalendar", {}, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
     /** Calendars this user can see. */
     listCalendars: () => CalendarStore.visibleTo(),
     /** { year, month, day } of a calendar (by id or name), if this user can see it. */
@@ -292,6 +298,7 @@ Hooks.once("init", () => {
     },
     /** GM: post a calendar's current forecast to chat. */
     postForecast: (idOrName) => {
+      if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
       const c = CalendarStore.get(idOrName);
       return c ? WeatherStore.postForecast(c) : null;
     },
@@ -328,13 +335,13 @@ Hooks.once("init", () => {
       list: () => Companions.groups(),
       available: (key) => Companions.available(key),
       open: (key) => Companions.open(key),
-      show: (key, userIds = null) => HubSocket.emit("openCompanion", { window: key }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id))
+      show: (key, userIds = null) => showOn("openCompanion", { window: key }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id))
     },
 
     /** Open a Night City Messenger window here (inbox, compose, contacts; GM: networks, admin, GM contacts). Needs that module. */
     openMessenger: (view = "inbox") => Messenger.open(view),
     /** GM: open a messenger window on every connected player's screen (or the listed user ids). */
-    showMessenger: (view = "inbox", userIds = null) => HubSocket.emit("openMessenger", { view }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+    showMessenger: (view = "inbox", userIds = null) => showOn("openMessenger", { view }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
 
     /**
      * The Neon Journal. open(): a JournalEntry, page or uuid, or a section ("gigs", "story",
@@ -389,7 +396,7 @@ Hooks.once("init", () => {
      */
     cred: {
       open: (actor = null) => CredApp.open(actor),
-      show: (actor = null, userIds = null) => HubSocket.emit("openCred", { actor: typeof actor === "string" ? actor : actor?.uuid ?? null }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+      show: (actor = null, userIds = null) => showOn("openCred", { actor: typeof actor === "string" ? actor : actor?.uuid ?? null }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
       factions: () => CredStore.factions(),
       standing: (actor, factionId) => CredStore.standing(actor, factionId),
       heat: (actor) => CredStore.heat(actor),
@@ -419,7 +426,7 @@ Hooks.once("init", () => {
      */
     fashion: {
       open: (actor = null, options = {}) => FashionApp.open(actor, options),
-      show: (actor = null, userIds = null) => HubSocket.emit("openFashion", { actor: typeof actor === "string" ? actor : actor?.uuid ?? null }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
+      show: (actor = null, userIds = null) => showOn("openFashion", { actor: typeof actor === "string" ? actor : actor?.uuid ?? null }, userIds ?? game.users.filter((u) => u.active).map((u) => u.id)),
       analyze: async (actor) => FashionOps.analyze(typeof actor === "string" ? await fromUuid(actor) : actor),
       fit: async (actor, districtId) => FashionOps.fit(typeof actor === "string" ? await fromUuid(actor) : actor, districtId),
       reads: async (actor) => FashionOps.reads(typeof actor === "string" ? await fromUuid(actor) : actor),
@@ -630,14 +637,14 @@ Hooks.once("ready", () => {
   RideUpgrades.ready().catch((err) => console.warn(`${MODULE_ID} | vehicle upgrades`, err)).then(() => RideEffects.ready()).catch((err) => console.warn(`${MODULE_ID} | vehicle upgrade effects`, err));
   HQOps.init();
   LifestyleOps.init();
-  HubSocket.on("openShop", ({ uuid }) => MATT.openShop(uuid));
-  HubSocket.on("openHQ", ({ id }) => HQApp.open(id));
-  HubSocket.on("openLifestyle", () => LifestyleApp.open());
-  HubSocket.on("openCalendar", () => CalendarApp.open());
-  HubSocket.on("openMessenger", ({ view }) => Messenger.open(view));
-  HubSocket.on("openCompanion", ({ window, role }) => (Screens.allows(role) ? Companions.open(window) : null));
-  HubSocket.on("openCred", ({ actor }) => CredApp.open(actor));
-  HubSocket.on("openFashion", ({ actor }) => FashionApp.open(actor));
+  HubSocket.onOpen("openShop", ({ uuid }) => MATT.openShop(uuid));
+  HubSocket.onOpen("openHQ", ({ id }) => HQApp.open(id));
+  HubSocket.onOpen("openLifestyle", () => LifestyleApp.open());
+  HubSocket.onOpen("openCalendar", () => CalendarApp.open());
+  HubSocket.onOpen("openMessenger", ({ view }) => Messenger.open(view));
+  HubSocket.onOpen("openCompanion", ({ window, role }) => (Screens.allows(role) ? Companions.open(window) : null));
+  HubSocket.onOpen("openCred", ({ actor }) => CredApp.open(actor));
+  HubSocket.onOpen("openFashion", ({ actor }) => FashionApp.open(actor));
   SkipTimeApp.registerSocket();
   HouseholdOps.init();
   Downtime.init();
@@ -664,9 +671,14 @@ Hooks.once("ready", () => {
 /*  Keep open windows current                 */
 /* ------------------------------------------ */
 
+let hadHQs = null;
 Hooks.on(`${MODULE_ID}.hqChanged`, () => {
   HQApp.refreshAll();
   LifestyleApp.refresh();
+  // A player put on a crew (or taken off the last one) gains or loses the Headquarters button.
+  const hqs = HQStore.visibleTo().length > 0;
+  if (hqs !== hadHQs) ui.actors?.render();
+  hadHQs = hqs;
 });
 Hooks.on(`${MODULE_ID}.lifestyleChanged`, () => LifestyleApp.refresh());
 Hooks.on(`${MODULE_ID}.credChanged`, () => {

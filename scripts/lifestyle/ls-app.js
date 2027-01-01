@@ -125,7 +125,9 @@ export class LifestyleApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get actor() {
-    return this.actorId ? game.actors.get(this.actorId) ?? null : null;
+    const actor = this.actorId ? game.actors.get(this.actorId) ?? null : null;
+    // A character taken away from this player while their books were open: they close.
+    return actor && (game.user.isGM || actor.isOwner) ? actor : null;
   }
 
   get title() {

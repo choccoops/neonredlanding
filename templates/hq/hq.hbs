@@ -1,6 +1,6 @@
 <div class="nh-hq {{themeClass}} {{#if inactive}}is-inactive{{/if}} {{#if busy}}is-busy{{/if}}" style="{{style}}">
   {{#if missing}}
-  <p class="nh-empty">{{localize "NEONHUB.Error.NoHQ"}}</p>
+  <p class="nh-empty">{{reason}}</p>
   {{else}}
   <header class="nh-hq-header">
     <div class="nh-hq-art" {{#if isGM}}data-action="pickImage" data-tooltip="{{localize 'NEONHUB.HQ.PickImage'}}"{{/if}}>
@@ -49,7 +49,7 @@
     </div>
     {{else}}
     <div class="nh-gm-tools">
-      <button type="button" data-action="payRent" {{#if stats.rentSettled}}disabled data-tooltip="{{localize 'NEONHUB.Error.RentPaid'}}"{{/if}}><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>
+      {{#if canAsk}}<button type="button" data-action="payRent" {{#if stats.rentSettled}}disabled data-tooltip="{{localize 'NEONHUB.Error.RentPaid'}}"{{/if}}><i class="fa-solid fa-money-bill"></i> {{localize "NEONHUB.HQ.PayRent"}}</button>{{/if}}
       <button type="button" data-action="openLifestyle" data-tooltip="{{localize 'NEONHUB.HQ.LifestyleTip'}}"><i class="fa-solid fa-wallet"></i> {{localize "NEONHUB.Lifestyle.Short"}}</button>
     </div>
     {{/if}}
@@ -127,13 +127,13 @@
         {{#if focus.owned}}
           {{#if focus.maxed}}
           <span class="nh-hint"><i class="fa-solid fa-circle-check"></i> {{localize "NEONHUB.HQ.State.Maxed"}}</span>
-          {{else}}
+          {{else if canAsk}}
           <button type="button" class="nh-cta" data-action="upgrade" {{#unless focus.canUpgrade}}disabled{{/unless}}>
             <i class="fa-solid fa-angles-up"></i> {{#if isGM}}{{localize "NEONHUB.HQ.DoUpgrade" cost=focus.cost}}{{else}}{{localize "NEONHUB.HQ.ProposeUpgrade"}}{{/if}}
           </button>
           {{#if focus.upBlock}}<span class="nh-hint">{{focus.upBlock}}</span>{{/if}}
           {{/if}}
-        {{else}}
+        {{else if canAsk}}
           <button type="button" class="nh-cta" data-action="purchase" {{#unless focus.canBuy}}disabled{{/unless}}>
             <i class="fa-solid fa-cart-plus"></i> {{#if isGM}}{{localize "NEONHUB.HQ.DoBuy" cost=focus.cost}}{{else}}{{localize "NEONHUB.HQ.ProposeBuy"}}{{/if}}
           </button>

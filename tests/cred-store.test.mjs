@@ -404,6 +404,36 @@ test("mutual relationships are mirrored, hidden ones stay the GM's", async () =>
   await assert.rejects(() => CredStore._bond({ actor: jackie.uuid, bond: { name: "Rogue" } }, player), /NotAllowed/, "not their character");
 });
 
+test("one player can't rewrite how another player's character feels about theirs", async () => {
+  settings.set("credPlayersBonds", true);
+  const theirs = await CredStore.saveBond(jackie, { target: v.uuid, name: "V", value: 5, mutual: false });
+  for (const b of CredStore.person(jackie).bonds) if (b.id !== theirs.id) await CredStore.removeBond(jackie, b.id);
+  const mine = await CredStore._bond({ actor: v.uuid, bond: { target: jackie.uuid, name: "Jackie", value: -9, mutual: true } }, player);
+  const after = CredStore.person(jackie).bonds.find((b) => b.id === theirs.id);
+  assert.deepEqual([after.value, after.mutual], [5, false]);
+  // The GM's own save still sets both sides.
+  await CredStore.saveBond(v, { ...mine, value: -4 });
+  assert.equal(CredStore.person(jackie).bonds.find((b) => b.id === theirs.id).value, -4);
+  await CredStore.removeBond(v, mine.id);
+  await CredStore.removeBond(jackie, theirs.id);
+});
+
+test("a rival's log doesn't name the hidden faction that was helped", async () => {
+  const s = settings.get("streetCred");
+  const key = s ? "streetCred" : [...settings.keys()].find((k) => settings.get(k)?.factions);
+  const state = structuredClone(settings.get(key));
+  const shown = structuredClone(state);
+  state.factions.find((f) => f.id === "tyger-claws").hidden = true;
+  settings.set(key, state);
+  const before = CredStore.person(v).log.length;
+  await CredStore.adjust(v, "tyger-claws", -1, { rivals: ["mox"] });
+  const { log } = CredStore.person(v);
+  const mox = log.slice(0, log.length - before).find((e) => e.key === "mox");
+  assert.ok(mox, "the change is logged");
+  assert.equal(mox.reason, "");
+  settings.set(key, shown);
+});
+
 test("players see their own characters unless the crew is shared", () => {
   assert.deepEqual(CredStore.characters(player).map((a) => a.name), ["V"]);
   settings.set("credShowCrew", true);

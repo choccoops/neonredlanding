@@ -321,7 +321,7 @@ export const Screens = {
   /** Is a button that's for one Role this viewer's? (Everyone's, when it names none; the GM sees them all.) */
   allows(role) {
     if (!role || game.user.isGM) return true;
-    const who = game.user.character;
+    const who = Compat.ownCharacter();
     return roleAllows(role, who ? this.roleFinder?.(who) ?? [] : [], false);
   },
 
@@ -515,7 +515,7 @@ export const Screens = {
   /** Whose home: the one asked for, else your character, else (GM) the selected token's. */
   async resident(actor = null) {
     if (typeof actor === "string") return fromUuid(actor);
-    return actor ?? game.user.character ?? canvas.tokens?.controlled?.[0]?.actor ?? null;
+    return actor ?? Compat.ownCharacter() ?? canvas.tokens?.controlled?.[0]?.actor ?? null;
   },
 
   /**

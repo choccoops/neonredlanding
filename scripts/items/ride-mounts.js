@@ -178,8 +178,10 @@ export const RideMounts = {
     };
     Hooks.on("createItem", (item, options) => fitted(item, options?.[NO_ASK] === true));
     Hooks.on("updateItem", (item, changed) => VehicleSource.changed(changed) && fitted(item, VehicleSource.wasFitted(item, changed)));
-    Hooks.on("deleteItem", (item) => {
-      if (item.type === "weapon" && ours(item).mount && this.fits(item.parent) && Compat.activeGM?.id === game.user?.id) this.spend(item.parent).catch(warn);
+    Hooks.on("deleteItem", (item, options, userId) => {
+      // With no GM on, whoever took the gun off writes it down: else the mount would offer another free one later.
+      const gm = Compat.activeGM;
+      if (item.type === "weapon" && ours(item).mount && this.fits(item.parent) && (gm ? gm.id : userId) === game.user?.id) this.spend(item.parent).catch(warn);
     });
     // The menu again, for a mount left empty.
     Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
@@ -271,7 +273,8 @@ export const RideMounts = {
       while (out.left > 0 && list.length) {
         for (const s of mountSlots(itemsOf(actor))) seen.add(s.id);
         const id = await this.pick(actor, list, { empty: out.left });
-        const name = id ? await this.mount(actor, id) : null;
+        // Another GM may have answered the same menu on their screen: one free weapon a mount.
+        const name = id && freeMounts(itemsOf(actor)) > 0 ? await this.mount(actor, id) : null;
         if (!name) break;
         out.mounted.push(name);
         out.left = freeMounts(itemsOf(actor));
@@ -344,6 +347,7 @@ export const RideMounts = {
    * touches the vehicle: nobody pays for it. Returns its name.
    */
   async mount(actor, packId) {
+    if (!game.user?.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
     const data = dataOf(await game.packs?.get(ITEMS_PACK)?.getDocument(packId));
     if (!data || data.type !== "weapon") return null;
     const before = new Set(itemsOf(actor).map((i) => i.id));

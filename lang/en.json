@@ -225,6 +225,8 @@
       "GMOnly": "Only the GM can do that.",
       "NoHQ": "That Headquarters no longer exists.",
       "NotCrew": "Only the crew of this Headquarters can open it.",
+      "NotOnCrew": "Only the crew of this Headquarters can spend for it.",
+      "NotShared": "The GM hasn't shared {name} with you.",
       "NotAllowed": "Players can't do that here.",
       "Declined": "The GM declined.",
       "IPBelowZero": "That would take HQ IP below zero.",
@@ -455,7 +457,9 @@
         "Body": "{user} asks to {what} for {hq}.",
         "purchase": "buy {name} ({cost} HQ IP)",
         "upgrade": "upgrade {name} ({cost} HQ IP)",
-        "PayRent": "pay rent ({rent})"
+        "PayRent": "pay rent ({rent})",
+        "PaidBy": "{name} pays the {amount}.",
+        "PaidSplit": "The {amount} is split evenly across the whole crew's wallets."
       },
       "Log": {
         "Awarded": "HQ IP awarded",
@@ -742,7 +746,8 @@
         "buyHome": "buy {item}",
         "call": "call {item}",
         "makeArt": "make art",
-        "Borrowing": "{what}, borrowing {amount}"
+        "Borrowing": "{what}, borrowing {amount}",
+        "Upfront": "{what}, for {amount} up front"
       },
       "Ledger": {
         "Month": "Lifestyle: {month}",
@@ -2732,6 +2737,7 @@
     "NeonClock": {
       "Title": "Neon Clock",
       "Kicker": "NC Time",
+      "TooFar": "Players can move the clock a day at most. Ask the GM for more.",
       "Toggle": "Neon Clock",
       "Collapse": "Fold to a bar",
       "Expand": "Open the clock (drag to move it)",

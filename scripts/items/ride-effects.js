@@ -199,13 +199,13 @@ export const RideEffects = {
 
   init() {
     const mountChanged = (item, changed) => VehicleSource.changed(changed) || "name" in (changed ?? {});
-    Hooks.on("updateItem", (item, changed) => {
+    Hooks.on("updateItem", (item, changed, options, userId) => {
       if (item.type !== "itemUpgrade" || !this.fits(item.parent) || !mountChanged(item, changed)) return;
       // The mount it had just before, to know the vehicle's numbers with nothing on it.
-      this.queue(item.parent, { was: { id: item.id, mounted: VehicleSource.wasFitted(item, changed) } });
+      this.queue(item.parent, { was: { id: item.id, mounted: VehicleSource.wasFitted(item, changed) }, userId });
     });
-    Hooks.on("createItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { was: { id: item.id, mounted: false } }));
-    Hooks.on("deleteItem", (item) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { gone: VehicleSource.isFitted(item) ? item.name : null }));
+    Hooks.on("createItem", (item, options, userId) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { was: { id: item.id, mounted: false }, userId }));
+    Hooks.on("deleteItem", (item, options, userId) => item.type === "itemUpgrade" && this.fits(item.parent) && this.queue(item.parent, { gone: VehicleSource.isFitted(item) ? item.name : null, userId }));
     Hooks.on("createActor", (actor) => this.fits(actor) && this.queue(actor));
     // Neon Vehicles' record was taken off (a conversion undone): the older seats are the ones that count again.
     Hooks.on("updateActor", (actor, changed) => this.fits(actor) && Object.keys(changed?.flags ?? {}).includes(`-=${VEHICLES_ID}`) && this.queue(actor));
@@ -219,9 +219,9 @@ export const RideEffects = {
       return true;
     });
     // A suit: cyberware the sheet installs is installed for Cyberpunk RED too.
-    Hooks.on("updateItem", (item, changed) => {
+    Hooks.on("updateItem", (item, changed, options, userId) => {
       if (item.type !== "cyberware" || !VehicleSource.changed(changed) || !isSuit(item.parent)) return;
-      this.syncChrome(item).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
+      this.syncChrome(item, userId).catch((err) => console.warn(`${MODULE_ID} | suit cyberware`, err));
     });
   },
 
@@ -253,8 +253,8 @@ export const RideEffects = {
   },
 
   /** GM: a suit's cyberware is installed (its effects on, its weapons live) while the sheet has it installed. */
-  async syncChrome(item) {
-    if (Compat.activeGM?.id !== game.user.id || item?.type !== "cyberware" || !isSuit(item.parent)) return false;
+  async syncChrome(item, userId = null) {
+    if (!this.leads(item?.parent, userId) || item?.type !== "cyberware" || !isSuit(item.parent)) return false;
     const on = VehicleSource.isFitted(item);
     if (!!item.system?.isInstalled === on) return false;
     // Cyberpunk RED works "installed" out from the lists of what's installed where; it isn't a field to set.
@@ -317,9 +317,15 @@ export const RideEffects = {
     return true;
   },
 
+  /** Does this client see to a change? The active GM's; with no GM on, the client that made it, for a vehicle its user owns. */
+  leads(actor, userId = null) {
+    const gm = Compat.activeGM;
+    return gm ? gm.id === game.user.id : userId === game.user.id && !!actor?.isOwner;
+  },
+
   /** A change came in: bring the vehicle up to date shortly (the GM's client), once per burst. */
-  queue(actor, { was = null, gone = null } = {}) {
-    if (Compat.activeGM?.id !== game.user.id) return false;
+  queue(actor, { was = null, gone = null, userId = null } = {}) {
+    if (!this.leads(actor, userId)) return false;
     const key = actor.uuid ?? actor.id;
     const q = this._queue.get(key) ?? { was: new Map(), gone: [], timer: null };
     if (was && !q.was.has(was.id)) q.was.set(was.id, was.mounted);
@@ -340,7 +346,7 @@ export const RideEffects = {
    * @returns {Promise<object|null>} the numbers it now has, or null when it isn't a vehicle of ours
    */
   async sync(actor, { was = new Map(), gone = [] } = {}) {
-    if (!this.fits(actor) || !game.user.isGM) return null;
+    if (!this.fits(actor) || !(game.user.isGM || (!Compat.activeGM && actor.isOwner))) return null;
     const items = itemsOf(actor);
     const before = () => items.filter((i) => i.type === "itemUpgrade" && (was.has(i.id) ? was.get(i.id) : VehicleSource.isFitted(i))).map((i) => i.name).concat(gone);
     const kept = actor.flags[MODULE_ID].vehicle2070;

@@ -316,7 +316,12 @@ export function makerRoomsFor(actor) {
 }
 
 export function canView(hq, user = game.user) {
-  if (user.isGM || hq.playersSeeAll) return true;
+  return hq.playersSeeAll || isCrew(hq, user);
+}
+
+/** May this user ask for things in the crew's name? The GM, and whoever owns a character on the crew; seeing the HQ isn't enough. */
+export function isCrew(hq, user = game.user) {
+  if (user.isGM) return true;
   return hq.crew.some((uuid) => {
     try {
       return fromUuidSync(uuid)?.testUserPermission?.(user, "OWNER");
@@ -326,7 +331,8 @@ export function canView(hq, user = game.user) {
   });
 }
 
-export function logEntry(hq, text, delta = 0) {
-  hq.log.push({ t: Date.now(), text, delta, user: game.user.name });
+/** `user`: who did it, when that isn't whoever's client is writing (a player's request runs on the GM's). */
+export function logEntry(hq, text, delta = 0, user = game.user) {
+  hq.log.push({ t: Date.now(), text, delta, user: user?.name ?? game.user.name });
   if (hq.log.length > 200) hq.log = hq.log.slice(-200);
 }

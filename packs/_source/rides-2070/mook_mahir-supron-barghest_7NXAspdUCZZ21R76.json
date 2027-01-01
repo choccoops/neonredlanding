@@ -815,6 +815,157 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "ozgIxG2H8L9y7Cex",
+      "_key": "!actors.items!7NXAspdUCZZ21R76.ozgIxG2H8L9y7Cex",
+      "name": "MINI-SWARM LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_standard_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "standard",
+        "attackmod": 1,
+        "damage": "9d6",
+        "rof": 1,
+        "handsReq": 2,
+        "magazine": {
+          "value": 8,
+          "max": 8
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Rocket Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 5000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "fAaxBBMXveug9miP"
+          ],
+          "slots": 1,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Every shot fires 2 rockets. Reloading takes 3 Actions. BODY 17+ unless mounted. A Nomad can take one when they first install a Vehicle Heavy Weapon Mount.</p><p><strong>Class:</strong> Rocket Launcher • SMART<br><strong>Range table:</strong> Rocket Launcher<br><strong>Damage:</strong> 9d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "M3M3m2z05fxk1uk5"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "M3M3m2z05fxk1uk5"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "fAaxBBMXveug9miP",
+      "_key": "!actors.items!7NXAspdUCZZ21R76.fAaxBBMXveug9miP",
+      "name": "Armor-Piercing Ammunition (Rocket)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rocket",
+        "type": "armorPiercing",
+        "amount": 8,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 2,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],

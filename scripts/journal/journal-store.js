@@ -50,9 +50,17 @@ export const JournalStore = {
     return entry?.pages?.contents.sort((a, b) => a.sort - b.sort).find((p) => this.kind(p) === kind) ?? null;
   },
 
+  /**
+   * Is an entry another module's storage rather than something to read? Sequencer keeps its
+   * running effects on a pageless journal entry everyone owns ("sequencerDatabase").
+   */
+  plumbing(entry) {
+    return entry?.name === "sequencerDatabase" || !!entry?.flags?.sequencer?.effects;
+  },
+
   /** Entries in a section this user can see, newest first for records, by name otherwise. */
   entries(section, user = game.user) {
-    const list = game.journal.filter((e) => this.section(e) === section && e.testUserPermission(user, "LIMITED"));
+    const list = game.journal.filter((e) => this.section(e) === section && !this.plumbing(e) && e.testUserPermission(user, "LIMITED"));
     if (section === "journals") return list.sort((a, b) => (a.folder?.name ?? "").localeCompare(b.folder?.name ?? "") || a.sort - b.sort || a.name.localeCompare(b.name));
     return list.sort((a, b) => (b.getFlag(MODULE_ID, ENTRY_FLAG)?.created ?? 0) - (a.getFlag(MODULE_ID, ENTRY_FLAG)?.created ?? 0));
   },

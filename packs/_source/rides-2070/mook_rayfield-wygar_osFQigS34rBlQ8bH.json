@@ -665,6 +665,61 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "DTfGA6wIjMHWFmxT",
+      "_key": "!actors.items!osFQigS34rBlQ8bH.DTfGA6wIjMHWFmxT",
+      "name": "Hardwired Locks",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/vehicleUpgrade.svg",
+      "system": {
+        "type": "vehicle",
+        "size": 0,
+        "price": {
+          "market": 0
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>A Tech's invention for a Security Upgrade: bypass DV +2.</p><p><strong>Cost / Moto:</strong> TUp DV21</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mounted": true
+        },
+        "cpr-neon-vehicles": {
+          "fitted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],
@@ -753,7 +808,7 @@
         "seats": 4,
         "nomad": "9",
         "cost": "76,000eb",
-        "upgrades": 11
+        "upgrades": 12
       }
     },
     "cpr-neon-vehicles": {

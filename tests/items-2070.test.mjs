@@ -280,6 +280,51 @@ test("vehicles and ACPAs open on Neon Vehicles' sheet, and carry the older vehic
   assert.equal(pets.length, 8, "the eight cyberpets");
 });
 
+test("a vehicle with an Armored Chassis has its SP: on its armor, and in both descriptions", () => {
+  const printed = (html) => Number(html.match(/<strong>SP:<\/strong> (\d+)/)?.[1] ?? 0);
+  const catalog = new Map(items.docs.filter((d) => d.type === "vehicle").map((d) => [d.name, d]));
+  let n = 0;
+  for (const a of rides.docs.filter((d) => d.flags["cpr-neon-hub"]?.vehicle2070)) {
+    const armor = a.items.filter((i) => i.type === "armor");
+    const sp = armor[0]?.system.bodyLocation.sp ?? 0;
+    assert.ok(armor.length <= 1, `${a.name}: one armor`);
+    assert.equal(printed(a.system.information.description), sp, `${a.name}: its description and its armor`);
+    assert.ok(catalog.has(a.name), `${a.name}: in the Item Compendium`);
+    assert.equal(printed(catalog.get(a.name).system.description.value), sp, `${a.name}: the Item Compendium's copy`);
+    if (!armor.length) assert.ok(!a.items.some((i) => /Armored Chassis$/.test(i.name)), `${a.name}: an Armored Chassis and no SP`);
+    else {
+      assert.equal(armor[0].system.headLocation.sp, sp, a.name);
+      assert.equal(armor[0].name, `${a.name} Armor (SP${sp})`);
+    }
+    const plates = a.items.filter((i) => i.name === "Armored Chassis").length;
+    if (plates) assert.ok(sp >= 13, `${a.name}: SP ${sp}`);
+    n += plates ? 1 : 0;
+  }
+  assert.ok(n > 50, `${n} armored`);
+  for (const name of ["Chevillon Thrax 388 Jefferson", "Brennan Apollo Barghest", "Mizutani Shion ‘Coyote’", "Quadra Type-66 Avenger", "Quadra Type-66 Reaver", "Yaiba ASM-R250 Muramasa"]) {
+    assert.equal(printed(catalog.get(name).system.description.value), 13, name);
+  }
+});
+
+test("the launcher is the Mini-Swarm Launcher everywhere", () => {
+  assert.ok(items.docs.some((d) => d.type === "weapon" && d.name.toLowerCase() === "mini-swarm launcher"));
+  for (const d of [...items.docs, ...rides.docs]) assert.doesNotMatch(JSON.stringify(d), /multi-?swarm/i, d.name);
+});
+
+test("every item names its sourcebook, each book one way", () => {
+  const books = new Set();
+  for (const pack of ["items-2070", "fashion-2070", "lifestyle", "lifestyle-2070", "street-goods"]) {
+    for (const d of load(pack).filter((x) => x._key?.startsWith("!items!"))) {
+      assert.ok(d.system.sources?.length, `${pack}: ${d.name} has a source`);
+      for (const s of d.system.sources) {
+        assert.ok(s.book?.trim() && s.book === s.book.trim(), `${pack}: ${d.name}`);
+        books.add(s.book);
+      }
+    }
+  }
+  assert.deepEqual([...books].sort(), ["CCaCH", "Core Rules (2070)", "Cyberpunk RED", "Homebrew", "Item Compendium (2070)"]);
+});
+
 test("bows load one arrow at a time, as Cyberpunk RED's do; arrows are the system's", () => {
   const folderOf = (d) => items.folders.find((f) => f._id === d.folder)?.name;
   const bows = items.docs.filter((d) => d.type === "weapon" && d.system.weaponType === "bow");

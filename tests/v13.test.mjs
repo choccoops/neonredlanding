@@ -219,7 +219,7 @@ test("the names Foundry V12 used are gone, and V13's are there", () => {
   assert.match(read("full-borg/scripts/main.js"), /getHeaderControlsActorSheetV2/);
   for (const m of ["module.json", "full-borg/module.json"]) {
     const j = JSON.parse(read(m));
-    assert.deepEqual([j.compatibility.minimum, j.relationships.systems[0].compatibility], ["13", { minimum: "0.93.0", verified: "0.93.2" }], m);
+    assert.deepEqual([j.compatibility.minimum, j.relationships.systems[0].compatibility], ["13", { minimum: "0.93.0", verified: "0.93.3" }], m);
     assert.ok(![...(j.relationships.requires ?? []), ...(j.relationships.recommends ?? [])].some((r) => /dlc|mmutons/.test(r.id)), m);
   }
 });

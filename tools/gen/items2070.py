@@ -230,7 +230,9 @@ def source_html(where=""):
 # The book's few mentions of where an entry was first printed: Neon Hub keeps the 2070 wording only.
 TEXT_FIX = [(" (The DLC's summary table says 2 slots; its full entry says 3.)", ""),
             ("(Corgo's Projectile Launch System)", "(Projectile Launch System)"),
-            ("the CEMK Neuroport Cyberdeck Port", "the Neuroport Cyberdeck Port")]
+            ("the CEMK Neuroport Cyberdeck Port", "the Neuroport Cyberdeck Port"),
+            # the Militech-internal Basilisk's launcher, as older printings had it
+            ("Multi-Swarm Launcher", "Mini-Swarm Launcher")]
 
 
 def fix_text(s):
@@ -1208,9 +1210,22 @@ def armor_plate(name, sp):
             "effects": [], "flags": MIGRATION}
 
 
+# Models with a plain Armored Chassis whose SP older printings left out: SP 13. Their armor came after their other
+# items had ids, so it isn't counted in those (place): every id stays as it was.
+ARMORED_LATE = {"Chevillon Thrax 388 Jefferson", "Brennan Apollo Barghest", "Mizutani Shion ‘Coyote’", "Quadra Type-66 Avenger",
+                "Quadra Type-66 Reaver", "Yaiba ASM-R250 Muramasa"}
+
+
+def place(doc):
+    """The number the next item on an actor gets, for its id."""
+    return len(doc["items"]) - (doc["name"] in ARMORED_LATE)
+
+
 def add_vehicle(row, header, group, path, tag):
     d = rowdict(header, row)
     name = plain(d[header[0]])
+    if name in ARMORED_LATE and not num(d.get("SP")):
+        d["SP"] = "13"
     notes = d.get("Type, upgrades & notes", d.get("Notes", ""))
     sdp, sp, seats, move = num(d.get("SDP")), num(d.get("SP")), max(1, num(d.get("Seats"), 1)), num(d.get("MOVE"))
     kind = vehicle_kind(group, notes)
@@ -1252,7 +1267,7 @@ def add_vehicle(row, header, group, path, tag):
             e["system"]["magazine"]["value"] = rounds
             e["system"]["installedItems"]["list"] = [a["_embedId"]]
     actor(name, img, {"stats": {"move": {"value": move}}, "derivedStats": {"hp": {"value": sdp, "max": sdp}},
-                      "information": {"description": desc + source_html("Vehicles"), "alias": "", "history": "", "notes": ""}},
+                      "information": {"description": fix_text(desc) + source_html("Vehicles"), "alias": "", "history": "", "notes": ""}},
           items, path, {"core": {"sheetClass": f"{VAS}.VehicleSheet"}, VAS: {"positions": positions},
                         MOD: {"vehicle2070": {"kind": kind, "seats": seats, "nomad": strip(d.get("Nomad")), "cost": strip(d.get("Cost"))}}},
           token={"width": 1 if bike or kind == "land" and sdp < 60 else 2, "height": 1 if bike or kind == "land" and sdp < 60 else 2})
@@ -1701,7 +1716,7 @@ def fit_vehicles():
             NOTES.append(f"Vehicle {name}: upgrade not in the catalog: {m}")
         for label, up in found:
             e = json.loads(json.dumps(up))
-            e["_id"] = rid("embed", aid, up["_id"], len(doc["items"]))
+            e["_id"] = rid("embed", aid, up["_id"], place(doc))
             e["_key"] = f"!actors.items!{aid}.{e['_id']}"
             e["name"] = label
             e.pop("folder", None)
@@ -1720,7 +1735,7 @@ def fit_vehicles():
             if not gun:
                 continue
             e = json.loads(json.dumps(gun))
-            e["_id"] = rid("embed", aid, gun["_id"], len(doc["items"]))
+            e["_id"] = rid("embed", aid, gun["_id"], place(doc))
             e["_key"] = f"!actors.items!{aid}.{e['_id']}"
             e["name"] = up["name"]
             e.pop("folder", None)
@@ -1741,7 +1756,7 @@ def fit_vehicles():
                     have["system"]["amount"] += spare
                 else:
                     have = json.loads(json.dumps(ammo))
-                    have["_id"] = rid("embed", aid, ammo["_id"], len(doc["items"]))
+                    have["_id"] = rid("embed", aid, ammo["_id"], place(doc))
                     have["_key"] = f"!actors.items!{aid}.{have['_id']}"
                     have.pop("folder", None)
                     have.pop("sort", None)

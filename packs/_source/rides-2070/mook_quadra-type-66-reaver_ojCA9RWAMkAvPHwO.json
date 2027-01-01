@@ -18,13 +18,49 @@
       }
     },
     "information": {
-      "description": "<p><em>High Performance Groundcar.</em> Upgrades: Armored Chassis, Bulletproof Glass, Communications Center, CrystalCoat, CrystalDome, Improved Engine, NOS.</p><p><strong>Cost:</strong> 60,000eb<br><strong>Nomad:</strong> 8<br><strong>SDP:</strong> 50<br><strong>Seats:</strong> 2<br><strong>MOVE:</strong> 50<br><strong>Speed:</strong> 250 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
+      "description": "<p><em>High Performance Groundcar.</em> Upgrades: Armored Chassis, Bulletproof Glass, Communications Center, CrystalCoat, CrystalDome, Improved Engine, NOS.</p><p><strong>Cost:</strong> 60,000eb<br><strong>Nomad:</strong> 8<br><strong>SDP:</strong> 50<br><strong>SP:</strong> 13<br><strong>Seats:</strong> 2<br><strong>MOVE:</strong> 50<br><strong>Speed:</strong> 250 mph</p><p><small>Item Compendium (2070) • Vehicles</small></p>",
       "alias": "",
       "history": "",
       "notes": ""
     }
   },
   "items": [
+    {
+      "_id": "A4ReIMJ9YRCjGQ5x",
+      "name": "Quadra Type-66 Reaver Armor (SP13)",
+      "type": "armor",
+      "img": "systems/cyberpunk-red-core/icons/compendium/armor/flak_body.svg",
+      "system": {
+        "bodyLocation": {
+          "sp": 13,
+          "ablation": 0
+        },
+        "headLocation": {
+          "sp": 13,
+          "ablation": 0
+        },
+        "isBodyLocation": true,
+        "isHeadLocation": true,
+        "penalty": 0,
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 0
+        },
+        "description": {
+          "value": "<p>The vehicle's or suit's own armor. Ablates like any armor.</p>"
+        }
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        }
+      },
+      "_key": "!actors.items!ojCA9RWAMkAvPHwO.A4ReIMJ9YRCjGQ5x"
+    },
     {
       "_id": "YmbweK4MYVSQ73s0",
       "_key": "!actors.items!ojCA9RWAMkAvPHwO.YmbweK4MYVSQ73s0",

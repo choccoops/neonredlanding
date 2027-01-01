@@ -9,16 +9,24 @@ import { Compat, Notify } from "../compat.js";
  * in here, on each user's own screen: MATT only runs hover actions for the GM while a GM is
  * connected, and a swap of the tile's texture changes nothing in the scene, so no one else
  * sees another player's hover.
+ *
+ * MATT only answers the pointer while the token layer is active. A hub is a page to click through, so on any
+ * other layer (a player who left Measured Templates selected) the hand and the click are seen to here too.
  */
 export const HubHover = {
-  /** { tile, mesh, original } for the button under the pointer. */
+  /** { tile, mesh, original, hand } for the button under the pointer. */
   current: null,
+  /** Where the pointer last went down on the page, to tell a click from the end of a drag. */
+  pressed: null,
   /** Lit images of the buttons on the viewed scene: tile id -> texture. */
   lit: new Map(),
 
   init() {
     // Same pointer source as MATT's own hover triggers.
     document.body.addEventListener("pointermove", () => this.move());
+    document.body.addEventListener("pointerdown", (event) => {
+      this.pressed = { x: event.clientX, y: event.clientY };
+    });
     document.body.addEventListener("click", (event) => this.clicked(event));
     Hooks.on("canvasReady", () => {
       this.prepare();
@@ -61,10 +69,14 @@ export const HubHover = {
     this.lit.clear();
   },
 
+  /** A GM on the Tiles layer is arranging the buttons, not pressing them. */
+  get editing() {
+    return game.user.isGM && !!canvas.tiles?.active;
+  },
+
   move() {
     if (!this.lit.size || !canvas?.ready) return;
-    // Buttons are clicked from the token layer (like MATT's hover); on other layers, show tiles as they are.
-    if (!canvas.tokens?.active) return this.leave();
+    if (this.editing) return this.leave();
     const pointer = canvas.app?.renderer?.events?.pointer;
     if (!pointer) return;
     const tile = this.tileAt(pointer.getLocalPosition(canvas.stage));
@@ -74,20 +86,45 @@ export const HubHover = {
   },
 
   /**
-   * A button clicked with no GM on, in a world whose Active Tile Triggers setting keeps players from running tiles
-   * themselves: nothing would happen at all, so say why.
+   * A button was clicked. MATT runs it from the token layer; on any other layer it's run here.
+   * With no GM on, in a world whose Active Tile Triggers setting keeps players from running tiles themselves,
+   * nothing would happen at all, so say why.
+   * @returns {boolean} whether the click was dealt with here
    */
   clicked(event) {
-    if (game.user.isGM || Compat.activeGM || event?.target?.id !== "board" || !canvas?.ready || !canvas.tokens?.active) return false;
+    if (event?.target?.id !== "board" || !canvas?.ready || this.editing) return false;
     const pointer = canvas.app?.renderer?.events?.pointer;
+    if (!pointer) return false;
     const ids = Array.from(canvas.scene?.tiles ?? []).filter((t) => t.getFlag(MODULE_ID, TILE_FLAG) && t.flags?.[MATT_ID]?.actions?.length).map((t) => t.id);
-    if (!pointer || !this.tileAt(pointer.getLocalPosition(canvas.stage), ids)) return false;
+    const point = pointer.getLocalPosition(canvas.stage);
+    const tile = this.tileAt(point, ids);
+    if (!tile) return false;
+    if (this.stuck) {
+      Notify.warn(game.i18n.localize("NEONHUB.Error.NoGM"));
+      return true;
+    }
+    return !canvas.tokens?.active && this.press(tile, point, event);
+  },
+
+  /** Whether nobody can run a player's click: no GM on, and MATT's setting keeps players from doing it. */
+  get stuck() {
+    if (game.user.isGM || Compat.activeGM) return false;
     try {
-      if (game.settings.get(MATT_ID, "allow-player")) return false;
+      return !game.settings.get(MATT_ID, "allow-player");
     } catch {
       return false;
     }
-    Notify.warn(game.i18n.localize("NEONHUB.Error.NoGM"));
+  },
+
+  /** Run a button the way MATT's own click does, with MATT's checks (paused, GM only, switched off). */
+  press(tile, point, event) {
+    // The end of a drag (a template being drawn), a double click's second half, or something lying on the button.
+    const from = this.pressed;
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 5) return false;
+    if (event.detail > 1 || canvas.activeLayer?.hover) return false;
+    const hit = tile.document.checkClick?.(point, "click", event);
+    if (!hit) return false;
+    hit.tile.trigger(hit.args);
     return true;
   },
 
@@ -108,14 +145,22 @@ export const HubHover = {
   enter(tile) {
     const texture = this.lit.get(tile.id);
     if (!texture) return;
-    this.current = { tile, mesh: tile.mesh, original: tile.texture ?? tile.mesh.texture };
+    this.current = { tile, mesh: tile.mesh, original: tile.texture ?? tile.mesh.texture, hand: !canvas.tokens?.active };
+    if (this.current.hand) this.cursor("pointer");
     this.show(tile, texture);
   },
 
   leave() {
     const hovered = this.current;
     this.current = null;
+    if (hovered?.hand) this.cursor("");
     if (hovered && !hovered.mesh.destroyed && hovered.tile.mesh === hovered.mesh) this.show(hovered.tile, hovered.original);
+  },
+
+  /** The canvas's cursor, set where MATT sets it. */
+  cursor(style) {
+    const board = canvas.app?.view;
+    if (board?.style) board.style.cursor = style;
   },
 
   /**
@@ -133,6 +178,7 @@ export const HubHover = {
     return {
       scene: canvas.scene?.name,
       tokenLayer: !!canvas.tokens?.active,
+      editing: this.editing,
       lit: [...this.lit.keys()].map((id) => canvas.tiles?.get(id)?.document?.getFlag(MODULE_ID, HOVER_FLAG)),
       hovered: this.current?.tile.id ?? null
     };

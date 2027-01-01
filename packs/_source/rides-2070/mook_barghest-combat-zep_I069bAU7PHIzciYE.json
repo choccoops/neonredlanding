@@ -1325,6 +1325,1147 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "KcUctz43S3TlwSMP",
+      "_key": "!actors.items!I069bAU7PHIzciYE.KcUctz43S3TlwSMP",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "sUtfQzcklUe1lOxY",
+      "_key": "!actors.items!I069bAU7PHIzciYE.sUtfQzcklUe1lOxY",
+      "name": "Improved Smart Ammunition (Rocket)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rocket",
+        "type": "smart",
+        "amount": 288,
+        "price": {
+          "market": 500
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>Bullets, slugs, shells, grenades, rockets (for arrows, see Improved Smart Arrows). Smart weapons only; a Smartgun Link doesn't count. Ignore visual obscurement. A miss by 5 or less retries at 14 + 1d10 (+ LUCK). It replaced the old Smart Ammunition: anything that still calls for Smart Ammunition or Smart Rockets means this.</p><p><strong>Cost:</strong> 50eb (Costly) /10 • 500eb per grenade/rocket</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "ppfIYixD2iHqDYhz",
+      "_key": "!actors.items!I069bAU7PHIzciYE.ppfIYixD2iHqDYhz",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "q2kxnkNLbSjPIAd2",
+      "_key": "!actors.items!I069bAU7PHIzciYE.q2kxnkNLbSjPIAd2",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "QMH948OX6Vkl7zj3",
+      "_key": "!actors.items!I069bAU7PHIzciYE.QMH948OX6Vkl7zj3",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "fXhrywHicyyDwFh6",
+      "_key": "!actors.items!I069bAU7PHIzciYE.fXhrywHicyyDwFh6",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "W4rsVZgJ8ldDQ8JQ",
+      "_key": "!actors.items!I069bAU7PHIzciYE.W4rsVZgJ8ldDQ8JQ",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "dsbhFELWijjoPTeY",
+      "_key": "!actors.items!I069bAU7PHIzciYE.dsbhFELWijjoPTeY",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "k7mIJKG7GMpvuRzl",
+      "_key": "!actors.items!I069bAU7PHIzciYE.k7mIJKG7GMpvuRzl",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "co9z26fSOhlgQWhc",
+      "_key": "!actors.items!I069bAU7PHIzciYE.co9z26fSOhlgQWhc",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "MgM6cHw3zX0NWQSb",
+      "_key": "!actors.items!I069bAU7PHIzciYE.MgM6cHw3zX0NWQSb",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "erJkd7i88Gqtunnt",
+      "_key": "!actors.items!I069bAU7PHIzciYE.erJkd7i88Gqtunnt",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "FMH9S1W3ewhPfB2n",
+      "_key": "!actors.items!I069bAU7PHIzciYE.FMH9S1W3ewhPfB2n",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sUtfQzcklUe1lOxY"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "cKIb2RBsT7gUlEsO"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "cKIb2RBsT7gUlEsO"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],

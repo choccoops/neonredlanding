@@ -1200,6 +1200,217 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "ss2y3oxQXoJc7a8m",
+      "_key": "!actors.items!RYLuUxks4KbjOJ0c.ss2y3oxQXoJc7a8m",
+      "name": "Militech Mk. 31 HMG",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/AssaultRifle_excellent_power.svg",
+      "system": {
+        "weaponSkill": "Autofire",
+        "weaponType": "assaultRifle",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 1,
+        "damage": "6d6",
+        "rof": 1,
+        "handsReq": 2,
+        "magazine": {
+          "value": 300,
+          "max": 300
+        },
+        "ammoVariety": [
+          "rifle"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 6,
+          "suppressiveFire": true
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Machine Gun",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 5000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "sPkVt4TrWIMDy0P8",
+            "ugxzS6neIVboZAaZ"
+          ],
+          "slots": 3,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Autofire and Suppressive Fire only, 20 rounds each. An Autofire hit that beats the DV by only 1 still multiplies ×2. Reloading takes three Reload Actions. BODY 11+ unless mounted, and BODY 13+ or −2 MOVE while held. A Nomad can take one when they first install a Vehicle Heavy Weapon Mount.</p><p><strong>Class:</strong> Excellent Quality Machine Gun • POWER<br><strong>Alt. fire:</strong> Autofire (Machine Gun 5), Suppressive Fire<br><strong>Built-in:</strong> Power Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Weapons"
+          },
+          "weaponType2070": "power",
+          "autofireRounds": 20,
+          "mount": true,
+          "autofireBase": {
+            "autoFire": 5,
+            "suppressiveFire": true,
+            "table": null
+          }
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "sNZahC8wx2eAK8iJ"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "sNZahC8wx2eAK8iJ"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "sPkVt4TrWIMDy0P8",
+      "_key": "!actors.items!RYLuUxks4KbjOJ0c.sPkVt4TrWIMDy0P8",
+      "name": "Upsized Power",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/weaponMod.svg",
+      "system": {
+        "type": "weapon",
+        "size": 0,
+        "price": {
+          "market": 1000
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>+1d6 damage and +1 Autofire rating (Shotgun Shells too). Never concealable or silenced, and no Tech Upgrade fixes that. Price Category one above the base weapon (Very Expensive minimum). Existing BODY requirements rise by half the damage dice it now rolls (round up). With none, it gains a BODY minimum to wield (a mount also works): <strong>2 × its damage dice</strong>, +2 if one-handed or a bow, +1 at ROF2, +2 if it only Autofires or had Autofire 5+. A Heavy Pistol at 4d6 needs BODY 11 (9 if you make it two-handed).</p><p><strong>Cost:</strong> x1 Base Weapon Cost [Minimum 1,000eb]<br><strong>Fits:</strong> All Non-Explosive Weapons which deal damage</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false,
+        "equipped": "owned"
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Attachments & Mods"
+          },
+          "autofireMod": {
+            "delta": 1
+          }
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "ugxzS6neIVboZAaZ",
+      "_key": "!actors.items!RYLuUxks4KbjOJ0c.ugxzS6neIVboZAaZ",
+      "name": "Basic Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "basic",
+        "amount": 300,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],

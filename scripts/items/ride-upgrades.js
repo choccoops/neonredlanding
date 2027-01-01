@@ -13,7 +13,9 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 export const FIT_SETTING = "rideUpgradesMigration";
 /** 5: a gun on a Vehicle Heavy Weapon Mount comes loaded too. 4: those guns come loaded (a Rocket Pod with Armor-Piercing rockets, the rockets' basic grade). 3: the guns an upgrade is (an Onboard Machine Gun's rifle, a Rocket Pod's launcher) and their first load are added. 2: an upgrade whose text was another upgrade's (Bulletproof Glass read as the trike's) is corrected from the model. */
 export const FIT_VERSION = 5;
-const RIDES_PACK = `${MODULE_ID}.rides-2070`;
+export const RIDES_PACK = `${MODULE_ID}.rides-2070`;
+/** Creation option: don't ask the GM for a weapon for a mount made this way (ride-mounts.js). */
+export const NO_ASK = "neonHubNoMountMenu";
 
 const norm = (s) => String(s ?? "").replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -55,6 +57,15 @@ export function missingOnboard(have = [], want = []) {
   return out;
 }
 
+const cardText = (i) => String(i?.system?.description?.value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+/** Does a gun's card let it load nothing but Improved Smart Rockets (a VMAT Multi-Launcher)? */
+export const onlySmart = (gun) => /Improved Smart Rockets only/i.test(cardText(gun));
+/** Can a gun load these rounds: of a kind it takes, and the only ones its card allows when it says so. */
+export const takes = (gun, ammo) => (gun?.system?.ammoVariety ?? []).includes(ammo?.system?.variety) && (!onlySmart(gun) || ammo?.system?.type === "smart");
+// What a gun is loaded with first when several fit.
+const GRADES = ["basic", "armorPiercing"];
+const grade = (a) => (GRADES.includes(a.system?.type) ? GRADES.indexOf(a.system.type) : GRADES.length);
+
 /**
  * A vehicle's own guns (an upgrade's, or one on its weapon mount) that are empty with rounds for them aboard: the updates that load each one full
  * from the vehicle's own ammo (the rounds aboard are a gift: none are taken off the stack).
@@ -68,7 +79,7 @@ export function loadsFor(items = []) {
     const mag = gun.system?.magazine ?? {};
     const list = gun.system?.installedItems?.list ?? [];
     if (Number(mag.value) > 0 || list.some((id) => ammo.some((a) => a._id === id))) continue;
-    const fits = ammo.filter((a) => (gun.system?.ammoVariety ?? []).includes(a.system?.variety));
+    const fits = ammo.filter((a) => takes(gun, a)).sort((a, b) => grade(a) - grade(b));
     const pick = fits.find((a) => a.flags?.[MODULE_ID]?.onboard) ?? fits[0];
     if (!pick || !(Number(mag.max) > 0)) continue;
     out.push({ _id: gun._id, "system.magazine.value": Number(mag.max), "system.installedItems.list": [...list, pick._id] });
@@ -151,7 +162,8 @@ export const RideUpgrades = {
           return VehicleSource.itemFor(actor, rest, { seat });
         });
         add.push(...guns);
-        if (add.length) await actor.createEmbeddedDocuments("Item", add);
+        // A weapon mount among them isn't asked about now: that's for when the GM opens the vehicle.
+        if (add.length) await actor.createEmbeddedDocuments("Item", add, { createInstalled: true, [NO_ASK]: true });
         // A gun on its weapon mount gets rounds aboard, then every empty gun of the vehicle's is loaded.
         const { RideMounts } = await import("./ride-mounts.js");
         const stocked = await RideMounts.stock(actor);

@@ -995,6 +995,483 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "R5vRmGKOsISlDRPF",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.R5vRmGKOsISlDRPF",
+      "name": "Militech M-179E Achilles",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/SniperRifle_excellent_tech.svg",
+      "system": {
+        "weaponSkill": "Shoulder Arms",
+        "weaponType": "sniperRifle",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 1,
+        "damage": "5d6",
+        "rof": 1,
+        "handsReq": 2,
+        "magazine": {
+          "value": 13,
+          "max": 9
+        },
+        "ammoVariety": [
+          "rifle"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Marksman Rifle",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 3000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "fhsNZ8QUge6sGuCb",
+            "h9GGmUHsVwdq6QK9",
+            "zuTCjQoAwSBbdiFG"
+          ],
+          "slots": 3,
+          "usedSlots": 2
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Aimed Shots deal +1d6 (6d6).</p><p><strong>Class:</strong> EQ Sniper Rifle • TECH<br><strong>Range table:</strong> Marksman Rifle<br><strong>Damage:</strong> 5d6<br><strong>Built-in:</strong> Tech Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Weapons"
+          },
+          "weaponType2070": "tech",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "mUSfWjR7ZzLcV7A6"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "mUSfWjR7ZzLcV7A6"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "fhsNZ8QUge6sGuCb",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.fhsNZ8QUge6sGuCb",
+      "name": "Extended Magazine",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/generic_extended_magazine.svg",
+      "system": {
+        "type": "weapon",
+        "size": 1,
+        "price": {
+          "market": 100
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>A capacity attachment: it adds rounds to the weapon's base capacity, by weapon type: Pistol (all) +6, SMG (all) +10, Crossbow +5, Shotgun +4, Assault Rifle +10, Machine Gun +20, Sniper Rifle +4, Grenade Launcher +2, Rocket Launcher +1.</p><p>One capacity attachment per weapon. Crossbows can take one too; a loaded crossbow magazine holds one arrow type (you can still hand-load another with a free hand).</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false,
+        "equipped": "owned",
+        "modifiers": {
+          "magazine": {
+            "type": "modifier",
+            "value": 4,
+            "isSituational": false,
+            "onByDefault": false
+          }
+        }
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Attachments & Mods"
+          },
+          "capacityMod": {
+            "column": "extended"
+          }
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "h9GGmUHsVwdq6QK9",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.h9GGmUHsVwdq6QK9",
+      "name": "Infrared Nightvision Scope",
+      "type": "itemUpgrade",
+      "img": "systems/cyberpunk-red-core/icons/compendium/upgrades/infrared_nightvision_scope.svg",
+      "system": {
+        "type": "weapon",
+        "size": 1,
+        "price": {
+          "market": 500
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>Any non-Exotic ranged weapon. Cuts penalties for darkness, smoke and fog to 0. Shows warm bodies against cold metal, nothing finer.</p><p><strong>Cost:</strong> 500eb</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false,
+        "equipped": "owned"
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Attachments & Mods"
+          }
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "zuTCjQoAwSBbdiFG",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.zuTCjQoAwSBbdiFG",
+      "name": "Basic Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "basic",
+        "amount": 13,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "fjAJgV8sTiA93cf0",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.fjAJgV8sTiA93cf0",
+      "name": "Militech Basilisk-Stinger Launcher",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 1,
+        "handsReq": 2,
+        "magazine": {
+          "value": 5,
+          "max": 1
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 3000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "H6fxPJuCimfbtSg0",
+            "K1RXA5kMsNjyjgWD"
+          ],
+          "slots": 3,
+          "usedSlots": 2
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Improved Smart damage to vehicles rerolls 1s until they don't land on 1. Comes with one Improved Smart Rocket.</p><p><strong>Class:</strong> EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Alt. fire:</strong> Explosive<br><strong>Built-in:</strong> Long Tube, Smart Rebuild</p><p><small>Item Compendium (2070) • Weapons</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Weapons"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "mUSfWjR7ZzLcV7A6"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "mUSfWjR7ZzLcV7A6"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "H6fxPJuCimfbtSg0",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.H6fxPJuCimfbtSg0",
+      "name": "Belt Box",
+      "type": "itemUpgrade",
+      "img": "modules/cpr-neon-hub/assets/items/upgrades/attachment.svg",
+      "system": {
+        "type": "weapon",
+        "size": 2,
+        "price": {
+          "market": 750
+        },
+        "installLocation": "mall",
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "isElectronic": false,
+        "description": {
+          "value": "<p>A capacity attachment: it adds rounds to the weapon's base capacity, by weapon type: Pistol (all) +38, SMG (all) +40, Crossbow +19, Shotgun +24, Assault Rifle +50, Machine Gun +80, Sniper Rifle +16, Grenade Launcher +8, Rocket Launcher +4.</p><p>One capacity attachment per weapon. Crossbows can take one too; a loaded crossbow magazine holds one arrow type (you can still hand-load another with a free hand).</p><p><small>Item Compendium (2070) • Attachments &amp; Mods</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false,
+        "equipped": "owned",
+        "modifiers": {
+          "magazine": {
+            "type": "modifier",
+            "value": 4,
+            "isSituational": false,
+            "onByDefault": false
+          }
+        }
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Attachments & Mods"
+          },
+          "capacityMod": {
+            "column": "beltBox"
+          }
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "K1RXA5kMsNjyjgWD",
+      "_key": "!actors.items!aPrTiUnDXPoCe6Cx.K1RXA5kMsNjyjgWD",
+      "name": "Armor-Piercing Ammunition (Rocket)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rocket",
+        "type": "armorPiercing",
+        "amount": 5,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 2,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],

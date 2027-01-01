@@ -13,6 +13,7 @@ const items = load("items-2070");
 const R = await import("../scripts/items/ride-effects.js");
 const M = await import("../scripts/items/ride-mounts.js");
 const { VehicleSource } = await import("../scripts/vehicle-source.js");
+const { takes } = await import("../scripts/items/ride-upgrades.js");
 
 const CATALOG = items.filter((d) => d.type === "itemUpgrade" && d.system.type === "vehicle").map((d) => d.name);
 // Other spellings the book uses -> the upgrade's name in the catalog.
@@ -68,7 +69,7 @@ function fitted(d) {
   for (const i of d.items) if (i.type === "itemUpgrade" && i.flags[NEW]?.fitted && i.flags[OLD]?.mounted) out[base(i.name)] = (out[base(i.name)] ?? 0) + 1;
   return out;
 }
-const ride = (name) => rides.find((d) => d.name.includes(name));
+const ride = (name) => rides.find((d) => d.name === name) ?? rides.find((d) => d.name.includes(name));
 
 test("reading the upgrades a text names", () => {
   assert.deepEqual(named("<p>Car. Upgrades: NOS [x2]. Combat Plow, TUp (Turbocharged) Improved Engine.</p>"), { NOS: 2, "Combat Plow": 1, Turbocharged: 1, "Improved Engine": 1 }, "past a stray full stop");
@@ -88,7 +89,7 @@ test("every upgrade a vehicle's text names is fitted on it", () => {
       if (NOT_FITTED[d.name]?.includes(name)) unused.delete(`${d.name}: ${name}`);
       else short.push(`${d.name}: ${name} ${have[name] ?? 0}/${n}`);
     }
-    assert.equal(d.flags[MOD].vehicle2070.upgrades, d.items.filter((i) => i.type === "itemUpgrade").length, `${d.name}: its count`);
+    assert.equal(d.flags[MOD].vehicle2070.upgrades, d.items.filter((i) => i.type === "itemUpgrade" && i.system.type === "vehicle").length, `${d.name}: its count`);
   }
   assert.deepEqual(short, []);
   assert.deepEqual([...unused], [], "an exception that no longer applies");
@@ -129,40 +130,90 @@ test("the Trailbruiser, the Vaquero and the AM-773 have what the book lists", ()
   }
 });
 
-test("every ride that lists a Mini-Swarm Launcher has it on its mount, loaded, and the GM isn't asked", () => {
-  const catalog = (name) => items.find((i) => i.name.toLowerCase() === name.toLowerCase());
-  const lists = rides.filter((d) => /mini-?swarm launcher/i.test(d.system.information.description));
-  assert.equal(lists.length, 6);
-  for (const d of lists) {
-    const want = [["MINI-SWARM LAUNCHER", "Armor-Piercing Ammunition (Rocket)", 8]];
-    if (/Militech-Internal/.test(d.name)) want.unshift(["TWIN-LINKED AUTOCANNONS", "Basic Ammunition (Rifle)", 250]);
+// What each ride has on its mounts: [gun, its magazine, what's fitted to it], and the rounds that came with them.
+const SMART = "Improved Smart Ammunition (Rocket)";
+const AP = "Armor-Piercing Ammunition (Rocket)";
+const RIFLE = "Basic Ammunition (Rifle)";
+const times = (n, gun) => Array.from({ length: n }, () => gun);
+const VMAT = ["MILITECH VMAT MULTI-LAUNCHER", 24, []];
+const TWIN = ["TWIN-LINKED AUTOCANNONS", 250, []];
+const SWARM = ["MINI-SWARM LAUNCHER", 8, []];
+const STINGER = ["Militech Basilisk-Stinger Launcher", 5, ["Belt Box"]];
+const ON_MOUNTS = {
+  "Arasaka Kujira Supercarrier": { guns: [VMAT, VMAT, TWIN, TWIN], rounds: { [SMART]: 48, [RIFLE]: 500 } },
+  "Archer Quartz ‘Sidewinder’": { guns: [SWARM], rounds: { [AP]: 8 } },
+  "Barghest Combat-Zep": { guns: times(12, VMAT), rounds: { [SMART]: 288 } },
+  "Dayton Sky Queen": { guns: times(2, ["Rhinemetall EMG-70 Railgun", 4, []]), rounds: { [RIFLE]: 8 } },
+  "Kaukaz Grodno E-80": { guns: [["Techtronika BMG-570", 500, []]], rounds: { [RIFLE]: 500 } },
+  "Mahir Supron ‘Barghest’": { guns: [SWARM], rounds: { [AP]: 8 } },
+  "Mahir Supron ‘Trailbruiser’": { guns: [SWARM], rounds: { [AP]: 8 } },
+  "MaxTac Surveyor": { guns: [["Militech M-179E Achilles", 13, ["Extended Magazine", "Infrared Nightvision Scope"]], STINGER], rounds: { [RIFLE]: 13, [AP]: 5 } },
+  "Militech Basilisk (Military)": { guns: [["MIL-40L 20MM RECOILLESS AUTOCANNON", 40, []]], rounds: { "Grenade (Armor-Piercing)": 20, "Grenade (EMP)": 4, "Grenade (Incendiary)": 4, "Grenade (Smoke)": 8, "Grenade (Teargas)": 4 } },
+  "Militech Basilisk (Militech-Internal)": { guns: [TWIN, SWARM], rounds: { [RIFLE]: 250, [AP]: 8 } },
+  "Militech Behemoth MT-3": { guns: [["Militech Mk. 31 HMG", 300, []]], rounds: { [RIFLE]: 300 } },
+  "Militech Hellhound": { guns: [SWARM], rounds: { [AP]: 8 } },
+  "Militech Mayhem": { guns: [["Militech Mk. 31 HMG", 300, ["Upsized Power"]]], rounds: { [RIFLE]: 300 } },
+  "Militech Missile Carrier": { guns: [VMAT, VMAT], rounds: { [SMART]: 48 } },
+  "NCPD Riot Walker": { guns: [["United Armaments Modern Assault Weapon (MAW)", 14, []]], rounds: { "Grenade (Armor-Piercing)": 14 } },
+  "Thorton Galena ‘Locust’": { guns: [SWARM], rounds: { [AP]: 8 } },
+  "Zetatech Surveyor": { guns: [STINGER], rounds: { [AP]: 5 } }
+};
+// A mount whose gun the book names, and the weapon isn't an item anywhere: { ride: "weapon" }. None today.
+const NO_SUCH_ITEM = {};
+// Printed with a mount and no gun named: the GM picks one.
+const PICKED = ["Militech Manticore \"Herakles\"", "Militech Manticore \"Herakles\" (MaxTac)", "Thorton Colby \"Vaquero\""];
+// Seats the guns are on, where there's no Gunner's: the co-pilot's fires and the driver's hands are full; else the driver's.
+const CO_PILOT = ["Barghest Combat-Zep", "MaxTac Surveyor", "Zetatech Surveyor"];
+const DRIVER = ["Arasaka Kujira Supercarrier", "Militech Basilisk (Militech-Internal)", "Militech Behemoth MT-3", "Militech Missile Carrier", "NCPD Riot Walker"];
+
+test("every ride that names the gun on a mount has it there, loaded, and the GM isn't asked", () => {
+  const mounts = rides.filter((d) => M.mountCount(d.items)).map((d) => d.name).sort();
+  assert.deepEqual(mounts, [...Object.keys(ON_MOUNTS), ...Object.keys(NO_SUCH_ITEM), ...PICKED].sort(), "every ride with a mount is one or the other");
+  const catalog = (name) => items.find((i) => i.name === name);
+  for (const [name, want] of Object.entries(ON_MOUNTS)) {
+    const d = rides.find((r) => r.name === name);
+    const byId = new Map(d.items.map((i) => [i._id, i]));
     const guns = d.items.filter((i) => i.flags[MOD]?.mount);
-    assert.deepEqual(guns.map((g) => g.name), want.map(([n]) => n), d.name);
-    want.forEach(([name, rounds, n], at) => {
-      const gun = guns[at];
-      const ammo = d.items.find((i) => i._id === gun.system.installedItems.list[0]);
-      assert.deepEqual([gun.system.magazine, ammo.name, ammo.system.amount, ammo.flags[MOD].onboard], [{ value: n, max: n }, rounds, n, true], `${d.name}: ${name} is full, with as much again aboard`);
-      // The catalog's own weapon, but for being mounted and loaded.
-      const own = structuredClone(catalog(name).system);
-      const was = structuredClone(gun.system);
-      for (const x of [own, was]) { x.magazine.value = 0; x.installedItems.list = []; x.equipped = ""; }
-      assert.deepEqual(was, own, `${d.name}: ${name}`);
-      assert.equal(gun.system.equipped, "equipped");
-    });
+    const inGun = (g) => g.system.installedItems.list.map((id) => byId.get(id));
+    assert.deepEqual(guns.map((g) => [g.name, g.system.magazine.value, inGun(g).filter((i) => i.type === "itemUpgrade").map((i) => i.name)]), want.guns, name);
+    const rounds = new Map();
+    for (const g of guns) {
+      const parts = inGun(g);
+      assert.ok(parts.every(Boolean), `${name}: ${g.name}'s fittings are aboard`);
+      assert.equal(g.system.magazine.value, g.system.magazine.max + parts.reduce((n, i) => n + (i.system.modifiers?.magazine?.value ?? 0), 0), `${name}: ${g.name} is full`);
+      const ammo = parts.filter((i) => i.type === "ammo");
+      assert.equal(ammo.length, 1, `${name}: ${g.name}`);
+      assert.ok(takes(g, ammo[0]), `${name}: ${g.name} takes ${ammo[0].name}`);
+      rounds.set(ammo[0].name, ammo[0]);
+      for (const p of parts.filter((i) => i.type === "itemUpgrade")) assert.ok(!VehicleSource.isFitted(p), `${name}: ${p.name} is the gun's, not the vehicle's`);
+      // The catalog's own weapon, but for being mounted, fitted out and loaded.
+      const [own, was] = [structuredClone(catalog(g.name).system), structuredClone(g.system)];
+      for (const x of [own, was]) { x.magazine.value = 0; x.installedItems.list = []; x.installedItems.usedSlots = 0; x.equipped = ""; }
+      if (name === "Militech Mayhem") {
+        assert.deepEqual([was.damage, was.fireModes.autoFire, g.flags[MOD].autofireBase.autoFire], ["6d6", 6, 5], "Upsized Power, as the Mayhem's entry prints it");
+        was.damage = own.damage;
+        was.fireModes.autoFire = own.fireModes.autoFire;
+      }
+      assert.deepEqual(was, own, `${name}: ${g.name}`);
+      assert.equal(g.system.equipped, "equipped");
+    }
+    const from = d.items.indexOf(guns[0]);
+    const aboard = Object.fromEntries(d.items.filter((i, at) => i.type === "ammo" && i.flags[MOD].onboard && at > from).map((i) => [i.name, i.system.amount]));
+    assert.deepEqual(aboard, want.rounds, `${name}: a magazine's worth more for each gun`);
     const ids = d.items.map((i) => i._id);
-    assert.equal(new Set(ids).size, ids.length, `${d.name}: no id twice`);
-    for (const i of d.items) assert.deepEqual([/^[A-Za-z0-9]{16}$/.test(i._id), i._key], [true, `!actors.items!${d._id}.${i._id}`], `${d.name}: ${i.name}`);
+    assert.equal(new Set(ids).size, ids.length, `${name}: no id twice`);
+    for (const i of d.items) assert.deepEqual([/^[A-Za-z0-9]{16}$/.test(i._id), i._key, "folder" in i], [true, `!actors.items!${d._id}.${i._id}`, false], `${name}: ${i.name}`);
     for (const shape of SHAPES) {
       const v = only(shape, d);
       const seats = VehicleSource.seats(v);
-      // The Gunner's seat; the Basilisk has none, and its driver's is the one that fires.
-      const seat = seats.find((x) => x.kind === "gunner") ?? seats[0];
-      assert.ok(seat.fires, `${shape} ${d.name}`);
-      for (const g of v.items.filter((i) => i.flags[MOD]?.mount)) assert.deepEqual(g.flags[shape], gunAt(shape, seat.id)[shape], `${shape} ${d.name}: ${g.name}`);
-      assert.equal(M.emptyMounts(v.items), 0, `${shape} ${d.name}: nothing to ask`);
+      const seat = M.gunSeat(seats);
+      assert.equal(seat.kind, CO_PILOT.includes(name) ? "copilot" : DRIVER.includes(name) ? "driver" : "gunner", `${shape} ${name}`);
+      assert.ok(seat.fires, `${shape} ${name}`);
+      for (const g of v.items.filter((i) => i.flags[MOD]?.mount)) assert.deepEqual(g.flags[shape], gunAt(shape, seat.id)[shape], `${shape} ${name}: ${g.name}`);
+      assert.deepEqual([M.emptyMounts(v.items), M.unasked(v.items)], [0, false], `${shape} ${name}: nothing to ask`);
     }
   }
-  for (const shape of SHAPES) assert.equal(M.emptyMounts(only(shape, ride("Vaquero")).items), 1, `${shape}: the Vaquero's is printed empty: the GM is still asked`);
+  for (const shape of SHAPES) for (const name of PICKED) assert.deepEqual([M.emptyMounts(only(shape, ride(name)).items), M.unasked(only(shape, ride(name)).items)], [1, true], `${shape} ${name}: printed with no gun: the GM is asked`);
 });
 
 test("the Rayfield Wygar's SP is 16 everywhere", () => {

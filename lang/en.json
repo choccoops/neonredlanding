@@ -2504,11 +2504,21 @@
     },
     "RideMounts": {
       "Title": "{vehicle}: a weapon for its mount",
-      "Hint": "{vehicle} has {n} Vehicle Heavy Weapon Mount(s) with no weapon. A mount takes any two-handed ranged weapon, fired by a passenger. Pick one from the Item Compendium (the three a mount can come with are listed first).",
+      "Hint": "Vehicle Heavy Weapon Mounts with no weapon on {vehicle}: {n}. Pick the heavy weapon that comes with one.",
+      "Free": "The mount comes with one weapon free: nobody pays for it. It's mounted loaded, with one more magazine aboard.",
       "Filter": "Filter by name",
+      "Weapon": "Weapon",
+      "Group": {
+        "model": "What this model is listed with",
+        "first": "Comes with a mount, by its card",
+        "mount": "Made for a vehicle mount, by its card"
+      },
+      "Other": "The mount can hold any two-handed ranged weapon. For one that isn't listed, leave it empty and put the weapon on a seat yourself. You can come back to this menu from the sheet's header.",
       "Mount": "Mount it",
       "Leave": "Leave it empty",
-      "Done": "{vehicle}: mounted {list} on the gunner's seat."
+      "Button": "Pick the mount's free weapon",
+      "None": "{vehicle} has no empty weapon mount with a free weapon to come.",
+      "Done": "{vehicle}: mounted {list} (seat: {seat}), free with the mount."
     },
     "RideEffects": {
       "ArmorText": "The vehicle's own armor, kept at the SP its chassis and armor upgrades give it. It ablates like any armor."

@@ -2504,7 +2504,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2694,7 +2697,7 @@
           "isConcealed": false
         },
         "critFailEffect": "jammed",
-        "damage": "5d6",
+        "damage": "3d6",
         "description": {
           "value": "<p>An Exotic Shotgun that uses the Heavy Weapons Skill.</p>\n"
         },

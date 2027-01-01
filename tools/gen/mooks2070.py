@@ -877,6 +877,7 @@ def main():
     actors += [Drone(d).build() for d in company]
     team = json.load(open(os.path.join(HERE, "data/team.json"), encoding="utf-8"))  # an Exec's Team Members, one per job
     actors += [TeamMember(job, d, team).build() for job, d in team["jobs"].items()]
+    G.AW.actors(actors, {(d["type"], d["name"].lower()): d for d in G.ITEMS.values()})
     NOTES.extend(mook_art.dress(actors, ROOT))  # portraits and tokens
     for i, a in enumerate(actors):
         a["sort"] = i * 100

@@ -70,6 +70,7 @@ import { DeckSlots } from "./items/deck-slots.js";
 import { PopupMounts } from "./items/popup-mounts.js";
 import { MookRides } from "./items/mook-rides.js";
 import { V13Migration } from "./items/v13-migration.js";
+import { AsWritten } from "./items/as-written.js";
 import { BurstRounds, burstRounds, burstFireExtra, shellAutofire } from "./items/burst-rounds.js";
 import { Variants, variantOf } from "./items/variants.js";
 
@@ -128,6 +129,7 @@ Hooks.once("init", () => {
   V13Migration.init();
   // Before the world's items are prepared, so every weapon gets it.
   BurstRounds.patch();
+  AsWritten.patch();
   UpgradeEffects.patch();
   ConditionalEffects.patch();
   ArmorMods.patch();

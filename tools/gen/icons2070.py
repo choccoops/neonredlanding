@@ -99,7 +99,7 @@ def derive_weapon(sysdir, base, quality, rebuild=None, iconic=False):
     if not p:
         return None
     src = open(p, encoding="utf-8").read()
-    if 'width="240"' not in src:
+    if 'width="240"' not in src and 'viewBox="0 0 240 240"' not in src:  # 0.93 draws the same grid at 512
         return None  # only the pixel-art icons take pixel badges
     extra = [badge(rebuild)] if rebuild else []
     if iconic:
@@ -108,8 +108,8 @@ def derive_weapon(sysdir, base, quality, rebuild=None, iconic=False):
     body = src.rstrip()
     assert body.endswith("</svg>")
     body = body[: -len("</svg>")].rstrip()
-    first = body.index("\n", body.index("<svg"))
-    return body[: first + 1] + head + body[first + 1:] + "\n" + "\n".join(extra) + "\n</svg>\n"
+    first = body.index(">", body.index("<svg")) + 1
+    return body[:first] + "\n" + head + body[first:].lstrip("\n") + "\n" + "\n".join(extra) + "\n</svg>\n"
 
 
 # ------------------------------------------------------------------ upgrades: flat red icons

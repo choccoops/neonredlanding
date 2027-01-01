@@ -214,7 +214,7 @@ const catalog = new Map(readdirSync(path.join(root, "packs/_source/items-2070"))
 const attacks = (m) => m.items.filter((i) => i.type === "weapon" || i.system.isWeapon);
 const attackBase = (m, w) => {
   const skill = m.items.find((i) => i.type === "skill" && i.name === w.system.weaponSkill);
-  return played(m)[skill.system.stat] + skill.system.level + (w.system.attackmod || 0);
+  return played(m)[skill.system.stat] + skill.system.level + (w.system.attackmod || 0) + (w.flags["cpr-neon-hub"]?.attackPenalty ?? 0);
 };
 
 test("a mook plays with its stat block's numbers: STATs with its chrome's effects on, HP, SP and Skill Bases", () => {
@@ -276,7 +276,12 @@ test("an item a mook shares with the Item Compendium is that item: its name, its
       if (!src) continue;
       shared += 1;
       if ((i.system.quality ?? "") === (src.system.quality ?? "")) assert.equal(i.img, src.img, `${m.name}: ${i.name}`);
-      assert.deepEqual(i.flags["cpr-neon-hub"], src.flags["cpr-neon-hub"], `${m.name}: ${i.name}`);
+      // two may be the mook's own: the shell its stat block prints, and an attack base below what its Skill gives
+      const { shellDamage, attackPenalty, ...flags } = i.flags["cpr-neon-hub"];
+      const { shellDamage: card, attackPenalty: minus, ...own } = src.flags["cpr-neon-hub"];
+      assert.deepEqual(flags, own, `${m.name}: ${i.name}`);
+      assert.ok(!card || shellDamage === card, `${m.name}: ${i.name} shells`);
+      if (minus !== undefined) assert.equal(attackPenalty, minus, `${m.name}: ${i.name} penalty`);
       // its effects are the catalog's (the pack as it is now), on or off as the catalog has them unless the notes say why not
       const fx = (d) => (d.effects ?? []).map((e) => [e.name, e.changes]);
       assert.deepEqual(fx(i), fx(src), `${m.name}: ${i.name} effects`);

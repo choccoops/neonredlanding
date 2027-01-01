@@ -100,12 +100,12 @@ export function ownMods(weapon) {
 /** The handles a weapon's Melee Range Modification can be cut to. */
 export const meleeRangeOptions = (weapon) => Object.entries(MELEE_RANGE).filter(([, o]) => o.types.includes(weapon?.system?.weaponType)).map(([k]) => k);
 
-/** Damage with dice added up to a cap; a weapon already at or over the cap keeps its own. */
+/** Damage with dice added up to a cap; a weapon already at or over the cap keeps its own. Dice that drop their lowest still do. */
 export function addDice(damage, { add = 0, max = Infinity } = {}) {
-  const m = /^\s*(\d+)d6\s*$/i.exec(String(damage ?? ""));
+  const m = /^\s*(\d+)d6(dl\d+)?\s*$/i.exec(String(damage ?? ""));
   if (!m) return damage;
   const n = Number(m[1]);
-  return `${Math.max(n, Math.min(max, n + add))}d6`;
+  return `${Math.max(n, Math.min(max, n + add))}d6${(m[2] ?? "").toLowerCase()}`;
 }
 
 /** The weapon's own value of a field: what was saved when an attachment changed it, else what it has. */

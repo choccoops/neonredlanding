@@ -2,6 +2,39 @@
 
 ## 1.46.3
 
+### Fixed
+
+The weapons, armor, cyberware, attachments and ammunition of the 2070 Item Compendium were checked against their cards, and now do
+in Cyberpunk RED what the cards say. So do the copies on the Mook Pack, the vehicles and Full Borg's bodies.
+
+- **Melee weapons halve armor.** 56 melee weapons and 17 cyberweapons ignored none of it. The Cynosure Crowbar and the Hypurr-Hammer
+  still don't halve it: their cards say so. The Aka-Ashi, EMG-70, Mono-Paw and Mono-Wakizashi ignore armor under the SP on their cards.
+- **Shotgun Shells deal shell damage.** A shell deals 3d6, whatever the gun's slugs deal. The guns whose cards give their shells other
+  dice use those: 5d6 for the Ba Xing Chong; 4d6 for the Mauler, Zhuo, Hydra, Order, Sovereign and nine more. A Shotgun Rechamber adds
+  its 1d6. A mook's shotgun deals the shell damage its stat block prints.
+- **Dice that drop their lowest drop it.** 17 weapons, such as the Kolac (7d6, drop the lowest 2), rolled all their dice and kept them.
+- **5s that count as 6s for a Critical Injury do**, on 13 weapons and on Explosive Ammunition. Explosive Ammunition and the five
+  weapons that take −2 to every attack now take it on the roll.
+- **Armor has its class's upgrade slots**, not 3 each: 53 pieces changed. Four pieces have the Armor Penalty on their card.
+- **Armor that is one suit is one item:** the Bodyweight Suit, Tactical Smart Armor, Bunker Gear, Lotos Netsuit and Hydrosubsidium
+  Diving Suit cover body and head. Eleven helmets the book doesn't sell are gone.
+- **Variants match their cards:** quality, magazine, Autofire, range table and what they load, on weapons such as the Amstaff, Mauler,
+  Chesapeake, Foxhound, Chupacabra and Rocket-Slinger.
+- **Ammunition:** the Laser Grenade deals 4d6, the Ouchie and Mega Ouchie ModBalls 2d6 and 3d6, and several rounds ablate what
+  their text says. Harpoon, Hypo and Improved Smart arrows are sold one at a time, at the price on the card. The ModBall Construction
+  Kit is gear. The Supercharger costs 1,000eb; it had no price.
+- The AudioVox, the Banshee Microphone and the Electric Guitar add to the right Play Instrument Skill, and the Techscanner for an arm
+  adds its +2 to the Tech Skills.
+
+**Copies already in a world keep their old numbers.** To refresh one, delete it from the sheet, drag in a fresh copy from the
+compendium, and load it and fit its attachments again. For a mook or a vehicle, drag in a fresh one. Shotguns already on a sheet are
+the exception: their shells deal the right damage without it.
+
+### Added
+
+- **Battery Pack**, ammunition for the Microwaver and the Shrieker, which load nothing else now: 8 shots for 50eb. Mooks and vehicles
+  with either gun carry one, loaded. A spent pack recharges in an hour: set its amount back to 8.
+
 ### Changed
 
 - **The Mook Pack has no painted art any more.** All 174 mooks, drones and Team Members have Foundry's default portrait and
@@ -14,6 +47,8 @@
 - `tools/gen/data/mook_art.json` gives a mook its own portrait and token, from `assets/art/mooks-own/`; the README's "The Mook
   Pack's own art" says how. It's empty for now. `tools/gen/mook_art.py` applies it without rebuilding the pack from the book.
 - `tools/gen/mook_prompts.py` and the mooks' art briefs are gone.
+- `tools/gen/as_written.py` holds the corrections to the items: the generators apply it, and on its own it fixes the packs as they are.
+- `scripts/items/as-written.js` reads two weapon flags Cyberpunk RED has no field for: `shellDamage` ("4d6") and `attackPenalty` (−2).
 - A test checks that every file under `assets/` that the packs, scripts, templates and styles name exists.
 
 ## 1.46.2

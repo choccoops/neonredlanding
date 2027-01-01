@@ -28,6 +28,12 @@
         "minimum": "",
         "mode": "none",
         "value": ""
+      },
+      "crit": {
+        "override": true,
+        "threshold": 5,
+        "count": 2,
+        "bonus": 5
       }
     },
     "description": {
@@ -53,7 +59,8 @@
       "source2070": {
         "book": "Item Compendium (2070)",
         "chapter": "Ammo & Explosives"
-      }
+      },
+      "attackPenalty": -2
     }
   },
   "ownership": {

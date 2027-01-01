@@ -61,7 +61,12 @@
       }
     ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "damageCrit": {
+      "threshold": 5,
+      "count": 2,
+      "bonus": 5
+    }
   },
   "effects": [],
   "flags": {
@@ -75,7 +80,9 @@
         "book": "Item Compendium (2070)",
         "chapter": "Iconics"
       },
-      "weaponType2070": "smart"
+      "weaponType2070": "smart",
+      "shellDamage": "5d6",
+      "attackPenalty": -2
     }
   },
   "ownership": {

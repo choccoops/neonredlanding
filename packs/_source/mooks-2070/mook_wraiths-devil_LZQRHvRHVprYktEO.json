@@ -2661,7 +2661,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2708,7 +2711,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2778,7 +2781,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3000,7 +3003,7 @@
         "price": {
           "market": 100
         },
-        "ablationValue": 1,
+        "ablationValue": 0,
         "concealable": {
           "concealable": true,
           "isConcealed": false

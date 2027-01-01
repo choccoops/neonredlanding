@@ -2511,7 +2511,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2540,7 +2543,7 @@
         "isRanged": true,
         "quality": "poor",
         "attackmod": 0,
-        "damage": "6d6",
+        "damage": "6d6dl1",
         "rof": 1,
         "handsReq": 2,
         "magazine": {

@@ -2597,7 +2597,8 @@
             "book": "Item Compendium (2070)",
             "chapter": "Weapons"
           },
-          "weaponType2070": "smart"
+          "weaponType2070": "smart",
+          "shellDamage": "4d6"
         }
       }
     },
@@ -2631,7 +2632,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2701,7 +2702,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -2766,9 +2767,9 @@
             "value": 0
           },
           "damage": {
-            "minimum": "",
-            "mode": "none",
-            "value": ""
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
           }
         },
         "description": {

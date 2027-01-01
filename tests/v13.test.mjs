@@ -98,7 +98,11 @@ test("what can't cause Critical Injuries is set so, wherever it sits, and nothin
     assert.equal(i.system.overrides?.crit?.override === true && i.system.overrides.crit.count === 0, none, i.name);
     if (/Can't cause Critical Injuries|no damage(?! to cover)/i.test(i.system.description?.value) && !/If any part deals no damage/.test(i.system.description.value)) assert.ok(none, i.name);
   }
-  for (const i of items.filter((d) => ["weapon", "cyberware", "itemUpgrade"].includes(d.type) && !neverCrit(d))) assert.equal(i.system.damageCrit, undefined, i.name);
+  for (const i of items.filter((d) => ["weapon", "cyberware", "itemUpgrade"].includes(d.type) && !neverCrit(d))) {
+    // "5s count as 6s for Critical Injuries" is a card's own rule (items-as-written.test.mjs lists them).
+    if (i.system.damageCrit?.threshold === 5) assert.deepEqual(i.system.damageCrit, { threshold: 5, count: 2, bonus: 5 }, i.name);
+    else assert.equal(i.system.damageCrit, undefined, i.name);
+  }
   const crits = (type, name) => neverCrit(items.find((i) => i.type === type && i.name === name));
   assert.equal(crits("ammo", "Grenade (Laser)"), null, "its card says it causes them");
   assert.equal(crits("ammo", "Basic Ammunition (Rifle)"), null);

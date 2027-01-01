@@ -2603,79 +2603,9 @@
       }
     },
     {
-      "_id": "1dFpJTqoo3LNnmGR",
-      "_key": "!actors.items!ZIyQnFMEe8cH8v2b.1dFpJTqoo3LNnmGR",
-      "name": "Bodyweight Suit (Head)",
-      "type": "armor",
-      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Armor.svg",
-      "system": {
-        "price": {
-          "market": 1000
-        },
-        "penalty": 0,
-        "equipped": "equipped",
-        "usage": "equipped",
-        "brand": "",
-        "isShield": false,
-        "shieldHitPoints": {
-          "value": 0,
-          "max": 0
-        },
-        "concealable": {
-          "concealable": false,
-          "isConcealed": false
-        },
-        "isElectronic": false,
-        "installedItems": {
-          "allowed": true,
-          "allowedTypes": [
-            "itemUpgrade"
-          ],
-          "list": [],
-          "slots": 3,
-          "usedSlots": 0
-        },
-        "isBodyLocation": false,
-        "isHeadLocation": true,
-        "bodyLocation": {
-          "sp": 0,
-          "ablation": 0
-        },
-        "headLocation": {
-          "sp": 12,
-          "ablation": 0
-        },
-        "description": {
-          "value": "<p><strong>Voodoo Boys Netrunner:</strong> TUp Bodyweight Suit</p><p>SP11 on both body and head; bought, worn and repaired as one piece. No penalty. Adds one Hardware-only Option Slot to a connected Cyberdeck (only usable while worn). Can't wear two.</p><p><strong>Cost:</strong> 1,000eb</p><p><small>Item Compendium (2070) • Armor &amp; Shields</small></p>"
-        },
-        "sources": [
-          {
-            "book": "Item Compendium (2070)",
-            "page": 0
-          }
-        ],
-        "revealed": true,
-        "favorite": false
-      },
-      "effects": [],
-      "flags": {
-        "cyberpunk-red-core": {
-          "_migration": {
-            "current": 50
-          }
-        },
-        "cpr-neon-hub": {
-          "source2070": {
-            "book": "Item Compendium (2070)",
-            "chapter": "Armor & Shields"
-          }
-        }
-      }
-    },
-    {
       "_id": "ntBiPANsVTuM0L3M",
       "_key": "!actors.items!ZIyQnFMEe8cH8v2b.ntBiPANsVTuM0L3M",
-      "name": "Bodyweight Suit (Body)",
+      "name": "Bodyweight Suit",
       "type": "armor",
       "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Armor.svg",
       "system": {
@@ -2702,17 +2632,17 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
-        "isHeadLocation": false,
+        "isHeadLocation": true,
         "bodyLocation": {
           "sp": 12,
           "ablation": 0
         },
         "headLocation": {
-          "sp": 0,
+          "sp": 12,
           "ablation": 0
         },
         "description": {

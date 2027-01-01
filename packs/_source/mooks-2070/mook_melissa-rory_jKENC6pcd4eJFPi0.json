@@ -2567,7 +2567,7 @@
         "weaponType": "martialArts",
         "isRanged": false,
         "quality": "standard",
-        "attackmod": -1,
+        "attackmod": 0,
         "damage": "3d6",
         "rof": 2,
         "handsReq": 1,
@@ -2629,7 +2629,8 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Martial Arts"
-          }
+          },
+          "attackPenalty": -1
         }
       }
     },
@@ -2812,7 +2813,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 10,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2882,7 +2883,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 10,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3457,7 +3458,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3676,7 +3680,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {

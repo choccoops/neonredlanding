@@ -2,6 +2,11 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.46.3
+
+- The bodies' chrome does what its cards say, as in Neon Hub 1.46.3: the Kawakami's Mantis Blades and the Fuma's Monowire halve
+  armor, the AudioVox adds to Play Instrument (Singing), and the Techscanner for an arm adds +2 to the Tech Skills.
+
 ## 1.46.2
 
 - Opening Go Metal for the first time no longer throws an error (it was brought forward before Foundry had drawn it).

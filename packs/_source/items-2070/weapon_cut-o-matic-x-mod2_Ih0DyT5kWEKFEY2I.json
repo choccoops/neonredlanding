@@ -3,15 +3,15 @@
   "_key": "!items!Ih0DyT5kWEKFEY2I",
   "name": "Cut-O-Matic X-MOD2",
   "type": "weapon",
-  "img": "modules/cpr-neon-hub/assets/items/weapons/Chainsaw_standard_iconic.svg",
+  "img": "modules/cpr-neon-hub/assets/items/weapons/Chainsaw_excellent_iconic.svg",
   "folder": "k21lyDC6QN1JwuYv",
   "sort": 18390,
   "system": {
     "weaponSkill": "Melee Weapon",
     "weaponType": "heavyMelee",
     "isRanged": false,
-    "quality": "standard",
-    "attackmod": 0,
+    "quality": "excellent",
+    "attackmod": 1,
     "damage": "3d6",
     "rof": 1,
     "handsReq": 1,
@@ -58,7 +58,10 @@
       }
     ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "canIgnoreArmor": true,
+    "ignoreArmorPercent": 50,
+    "ignoreBelowSP": 0
   },
   "effects": [],
   "flags": {

@@ -11,7 +11,7 @@ Vehicle fixes from the rebuilt Item Compendium. Checked with unit tests; unteste
   now comes with its armor on, and its description says so.
 - **The Militech-internal Basilisk carries a Mini-Swarm Launcher**, not a "Multi-Swarm Launcher".
 - **One name for the 2045 core book.** Seventeen Lifestyle (2045) items gave their source as "Core"; they now say "Cyberpunk
-  RED", so Cyberpunk RED 0.93.3's new Sourcebooks tab switches them with the rest of that book.
+  RED", as the system's own items do.
 
 Copies already in a world keep their old text (Neon Hub had already given those six vehicles their SP 13 once the GM loaded the
 world); drag in a fresh one for the new.

@@ -311,7 +311,7 @@ test("the launcher is the Mini-Swarm Launcher everywhere", () => {
   for (const d of [...items.docs, ...rides.docs]) assert.doesNotMatch(JSON.stringify(d), /multi-?swarm/i, d.name);
 });
 
-test("every item names its sourcebook, each book one way (Cyberpunk RED 0.93.3 lists them in its Document Browser)", () => {
+test("every item names its sourcebook, each book one way", () => {
   const books = new Set();
   for (const pack of ["items-2070", "fashion-2070", "lifestyle", "lifestyle-2070", "street-goods"]) {
     for (const d of load(pack).filter((x) => x._key?.startsWith("!items!"))) {

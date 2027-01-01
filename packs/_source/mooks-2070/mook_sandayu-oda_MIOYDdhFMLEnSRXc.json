@@ -3,7 +3,7 @@
   "_key": "!actors!MIOYDdhFMLEnSRXc",
   "name": "Sandayu Oda",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/sandayu-oda.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "7qm91sp7OUcOJWKo",
   "system": {
     "stats": {
@@ -74,7 +74,7 @@
       ]
     },
     "information": {
-      "description": "<p>Hanako Arasaka's personal bodyguard and one of the deadliest cyberninjas alive, with custom chrome most mercs never see. Honor drives him to fight alone, which a well-laid trap (with plenty of EMPs) might exploit.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Hanako Arasaka's personal bodyguard and one of the deadliest cyberninjas alive, with custom chrome most mercs never see. Honor drives him to fight alone, which a well-laid trap (with plenty of EMPs) might exploit.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Boss • <strong>Reputation:</strong> 9 • <strong>COM#:</strong> 18 • <strong>Role:</strong> Solo: Combat Awareness 8</p><p>With gear or role bonuses: Evasion 16 (17), Melee Weapon 16 (17/18), Perception 16 (18/20)</p><p>Head armor: After this armor spends 10 minutes not losing any SP, it restores itself to SP 12. Anyone attempting to fire Smart or Improved Smart Ammunition at Oda suffers a -2 penalty to their Attack Check.</p>"
@@ -2773,7 +2773,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2891,7 +2894,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 6,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -3001,7 +3004,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3554,7 +3557,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3771,7 +3777,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -5761,7 +5770,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/sandayu-oda.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

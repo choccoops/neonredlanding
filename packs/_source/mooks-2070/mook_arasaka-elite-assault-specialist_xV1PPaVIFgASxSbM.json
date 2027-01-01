@@ -3,7 +3,7 @@
   "_key": "!actors!xV1PPaVIFgASxSbM",
   "name": "Arasaka Elite Assault Specialist",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/arasaka-elite-assault-specialist.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "7qm91sp7OUcOJWKo",
   "system": {
     "stats": {
@@ -67,7 +67,7 @@
       ]
     },
     "information": {
-      "description": "<p>The specialists' specialist, sent to crack bunkers and fortified sites with heavy guns, chrome and explosives.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>The specialists' specialist, sent to crack bunkers and fortified sites with heavy guns, chrome and explosives.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Lieutenant • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 7 • <strong>COM#:</strong> 12 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>With gear or role bonuses: Athletics 13 (10), Brawling 13 (10), Evasion 12 (9), Perception 10 (12), Stealth 8 (5)</p><p>Melee SP (head/body): 7/8</p>"
@@ -2599,7 +2599,8 @@
             "book": "Item Compendium (2070)",
             "chapter": "Weapons"
           },
-          "weaponType2070": "smart"
+          "weaponType2070": "smart",
+          "shellDamage": "4d6"
         }
       }
     },
@@ -2633,7 +2634,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2703,7 +2704,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3055,9 +3056,9 @@
             "value": 0
           },
           "damage": {
-            "minimum": "",
-            "mode": "none",
-            "value": ""
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
           }
         },
         "description": {
@@ -3488,7 +3489,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/arasaka-elite-assault-specialist.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

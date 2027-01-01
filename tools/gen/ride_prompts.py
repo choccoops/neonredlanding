@@ -267,10 +267,6 @@ TOP = {
 
 ROUGH = "Retro-futuristic 2070s megacity design: chunky bolted panels, exposed hardware, worn paint."
 LUX = "Retro-futuristic 2070s megacity design: flawless paint, seamless panels, expensive."
-KURT = ("Square tabletop RPG token art: waist-up portrait of a towering, muscular, bald mercenary warlord with realistic proportions, a small head on a thick neck and very broad shoulders, in his fifties with a clean-shaven hard weathered face, pale grey eyes, "
-        "thin cyberware seams on his cheeks and a heavy cybernetic port at the back of his neck, wearing a plain black v-neck t-shirt, a brown leather shoulder harness with a chest pouch "
-        "and a combat knife sheathed on the strap, and dog tags; one arm is an olive-green and black military cyberarm, the other forearm is covered in hexagon-pattern armor plating. "
-        "Stern stare, centered, plain near-black background, magenta and cyan neon rim light. Gritty painted comic-book art, bold ink lines, cel shading, cyberpunk. No text, logos or frame.")
 
 
 def sheet(s, f):
@@ -302,7 +298,6 @@ def prompts():
     for k, (s, f) in D.items():
         out.append(("v2:" + k, sheet(s, f)))
         out.append(("v2td:" + k, td(s, f, k)))
-    out.append(("v2:kurt-hansen", KURT))
     return out
 
 

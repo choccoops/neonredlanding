@@ -3,7 +3,7 @@
   "_key": "!actors!BoDv2MzHCRQ2VDc2",
   "name": "NCPD Patrol Recon Mech (PRM)",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/ncpd-patrol-recon-mech-prm.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "5bjHVhdzzBbT4T2c",
   "system": {
     "stats": {
@@ -60,7 +60,7 @@
       "list": []
     },
     "information": {
-      "description": "<p>Humanoid Ground Drone. A humanoid drone: robot hands (BODY 8), two Subdermal Grips, Jump Boosters, radio, camera with Anti-Dazzle, LL/IR/UV and Targeting Scope. Wields any gun up to BODY 8; usually a military Saratoga with Extended Magazine (50 Armor-Piercing), an Ajax (30 Basic) or a Kyubi (20 Basic).</p><p><strong>Cost:</strong> 30,000eb<br><strong>MOVE:</strong> 4<br><strong>HP:</strong> 35<br><strong>SP:</strong> 15<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV21 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p><p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Humanoid Ground Drone. A humanoid drone: robot hands (BODY 8), two Subdermal Grips, Jump Boosters, radio, camera with Anti-Dazzle, LL/IR/UV and Targeting Scope. Wields any gun up to BODY 8; usually a military Saratoga with Extended Magazine (50 Armor-Piercing), an Ajax (30 Basic) or a Kyubi (20 Basic).</p><p><strong>Cost:</strong> 30,000eb<br><strong>MOVE:</strong> 4<br><strong>HP:</strong> 35<br><strong>SP:</strong> 15<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV21 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Drone • <strong>CN:</strong> 14</p><p>CN (Combat Number) is the base of its attacks, Evasion and Perception.</p><p>Mounts one of the listed weapon (GM's choice); all are on the sheet.</p>"
@@ -2614,7 +2614,7 @@
         "isRanged": true,
         "quality": "excellent",
         "attackmod": 1,
-        "damage": "6d6",
+        "damage": "6d6dl1",
         "rof": 1,
         "handsReq": 2,
         "magazine": {
@@ -2801,7 +2801,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/ncpd-patrol-recon-mech-prm.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

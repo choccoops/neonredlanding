@@ -3,21 +3,21 @@
   "_key": "!items!jtNV73zKy22M1gPn",
   "name": "Amstaff",
   "type": "weapon",
-  "img": "modules/cpr-neon-hub/assets/items/weapons/Shotgun_standard_power_iconic.svg",
+  "img": "modules/cpr-neon-hub/assets/items/weapons/Shotgun_excellent_power_iconic.svg",
   "folder": "k21lyDC6QN1JwuYv",
   "sort": 18250,
   "system": {
     "weaponSkill": "Handgun",
     "weaponType": "shotgun",
     "isRanged": true,
-    "quality": "standard",
-    "attackmod": 0,
+    "quality": "excellent",
+    "attackmod": 1,
     "damage": "4d6",
     "rof": 1,
-    "handsReq": 1,
+    "handsReq": 2,
     "magazine": {
       "value": 0,
-      "max": 12
+      "max": 8
     },
     "ammoVariety": [
       "shotgunShell",
@@ -75,7 +75,8 @@
         "book": "Item Compendium (2070)",
         "chapter": "Iconics"
       },
-      "weaponType2070": "power"
+      "weaponType2070": "power",
+      "shellDamage": "4d6"
     }
   },
   "ownership": {

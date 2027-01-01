@@ -3,7 +3,7 @@
   "_key": "!actors!W1kpDxe8LHcYYn8a",
   "name": "Valentinos Toro",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/valentinos-toro.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "K164Qs3BQfILLRis",
   "system": {
     "stats": {
@@ -68,7 +68,7 @@
       ]
     },
     "information": {
-      "description": "<p>The gang's toughest muscle: they'll throw you down, cut you up, and still want more.</p><p><em>Valentinos:</em> Heywood's Latino gang, all gold, faith and family.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>The gang's toughest muscle: they'll throw you down, cut you up, and still want more.</p><p><em>Valentinos:</em> Heywood's Latino gang, all gold, faith and family.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Mini-Boss • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 7 • <strong>COM#:</strong> 14 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Carries one of the listed weapons (GM's choice); both are on the sheet.</p><p>With gear or role bonuses: Athletics 9 (7), Brawling 16 (14), Evasion 14 (12), Martial Arts (Wrestling) 16 (14), Stealth 10 (8)</p><p>Melee SP (head/body): 7/7</p>"
@@ -2634,7 +2634,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3709,7 +3712,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/valentinos-toro.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

@@ -1,10 +1,9 @@
-"""Round map tokens for the actors that stand on the map as a portrait: assets/art/ring/<slug>.webp.
+"""Round map tokens for the rides that stand on the map as a picture (the cyberpets): assets/art/ring/<slug>.webp.
 
 Run: python3 -I tools/gen/ring_tokens.py <Neon Hub root>
-Foundry's dynamic token ring doesn't clip its picture, so a cut-out portrait (or a square painting) spills over the
-ring. These are the picture cropped to a disc with the ring painted on: mooks from assets/art/mooks in magenta, framed
-on the head and shoulders; cyberpets from assets/art/rides in cyan. Actors with a top-down token (assets/art/tokens)
-keep it and get none. Needs Pillow.
+Foundry's dynamic token ring doesn't clip its picture, so a square painting spills over the ring. These are the ride's
+art (assets/art/rides) cropped to a disc with a cyan ring painted on. Rides with a top-down token (assets/art/tokens)
+keep it and get none. Mooks have none: see mook_art.py. Needs Pillow.
 """
 import functools, glob, math, os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -12,22 +11,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 SIZE, SS = 512, 3  # output size; supersampling for smooth edges
 RING, GAP = 0.105, 0.008  # ring width and the dark line inside it, as fractions of the token
 BACK = (7, 7, 11)
-MAGENTA, CYAN = (255, 42, 109), (5, 217, 232)
-
-
-def frame(im):
-    """Square crop on the head and shoulders of a cut-out bust: 80% of the picture, hung from the top of the figure."""
-    w, h = im.size
-    box = im.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox() or (0, 0, w, h)
-    side = round(w * 0.86)
-    head = im.split()[3].crop((0, box[1], w, box[1] + round(h * 0.3))).point(lambda v: 255 if v > 24 else 0)
-    hb = head.getbbox() or (0, 0, w, 1)
-    cx = (hb[0] + hb[2]) / 2 * 0.6 + w / 2 * 0.4  # between the head and the picture's middle
-    left = min(max(0, round(cx - side / 2)), w - side)
-    top = min(box[1] - round(side * 0.13), h - side)  # above the picture when the head touches its top: the ring needs the room
-    out = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    out.paste(im.crop((left, max(0, top), left + side, top + side)), (0, max(0, -top)))
-    return out
+CYAN = (5, 217, 232)
 
 
 STEEL = (58, 50, 66)  # the band: dark gunmetal with a violet cast
@@ -100,10 +84,8 @@ def bevel(n, color):
     return band
 
 
-def token(im, color, crop=True):
+def token(im, color):
     im = im.convert("RGBA")
-    if crop:
-        im = frame(im)
     n = SIZE * SS
     im = im.resize((n, n), Image.LANCZOS)
     disc = Image.new("L", (n, n), 0)
@@ -127,13 +109,12 @@ def main(root):
     out_dir = os.path.join(root, "assets/art/ring")
     os.makedirs(out_dir, exist_ok=True)
     made = set()
-    for folder, color, crop in (("mooks", MAGENTA, True), ("rides", CYAN, False)):
-        for f in sorted(glob.glob(os.path.join(root, "assets/art", folder, "*.webp"))):
-            slug = os.path.basename(f)
-            if os.path.exists(os.path.join(root, "assets/art/tokens", slug)):
-                continue
-            token(Image.open(f), color, crop).save(os.path.join(out_dir, slug), "WEBP", quality=88, method=6)
-            made.add(slug)
+    for f in sorted(glob.glob(os.path.join(root, "assets/art/rides", "*.webp"))):
+        slug = os.path.basename(f)
+        if os.path.exists(os.path.join(root, "assets/art/tokens", slug)):
+            continue
+        token(Image.open(f), CYAN).save(os.path.join(out_dir, slug), "WEBP", quality=88, method=6)
+        made.add(slug)
     for f in glob.glob(os.path.join(out_dir, "*.webp")):
         if os.path.basename(f) not in made:
             os.remove(f)

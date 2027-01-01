@@ -51,7 +51,7 @@ export const NEVER_CRIT = {
 /** Ammo of these kinds never does: rubber by its text, the rest because they deal no damage or only poison. */
 const AMMO_TYPES = new Set(["rubber", "biotoxin", "poison", "sleep", "emp", "flashbang", "smoke", "teargas"]);
 const AMMO_NAMES = new Set(["Airburst Ammunition (Rocket)", "Arrow (Hypo)", "Grenade (Airburst)", "Grenade (Arachnid)", "Grenade (CO2)",
-  "Grenade (Hello Cutie Chromatic Rave)", "Grenade (Recon)", "Grenade (Sonic)", "Net Slug", "Slippy ModBall", "Splashie ModBall"]);
+  "Grenade (Hello Cutie Chromatic Rave)", "Grenade (Recon)", "Grenade (Sonic)", "Mega Ouchie ModBall", "Net Slug", "Ouchie ModBall", "Slippy ModBall", "Splashie ModBall"]);
 
 /** Cyberpunk RED 0.93's crit rule for an item that can't cause a Critical Injury: { path, value }, or null for any other. */
 export function neverCrit(item) {

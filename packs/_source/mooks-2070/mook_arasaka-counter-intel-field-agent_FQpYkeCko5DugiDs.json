@@ -3,7 +3,7 @@
   "_key": "!actors!FQpYkeCko5DugiDs",
   "name": "Arasaka Counter-Intel Field Agent",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/arasaka-counter-intel-field-agent.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "7qm91sp7OUcOJWKo",
   "system": {
     "stats": {
@@ -72,7 +72,7 @@
       ]
     },
     "information": {
-      "description": "<p>Counter-intelligence moles who live inside a group for months before striking. Nearly impossible to spot, and loaded with combat chrome once the cover drops.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Counter-intelligence moles who live inside a group for months before striking. Nearly impossible to spot, and loaded with combat chrome once the cover drops.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Boss • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 7 • <strong>COM#:</strong> 15 • <strong>Role:</strong> Solo: Combat Awareness 4 Enforcer: Officer 2 (Analyst 1 ⦁ Network 1)</p><p><strong>Enforcer:</strong> Has access to the Access/Sources Aspect of the Credibility Role Ability as if they were a Rank 1 Media. Once per day, can gain a +2 bonus to a single Check made with one of the following Skills: Accounting, Criminology, Deduction, Education, Forgery, Human Perception, Interrogation, Library Search, Streetwise, or Tracking.</p><p>With gear or role bonuses: Conversation 8 (11), Interrogation 10 (12), Perception 10 (12/14), Personal Grooming 12 (13), Persuasion 12 (14), Resist Torture/Drugs 10 (12)</p><p>Weapon: GM's Choice (Cost Limit: 1,000eb) (ROF 1, ?)</p><p>Melee SP (head/body): 6/6</p>"
@@ -3141,7 +3141,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3339,7 +3342,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -5425,7 +5431,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/arasaka-counter-intel-field-agent.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

@@ -132,7 +132,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -261,11 +264,11 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 8,
           "max": 8
         },
         "ammoVariety": [
-          "vHeavyPistol"
+          "battery"
         ],
         "usesType": "magazine",
         "fireModes": {
@@ -291,7 +294,8 @@
             "ammo"
           ],
           "list": [
-            "N62PRP2rJG2CM4qw"
+            "N62PRP2rJG2CM4qw",
+            "jo4VWVDZ1leEEYNG"
           ],
           "slots": 0,
           "usedSlots": 0
@@ -421,11 +425,11 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 8,
           "max": 8
         },
         "ammoVariety": [
-          "vHeavyPistol"
+          "battery"
         ],
         "usesType": "magazine",
         "fireModes": {
@@ -451,7 +455,8 @@
             "ammo"
           ],
           "list": [
-            "bJAt723yAmClgERQ"
+            "bJAt723yAmClgERQ",
+            "jo4VWVDZ1leEEYNG"
           ],
           "slots": 0,
           "usedSlots": 0
@@ -614,7 +619,113 @@
         "revealed": true,
         "favorite": false
       },
-      "effects": [],
+      "effects": [
+        {
+          "_id": "l2zBQWsLM1cv0xCR",
+          "_key": "!actors.items.effects!62yrgWmdnzrm4Bmx.zANgEF5lZCJMVv3N.l2zBQWsLM1cv0xCR",
+          "name": "Techscanner (arm)",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {},
+          "changes": [
+            {
+              "key": "bonuses.airVehicleTech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.basicTech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.cybertech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.electronicsAndSecurityTech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.landVehicleTech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.seaVehicleTech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            },
+            {
+              "key": "bonuses.weaponstech",
+              "mode": 2,
+              "value": "2",
+              "priority": null
+            }
+          ],
+          "disabled": false,
+          "transfer": true,
+          "origin": null,
+          "duration": {},
+          "description": "",
+          "statuses": [],
+          "tint": "#ffffff",
+          "sort": 0,
+          "flags": {
+            "cyberpunk-red-core": {
+              "changes": {
+                "cats": {
+                  "0": "skill",
+                  "1": "skill",
+                  "2": "skill",
+                  "3": "skill",
+                  "4": "skill",
+                  "5": "skill",
+                  "6": "skill"
+                },
+                "situational": {
+                  "0": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "1": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "2": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "3": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "4": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "5": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  },
+                  "6": {
+                    "isSituational": false,
+                    "onByDefault": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "flags": {
         "cyberpunk-red-core": {
           "_migration": {
@@ -924,6 +1035,67 @@
         },
         "cpr-neon-vehicles": {
           "fitted": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "jo4VWVDZ1leEEYNG",
+      "_key": "!actors.items!62yrgWmdnzrm4Bmx.jo4VWVDZ1leEEYNG",
+      "name": "Battery Pack",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "battery",
+        "type": "basic",
+        "amount": 16,
+        "price": {
+          "market": 50
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>A charged battery for a Microwaver, a Shrieker, or an underbarrel that runs on one (Microwaver, Shrieker, Stun Gun). One pack is 8 shots: load it like any other ammunition.</p><p>An empty pack recharges in <strong>an hour</strong>: set its amount back to 8. An underbarrel's battery holds 4 shots.</p><p><strong>Cost:</strong> 50eb for a pack of 8 shots</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
         }
       },
       "ownership": {

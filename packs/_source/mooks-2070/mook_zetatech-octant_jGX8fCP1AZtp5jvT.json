@@ -3,7 +3,7 @@
   "_key": "!actors!jGX8fCP1AZtp5jvT",
   "name": "Zetatech Octant",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/zetatech-octant.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "5bjHVhdzzBbT4T2c",
   "system": {
     "stats": {
@@ -60,7 +60,7 @@
       "list": []
     },
     "information": {
-      "description": "<p>Large Air Drone (about the size of a small car). A car-sized air drone that can guard 25m past a building's walls. Flares let it dodge one explosive a Round. LL/IR/UV camera, radar/sonar and radar detector, a machine gun (Autofire, Machine Gun 4) with 60 Armor-Piercing or Tracer rounds, plus one of: a Very Heavy Pistol (8 Armor-Piercing or Explosive), a Shrieker (8 shots), or a Double-Boom with a smoke and a teargas grenade.</p><p><strong>Cost:</strong> 20,000eb<br><strong>MOVE:</strong> 6<br><strong>HP:</strong> 30<br><strong>SP:</strong> 11<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV21 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p><p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Large Air Drone (about the size of a small car). A car-sized air drone that can guard 25m past a building's walls. Flares let it dodge one explosive a Round. LL/IR/UV camera, radar/sonar and radar detector, a machine gun (Autofire, Machine Gun 4) with 60 Armor-Piercing or Tracer rounds, plus one of: a Very Heavy Pistol (8 Armor-Piercing or Explosive), a Shrieker (8 shots), or a Double-Boom with a smoke and a teargas grenade.</p><p><strong>Cost:</strong> 20,000eb<br><strong>MOVE:</strong> 6<br><strong>HP:</strong> 30<br><strong>SP:</strong> 11<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV21 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Drone • <strong>CN:</strong> 14</p><p>CN (Combat Number) is the base of its attacks, Evasion and Perception.</p><p>Mounts one of the listed weapon (GM's choice); all are on the sheet.</p>"
@@ -2617,11 +2617,11 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 8,
           "max": 8
         },
         "ammoVariety": [
-          "vHeavyPistol"
+          "battery"
         ],
         "usesType": "magazine",
         "fireModes": {
@@ -2646,7 +2646,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "degQmzdlf0qrd3un"
+          ],
           "slots": 0,
           "usedSlots": 0
         },
@@ -2796,6 +2798,66 @@
         }
       },
       "_key": "!actors.items!jGX8fCP1AZtp5jvT.iHnYmRUvkmcXjQxf"
+    },
+    {
+      "_id": "degQmzdlf0qrd3un",
+      "_key": "!actors.items!jGX8fCP1AZtp5jvT.degQmzdlf0qrd3un",
+      "name": "Battery Pack",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "battery",
+        "type": "basic",
+        "amount": 8,
+        "price": {
+          "market": 50
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>A charged battery for a Microwaver, a Shrieker, or an underbarrel that runs on one (Microwaver, Shrieker, Stun Gun). One pack is 8 shots: load it like any other ammunition.</p><p>An empty pack recharges in <strong>an hour</strong>: set its amount back to 8. An underbarrel's battery holds 4 shots.</p><p><strong>Cost:</strong> 50eb for a pack of 8 shots</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],
@@ -2811,7 +2873,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/zetatech-octant.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

@@ -12,7 +12,7 @@
     "isRanged": false,
     "quality": "standard",
     "attackmod": 0,
-    "damage": "5d6",
+    "damage": "5d6dl1",
     "rof": 1,
     "handsReq": 2,
     "magazine": {
@@ -58,7 +58,10 @@
       }
     ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "canIgnoreArmor": true,
+    "ignoreArmorPercent": 50,
+    "ignoreBelowSP": 0
   },
   "effects": [],
   "flags": {

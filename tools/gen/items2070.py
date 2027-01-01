@@ -14,6 +14,7 @@ import range_tables as RT
 import src_house as HOUSE, src_exotics as EXO, src_pets as PETS, src_sof as SOF
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icons2070 as ICONS
+import as_written as AW
 
 MOD = "cpr-neon-hub"
 SYS = "systems/cyberpunk-red-core/icons/compendium"
@@ -58,9 +59,9 @@ CATEGORY = {"free": 0, "dirt cheap": 5, "cheap": 10, "everyday": 20, "costly": 5
 
 def price(s):
     s = strip(s)
-    m = re.search(r"([\d,]+)\s*eb", s)
-    if m:
-        return int(m.group(1).replace(",", ""))
+    m = re.search(r"(\d[\d,.]*)\s*eb", s)
+    if m:  # one cost is printed "1.000eb"
+        return int(re.sub(r"[,.]", "", m.group(1)))
     low = s.lower()
     for k in sorted(CATEGORY, key=len, reverse=True):
         if k in low:
@@ -969,7 +970,7 @@ def add_armor(row, header, path, tag):
     desc = para(inline(notes), f"<strong>Cost:</strong> {inline(cost)}") 
     base = {"price": {"market": price(cost)}, "penalty": penalty, "equipped": "owned", "usage": "equipped", "brand": "", "isShield": False,
             "shieldHitPoints": {"value": 0, "max": 0}, "concealable": {"concealable": False, "isConcealed": False}, "isElectronic": False,
-            "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": 3, "usedSlots": 0}}
+            "installedItems": {"allowed": True, "allowedTypes": ["itemUpgrade"], "list": [], "slots": 3, "usedSlots": 0}}  # its class's own number: as_written.py
     out = []
     if not only_head:
         out.append(item("armor", f"{name} (Body)" if not head else name, {**base, "isBodyLocation": True, "isHeadLocation": bool(head) and "head and body" in notes.lower(),
@@ -2730,6 +2731,10 @@ def main():
     corpochrome()  # after the install plans, so each model carries its base piece's
     net_slug()  # after everything, so the items before it keep their place in the pack
     cyberchairs()  # and after that, for the same reason
+    AW.items(ITEMS)  # each card's own numbers, the Battery Pack, suits that are one piece
+    if SYSDIR:
+        DERIVED.update(AW.drawn(ITEMS.values(), SYSDIR, DERIVED.__contains__))
+    AW.actors(ACTORS.values(), {(d["type"], d["name"].lower()): d for d in ITEMS.values()})
 
 
 # ------------------------------------------------------------------ grenades

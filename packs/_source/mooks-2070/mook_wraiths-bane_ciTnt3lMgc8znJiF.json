@@ -3,7 +3,7 @@
   "_key": "!actors!ciTnt3lMgc8znJiF",
   "name": "Wraiths Bane",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/wraiths-bane.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "EAdPyUeAdt5SHH7Q",
   "system": {
     "stats": {
@@ -67,7 +67,7 @@
       ]
     },
     "information": {
-      "description": "<p>The bane of convoys: capable fighters with implants for fast, deadly ambushes.</p><p><em>Wraiths:</em> Nomad outcasts who raid convoys in the Badlands.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>The bane of convoys: capable fighters with implants for fast, deadly ambushes.</p><p><em>Wraiths:</em> Nomad outcasts who raid convoys in the Badlands.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Hardened Lieutenant • <strong>Reputation:</strong> 2 • <strong>Facedown #:</strong> 6 • <strong>COM#:</strong> 13 • <strong>Role:</strong> Nomad: Moto 2 Solo: Combat Awareness 3</p><p>Melee SP (head/body): 6/6</p><p>Ride (its item is on the sheet; the vehicle to put on the map is in Neon Hub's vehicles compendium): Brennan Apollo \"Harriet\", for the block's Roadbike (w/ Smuggling Upgrade)</p>"
@@ -2599,7 +2599,8 @@
             "book": "Item Compendium (2070)",
             "chapter": "Weapons"
           },
-          "weaponType2070": "power"
+          "weaponType2070": "power",
+          "shellDamage": "4d6"
         }
       }
     },
@@ -2633,7 +2634,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2703,7 +2704,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3350,7 +3351,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/wraiths-bane.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

@@ -3,7 +3,7 @@
   "_key": "!actors!rzn5FO88SNZqTdGg",
   "name": "Militech Chimera",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/militech-chimera.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "5bjHVhdzzBbT4T2c",
   "system": {
     "stats": {
@@ -60,7 +60,7 @@
       "list": []
     },
     "information": {
-      "description": "<p>Six-Legged Superheavy Ground Drone (Its sheer size takes up a 10x10m/yds [5x5 squares] area centered on itself). A six-legged super-heavy drone filling a 10×10m area. Melee and Martial Arts don't halve its SP; explosive ablation is 1 less. Each leg is a ROF1 melee weapon (6d6). Camera with Anti-Dazzle and LL/IR/UV; 100m radar/sonar and radar detector. At 30 HP or less it launches four Griffins and two unarmed Wyverns that repair it 10 HP a Turn until it's back to 50, then redock. A <strong>Phaeton</strong> Demon (REZ 40, Interface 8, 4 NET Actions, Combat Number 18) guards its Control Node and runs its drones. Armed with the three weapons below, which only work in a Chimera.</p><p><strong>Cost:</strong> 250,000eb<br><strong>MOVE:</strong> 3<br><strong>HP:</strong> 200<br><strong>SP:</strong> 18<br><strong>CN:</strong> 18<br><strong>Counter:</strong> DV29 E/S Tech, 10 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p><p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Six-Legged Superheavy Ground Drone (Its sheer size takes up a 10x10m/yds [5x5 squares] area centered on itself). A six-legged super-heavy drone filling a 10×10m area. Melee and Martial Arts don't halve its SP; explosive ablation is 1 less. Each leg is a ROF1 melee weapon (6d6). Camera with Anti-Dazzle and LL/IR/UV; 100m radar/sonar and radar detector. At 30 HP or less it launches four Griffins and two unarmed Wyverns that repair it 10 HP a Turn until it's back to 50, then redock. A <strong>Phaeton</strong> Demon (REZ 40, Interface 8, 4 NET Actions, Combat Number 18) guards its Control Node and runs its drones. Armed with the three weapons below, which only work in a Chimera.</p><p><strong>Cost:</strong> 250,000eb<br><strong>MOVE:</strong> 3<br><strong>HP:</strong> 200<br><strong>SP:</strong> 18<br><strong>CN:</strong> 18<br><strong>Counter:</strong> DV29 E/S Tech, 10 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Drone • <strong>CN:</strong> 18</p><p>CN (Combat Number) is the base of its attacks, Evasion and Perception.</p>"
@@ -2504,7 +2504,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2864,7 +2867,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/militech-chimera.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

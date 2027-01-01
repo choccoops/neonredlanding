@@ -13,7 +13,7 @@
     "price": {
       "market": 20
     },
-    "ablationValue": 1,
+    "ablationValue": 0,
     "concealable": {
       "concealable": true,
       "isConcealed": false
@@ -25,9 +25,15 @@
         "value": 0
       },
       "damage": {
-        "minimum": "",
-        "mode": "none",
-        "value": ""
+        "minimum": "1d6",
+        "mode": "set",
+        "value": "3d6"
+      },
+      "crit": {
+        "override": true,
+        "threshold": 0,
+        "count": 0,
+        "bonus": 0
       }
     },
     "description": {

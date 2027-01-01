@@ -3,7 +3,7 @@
   "_key": "!actors!hnvHxCs7OsWdrd2e",
   "name": "NCPD Veteran Patrol Officer",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/ncpd-veteran-patrol-officer.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "b5UaTD01loi78Wqv",
   "system": {
     "stats": {
@@ -66,7 +66,7 @@
       ]
     },
     "information": {
-      "description": "<p>Officers who've seen the worst and are good at putting punks down. They work with tactical squads in the rough districts.</p><p><em>NCPD:</em> Night City's police, from beat cops to SWAT.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Officers who've seen the worst and are good at putting punks down. They work with tactical squads in the rough districts.</p><p><em>NCPD:</em> Night City's police, from beat cops to SWAT.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Mook • <strong>Reputation:</strong> 2 • <strong>Facedown #:</strong> 6 • <strong>COM#:</strong> 13 • <strong>Role:</strong> Solo: Combat Awareness 2</p><p>With gear or role bonuses: Brawling 11 (9), Evasion 13 (11), Stealth 8 (6)</p><p>Melee SP (head/body): 4/6</p>"
@@ -2666,7 +2666,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2784,7 +2787,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2854,7 +2857,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3483,7 +3486,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/ncpd-veteran-patrol-officer.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

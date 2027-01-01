@@ -3,7 +3,7 @@
   "_key": "!actors!uqnHsfgPhxdGesrH",
   "name": "Tyger Claw Adept",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/tyger-claws-adept.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "vtfvwmBFr9irJ6eN",
   "system": {
     "stats": {
@@ -68,7 +68,7 @@
       ]
     },
     "information": {
-      "description": "<p>Blade dancers climbing the ranks with skill and no self-preservation, rewarded with chrome by their mentors.</p><p><em>Tyger Claws:</em> Japantown's yakuza-style gang, blades, bikes and neon tattoos.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Blade dancers climbing the ranks with skill and no self-preservation, rewarded with chrome by their mentors.</p><p><em>Tyger Claws:</em> Japantown's yakuza-style gang, blades, bikes and neon tattoos.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Hardened Lieutenant • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 7 • <strong>COM#:</strong> 14 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Melee SP (head/body): 6/6</p>"
@@ -2632,7 +2632,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3717,7 +3720,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/tyger-claws-adept.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

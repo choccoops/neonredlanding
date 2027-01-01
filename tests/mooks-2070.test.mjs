@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { companionChanges } from "../scripts/items/chrome-armor.js";
 import { statWith, unlessMet, unlessOf } from "../scripts/items/conditional-effects.js";
@@ -16,7 +18,6 @@ const team = all.filter((d) => d.flags["cpr-neon-hub"]?.teamMember); // an Exec'
 const folders = docs.filter((d) => d._key?.startsWith("!folders!"));
 const file = (src) => path.join(root, src.replace("modules/cpr-neon-hub/", ""));
 const own = (m) => !!m.flags["cpr-neon-hub"].mook2070.own; // Neon Hub's own stat blocks (data/mooks_own.json)
-const NAMED = ["Kurt Hansen", "Melissa Rory", "Sandayu Oda", "Sasquatch"];
 const blocks = [...JSON.parse(readFileSync(path.join(root, "tools/gen/data/mooks.json"), "utf8")),
   ...JSON.parse(readFileSync(path.join(root, "tools/gen/data/mooks_own.json"), "utf8")).mooks];
 const STATS = ["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"];
@@ -53,23 +54,58 @@ test("the Mook Pack has Corgo's 128 mooks in 20 factions, Neon Hub's own 8 in 2 
   assert.equal(new Set(all.map((m) => m.name)).size, all.length, "names are unique");
 });
 
-test("every mook has its own portrait as art and token", () => {
-  for (const m of mooks) {
-    assert.match(m.img, /^modules\/cpr-neon-hub\/assets\/art\/mooks\/.+\.webp$/, m.name);
-    assert.ok(existsSync(file(m.img)), `${m.img} exists`);
-    assert.equal(m.prototypeToken.actorLink, false, "spawned mooks are unlinked");
-    // the named ones stand on the map as a top-down token; everyone else as the portrait cropped into a round token.
-    // Foundry's own token ring is off: it sits behind its picture and crops nothing, so a cut-out bust spilled over it.
-    if (NAMED.includes(m.name)) {
-      assert.match(m.prototypeToken.texture.src, /^modules\/cpr-neon-hub\/assets\/art\/tokens\/.+\.webp$/, m.name);
-      assert.ok(existsSync(file(m.prototypeToken.texture.src)), `${m.prototypeToken.texture.src} exists`);
-      assert.equal(m.prototypeToken.ring.enabled, false, m.name);
-    } else {
-      assert.equal(m.prototypeToken.texture.src, m.img.replace("/art/mooks/", "/art/ring/"), m.name);
-      assert.ok(existsSync(file(m.prototypeToken.texture.src)), `${m.prototypeToken.texture.src} exists`);
-      assert.equal(m.prototypeToken.ring.enabled, false, m.name);
+/** What tools/gen/data/mook_art.json gives a mook, by its _id or its name; Foundry's default image for the rest. */
+const DEFAULT_ART = "icons/svg/mystery-man.svg";
+const art = Object.fromEntries(Object.entries(JSON.parse(readFileSync(path.join(root, "tools/gen/data/mook_art.json"), "utf8"))).filter(([k]) => !k.startsWith("_")));
+
+test("every mook, drone and Team Member has Foundry's default portrait and token, unless mook_art.json gives it its own", () => {
+  assert.equal(all.length, 174);
+  for (const m of all) {
+    const own = art[m._id] ?? art[m.name] ?? {};
+    const src = (p) => (p ? `modules/cpr-neon-hub/${p}` : DEFAULT_ART);
+    assert.equal(m.img, src(own.img), `${m.name}: portrait`);
+    assert.deepEqual(m.prototypeToken.texture, { src: src(own.token) }, `${m.name}: token, with no scale or offset of its own`);
+    assert.deepEqual(m.prototypeToken.ring, { enabled: false }, `${m.name}: no dynamic ring`);
+    assert.doesNotMatch(m.system.information.description, /fan art/, `${m.name}: no credit for art it doesn't have`);
+  }
+  for (const m of mooks) assert.equal(m.prototypeToken.actorLink, false, "spawned mooks are unlinked");
+});
+
+test("mook_art.json names mooks in the pack and files in assets/art/mooks-own", () => {
+  for (const [who, own] of Object.entries(art)) {
+    assert.ok(all.some((m) => m._id === who || m.name === who), `${who} is in the pack`);
+    for (const p of [own.img, own.token].filter(Boolean)) {
+      assert.match(p, /^assets\/art\/mooks-own\/[^/]+$/, who);
+      assert.ok(existsSync(path.join(root, p)), `${p} exists`);
     }
   }
+});
+
+test("mook_art.py: a mook in the table gets its art, a missing file stays the default, and taking it out undoes it", (t) => {
+  if (spawnSync("python3", ["--version"]).status !== 0) return t.skip("no python3");
+  const tmp = mkdtempSync(path.join(tmpdir(), "mook-art-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const pack = path.join(tmp, "packs/_source/mooks-2070");
+  for (const d of [pack, path.join(tmp, "tools/gen/data"), path.join(tmp, "assets/art/mooks-own")]) mkdirSync(d, { recursive: true });
+  const names = ["Kurt Hansen", "Melissa Rory"];
+  for (const n of names) writeFileSync(path.join(pack, `mook_${n}.json`), JSON.stringify(all.find((m) => m.name === n)));
+  const run = (table) => {
+    writeFileSync(path.join(tmp, "tools/gen/data/mook_art.json"), JSON.stringify(table));
+    const r = spawnSync("python3", ["-I", "-B", path.join(root, "tools/gen/mook_art.py"), tmp], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return [r.stdout, ...names.map((n) => JSON.parse(readFileSync(path.join(pack, `mook_${n}.json`), "utf8")))];
+  };
+  writeFileSync(path.join(tmp, "assets/art/mooks-own/kurt.webp"), "");
+  const melissa = all.find((m) => m.name === "Melissa Rory");
+  const [out, kurt, other] = run({ "Kurt Hansen": { img: "assets/art/mooks-own/kurt.webp", token: "assets/art/mooks-own/gone.webp" },
+    [melissa._id]: { token: "assets/art/mooks-own/kurt.webp" } });
+  assert.equal(kurt.img, "modules/cpr-neon-hub/assets/art/mooks-own/kurt.webp");
+  assert.equal(kurt.prototypeToken.texture.src, DEFAULT_ART);
+  assert.match(out, /no file assets\/art\/mooks-own\/gone\.webp/);
+  assert.equal(other.img, DEFAULT_ART);
+  assert.equal(other.prototypeToken.texture.src, "modules/cpr-neon-hub/assets/art/mooks-own/kurt.webp", "by its _id");
+  const [, back] = run({});
+  assert.equal(back.img, DEFAULT_ART);
 });
 
 test("Sasquatch: Combat Cab's boss, Moto 10 and a Drive Land Vehicle base of 20", () => {
@@ -134,7 +170,7 @@ test("descriptions are Neon Hub's own and credit Corgo", () => {
   }
 });
 
-test("drones: their compendium stats, CN as the base of their attacks, art and a top-down token", () => {
+test("drones: their compendium stats, CN as the base of their attacks, a token of their size", () => {
   const find = (n) => drones.find((d) => d.name === n);
   const griffin = find("Militech Griffin");
   const level = (d, n) => d.items.find((i) => i.type === "skill" && i.name === n).system.level;
@@ -146,12 +182,6 @@ test("drones: their compendium stats, CN as the base of their attacks, art and a
   assert.ok(griffin.items.some((i) => i.type === "weapon" && i.name === "Heavy SMG"));
   assert.equal(find("KTech Doberman 500").system.derivedStats.hp.max, 25, "stats from the entry's prose");
   assert.equal(find("Militech Chimera").prototypeToken.width, 5);
-  for (const d of drones) {
-    assert.match(d.img, /assets\/art\/mooks\/.+\.webp$/, d.name);
-    assert.ok(existsSync(file(d.img)), `${d.img} exists`);
-    assert.match(d.prototypeToken.texture.src, /assets\/art\/tokens\/.+\.webp$/, d.name);
-    assert.ok(existsSync(file(d.prototypeToken.texture.src)), `${d.name} token exists`);
-  }
 });
 
 test("company Drones: an Exec's Team Members from Teamwork 4, with the book's Combat Number, MOVE, SP and HP", () => {
@@ -184,7 +214,7 @@ const catalog = new Map(readdirSync(path.join(root, "packs/_source/items-2070"))
 const attacks = (m) => m.items.filter((i) => i.type === "weapon" || i.system.isWeapon);
 const attackBase = (m, w) => {
   const skill = m.items.find((i) => i.type === "skill" && i.name === w.system.weaponSkill);
-  return played(m)[skill.system.stat] + skill.system.level + (w.system.attackmod || 0);
+  return played(m)[skill.system.stat] + skill.system.level + (w.system.attackmod || 0) + (w.flags["cpr-neon-hub"]?.attackPenalty ?? 0);
 };
 
 test("a mook plays with its stat block's numbers: STATs with its chrome's effects on, HP, SP and Skill Bases", () => {
@@ -246,7 +276,12 @@ test("an item a mook shares with the Item Compendium is that item: its name, its
       if (!src) continue;
       shared += 1;
       if ((i.system.quality ?? "") === (src.system.quality ?? "")) assert.equal(i.img, src.img, `${m.name}: ${i.name}`);
-      assert.deepEqual(i.flags["cpr-neon-hub"], src.flags["cpr-neon-hub"], `${m.name}: ${i.name}`);
+      // two may be the mook's own: the shell its stat block prints, and an attack base below what its Skill gives
+      const { shellDamage, attackPenalty, ...flags } = i.flags["cpr-neon-hub"];
+      const { shellDamage: card, attackPenalty: minus, ...own } = src.flags["cpr-neon-hub"];
+      assert.deepEqual(flags, own, `${m.name}: ${i.name}`);
+      assert.ok(!card || shellDamage === card, `${m.name}: ${i.name} shells`);
+      if (minus !== undefined) assert.equal(attackPenalty, minus, `${m.name}: ${i.name} penalty`);
       // its effects are the catalog's (the pack as it is now), on or off as the catalog has them unless the notes say why not
       const fx = (d) => (d.effects ?? []).map((e) => [e.name, e.changes]);
       assert.deepEqual(fx(i), fx(src), `${m.name}: ${i.name} effects`);

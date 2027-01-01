@@ -1,0 +1,62 @@
+{
+  "_id": "FcbTLXZ0uds9pv1V",
+  "_key": "!items!FcbTLXZ0uds9pv1V",
+  "name": "Battery Pack",
+  "type": "ammo",
+  "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+  "folder": "4bVCa1Ea8VQyABKL",
+  "sort": 21200,
+  "system": {
+    "variety": "battery",
+    "type": "basic",
+    "amount": 8,
+    "price": {
+      "market": 50
+    },
+    "ablationValue": 1,
+    "concealable": {
+      "concealable": true,
+      "isConcealed": false
+    },
+    "overrides": {
+      "autofire": {
+        "minimum": 0,
+        "mode": "none",
+        "value": 0
+      },
+      "damage": {
+        "minimum": "",
+        "mode": "none",
+        "value": ""
+      }
+    },
+    "description": {
+      "value": "<p>A charged battery for a Microwaver, a Shrieker, or an underbarrel that runs on one (Microwaver, Shrieker, Stun Gun). One pack is 8 shots: load it like any other ammunition.</p><p>An empty pack recharges in <strong>an hour</strong>: set its amount back to 8. An underbarrel's battery holds 4 shots.</p><p><strong>Cost:</strong> 50eb for a pack of 8 shots</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+    },
+    "sources": [
+      {
+        "book": "Item Compendium (2070)",
+        "page": 0
+      }
+    ],
+    "revealed": true,
+    "favorite": false
+  },
+  "effects": [],
+  "flags": {
+    "cyberpunk-red-core": {
+      "_migration": {
+        "current": 50
+      }
+    },
+    "cpr-neon-hub": {
+      "source2070": {
+        "book": "Item Compendium (2070)",
+        "chapter": "Ammo & Explosives"
+      }
+    }
+  },
+  "ownership": {
+    "default": 0
+  }
+}

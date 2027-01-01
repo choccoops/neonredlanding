@@ -3,7 +3,7 @@
   "_key": "!actors!rDAsFtyUTa2mkjZM",
   "name": "MAX-TAC Mantis",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/max-tac-mantis.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "BfD0JTSCLuV3aYJH",
   "system": {
     "stats": {
@@ -69,7 +69,7 @@
       ]
     },
     "information": {
-      "description": "<p>Faster than you, crazier than you, and built to cut you apart.</p><p><em>MAX-TAC:</em> The NCPD's psycho squad, chromed killers sent to stop chromed killers.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Faster than you, crazier than you, and built to cut you apart.</p><p><em>MAX-TAC:</em> The NCPD's psycho squad, chromed killers sent to stop chromed killers.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Boss • <strong>Reputation:</strong> 5 • <strong>Facedown #:</strong> 11 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>With gear or role bonuses: Athletics 16 (15), Brawling 16 (15), Evasion 15 (14), Martial Arts (Karate) 16 (15), Perception 10 (12), Stealth 14 (13)</p><p>Melee SP (head/body): 8/8</p>"
@@ -2674,7 +2674,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 10,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2744,7 +2744,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 10,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -2919,7 +2919,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3071,7 +3074,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3940,7 +3946,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/max-tac-mantis.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

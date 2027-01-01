@@ -44,7 +44,7 @@ test("every item uses Cyberpunk RED 0.93.2's own types and lists", () => {
       assert.ok(CPR.weaponTypes.includes(s.weaponType), `${where}: ${s.weaponType}`);
       assert.ok(CPR.qualities.includes(s.quality), where);
       assert.ok(s.ammoVariety.every((v) => CPR.ammoVarieties.includes(v)), where);
-      assert.match(s.damage, /^(\d+d\d+|0)$/, where);
+      assert.match(s.damage, /^(\d+d\d+(dl\d)?|0)$/, where);
       assert.ok(s.rof >= 1 && s.handsReq >= 1, where);
     }
     if (d.type === "ammo") {
@@ -76,7 +76,7 @@ test("Active Effects use CPR's own keys and switch on the way CPR expects", () =
       const keys = e.changes.map((c) => c.key);
       assert.equal(new Set(keys).size, keys.length, `${e.name}: one change per key`);
       e.changes.forEach((c, i) => {
-        assert.match(c.key, /^(system\.stats\.(int|ref|dex|tech|cool|will|move|body)\.value|system\.stats\.emp\.max|bonuses\.[a-zA-Z]+)$/, `${e.name}: ${c.key}`);
+        assert.match(c.key, /^(system\.stats\.(int|ref|dex|tech|cool|will|move|body)\.value|system\.stats\.emp\.max|bonuses\.[a-zA-Z]+|bonuses\.playInstrument\((Guitar|Piano|Singing|Violin|Drums)\))$/, `${e.name}: ${c.key}`);
         // added to (2) or a floor under (4) the stat; a Cyberchair's MOVE alone replaces it (5), as the system's own chairs do
         assert.ok([2, 4, ...(d.flags["cpr-neon-hub"].cyberchair ? [5] : [])].includes(c.mode) && Number.isInteger(Number(c.value)), `${e.name}: ${c.key} ${c.value}`);
         assert.ok(["stat", "skill", "combat", "netrun", "misc", "role"].includes(flags.cats[i]), `${e.name}: category`);
@@ -258,7 +258,8 @@ test("vehicles and ACPAs open on Neon Vehicles' sheet, and carry the older vehic
     assert.deepEqual([...a.system.installedItems.list].sort(), chrome.map((i) => i._id).sort(), `${a.name}: chrome installed`);
     for (const g of a.items.filter((i) => i.type === "weapon")) {
       const fitted = g.system.installedItems.list.map((id) => byId.get(id));
-      assert.ok(fitted.every((u) => u?.type === "itemUpgrade"), `${a.name}: ${g.name} fits real upgrades`);
+      // (a battery gun comes with its battery in it)
+      assert.ok(fitted.every((u) => u?.type === "itemUpgrade" || (u?.type === "ammo" && u.system.variety === "battery")), `${a.name}: ${g.name} fits real upgrades`);
       assert.ok(g.system.installedItems.usedSlots <= g.system.installedItems.slots, `${a.name}: ${g.name} slots`);
     }
     assert.doesNotMatch(a.system.information.description, /not in the catalog/);
@@ -328,7 +329,7 @@ test("every item names its sourcebook, each book one way", () => {
 test("bows load one arrow at a time, as Cyberpunk RED's do; arrows are the system's", () => {
   const folderOf = (d) => items.folders.find((f) => f._id === d.folder)?.name;
   const bows = items.docs.filter((d) => d.type === "weapon" && d.system.weaponType === "bow");
-  const magazineBows = ["Darra Polytechnic Wasp", "Everest Ventureware WIP Crossbow", "Hush (Nightjar's Crossbow)", "Kang Tao Xiezi",
+  const magazineBows = ["Centurian Essentials Rocket-Slinger", "Darra Polytechnic Wasp", "Everest Ventureware WIP Crossbow", "Hush (Nightjar's Crossbow)", "Kang Tao Xiezi",
     "Midnight Arms Twin Fang", "Militech M-44 Orion", "Tsunami Arms Hachi"];
   for (const b of bows) {
     assert.deepEqual(b.system.ammoVariety, ["arrow"], b.name);
@@ -346,7 +347,9 @@ test("bows load one arrow at a time, as Cyberpunk RED's do; arrows are the syste
   }
   for (const a of arrows) {
     assert.match(a.name, /^Arrow \(.+\)$/);
-    assert.equal(a.system.amount, 10, `${a.name}: a stack of 10`);
+    // "each" on the card: one at a time
+    const singly = ["Arrow (Improved Smart)", "Arrow (Harpoon)", "Arrow (Hypo)"].includes(a.name);
+    assert.equal(a.system.amount, singly ? 1 : 10, `${a.name}: how it's sold`);
     assert.equal(folderOf(a), "Arrows", a.name);
     if (a.img.startsWith("modules/")) assert.ok(existsSync(path.join(root, a.img.replace("modules/cpr-neon-hub/", ""))), a.img);
   }
@@ -360,7 +363,8 @@ test("bows load one arrow at a time, as Cyberpunk RED's do; arrows are the syste
 
 test("only Basic ammo is typed basic; kinds the system has no type for are special", () => {
   for (const d of items.docs.filter((x) => x.type === "ammo")) {
-    if (d.system.type === "basic") assert.match(d.name, /\bBasic\b/i, `${d.name} isn't Basic ammo`);
+    // A battery is no kind of ammunition; typed basic, it loads like a magazine of it.
+    if (d.system.type === "basic" && d.system.variety !== "battery") assert.match(d.name, /\bBasic\b/i, `${d.name} isn't Basic ammo`);
   }
   const explosive = items.docs.find((d) => d.name === "Arrow (Explosive)");
   assert.equal(explosive.system.type, "special");

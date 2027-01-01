@@ -3,7 +3,7 @@
   "_key": "!actors!Gxohpz420XwkuZgF",
   "name": "NCPD Heavy Patrol Officer",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/ncpd-heavy-patrol-officer.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "b5UaTD01loi78Wqv",
   "system": {
     "stats": {
@@ -66,7 +66,7 @@
       ]
     },
     "information": {
-      "description": "<p>SWAT on street patrol, rarely in quiet areas. A squad can turn up before MAX-TAC does.</p><p><em>NCPD:</em> Night City's police, from beat cops to SWAT.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>SWAT on street patrol, rarely in quiet areas. A squad can turn up before MAX-TAC does.</p><p><em>NCPD:</em> Night City's police, from beat cops to SWAT.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Hardened Lieutenant • <strong>Reputation:</strong> 2 • <strong>Facedown #:</strong> 6 • <strong>COM#:</strong> 13 • <strong>Role:</strong> Enforcer: Officer 4 (Authority 3 ⦁ Commando 1)</p><p><strong>Enforcer:</strong> When interacting with other NCPD members they have some level of seniority over, Heavy Patrol Officers gain a +3 bonus to Acting, Bribery, Conversation, Interrogation, and Persuasion Skill Checks against them. Can use Combat Awareness as if they had 2 Ranks in Solo, but only for Damage Deflection, Precision Attack, and Threat Detection.</p><p>With gear or role bonuses: Brawling 13 (11), Evasion 13 (11), Stealth 8 (6)</p><p>Melee SP (head/body): 6/6</p>"
@@ -2666,7 +2666,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2784,7 +2787,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2854,7 +2857,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -3472,7 +3475,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/ncpd-heavy-patrol-officer.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

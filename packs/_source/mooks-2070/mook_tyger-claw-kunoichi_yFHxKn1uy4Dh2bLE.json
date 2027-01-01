@@ -3,7 +3,7 @@
   "_key": "!actors!yFHxKn1uy4Dh2bLE",
   "name": "Tyger Claw Kunoichi",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/tyger-claws-kunoichi.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "vtfvwmBFr9irJ6eN",
   "system": {
     "stats": {
@@ -71,7 +71,7 @@
       ]
     },
     "information": {
-      "description": "<p>The street's answer to a corporate cyberninja: a chrome blur that hunts the gang's toughest enemies. Light hitters, but good luck landing a blow.</p><p><em>Tyger Claws:</em> Japantown's yakuza-style gang, blades, bikes and neon tattoos.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>The street's answer to a corporate cyberninja: a chrome blur that hunts the gang's toughest enemies. Light hitters, but good luck landing a blow.</p><p><em>Tyger Claws:</em> Japantown's yakuza-style gang, blades, bikes and neon tattoos.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Mini-Boss • <strong>Reputation:</strong> 4 • <strong>Facedown #:</strong> 9 • <strong>COM#:</strong> 16 • <strong>Role:</strong> Solo: Combat Awareness 6</p><p>Melee SP (head/body): 6/6</p>"
@@ -2715,7 +2715,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 7
       },
       "effects": [],
       "flags": {
@@ -4430,7 +4433,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/tyger-claws-kunoichi.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

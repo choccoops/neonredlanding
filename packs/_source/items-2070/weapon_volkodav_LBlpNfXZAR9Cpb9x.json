@@ -3,15 +3,15 @@
   "_key": "!items!LBlpNfXZAR9Cpb9x",
   "name": "Volkodav",
   "type": "weapon",
-  "img": "modules/cpr-neon-hub/assets/items/weapons/Chainsaw_poor_iconic.svg",
+  "img": "modules/cpr-neon-hub/assets/items/weapons/Chainsaw_excellent_iconic.svg",
   "folder": "k21lyDC6QN1JwuYv",
   "sort": 18350,
   "system": {
     "weaponSkill": "Melee Weapon",
     "weaponType": "vHeavyMelee",
     "isRanged": false,
-    "quality": "poor",
-    "attackmod": 0,
+    "quality": "excellent",
+    "attackmod": 1,
     "damage": "4d6",
     "rof": 1,
     "handsReq": 2,
@@ -58,7 +58,10 @@
       }
     ],
     "revealed": true,
-    "favorite": false
+    "favorite": false,
+    "canIgnoreArmor": true,
+    "ignoreArmorPercent": 50,
+    "ignoreBelowSP": 0
   },
   "effects": [],
   "flags": {

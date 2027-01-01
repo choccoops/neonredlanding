@@ -3,7 +3,7 @@
   "_key": "!actors!kn9VXNe4CekuFqRr",
   "name": "Zhirafa Constructi-Bots (Large)",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/zhirafa-constructi-bots-large.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "5bjHVhdzzBbT4T2c",
   "system": {
     "stats": {
@@ -60,7 +60,7 @@
       "list": []
     },
     "information": {
-      "description": "<p>Personal Large Ground Drone (Its sheer size takes up a 10x10m/yds [5x5 Squares] area centered on itself). A 10×10m construction drone, 100m from your Neuroport (or an access point you're into), 48 hours a charge from a big power source. Treads (no Aimed Shots against it); while it has HP it's Thick Steel cover with that much HP. LL/IR/UV camera and one tool: a <strong>crane arm</strong> (lifts 50 tons; 2 MOVE while loaded), a <strong>dozer blade</strong> (shoves up a 6×2m line of cover; the GM sets its type and HP), or a <strong>rock crusher</strong> (Excellent ROF1 melee, 5d6). Modes: <strong>Standby</strong>, <strong>Direct Control</strong>, <strong>Auto</strong> (keeps doing its last job and won't stop for anything, people included, unless it would destroy itself).</p><p><strong>Cost:</strong> 10,000eb<br><strong>MOVE:</strong> 3<br><strong>HP:</strong> 70<br><strong>CN:</strong> 10<br><strong>Counter:</strong> DV17 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p><p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Personal Large Ground Drone (Its sheer size takes up a 10x10m/yds [5x5 Squares] area centered on itself). A 10×10m construction drone, 100m from your Neuroport (or an access point you're into), 48 hours a charge from a big power source. Treads (no Aimed Shots against it); while it has HP it's Thick Steel cover with that much HP. LL/IR/UV camera and one tool: a <strong>crane arm</strong> (lifts 50 tons; 2 MOVE while loaded), a <strong>dozer blade</strong> (shoves up a 6×2m line of cover; the GM sets its type and HP), or a <strong>rock crusher</strong> (Excellent ROF1 melee, 5d6). Modes: <strong>Standby</strong>, <strong>Direct Control</strong>, <strong>Auto</strong> (keeps doing its last job and won't stop for anything, people included, unless it would destroy itself).</p><p><strong>Cost:</strong> 10,000eb<br><strong>MOVE:</strong> 3<br><strong>HP:</strong> 70<br><strong>CN:</strong> 10<br><strong>Counter:</strong> DV17 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Drone • <strong>CN:</strong> 10</p><p>CN (Combat Number) is the base of its attacks, Evasion and Perception.</p>"
@@ -2504,7 +2504,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2535,7 +2538,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/zhirafa-constructi-bots-large.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

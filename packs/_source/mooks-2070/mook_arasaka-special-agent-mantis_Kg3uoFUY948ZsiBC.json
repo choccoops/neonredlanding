@@ -3,7 +3,7 @@
   "_key": "!actors!Kg3uoFUY948ZsiBC",
   "name": "Arasaka Special Agent (Mantis)",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/arasaka-special-agent-mantis.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "7qm91sp7OUcOJWKo",
   "system": {
     "stats": {
@@ -70,7 +70,7 @@
       ]
     },
     "information": {
-      "description": "<p>A Special Agent who'd rather fight with implants than carry weapons: blades built into the arms.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>A Special Agent who'd rather fight with implants than carry weapons: blades built into the arms.</p><p><em>Arasaka:</em> The Japanese megacorp's security arm, from lobby guards to cyberninjas.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Elite Hardened Mini-Boss • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 7 • <strong>COM#:</strong> 14 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>With gear or role bonuses: Melee Weapon 14 (15/16), Perception 10 (12)</p><p>Melee SP (head/body): 6/6</p>"
@@ -2703,7 +2703,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 5,
           "usedSlots": 0
         },
         "isBodyLocation": false,
@@ -2813,7 +2813,7 @@
             "itemUpgrade"
           ],
           "list": [],
-          "slots": 3,
+          "slots": 4,
           "usedSlots": 0
         },
         "isBodyLocation": true,
@@ -2988,7 +2988,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -3140,7 +3143,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -4204,7 +4210,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/ring/arasaka-special-agent-mantis.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

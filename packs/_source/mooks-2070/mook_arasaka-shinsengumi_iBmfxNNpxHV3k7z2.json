@@ -3,7 +3,7 @@
   "_key": "!actors!iBmfxNNpxHV3k7z2",
   "name": "Arasaka Shinsengumi",
   "type": "mook",
-  "img": "modules/cpr-neon-hub/assets/art/mooks/arasaka-shinsengumi.webp",
+  "img": "icons/svg/mystery-man.svg",
   "folder": "5bjHVhdzzBbT4T2c",
   "system": {
     "stats": {
@@ -60,7 +60,7 @@
       "list": []
     },
     "information": {
-      "description": "<p>Large Two-Legged Ground Drone. As the Minotaur, with a Targeting Scope, and ranged ablation (not acid) 1 less. Its two mounts usually carry a Shingen (40 Improved Smart), an Oni autoshotgun (Excellent ROF2 shotgun, 16 Hyper-Expansive or Improved Smart shells), a flamethrower (4 Incendiary) or a Smart grenade launcher (2 Sonic grenades).</p><p><strong>Cost:</strong> 30,000eb<br><strong>MOVE:</strong> 4<br><strong>HP:</strong> 40<br><strong>SP:</strong> 16<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV24 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p><p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+      "description": "<p>Large Two-Legged Ground Drone. As the Minotaur, with a Targeting Scope, and ranged ablation (not acid) 1 less. Its two mounts usually carry a Shingen (40 Improved Smart), an Oni autoshotgun (Excellent ROF2 shotgun, 16 Hyper-Expansive or Improved Smart shells), a flamethrower (4 Incendiary) or a Smart grenade launcher (2 Sonic grenades).</p><p><strong>Cost:</strong> 30,000eb<br><strong>MOVE:</strong> 4<br><strong>HP:</strong> 40<br><strong>SP:</strong> 16<br><strong>CN:</strong> 14<br><strong>Counter:</strong> DV24 E/S Tech, 5 min to counter</p><p><small>Item Compendium (2070) • Gear &amp; Goods</small></p>",
       "alias": "",
       "history": "",
       "notes": "<p><strong>Threat:</strong> Drone • <strong>CN:</strong> 14</p><p>CN (Combat Number) is the base of its attacks, Evasion and Perception.</p><p>Mounts 2 of the listed weapons (GM's choice, repeats allowed); all are on the sheet.</p>"
@@ -2504,7 +2504,10 @@
           }
         ],
         "revealed": true,
-        "favorite": false
+        "favorite": false,
+        "canIgnoreArmor": true,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0
       },
       "effects": [],
       "flags": {
@@ -2694,7 +2697,7 @@
           "isConcealed": false
         },
         "critFailEffect": "jammed",
-        "damage": "5d6",
+        "damage": "3d6",
         "description": {
           "value": "<p>An Exotic Shotgun that uses the Heavy Weapons Skill.</p>\n"
         },
@@ -2883,7 +2886,7 @@
       "attribute": "derivedStats.hp"
     },
     "texture": {
-      "src": "modules/cpr-neon-hub/assets/art/tokens/arasaka-shinsengumi.webp"
+      "src": "icons/svg/mystery-man.svg"
     },
     "ring": {
       "enabled": false

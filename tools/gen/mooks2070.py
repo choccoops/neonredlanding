@@ -3,7 +3,8 @@
 Run: CPR_SYSTEM=<cyberpunk-red-core src> python3 -I -B tools/gen/mooks2070.py <Neon Hub root> <book source dir>
 It runs the item generator in memory first (without rewriting its packs), so a mook's guns, armor and chrome are the same
 items Neon Hub's Item Compendium ships. Reads tools/gen/data/mooks.json (the numbers, from parse_mooks.py) and
-data/mook_text.json (our own descriptions); portraits are assets/art/mooks/<slug>.webp.
+data/mook_text.json (our own descriptions). Every mook has Foundry's default portrait and
+token unless data/mook_art.json gives it its own (mook_art.py).
 
 How a stat block becomes an actor:
 - Mook layout: REF = INIT, COOL and MOVE as printed, BODY = Death Save; every other STAT is 0, so a Skill's level carries
@@ -22,12 +23,12 @@ import functools, html, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import items2070 as G  # reads <root> <book> from sys.argv itself
 import fullborg2070 as FBM  # lookup(), copy()
+import mook_art
 import yaml
 
 ROOT = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = "mooks-2070"
-ART = f"modules/{G.MOD}/assets/art/mooks"
 SOURCE = "Corgo's 77 Collection: Mooks"
 PREFIX = {"Tyger Claws": "Tyger Claw", "Lazarus Group": "Lazarus", "Generics": "", "Mercs": ""}
 FACTION_NAMES = {"Ncpd": "NCPD", "Nusa": "NUSA", "Max-Tac": "MAX-TAC", "Netwatch": "NetWatch"}
@@ -704,32 +705,18 @@ class Mook:
         notes += "".join(f"<p>{esc(n)}</p>" for n in self.notes)
         blurb = TEXT["factions"][b["faction"]]["blurb"]
         desc = (f"<p>{esc(t['desc'])}</p><p><em>{esc(faction)}:</em> {esc(blurb)}</p>"
-                + ("<p><small>Stat block by Neon Hub. Portrait:" if b.get("own") else
-                   f"<p><small>Stat block from {esc(SOURCE)} by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy. Portrait:") +
-                f" Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>")
+                + ("<p><small>Stat block by Neon Hub.</small></p>" if b.get("own") else
+                   f"<p><small>Stat block from {esc(SOURCE)} by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>"))
         system["information"] = {"description": desc, "alias": "", "history": "", "notes": notes}
-        img = f"{ART}/{b['slug']}.webp"
-        if not os.path.exists(os.path.join(ROOT, "assets/art/mooks", f"{b['slug']}.webp")):
-            NOTES.append(f"{b['name']}: no portrait")
-            img = f"{G.SYS}/default/Default_Mook.svg"
         # named from the block's heading (Corgo's row labels repeat in two places); bosses by their own name
         prefix = PREFIX.get(faction, faction)
         name = b["name"] if b["layout"] == "full" else f"{prefix} {b['title']}".strip()
-        # a named mook with a top-down token (assets/art/tokens) uses it; everyone else stands as the portrait in a round token
-        # a round token made from the portrait (tools/gen/ring_tokens.py): Foundry's own ring doesn't crop the picture it frames
-        round_ = f"assets/art/ring/{b['slug']}.webp"
-        token = {"texture": {"src": f"modules/{G.MOD}/{round_}" if os.path.exists(os.path.join(ROOT, round_)) else img}, "ring": {"enabled": False}}
-        if os.path.exists(os.path.join(ROOT, "assets/art/tokens", f"{b['slug']}.webp")):
-            token = {"texture": {"src": f"modules/{G.MOD}/assets/art/tokens/{b['slug']}.webp"}, "ring": {"enabled": False}}
-        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": name, "type": "mook", "img": img, "folder": folder(faction),
+        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": name, "type": "mook", "img": mook_art.DEFAULT, "folder": folder(faction),
                 "system": system, "items": self.items, "effects": [],
                 "prototypeToken": {"name": name, "actorLink": False, "width": 1, "height": 1, "disposition": -1,
-                                   "displayName": 20, "displayBars": 20, "bar1": {"attribute": "derivedStats.hp"}, **token},
+                                   "displayName": 20, "displayBars": 20, "bar1": {"attribute": "derivedStats.hp"}},
                 "flags": {**G.MIGRATION, G.MOD: {"mook2070": {"slug": b["slug"], "faction": faction, "threat": b["level"], **({"own": True} if b.get("own") else {})}}},
                 "ownership": {"default": 0}}
-
-
-TOKENS = f"modules/{G.MOD}/assets/art/tokens"
 
 
 class Drone(Mook):
@@ -789,21 +776,12 @@ class Drone(Mook):
             notes.append(d["note"])
         if self.missing:
             notes.append(("Built in: " if d.get("company") else "Also carries (no catalog item): ") + "; ".join(self.missing))
-        system["information"] = {"description": self.doc["system"]["description"]["value"]
-                                 + "<p><small>Art: Neon Hub fan art of the Cyberpunk 2077 setting (CD PROJEKT RED), free to use, not for sale.</small></p>",
+        system["information"] = {"description": self.doc["system"]["description"]["value"],
                                  "alias": "", "history": "", "notes": "<p>" + " • ".join(head) + "</p>" + "".join(f"<p>{esc(n)}</p>" for n in notes if n)}
-        img = f"{ART}/{b['slug']}.webp"
-        if not os.path.exists(os.path.join(ROOT, "assets/art/mooks", f"{b['slug']}.webp")):
-            NOTES.append(f"{b['name']}: no art")
-            img = f"{G.SYS}/default/Default_Mook.svg"
-            system["information"]["description"] = self.doc["system"]["description"]["value"]  # no art, so no art credit
-        token = {"texture": {"src": img}, "ring": {"enabled": True, "colors": {"ring": "#05d9e8", "background": "#07070b"}}}
-        if os.path.exists(os.path.join(ROOT, "assets/art/tokens", f"{b['slug']}.webp")):
-            token = {"texture": {"src": f"{TOKENS}/{b['slug']}.webp"}, "ring": {"enabled": False}}
-        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": img, "folder": folder(d.get("folder", "Drones")),
+        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": mook_art.DEFAULT, "folder": folder(d.get("folder", "Drones")),
                 "system": system, "items": self.items, "effects": [],
                 "prototypeToken": {"name": b["name"], "actorLink": False, "width": d["size"], "height": d["size"], "disposition": d.get("disposition", -1),
-                                   "displayName": 20, "displayBars": 20, "bar1": {"attribute": "derivedStats.hp"}, **token},
+                                   "displayName": 20, "displayBars": 20, "bar1": {"attribute": "derivedStats.hp"}},
                 "flags": {**G.MIGRATION, G.MOD: ({"companyDrone": {"id": d["company"], "slug": b["slug"], "cn": cn}} if d.get("company")
                                                 else {"drone2070": {"slug": b["slug"], "cn": cn}})}, "ownership": {"default": 0}}
 
@@ -859,11 +837,10 @@ class TeamMember(Mook):
             notes.append("Ride (its item is on the sheet; the vehicle to put on the map is in Neon Hub's vehicles compendium): " + "; ".join(self.rides))
         system["information"] = {"description": "".join(f"<p>{esc(p)}</p>" for p in self.about["text"]), "alias": "", "history": "",
                                  "notes": "<p><strong>Exec Team Member:</strong> " + esc(d["name"].split(": ")[1]) + " (Teamwork 3+)</p>" + "".join(f"<p>{esc(n)}</p>" for n in notes)}
-        img = f"{G.SYS}/default/Default_Mook.svg"
-        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": img, "folder": folder("Team Members"),
+        return {"_id": self.aid, "_key": f"!actors!{self.aid}", "name": b["name"], "type": "mook", "img": mook_art.DEFAULT, "folder": folder("Team Members"),
                 "system": system, "items": self.items, "effects": [],
                 "prototypeToken": {"name": b["name"], "actorLink": True, "width": 1, "height": 1, "disposition": 1, "displayName": 20, "displayBars": 20,
-                                   "bar1": {"attribute": "derivedStats.hp"}, "texture": {"src": img}, "ring": {"enabled": False}},
+                                   "bar1": {"attribute": "derivedStats.hp"}},
                 "flags": {**G.MIGRATION, G.MOD: {"teamMember": {"job": self.job, "slug": b["slug"]}}}, "ownership": {"default": 0}}
 
 
@@ -900,6 +877,8 @@ def main():
     actors += [Drone(d).build() for d in company]
     team = json.load(open(os.path.join(HERE, "data/team.json"), encoding="utf-8"))  # an Exec's Team Members, one per job
     actors += [TeamMember(job, d, team).build() for job, d in team["jobs"].items()]
+    G.AW.actors(actors, {(d["type"], d["name"].lower()): d for d in G.ITEMS.values()})
+    NOTES.extend(mook_art.dress(actors, ROOT))  # portraits and tokens
     for i, a in enumerate(actors):
         a["sort"] = i * 100
     d = os.path.join(ROOT, "packs/_source", PACK)

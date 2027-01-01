@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.46.4
+
+### Fixed
+
+Every window, button and request was gone over as a player at an online table uses it.
+
+- **Only a Headquarters' crew spends for it.** With "players see every HQ" on, anyone could ask to spend another crew's HQ IP and split
+  the bill across their wallets. The GM's prompt now says what a request costs in eurobucks and who pays, and the log names the player
+  who asked. A player taken off the crew no longer keeps the open window, and gets or loses the Headquarters button at once.
+- **A Headquarters' linked scene or character** opens only for players it's shared with. A hidden NET Architecture could be viewed.
+- **An entry shown to players** in the Neon Journal keeps the pages with a permission of their own hidden. Showing one page shows that
+  page. When the journal is closed, the entry is shut again.
+- **A character who changes hands** brings their journal: the new owner is offered it, and the GM's client gives them access.
+- **Lifestyle requests** take items on sale, not one off a character's sheet with its own price or loan terms. The GM sees the cost.
+- **The Neon Clock** moves a day at most at a player's request.
+- **No GM online:** hub buttons that can't run, and votes on a time skip or downtime, now say so. A vehicle's upgrades and the weapon
+  taken off its mount are still counted when its owner changes them.
+- **With Street Cred shared across the crew,** Style Check no longer shows another character's eurobucks, and Recognize and Facedown
+  are only on your own character. A rival's log no longer names a hidden faction. A player's mutual relationship no longer overwrites
+  how another player's character feels.
+- **A player who owns one character but has none assigned** gets that character in companion windows, living screens and Role buttons.
+- Only the GM can open windows on other people's screens, post the forecast or mount a free weapon from the module's API.
+- With an assistant GM online, calendars are moved to characters once, and two GMs answering the same mount menu give one weapon.
+
 ## 1.46.3
 
 ### Fixed

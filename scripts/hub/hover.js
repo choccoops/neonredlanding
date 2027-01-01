@@ -1,5 +1,5 @@
-import { MODULE_ID, TILE_FLAG, HOVER_FLAG } from "../constants.js";
-import { Compat } from "../compat.js";
+import { MODULE_ID, MATT_ID, TILE_FLAG, HOVER_FLAG } from "../constants.js";
+import { Compat, Notify } from "../compat.js";
 
 /**
  * Lights hub buttons up under the pointer.
@@ -19,6 +19,7 @@ export const HubHover = {
   init() {
     // Same pointer source as MATT's own hover triggers.
     document.body.addEventListener("pointermove", () => this.move());
+    document.body.addEventListener("click", (event) => this.clicked(event));
     Hooks.on("canvasReady", () => {
       this.prepare();
     });
@@ -72,10 +73,28 @@ export const HubHover = {
     if (tile) this.enter(tile);
   },
 
-  /** The topmost visible button with a lit image under a point. */
-  tileAt({ x, y }) {
+  /**
+   * A button clicked with no GM on, in a world whose Active Tile Triggers setting keeps players from running tiles
+   * themselves: nothing would happen at all, so say why.
+   */
+  clicked(event) {
+    if (game.user.isGM || Compat.activeGM || event?.target?.id !== "board" || !canvas?.ready || !canvas.tokens?.active) return false;
+    const pointer = canvas.app?.renderer?.events?.pointer;
+    const ids = Array.from(canvas.scene?.tiles ?? []).filter((t) => t.getFlag(MODULE_ID, TILE_FLAG) && t.flags?.[MATT_ID]?.actions?.length).map((t) => t.id);
+    if (!pointer || !this.tileAt(pointer.getLocalPosition(canvas.stage), ids)) return false;
+    try {
+      if (game.settings.get(MATT_ID, "allow-player")) return false;
+    } catch {
+      return false;
+    }
+    Notify.warn(game.i18n.localize("NEONHUB.Error.NoGM"));
+    return true;
+  },
+
+  /** The topmost visible button (one with a lit image, unless told which) under a point. */
+  tileAt({ x, y }, ids = this.lit.keys()) {
     let best = null;
-    for (const id of this.lit.keys()) {
+    for (const id of ids) {
       const tile = canvas.tiles?.get(id);
       if (!tile?.mesh || (tile.document.hidden && !game.user.isGM)) continue;
       const { x: tx, y: ty, width, height } = tile.document;

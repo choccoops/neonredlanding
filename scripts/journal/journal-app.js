@@ -23,6 +23,13 @@ const SECTION_ICONS = {
   story: "fa-solid fa-scroll",
   downtime: "fa-solid fa-mug-hot"
 };
+/** This user's permission on a document as it's saved, whatever was lent for a showing. `inherit`: what "inherit" stands for. */
+function sourceLevel(doc, inherit = 0) {
+  const own = doc._source?.ownership ?? doc.ownership ?? {};
+  const level = own[game.user.id] ?? own.default ?? 0;
+  return level < 0 ? inherit : level;
+}
+
 const KIND_ICONS = { gig: "fa-solid fa-briefcase", screamsheet: "fa-solid fa-newspaper", lore: "fa-solid fa-earth-americas", profile: "fa-solid fa-id-card", diary: "fa-solid fa-feather", session: "fa-solid fa-clapperboard", downtime: "fa-solid fa-mug-hot", text: "fa-solid fa-file-lines", image: "fa-solid fa-image", video: "fa-solid fa-film", pdf: "fa-solid fa-file-pdf" };
 const GIG_MOVES = { found: ["take", "complete", "fail"], active: ["complete", "fail"], completed: ["reopen"], failed: ["reopen"] };
 const MOVE_ICONS = { take: "fa-solid fa-handshake", complete: "fa-solid fa-circle-check", fail: "fa-solid fa-skull", reopen: "fa-solid fa-rotate-left" };
@@ -90,8 +97,8 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
     this.search = "";
     this.history = [];
     this.future = [];
-    // Entries the GM showed this user without giving them permission.
-    this.temp = new Set();
+    // Entries the GM showed this user without giving them permission: id -> the one page shown, or null for the whole entry.
+    this.temp = new Map();
   }
 
   /** Turned on (per player) to open journals here. */
@@ -117,7 +124,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       entry = entry.parent;
     }
     if (entry instanceof JournalEntry) {
-      if (temp) app.temp.add(entry.id);
+      if (temp) app.temp.set(entry.id, app.temp.get(entry.id) === null ? null : pageId ?? null);
       app.go({ section: JournalStore.section(entry), entryId: entry.id, pageId });
     } else if (section && SECTIONS.includes(section)) {
       app.go({ section, entryId: null, pageId: null });
@@ -156,7 +163,26 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   pageVisible(entry, page) {
-    return page.testUserPermission(game.user, "OBSERVER") || this.temp.has(entry.id);
+    if (!this.temp.has(entry.id)) return page.testUserPermission(game.user, "OBSERVER");
+    if (entry.testUserPermission(game.user, "OWNER")) return true;
+    // Shown one page: that one. Shown the entry: all of it but the pages with a permission of their own that keeps them back.
+    const only = this.temp.get(entry.id);
+    if (only) return page.id === only || sourceLevel(page, sourceLevel(entry)) >= CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
+    return sourceLevel(page, CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER) >= CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
+  }
+
+  /**
+   * "Show players" lends this screen permission on the entry (Foundry writes it on the local copy), and Foundry's own
+   * journal hands it back when it's closed. Ours stands in for that window, so it does the same.
+   */
+  #returnShown() {
+    for (const id of this.temp.keys()) {
+      const entry = game.journal.get(id);
+      if (!entry?._source) continue;
+      entry.ownership = foundry.utils.deepClone(entry._source.ownership);
+      for (const p of entry.pages) p.ownership = foundry.utils.deepClone(p._source.ownership);
+    }
+    this.temp.clear();
   }
 
   get entry() {
@@ -315,7 +341,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
       canEdit: entry.isOwner,
       playersSee: JournalStore.playersSee(entry),
       gmOnly: !JournalStore.anyPlayerSees(entry),
-      isStory: section === "story",
+      canAddSession: isGM && section === "story",
       isCharacter: section === "characters",
       // An entry with no pages yet: its owner gets the page bar (to add one), anyone else just knows it exists.
       limited: !pages.length && !entry.isOwner,
@@ -452,6 +478,7 @@ export class NeonJournal extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onClose(options) {
     super._onClose?.(options);
+    this.#returnShown();
     if (NeonJournal.instance === this) NeonJournal.instance = null;
   }
 

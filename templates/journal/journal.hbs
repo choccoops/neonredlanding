@@ -84,7 +84,7 @@
       {{/each}}
       {{#if entry.canEdit}}
       {{#if entry.isCharacter}}<button type="button" class="nh-jr-add" data-action="addLog"><i class="fa-solid fa-feather"></i> {{localize "NEONHUB.Journal.Diary.Add"}}</button>{{/if}}
-      {{#if entry.isStory}}<button type="button" class="nh-jr-add" data-action="addSession"><i class="fa-solid fa-clapperboard"></i> {{localize "NEONHUB.Journal.Session.Add"}}</button>{{/if}}
+      {{#if entry.canAddSession}}<button type="button" class="nh-jr-add" data-action="addSession"><i class="fa-solid fa-clapperboard"></i> {{localize "NEONHUB.Journal.Session.Add"}}</button>{{/if}}
       <button type="button" class="nh-jr-add" data-action="addPage"><i class="fa-solid fa-plus"></i> {{localize "NEONHUB.Journal.AddPage"}}</button>
       {{/if}}
     </nav>

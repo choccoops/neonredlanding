@@ -1,5 +1,5 @@
 import { MODULE_ID, COMBAT_ID, HOME_ID, COMPANION_MODULES, COMPANION_WINDOWS } from "./constants.js";
-import { Notify } from "./compat.js";
+import { Compat, Notify } from "./compat.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
@@ -71,7 +71,7 @@ export const Companions = {
       Notify.warn(L("NEONHUB.Companion.GMOnly", { window: this.label(key) }));
       return null;
     }
-    const actor = w.actor ? canvas?.tokens?.controlled?.map((t) => t.actor).find((a) => a?.isOwner) ?? game.user.character ?? null : null;
+    const actor = w.actor ? canvas?.tokens?.controlled?.map((t) => t.actor).find((a) => a?.isOwner) ?? Compat.ownCharacter() : null;
     try {
       return COMPANION_CALLS[key](game.modules.get(w.module).api, actor);
     } catch (err) {

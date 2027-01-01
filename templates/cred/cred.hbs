@@ -45,10 +45,10 @@
           <b>{{rep.value}}</b>
           {{#if isGM}}<button type="button" class="nh-cal-icon" data-action="rep" data-step="1" aria-label="{{localize 'NEONHUB.Cred.Up'}}"><i class="fa-solid fa-plus"></i></button>{{/if}}
         </div>
-        <div class="nh-cred-rep-rolls">
+        {{#if canRoll}}<div class="nh-cred-rep-rolls">
           <button type="button" class="nh-cal-btn" data-action="recognize" data-tooltip="{{localize 'NEONHUB.Cred.Rep.RecognizeHint'}}"><i class="fa-solid fa-eye"></i> {{localize "NEONHUB.Cred.Rep.Recognize"}}</button>
           <button type="button" class="nh-cal-btn" data-action="facedown" data-tooltip="{{localize 'NEONHUB.Cred.Rep.FacedownTip'}}"><i class="fa-solid fa-face-angry"></i> {{localize "NEONHUB.Cred.Rep.Facedown"}}</button>
-        </div>
+        </div>{{/if}}
       </div>
     </header>
 

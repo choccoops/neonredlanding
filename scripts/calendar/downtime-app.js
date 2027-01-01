@@ -391,14 +391,20 @@ export class DowntimeVoteApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onPreset(event, target) {
     this.minutes = Number(target.dataset.minutes) || this.minutes;
     const session = DowntimeVoteApp.session;
-    if (!game.user.isGM && session) HubSocket.emit("dtv.vote", { id: session.id, minutes: this.minutes }, session.users);
+    if (!game.user.isGM && session) DowntimeVoteApp.#cast(session, this.minutes);
     else this.render();
   }
 
   static #onVote() {
     const session = DowntimeVoteApp.session;
     this.#readFields();
-    if (session) HubSocket.emit("dtv.vote", { id: session.id, minutes: this.minutes }, session.users);
+    if (session) DowntimeVoteApp.#cast(session, this.minutes);
+  }
+
+  /** Send this user's vote. With the GM gone nobody can act on it, so say that instead of showing it as cast. */
+  static #cast(session, minutes) {
+    if (!Compat.activeGM) return Notify.warn(L("NEONHUB.Error.NoGM"));
+    return HubSocket.emit("dtv.vote", { id: session.id, minutes }, session.users);
   }
 
   static #onUseCall() {
@@ -425,6 +431,7 @@ export class DowntimeVoteApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onCallOff() {
+    if (!game.user.isGM) return;
     const session = DowntimeVoteApp.session;
     if (session) {
       const others = session.users.filter((id) => id !== game.user.id);

@@ -211,7 +211,8 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       const shopDistrict = kind === "d" ? district(id) ?? DISTRICTS[0] : null;
       const style = targetStyle({ district: shopDistrict, faction });
-      const wallet = CPR.hasWealth(actor) ? CPR.getWealth(actor) : 0;
+      // Street Cred shared across the crew doesn't share their money.
+      const wallet = actor.isOwner && CPR.hasWealth(actor) ? CPR.getWealth(actor) : 0;
       const budget = this.budget ?? wallet;
       const list = shoppingList(an, await FashionOps.catalog(), { style, faction: faction?.id ?? null, budget });
       const after = analyze(list.kit);
@@ -223,7 +224,7 @@ export class FashionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ],
         style: styleName(style),
         budget,
-        wallet: eb(wallet),
+        wallet: actor.isOwner ? eb(wallet) : "",
         isFaction: !!faction,
         buy: list.buy.map((b) => ({ ...b, typeLabel: L(`NEONHUB.Fashion.Type.${b.type}`), price: eb(b.price), faction: b.faction ? factionName(b.faction) : null })),
         spent: eb(list.spent),

@@ -83,6 +83,17 @@ export const Compat = {
     return game.users.activeGM ?? game.users.find((u) => u.isGM && u.active) ?? null;
   },
 
+  /**
+   * The character someone at this keyboard means when they name none: the one assigned to them, else the only one they
+   * own (a player is often made an owner and never given the character in their user settings).
+   */
+  ownCharacter() {
+    if (game.user.character) return game.user.character;
+    if (game.user.isGM) return null;
+    const mine = (game.actors?.filter?.((a) => a.type === "character" && a.isOwner)) ?? [];
+    return mine.length === 1 ? mine[0] : null;
+  },
+
   /** Where generated images are uploaded: The Forge's asset library when hosted there, else the Data folder. */
   get uploadSource() {
     // The Forge declares its class at the top level of a script: a name to use, not a property of globalThis.

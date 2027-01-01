@@ -293,7 +293,7 @@ export const CredStore = {
         for (const id of rivals) {
           const rival = s.factions.find((f) => f.id === id);
           if (!rival || rival.id === faction.id) continue;
-          const rr = changeStanding(p, rival, -1, { ...opts, reason: L("NEONHUB.Cred.EnemyReason", { name: faction.name }) });
+          const rr = changeStanding(p, rival, -1, { ...opts, reason: faction.hidden ? "" : L("NEONHUB.Cred.EnemyReason", { name: faction.name }) });
           results.push({ faction: rival, ...rr });
           p = rr.person;
         }
@@ -497,6 +497,8 @@ export const CredStore = {
         const mirror = theirs.bonds.find((x) => x.target === actor.uuid);
         // The other side of a hidden bond is hidden too, and a player's save leaves a hidden one alone.
         if (mirror?.hidden && !user.isGM) return s;
+        // Nor can one player rewrite how another's character feels: only a bond both already share moves with theirs.
+        if (mirror && !mirror.mutual && !user.isGM && !other.testUserPermission(user, "OWNER")) return s;
         s.people[other.uuid] = upsertBond(theirs, mirror
           ? { ...mirror, value: b.value, romance: b.romance, mutual: true, hidden: user.isGM ? b.hidden : mirror.hidden }
           : { id: foundry.utils.randomID(12), target: actor.uuid, name: actor.name, img: actor.img, value: b.value, romance: b.romance, mutual: true, hidden: b.hidden });

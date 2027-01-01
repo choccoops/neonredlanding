@@ -221,6 +221,8 @@ export class CredApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const heat = person.heat;
 
     context.actor = { uuid: actor.uuid, name: actor.name, img: actor.img };
+    // The crew's numbers may be shared; rolling for someone is still their owner's.
+    context.canRoll = isGM || actor.isOwner;
     context.rep = { value: rep, level: L(`NEONHUB.Cred.Rep.${Math.max(0, Math.min(10, rep))}`), hasLedger: !!actor.system?.reputation };
     context.heat = { value: signed(heat), key: heatBand(heat), label: L(`NEONHUB.Cred.Heat.${heatBand(heat)}`), does: L(`NEONHUB.Cred.HeatDoes.${heatBand(heat)}`), bar: barOf(heat), hot: heat > 0 };
     context.member = member ? {

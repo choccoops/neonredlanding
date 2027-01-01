@@ -32,6 +32,14 @@ export class HubSocket {
     this.#events.set(event, handler);
   }
 
+  /**
+   * An event that opens a window on this screen: the GM's to send (a hub button's click runs on the GM's client), this
+   * user's own, or anyone's while no GM is on and Monk's Active Tile Triggers runs the click on the player's client.
+   */
+  static onOpen(event, handler) {
+    this.on(event, (payload, sender) => (sender?.isGM || sender?.id === game.user.id || (sender && !Compat.activeGM) ? handler(payload, sender) : null));
+  }
+
   /** Send an event to the listed users (or everyone). Runs locally too when this user is listed. */
   static emit(event, payload = {}, userIds = null) {
     const targets = Array.isArray(userIds) ? userIds : null;

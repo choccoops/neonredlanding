@@ -100,7 +100,12 @@ export const WorldOps = {
    */
   async characterJournal(actor) {
     const existing = this.journalOf(actor);
-    if (existing) return existing;
+    // A character who changed hands: the GM's client gives the new owner the journal too.
+    if (existing && (existing.isOwner && !game.user.isGM)) return existing;
+    if (existing && game.user.isGM) {
+      await this.shareWithOwners(existing, actor);
+      return existing;
+    }
     if (!game.user.isGM) {
       const uuid = await HubSocket.request("journal.character", { actor: actor.uuid });
       return fromUuid(uuid);
@@ -117,6 +122,15 @@ export const WorldOps = {
       flags: { [MODULE_ID]: { [ENTRY_FLAG]: { section: "characters", created: Date.now(), actor: actor.uuid } } },
       pages: [profile]
     });
+  },
+
+  /** GM: whoever owns the character owns their journal (never takes it from anyone). Returns whether anything changed. */
+  async shareWithOwners(entry, actor) {
+    const { OWNER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+    const missing = game.users.filter((u) => !u.isGM && actor.testUserPermission(u, "OWNER") && !entry.testUserPermission(u, "OWNER"));
+    if (!missing.length) return false;
+    await entry.update(Object.fromEntries(missing.map((u) => [`ownership.${u.id}`, OWNER])));
+    return true;
   },
 
   /** GM: a journal for every player character that hasn't got one. */
@@ -138,7 +152,10 @@ export const WorldOps = {
     const list = game.user.isGM
       ? game.actors.filter((a) => a.type === "character").sort((a, b) => (b.hasPlayerOwner - a.hasPlayerOwner) || a.name.localeCompare(b.name))
       : game.actors.filter((a) => a.type === "character" && a.isOwner).sort((a, b) => a.name.localeCompare(b.name));
-    return list.filter((a) => !this.journalOf(a));
+    return list.filter((a) => {
+      const entry = this.journalOf(a);
+      return !entry || (!game.user.isGM && !entry.isOwner);
+    });
   },
 
   /** A new log entry in a character's journal, dated on their calendar. */

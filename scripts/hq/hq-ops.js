@@ -4,7 +4,7 @@ import { CPR } from "../cpr.js";
 import { HubSocket } from "../socket.js";
 import {
   HQStore, HQ_COST, IMPROVEMENTS, purchaseBlocker, upgradeBlocker, humanityFormula, monthlyRent, rentSettled,
-  lifestyleDiscount, logEntry, maxUpgrades
+  lifestyleDiscount, logEntry, maxUpgrades, isCrew
 } from "./hq-data.js";
 import { humanityBonus } from "../lifestyle/ls-data.js";
 import { LifestyleStore } from "../lifestyle/ls-store.js";
@@ -34,20 +34,30 @@ export class HQOps {
     if (!["purchase", "upgrade", "payRent"].includes(op)) throw new Error(L("NEONHUB.Error.NotAllowed"));
     const hq = HQStore.get(payload.id);
     if (!hq) throw new Error(L("NEONHUB.Error.NoHQ"));
-    if (!HQStore.visibleTo(user).some((h) => h.id === hq.id)) throw new Error(L("NEONHUB.Error.NotCrew"));
+    // "Players see every HQ" is for looking: only its crew spends its HQ IP and its money.
+    if (!isCrew(hq, user)) throw new Error(L("NEONHUB.Error.NotOnCrew"));
+    if (op !== "payRent") {
+      const blocker = (op === "purchase" ? purchaseBlocker : upgradeBlocker)(hq, payload.key);
+      if (blocker) throw new Error(L(blocker));
+    }
     // One wallet paying for everyone has to be the asking player's own.
+    let payer = null;
     if (payload.payment?.mode === "one") {
-      const payer = await fromUuid(payload.payment.uuid);
+      payer = await fromUuid(payload.payment.uuid);
       if (!payer?.testUserPermission(user, "OWNER")) throw new Error(L("NEONHUB.Error.NotAllowed"));
+      if (!hq.crew.includes(payer.uuid)) throw new Error(L("NEONHUB.Error.PayerNotCrew"));
     }
     if (op === "payRent" && rentSettled(hq)) throw new Error(L("NEONHUB.Error.RentPaid"));
     const what = op === "payRent"
       ? L("NEONHUB.HQ.Request.PayRent", { rent: eb(monthlyRent(hq)) })
       : L(`NEONHUB.HQ.Request.${op}`, { name: L(`NEONHUB.Improvement.${payload.key}.Name`), cost: HQ_COST });
+    // What it costs in eurobucks and whose they are: an even split charges characters the asking player doesn't own.
+    const cost = op === "payRent" ? monthlyRent(hq) : op === "purchase" ? IMPROVEMENTS[payload.key].eb ?? 0 : 0;
+    const money = cost > 0 ? `<p>${esc(payer ? L("NEONHUB.HQ.Request.PaidBy", { amount: eb(cost), name: payer.name }) : L("NEONHUB.HQ.Request.PaidSplit", { amount: eb(cost) }))}</p>` : "";
     const ok = await Compat.DialogV2.confirm({
       classes: ["neon-hub", "nh-cal-dialog"],
       window: { title: L("NEONHUB.HQ.Request.Title") },
-      content: `<p>${L("NEONHUB.HQ.Request.Body", { user: esc(user.name), what: esc(what), hq: esc(hq.name) })}</p>`,
+      content: `<p>${L("NEONHUB.HQ.Request.Body", { user: esc(user.name), what: esc(what), hq: esc(hq.name) })}</p>${money}`,
       rejectClose: false
     });
     if (!ok) throw new Error(L("NEONHUB.Error.Declined"));
@@ -79,7 +89,7 @@ export class HQOps {
     if (!delta) return hq;
     if (hq.ip + delta < 0) throw new Error(L("NEONHUB.Error.IPBelowZero"));
     hq.ip += delta;
-    logEntry(hq, reason?.trim() || L(delta > 0 ? "NEONHUB.HQ.Log.Awarded" : "NEONHUB.HQ.Log.Removed"), delta);
+    logEntry(hq, reason?.trim() || L(delta > 0 ? "NEONHUB.HQ.Log.Awarded" : "NEONHUB.HQ.Log.Removed"), delta, user);
     return HQStore.save(hq);
   }
 
@@ -95,7 +105,7 @@ export class HQOps {
       hq.ip -= HQ_COST;
       hq.improvements[key].owned = true;
       hq.improvements[key].upgrades = 0;
-      logEntry(hq, L("NEONHUB.HQ.Log.Bought", { name }) + (def.eb ? ` (+${eb(def.eb)})` : ""), -HQ_COST);
+      logEntry(hq, L("NEONHUB.HQ.Log.Bought", { name }) + (def.eb ? ` (+${eb(def.eb)})` : ""), -HQ_COST, user);
       const saved = await HQStore.save(hq);
       await this.#announce(saved, L("NEONHUB.HQ.Chat.Bought", { name, hq: saved.name }));
       return saved;
@@ -115,7 +125,7 @@ export class HQOps {
     const name = L(`NEONHUB.Improvement.${key}.Name`);
     // "Morale Boost 3" is its third Upgrade; a tiered Improvement (the Deep Dive Suite) was tier 1 when bought.
     const label = maxUpgrades(key, hq) > 1 ? `${name} ${imp.upgrades + (IMPROVEMENTS[key].tiers ? 1 : 0)}` : name;
-    logEntry(hq, L("NEONHUB.HQ.Log.Upgraded", { name: label }), -HQ_COST);
+    logEntry(hq, L("NEONHUB.HQ.Log.Upgraded", { name: label }), -HQ_COST, user);
     const saved = await HQStore.save(hq);
     await this.#announce(saved, L("NEONHUB.HQ.Chat.Upgraded", { name: label, hq: saved.name }));
     return saved;
@@ -129,7 +139,7 @@ export class HQOps {
       // The DLC: a destroyed HQ means starting over; every benefit is gone.
       for (const imp of Object.values(hq.improvements)) Object.assign(imp, { owned: false, upgrades: 0 });
     }
-    logEntry(hq, L(`NEONHUB.HQ.Log.Status.${status}`));
+    logEntry(hq, L(`NEONHUB.HQ.Log.Status.${status}`), 0, user);
     return HQStore.save(hq);
   }
 
@@ -141,7 +151,7 @@ export class HQOps {
     if (rent > 0) await this.#collect(hq, rent, payment, L("NEONHUB.Ledger.Rent", { hq: hq.name }), user);
     hq.housing.rentPaid = true;
     if (hq.status === "lost") hq.status = "active";
-    logEntry(hq, L("NEONHUB.HQ.Log.RentPaid", { rent: eb(rent) }));
+    logEntry(hq, L("NEONHUB.HQ.Log.RentPaid", { rent: eb(rent) }), 0, user);
     return HQStore.save(hq);
   }
 
@@ -168,7 +178,7 @@ export class HQOps {
     hq.month += 1;
     const rent = monthlyRent(hq);
     hq.housing.rentPaid = rent <= 0;
-    logEntry(hq, L("NEONHUB.HQ.Log.NewMonth", { n: hq.month }));
+    logEntry(hq, L("NEONHUB.HQ.Log.NewMonth", { n: hq.month }), 0, user);
     const saved = await HQStore.save(hq);
 
     const content = await Compat.renderTemplate(`modules/${MODULE_ID}/templates/hq/month-card.hbs`, {

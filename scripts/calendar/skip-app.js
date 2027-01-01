@@ -5,7 +5,7 @@ import { Clock } from "./clock.js";
 import { formatTime, minutesOfDay, DAY_MINUTES } from "./clock-time.js";
 import { phaseEvents, localMidnight, litPath } from "./moon.js";
 import { skyModel, sunAt, moonAt, skyEvents, skyColors, groupCall, skipLabel, windDuration, skySkip, shownEvents } from "./skip-sky.js";
-import { Notify } from "../compat.js";
+import { Compat, Notify } from "../compat.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -388,6 +388,7 @@ export class SkipTimeApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onVote() {
     const session = SkipTimeApp.session;
     if (!session) return;
+    if (!Compat.activeGM) return Notify.warn(L("NEONHUB.Error.NoGM"));
     HubSocket.emit("skipVote", { id: session.id, minutes: this.minutes }, this.audience);
   }
 

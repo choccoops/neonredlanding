@@ -79,6 +79,7 @@ export class LifestyleOps {
     const actor = await fromUuid(payload.actor);
     if (!actor) throw new Error(L("NEONHUB.Lifestyle.Error.NoActor"));
     if (!actor.testUserPermission(user, "OWNER")) throw new Error(L("NEONHUB.Error.NotAllowed"));
+    if (op === "add") await this.#checkSource(payload.source, user);
     const what = await this.#describeRequest(op, payload, actor);
     const ok = await Compat.DialogV2.confirm({
       classes: ["neon-hub", "nh-cal-dialog"],
@@ -89,12 +90,30 @@ export class LifestyleOps {
     if (!ok) throw new Error(L("NEONHUB.Error.Declined"));
   }
 
+  /**
+   * What a player asks to add has to be something on sale to them: an item of a compendium or of the world they can see.
+   * A piece on some character's sheet is that owner's to edit, prices and loan terms included.
+   */
+  static async #checkSource(uuid, user) {
+    const source = typeof uuid === "string" ? await fromUuid(uuid) : null;
+    if (!(source instanceof Item) || !source.getFlag(MODULE_ID, LS_FLAG)) throw new Error(L("NEONHUB.Lifestyle.Error.NoItem"));
+    const open = source.pack ? game.packs.get(source.pack)?.testUserPermission(user, "OBSERVER") : !source.parent && source.testUserPermission(user, "LIMITED");
+    if (!open) throw new Error(L("NEONHUB.Error.NotAllowed"));
+  }
+
   static async #describeRequest(op, payload, actor) {
-    const itemName = payload.item ? actor.items.get(payload.item)?.name : (await fromUuid(payload.source))?.name;
+    const source = op === "add" ? await fromUuid(payload.source) : null;
+    const itemName = source ? source.name : actor.items.get(payload.item)?.name;
     const what = L(`NEONHUB.Lifestyle.Request.${op}`, { item: itemName ?? "?" });
-    // A loan request names its size, so the GM isn't approving a blank cheque.
-    const principal = Math.round(Number(payload.principal) || 0);
-    return op === "add" && principal > 0 ? L("NEONHUB.Lifestyle.Request.Borrowing", { what, amount: eb(principal) }) : what;
+    if (!source) return what;
+    const ls = normalizeLifestyle(source.getFlag(MODULE_ID, LS_FLAG));
+    // A loan request names its size, so the GM isn't approving a blank cheque: the loan's own, else what was asked.
+    if (ls.category === "loan") {
+      const principal = ls.loan.principal || Math.round(Number(payload.principal) || 0);
+      return principal > 0 ? L("NEONHUB.Lifestyle.Request.Borrowing", { what, amount: eb(principal) }) : what;
+    }
+    const upfront = ls.upfront || (CATEGORIES[ls.category]?.oneTime ? Number(source.system?.price?.market) || 0 : 0);
+    return upfront > 0 ? L("NEONHUB.Lifestyle.Request.Upfront", { what, amount: eb(upfront) }) : what;
   }
 
   static async #run(op, payload, user) {
@@ -281,7 +300,8 @@ export class LifestyleOps {
    * month; anyone else owes it. Runs once per character.
    */
   static async adoptCalendars() {
-    if (!game.user.isGM) return;
+    // One GM's client: an assistant GM's would write the same flags at the same moment.
+    if (!game.user.isGM || Compat.activeGM?.id !== game.user.id) return;
     for (const actor of LifestyleStore.characters()) {
       const state = LifestyleStore.actorState(actor);
       if (state.paidPeriod !== null) continue;

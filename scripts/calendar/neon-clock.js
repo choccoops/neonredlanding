@@ -20,6 +20,9 @@ export const CLOCK_STATE_SETTING = "neonClockState";
 const ELEMENT_ID = "neon-hub-clock";
 const PHASE_ICON = { night: "fa-moon", dawn: "fa-cloud-sun", day: "fa-sun", dusk: "fa-cloud-moon" };
 
+/** The most a player's own request may move the clock, either way. */
+const DAY_SECONDS = 86400;
+
 /**
  * The Neon Clock: Neon Hub's own on-screen clock for the world clock SmallTime keeps (Foundry's world time). It
  * shows the time, the date of the calendar that moves with the clock, the sky and the day's weather, and gives
@@ -193,7 +196,10 @@ export const NeonClock = {
   /** GM side of a player's request. */
   async advanceFor(user, seconds) {
     if (!this.userMayControl(user)) throw new Error(L("NEONHUB.NeonClock.NoControl"));
-    return Clock.advance(Number(seconds) || 0);
+    // The clock's own buttons and dial stay within a day: a request for more isn't from them, and would run months of rent.
+    const s = Math.round(Number(seconds) || 0);
+    if (Math.abs(s) > DAY_SECONDS) throw new Error(L("NEONHUB.NeonClock.TooFar"));
+    return Clock.advance(s);
   },
 
   /* ---------------------------------------- */

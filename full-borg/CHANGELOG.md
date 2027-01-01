@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.46.4
+
+- Checked as a player uses it: Go Metal stays the GM's, and nothing needed changing. Released with Neon Hub 1.46.4.
+
 ## 1.46.3
 
 - The bodies' chrome does what its cards say, as in Neon Hub 1.46.3: the Kawakami's Mantis Blades and the Fuma's Monowire halve

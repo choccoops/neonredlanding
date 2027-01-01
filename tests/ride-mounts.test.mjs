@@ -77,7 +77,9 @@ for (const shape of SHAPES) {
 test("the weapons a mount can come with: what their cards say, and what the model is listed with", () => {
   const gun = (name, text, system = {}) => ({ _id: name, name, type: "weapon", system: { isRanged: true, handsReq: 2, description: { value: `<p>${text}</p>` }, ...system } });
   const fixture = [
-    gun("Rocket Launcher", "Explosive."),
+    gun("Rocket Launcher", "Explosive.", { weaponSkill: "Heavy Weapons" }),
+    { ...gun("Named Cannon", "One of a kind.", { weaponSkill: "Heavy Weapons" }), flags: { "cpr-neon-hub": { source2070: { chapter: "Iconics" } } } },
+    gun("Assault Rifle", "Autofire.", { weaponSkill: "Shoulder Arms" }),
     gun("Two-Handed Sniper", "BODY 10+ unless mounted."),
     gun("Kolac", "A Nomad can take one when they first install a <strong>Vehicle Heavy Weapon Mount</strong>."),
     gun("Mini-Swarm Launcher", "BODY 17+ unless mounted. A Nomad can take one when they first install a Vehicle Heavy Weapon Mount."),
@@ -88,10 +90,15 @@ test("the weapons a mount can come with: what their cards say, and what the mode
     { ...gun("Scope", "Fits a Vehicle Heavy Weapon Mount."), type: "itemUpgrade" }
   ];
   const list = (...model) => M.choices(fixture, model).map((e) => `${e.group}: ${e.name}`);
-  assert.deepEqual(list(), ["first: Militech Mk. 31 HMG", "first: Kolac", "first: Mini-Swarm Launcher", "mount: Belt-fed", "mount: Twin-Linked Autocannons"]);
+  assert.deepEqual(list(), ["first: Militech Mk. 31 HMG", "first: Kolac", "first: Mini-Swarm Launcher", "mount: Belt-fed", "mount: Twin-Linked Autocannons", "heavy: Rocket Launcher"],
+    "every Heavy Weapons gun comes free with a mount, bar the Iconics; other guns don't");
   assert.deepEqual(list("Two-Handed Sniper", "Twin-Linked Autocannons").slice(0, 2), ["model: Twin-Linked Autocannons", "model: Two-Handed Sniper"], "a model's own gun, whatever its card says");
   const real = M.choices(items).map((e) => `${e.group}: ${e.name}`);
-  assert.deepEqual(real, [
+  const heavy = real.filter((n) => n.startsWith("heavy: "));
+  assert.equal(heavy.length, 32, "the other Heavy Weapons guns in the Item Compendium");
+  for (const n of ["Rocket Launcher", "Grenade Launcher", "Nokota Condor", "Militech Basilisk-Stinger Launcher", "United Armaments Modern Assault Weapon (MAW)"]) assert.ok(heavy.includes(`heavy: ${n}`), n);
+  for (const n of ["Sparky", "Overwatch (Panam’s Rifle)"]) assert.ok(!real.some((r) => r.endsWith(`: ${n}`)), `${n} is an Iconic`);
+  assert.deepEqual(real.filter((n) => !n.startsWith("heavy: ")), [
     "first: Militech M-156E Laramie", "first: Militech Mk. 31 HMG", "first: Rhinemetall EMG-70 Railgun",
     "first: Constitutional Arms M2067 Defender", "first: Midnight Arms MA70 HB", "first: Militech Mk. 29 LMG", "first: MINI-SWARM LAUNCHER", "first: Rostović Kolac",
     "mount: MIL-40L 20MM RECOILLESS AUTOCANNON", "mount: MILITECH VMAT MULTI-LAUNCHER", "mount: Techtronika BMG-570", "mount: TWIN-LINKED AUTOCANNONS"

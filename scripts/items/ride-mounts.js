@@ -24,8 +24,8 @@ const ITEMS_PACK = `${MODULE_ID}.items-2070`;
 export const MOUNT = /^(vehicle heavy weapons? mount|dual weapon mount)\b/i;
 /** The heavy weapons the book names for the mount: offered first. */
 export const COMES_WITH = /mk\.? ?31|emg-?70|m-?156e? laramie/i;
-/** The menu's groups, in order: what this model is listed with, what comes with a first mount, what's made for a mount. */
-export const GROUPS = ["model", "first", "mount"];
+/** The menu's groups, in order: what this model is listed with, what comes with a first mount, what's made for a mount, then every other Heavy Weapons gun. */
+export const GROUPS = ["model", "first", "mount", "heavy"];
 
 const ours = (i) => i?.flags?.[MODULE_ID] ?? {};
 const cardText = (i) => String(i?.system?.description?.value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -81,15 +81,19 @@ export function gunSeat(seats = []) {
 }
 
 /**
- * Does a weapon's card let it come with a Vehicle Heavy Weapon Mount? "first": it says it can be taken with a first
- * mount. "mount": it says it fits one, or goes on nothing else. null: it says neither.
- * @param {object} weapon - { type, system: { isRanged, description: { value } } }
+ * Can a weapon come free with a Vehicle Heavy Weapon Mount? The mount comes with a heavy weapon of the owner's choice
+ * (owner's ruling, as in the original books). "first": its card says it can be taken with a first mount. "mount": its
+ * card says it fits one, or goes on nothing else. "heavy": any other gun fired with Heavy Weapons, bar the Iconics,
+ * which are one of a kind. null: none of these.
+ * @param {object} weapon - { type, system: { isRanged, weaponSkill, description: { value } }, flags }
  */
 export function mountRule(weapon) {
   if (weapon?.type !== "weapon" || !weapon.system?.isRanged) return null;
   const text = cardText(weapon);
   if (/\bfirst (?:install an? )?Vehicle Heavy Weapon Mount\b/i.test(text)) return "first";
-  return /\bVehicle mount only\b|\bFits an? Vehicle Heavy Weapon Mount\b/i.test(text) ? "mount" : null;
+  if (/\bVehicle mount only\b|\bFits an? Vehicle Heavy Weapon Mount\b/i.test(text)) return "mount";
+  const iconic = weapon.flags?.["cpr-neon-hub"]?.source2070?.chapter === "Iconics";
+  return weapon.system.weaponSkill === "Heavy Weapons" && !iconic ? "heavy" : null;
 }
 
 /**
@@ -202,7 +206,7 @@ export const RideMounts = {
   async offer(actor = null) {
     const pack = game.packs?.get(ITEMS_PACK);
     if (!pack) return [];
-    const index = [...(await pack.getIndex({ fields: ["system.isRanged", "system.damage", "system.description.value"] }))];
+    const index = [...(await pack.getIndex({ fields: ["system.isRanged", "system.weaponSkill", "system.damage", "system.description.value", "flags.cpr-neon-hub.source2070.chapter"] }))];
     return choices(index, await this.modelGuns(actor));
   },
 

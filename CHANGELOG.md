@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.46.1
+
+A wider choice for an empty weapon mount, and the Nokota Condor fixed. Checked with unit tests; untested at a live table.
+
+- **A Vehicle Heavy Weapon Mount comes with any Heavy Weapons gun.** The menu for an empty mount now also lists every gun
+  fired with the Heavy Weapons Skill (32 more, under "Other Heavy Weapons"), after the ones whose cards name the mount. The
+  Iconics are left out: they are one of a kind. It is still free, once a mount.
+- **Nokota Condor** is a rocket launcher that takes rockets. It was set up as a sniper rifle taking rifle rounds; it keeps
+  the Sniper Rifle range table its card gives it. A Condor already in a world keeps its old setup: drag in a fresh one.
+
 ## 1.46.0
 
 Weapon mounts come with their weapon: mounted already where the vehicle names it, picked from a menu where it doesn't. Checked with

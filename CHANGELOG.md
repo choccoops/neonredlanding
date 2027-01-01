@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.45.3
+
+Vehicles come with every upgrade their description lists. Checked with unit tests; untested at a live table.
+
+### Fixed
+
+- **Mahir Supron 'Trailbruiser'** was missing everything after its Bulwark Armor: a full stop in its text, where a comma
+  belonged, cut the list short. It now has its Combat Plow, Communications Center, CrystalDome, Heavy Chassis, Improved Engine,
+  Onboard Machine Gun (loaded, on the driver's seat), Reinforced Tires, Sealed Environment, Security Upgrade (Advanced) and
+  Vehicle Heavy Weapon Mount with a Remote Weapon System. The mount is empty, as on the other vehicles with a Mini-Swarm
+  Launcher: the GM is asked what goes on it.
+- **Thorton Colby "Vaquero"** had nothing fitted. It now has its AV-4 Engine Upgrade, Heavy Chassis, Seating Upgrade and an
+  empty Vehicle Heavy Weapon Mount.
+- **Ural Kombinat AM-773** has its Heavy Chassis. Its SDP stays 200, which already counted it.
+- **Seven more with something missing:** the Quadra Turbo-R "Raijin" has its two Onboard Machine Guns, the Dayton M405 AdZep its
+  Communications Center, the Garbage Aerozep its Titanic Hull (and its text a missing full stop), the Rayfield Galatine and Wygar
+  their Hardwired Locks, and the Militech Missile Carrier and Arasaka Kujira Supercarrier a Remote Weapon System for each mount.
+
+No vehicle's SDP, SP, MOVE or seats changed: the printed numbers already count these upgrades.
+
+Copies already in a world keep their old fit; drag in a fresh one for the new. Don't add the missing upgrades to an old copy, by
+hand or with `api.items.refitRides()`: its numbers already count them, and a Heavy Chassis would add its 20 SDP again.
+
 ## 1.45.2
 
 Vehicle fixes from the rebuilt Item Compendium. Checked with unit tests; untested at a live table.

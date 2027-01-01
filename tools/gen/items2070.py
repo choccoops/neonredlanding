@@ -19,6 +19,7 @@ MOD = "cpr-neon-hub"
 SYS = "systems/cyberpunk-red-core/icons/compendium"
 MIGRATION = {"cyberpunk-red-core": {"_migration": {"current": 50}}}
 SOURCE = "Item Compendium (2070)"
+ASSETS = f"modules/{MOD}/assets/items"
 B62 = string.ascii_letters + string.digits
 
 
@@ -232,7 +233,10 @@ TEXT_FIX = [(" (The DLC's summary table says 2 slots; its full entry says 3.)", 
             ("(Corgo's Projectile Launch System)", "(Projectile Launch System)"),
             ("the CEMK Neuroport Cyberdeck Port", "the Neuroport Cyberdeck Port"),
             # the Militech-internal Basilisk's launcher, as older printings had it
-            ("Multi-Swarm Launcher", "Mini-Swarm Launcher")]
+            ("Multi-Swarm Launcher", "Mini-Swarm Launcher"),
+            # punctuation that cut a model's upgrade list short: the Trailbruiser's, and the Garbage Aerozep's
+            ("Bulwark Armor [x2]. Combat Plow", "Bulwark Armor [x2], Combat Plow"),
+            ("Titanic Hull**Room", "Titanic Hull. **Room")]
 
 
 def fix_text(s):
@@ -526,7 +530,6 @@ def fixup_defaults():
 
 
 SYSDIR = os.environ.get("CPR_SYSTEM", "")
-ASSETS = f"modules/{MOD}/assets/items"
 # weapon icons drawn from the system's, with badges (written to assets/items/weapons at the end)
 DERIVED = {}
 
@@ -1226,7 +1229,7 @@ def add_vehicle(row, header, group, path, tag):
     name = plain(d[header[0]])
     if name in ARMORED_LATE and not num(d.get("SP")):
         d["SP"] = "13"
-    notes = d.get("Type, upgrades & notes", d.get("Notes", ""))
+    notes = fix_text(d.get("Type, upgrades & notes", d.get("Notes", "")))
     sdp, sp, seats, move = num(d.get("SDP")), num(d.get("SP")), max(1, num(d.get("Seats"), 1)), num(d.get("MOVE"))
     kind = vehicle_kind(group, notes)
     bike = bool(re.search(r"\bbike|motorcycle|trike|scooter|bicycle", f"{name} {notes}", re.I)) and kind == "land"
@@ -1673,14 +1676,16 @@ def vehicle_upgrade(name):
 
 
 def upgrades_in(notes):
-    """What the book lists on a model: [(the name as listed, the catalog's upgrade)], and the names nothing matched."""
+    """What the book lists on a model: [(the name as listed, the catalog's upgrade)], and the names nothing matched.
+    What older versions of this missed comes last ("late"): an embedded upgrade's id counts its place, and those stay."""
     text = plain(notes).replace("&amp;", "&")
-    found, missing = [], []
+    found, missing, late = [], [], []
     lists = [m.group(1) for m in re.finditer(r"(?:Upgrades?|Also):\s*(.+)", text)]
     if lists:
         lists = [lists[0]] + [m.group(1) for m in re.finditer(r"Also:\s*(.+)", text)][:1]
     else:
-        m = re.match(r"[^:.]{3,60}:\s*(.+)", text)
+        # "Compact Groundcar: …", or "Compact Groundcar with AV-4 Engine Upgrade, …"
+        m = re.match(r"[^:.]{3,60}:\s*(.+)", text) or re.match(r"[^:.,]{3,40} with (?=[A-Z])(.+)", text)
         lists = [m.group(1)] if m else []
     for part in [p for l in lists for p in split_list(l)]:
         count = re.search(r"\s*(?:\[x(\d+)\]|(?<= )[×x](\d+))(?=\s*(?:[(\[]|$))", part)
@@ -1691,6 +1696,17 @@ def upgrades_in(notes):
         extras = [tech.group(1)] if tech else []
         part = part[tech.end():] if tech else part
         extras += [x for w in re.findall(r"[(\[]w/ ([^)\]]+)", part) for x in re.split(r"\s*&\s*|\s+and\s+", w)]
+        # Named in passing: "200 SDP (including Heavy Chassis)", "a flying billboard with a Communications Center".
+        passing = re.search(r"\(including ([^)]+)\)|^a [^(\[]* with an? (.+)$", part)
+        up = vehicle_upgrade(next(g for g in passing.groups() if g)) if passing else None
+        if up:
+            late.append((up["name"], up))
+            continue
+        front = re.match(r"two front (.+?)s?$", part)  # "two front Onboard Machine Guns"
+        up = vehicle_upgrade(front.group(1)) if front else None
+        if up:
+            late += [(up["name"], up)] * 2
+            continue
         base = strip(re.sub(r"\s*[(\[].*$|\s+with an? .*$", "", part))
         if not base or NOT_UPGRADES.search(base):
             continue
@@ -1704,7 +1720,15 @@ def upgrades_in(notes):
             xu = vehicle_upgrade(x)
             if xu and xu is not up:
                 found.append((xu["name"], xu))
-    return found, missing
+                late += [(xu["name"], xu)] * (min(n, 12) - 1)  # "[x2]": each has its own
+        # A Tech Upgrade with its own note ("TUp (Hardwired Locks [DV23 …])"), and a fitting listed without its "w/".
+        loose = [(extras[0].split(" [")[0], 1)] if tech and " [" in extras[0] else []
+        loose += [(x, n) for w in re.findall(r"\((?!w/)([^)]+ & [^)]+)\)", part) for x in w.split(" & ")]
+        for x, times in loose:
+            xu = vehicle_upgrade(x)
+            if xu and xu is not up:
+                late += [(xu["name"], xu)] * min(times, 12)
+    return found + late, missing
 
 
 def fit_vehicles():

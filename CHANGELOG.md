@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.45.4
+
+Mini-Swarm Launchers on the vehicles that list one, and the Rayfield Wygar at SP 16. Checked with unit tests; untested at a live
+table.
+
+### Changed
+
+- **Six vehicles come with their Mini-Swarm Launcher mounted**: Archer Quartz 'Sidewinder', Mahir Supron 'Barghest', Mahir Supron
+  'Trailbruiser', Militech Basilisk (Militech-Internal), Militech Hellhound and Thorton Galena 'Locust'. It's on the Gunner's
+  seat, loaded with 8 Armor-Piercing rockets, with 8 more aboard, so the GM is no longer asked what goes on the mount. Vehicles
+  whose mount is still empty, like the Thorton Colby "Vaquero", ask as before.
+- **The Militech-internal Basilisk also has its Twin-Linked Autocannons** on its other mount: 250 Basic rifle rounds loaded, 250
+  more aboard. It has no Gunner's seat, so both guns are on the driver's.
+- **Rayfield Wygar: SP 16**, not 15: Armored Chassis 13, its "+1 SP" Tech Upgrade and Bulwark Armor 2.
+
+A mounted gun is fired from the seat it's on. To let someone else fire through the Remote Weapon System, the GM moves the gun to
+their seat. A launcher's shot spends 2 rockets: take the second off by hand.
+
+Copies already in a world keep their old fit; drag in a fresh one for the new. Don't add upgrades to an old copy, by hand or with
+`api.items.refitRides()`: if it's missing some that 1.45.3 fitted, its numbers already count them, and they would be added twice.
+
 ## 1.45.3
 
 Vehicles come with every upgrade their description lists. Checked with unit tests; untested at a live table.

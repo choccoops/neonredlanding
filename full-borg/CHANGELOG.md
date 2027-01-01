@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.45.4
+
+- Released with Neon Hub 1.45.4. No changes to Full Borg.
+
 ## 1.45.3
 
 - Released with Neon Hub 1.45.3. No changes to Full Borg.

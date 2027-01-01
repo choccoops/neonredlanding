@@ -1219,9 +1219,37 @@ ARMORED_LATE = {"Chevillon Thrax 388 Jefferson", "Brennan Apollo Barghest", "Miz
                 "Quadra Type-66 Reaver", "Yaiba ASM-R250 Muramasa"}
 
 
+# A model whose SP older printings added up wrong -> (what they say, what its upgrades make). The Wygar's: Armored Chassis 13,
+# its "+1 SP" Tech Upgrade, Bulwark Armor 2. The armor's id counts its SP: it stays the one it had.
+SP_FIX = {"Rayfield Wygar": (15, 16)}
+
+
 def place(doc):
     """The number the next item on an actor gets, for its id."""
     return len(doc["items"]) - (doc["name"] in ARMORED_LATE)
+
+
+def mounted_gun(aid, gun, positions):
+    """A catalog gun as it sits on a vehicle's Vehicle Heavy Weapon Mount, and its rounds: [gun, ammo]."""
+    e = json.loads(json.dumps(gun))
+    e["flags"].setdefault(VAS, {})["mountedPosition"] = next((p["id"] for p in positions if p["name"] == "Gunner"), positions[0]["id"])
+    e["flags"][MOD]["mount"] = True  # the gun on its Vehicle Heavy Weapon Mount
+    e["system"]["equipped"] = "equipped"
+    # It comes loaded: Basic rounds of its kind (Armor-Piercing where there's no Basic grade), a magazine in it and one aboard.
+    kinds = e["system"].get("ammoVariety", [])
+    rounds = e["system"]["magazine"]["max"]
+    ammo = next((ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower())) for k in kinds for g in ("basic", "armor-piercing")
+                 if ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower()))), None) if rounds else None
+    if not ammo:
+        return [e]
+    a = json.loads(json.dumps(ammo))
+    a["_embedId"] = rid("embed", aid, ammo["_id"], "mount")
+    a["system"]["amount"] = rounds
+    a["flags"][MOD]["onboard"] = True
+    e["_embedId"] = rid("embed", aid, gun["_id"], "mount")
+    e["system"]["magazine"]["value"] = rounds
+    e["system"]["installedItems"]["list"] = [a["_embedId"]]
+    return [e, a]
 
 
 def add_vehicle(row, header, group, path, tag):
@@ -1229,6 +1257,8 @@ def add_vehicle(row, header, group, path, tag):
     name = plain(d[header[0]])
     if name in ARMORED_LATE and not num(d.get("SP")):
         d["SP"] = "13"
+    if name in SP_FIX:
+        d["SP"] = str(SP_FIX[name][1])
     notes = fix_text(d.get("Type, upgrades & notes", d.get("Notes", "")))
     sdp, sp, seats, move = num(d.get("SDP")), num(d.get("SP")), max(1, num(d.get("Seats"), 1)), num(d.get("MOVE"))
     kind = vehicle_kind(group, notes)
@@ -1243,6 +1273,8 @@ def add_vehicle(row, header, group, path, tag):
               desc, ("Vehicles & Upgrades", "Vehicles (for character sheets)", group or path[-1]), tag=tag, img=img)
     aid = rid("actor", name.lower())
     items = [armor_plate(name, sp)] if sp else []
+    if name in SP_FIX:
+        items[0]["_id"] = armor_plate(name, SP_FIX[name][0])["_id"]
     positions = seats_for(aid, kind, seats, notes, bike)
     # A gun the book names on the vehicle's mount comes mounted, on the gunner's seat if it has one.
     mount = re.search(r"Weapon Mount with an? (.+?)(?: and [\d,]+ [\w ]*rounds)?(?=[.,;]|$)", plain(notes))
@@ -1250,25 +1282,7 @@ def add_vehicle(row, header, group, path, tag):
     if mount and not gun:
         NOTES.append(f"Vehicle {name}: mounted gun not in the catalog: {mount.group(1)}")
     if gun:
-        e = json.loads(json.dumps(gun))
-        e["flags"].setdefault(VAS, {})["mountedPosition"] = next((p["id"] for p in positions if p["name"] == "Gunner"), positions[0]["id"])
-        e["flags"][MOD]["mount"] = True  # the gun on its Vehicle Heavy Weapon Mount
-        e["system"]["equipped"] = "equipped"
-        items.append(e)
-        # It comes loaded: Basic rounds of its kind (Armor-Piercing where there's no Basic grade), a magazine in it and one aboard.
-        kinds = e["system"].get("ammoVariety", [])
-        rounds = e["system"]["magazine"]["max"]
-        ammo = next((ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower())) for k in kinds for g in ("basic", "armor-piercing")
-                     if ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower()))), None) if rounds else None
-        if ammo:
-            a = json.loads(json.dumps(ammo))
-            a["_embedId"] = rid("embed", aid, ammo["_id"], "mount")
-            a["system"]["amount"] = rounds
-            a["flags"][MOD]["onboard"] = True
-            items.append(a)
-            e["_embedId"] = rid("embed", aid, gun["_id"], "mount")
-            e["system"]["magazine"]["value"] = rounds
-            e["system"]["installedItems"]["list"] = [a["_embedId"]]
+        items += mounted_gun(aid, gun, positions)
     actor(name, img, {"stats": {"move": {"value": move}}, "derivedStats": {"hp": {"value": sdp, "max": sdp}},
                       "information": {"description": fix_text(desc) + source_html("Vehicles"), "alias": "", "history": "", "notes": ""}},
           items, path, {"core": {"sheetClass": f"{VAS}.VehicleSheet"}, VAS: {"positions": positions},
@@ -1789,6 +1803,27 @@ def fit_vehicles():
                     doc["items"].append(have)
                 e["system"]["magazine"]["value"] = spec["rounds"]
                 e["system"]["installedItems"]["list"] = [have["_id"]]
+        mount_listed_guns(doc, notes)
+
+
+def mount_listed_guns(doc, notes):
+    """A model with a Mini-Swarm Launcher comes with it on its mount, and with the gun its other mount names (the
+    Militech-internal Basilisk's autocannons). Other models' named guns are still the GM's to put on. They come last, so
+    every other item keeps its id."""
+    named = re.findall(r"Weapons? Mount \(w/ Remote Weapon System & ([^()]+)\)", fix_text(plain(notes).replace("&amp;", "&")))
+    if "Mini-Swarm Launcher" not in named:
+        return
+    for name in named:
+        gun = find_item(name, ("weapon",))
+        if not gun:
+            NOTES.append(f"Vehicle {doc['name']}: mounted gun not in the catalog: {name}")
+            continue
+        for e in mounted_gun(doc["_id"], gun, doc["flags"][VAS]["positions"]):
+            e["_id"] = e.pop("_embedId")
+            e["_key"] = f"!actors.items!{doc['_id']}.{e['_id']}"
+            e.pop("folder", None)
+            e.pop("sort", None)
+            doc["items"].append(e)
 
 
 def norm(s):

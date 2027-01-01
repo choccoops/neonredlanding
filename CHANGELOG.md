@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.46.3
+
+### Changed
+
+- **The Mook Pack has no painted art any more.** All 174 mooks, drones and Team Members have Foundry's default portrait and
+  token. Their names, sizes, stats and gear are unchanged, and so is the art of the vehicles, power armor and cyberpets.
+- **Mooks already in a world lose their picture.** The image files are gone from the module, so a mook you imported or hired
+  before, and its tokens on your scenes, show a broken image: pick another picture for it, or drag in a fresh one.
+
+### For developers
+
+- `tools/gen/data/mook_art.json` gives a mook its own portrait and token, from `assets/art/mooks-own/`; the README's "The Mook
+  Pack's own art" says how. It's empty for now. `tools/gen/mook_art.py` applies it without rebuilding the pack from the book.
+- `tools/gen/mook_prompts.py` and the mooks' art briefs are gone.
+- A test checks that every file under `assets/` that the packs, scripts, templates and styles name exists.
+
 ## 1.46.2
 
 An audit of Neon Hub and Full Borg against Foundry 13.351, Cyberpunk RED 0.93.3 and Monk's Active Tile Triggers 13.06 before the

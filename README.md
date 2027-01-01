@@ -847,7 +847,11 @@ the Item Compendium (2070) chapter it's from:
   into a world with only that module opens on it):
   SDP as HP, the vehicle's SP as an armor plate, MOVE, and crew seats from its seat count (a driver,
   cockpit or helm that moves the token, a gunner when it has onboard weapons, a passenger and the
-  rest in the back), with bulletproof glass at 15 HP (30 for two installs). ACPAs have one pilot
+  rest in the back), with bulletproof glass at 15 HP (30 for two installs). A vehicle that names the
+  gun on its Vehicle Heavy Weapon Mount comes with it mounted and loaded. For an empty mount, on a
+  model that names none or fitted in play, the GM gets a menu of the heavy weapons a mount can come
+  with: the one they pick is mounted, loaded and free. It asks once for each mount; **Pick the
+  mount's free weapon** in the sheet's header menu opens it again. ACPAs have one pilot
   seat, with their onboard weapons mounted to it (each gun's attachments fitted, and a barrel or
   tube moving it to its new range table) and their cyberware installed. The eight cyberpets
   are mooks with their stats, HP and the rest in their notes. Without a vehicle sheet module they open on

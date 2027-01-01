@@ -1930,6 +1930,488 @@
       "ownership": {
         "default": 0
       }
+    },
+    {
+      "_id": "gnAuSONNzJBBX0RX",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.gnAuSONNzJBBX0RX",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "o9dnkkoowJmthCy3"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "dbmr5pfAIOOUr8y7"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dbmr5pfAIOOUr8y7"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "o9dnkkoowJmthCy3",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.o9dnkkoowJmthCy3",
+      "name": "Improved Smart Ammunition (Rocket)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rocket",
+        "type": "smart",
+        "amount": 48,
+        "price": {
+          "market": 500
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>Bullets, slugs, shells, grenades, rockets (for arrows, see Improved Smart Arrows). Smart weapons only; a Smartgun Link doesn't count. Ignore visual obscurement. A miss by 5 or less retries at 14 + 1d10 (+ LUCK). It replaced the old Smart Ammunition: anything that still calls for Smart Ammunition or Smart Rockets means this.</p><p><strong>Cost:</strong> 50eb (Costly) /10 • 500eb per grenade/rocket</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "lVMwXDu1aLeDqD8s",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.lVMwXDu1aLeDqD8s",
+      "name": "MILITECH VMAT MULTI-LAUNCHER",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/RocketLauncher_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "rocketLauncher",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "8d6",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 24,
+          "max": 24
+        },
+        "ammoVariety": [
+          "rocket"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Missile Launcher",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "o9dnkkoowJmthCy3"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Improved Smart Rockets only; comes with a full load of 24. Reloading takes two people 10 minutes.</p><p><strong>Class:</strong> Exotic EQ Rocket Launcher • SMART<br><strong>Range table:</strong> Missile Launcher<br><strong>Damage:</strong> 8d6<br><strong>Built-in:</strong> Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "dbmr5pfAIOOUr8y7"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dbmr5pfAIOOUr8y7"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "ztjVaYBOhcFa6sYI",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.ztjVaYBOhcFa6sYI",
+      "name": "TWIN-LINKED AUTOCANNONS",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/AssaultRifle_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Autofire",
+        "weaponType": "assaultRifle",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "0",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 250,
+          "max": 250
+        },
+        "ammoVariety": [
+          "rifle"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 6,
+          "suppressiveFire": true
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Machine Gun",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "qgaRVRUaV9FmuCm5"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Autofire and Suppressive Fire only, at ROF2 (either half can be Suppressive Fire). Its rounds carry damage through cover like an Explosive. On Autofire, take −2 and fire double to roll a d10 in place of one damage d6 (no explosion, implosion or crits). Reloading takes 3 Reload Actions.</p><p><strong>Class:</strong> EQ Machine Gun • SMART<br><strong>Alt. fire:</strong> Autofire (Machine Gun 6), Suppressive Fire<br><strong>Built-in:</strong> Auto-Compensator, Heavy Barrel, Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "dbmr5pfAIOOUr8y7"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dbmr5pfAIOOUr8y7"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "qgaRVRUaV9FmuCm5",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.qgaRVRUaV9FmuCm5",
+      "name": "Basic Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "basic",
+        "amount": 500,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          },
+          "onboard": true
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
+    },
+    {
+      "_id": "DgQuyBDHj509cnTT",
+      "_key": "!actors.items!qqWZlhh6GLNNWibz.DgQuyBDHj509cnTT",
+      "name": "TWIN-LINKED AUTOCANNONS",
+      "type": "weapon",
+      "img": "modules/cpr-neon-hub/assets/items/weapons/AssaultRifle_excellent_smart.svg",
+      "system": {
+        "weaponSkill": "Autofire",
+        "weaponType": "assaultRifle",
+        "isRanged": true,
+        "quality": "excellent",
+        "attackmod": 2,
+        "damage": "0",
+        "rof": 2,
+        "handsReq": 1,
+        "magazine": {
+          "value": 250,
+          "max": 250
+        },
+        "ammoVariety": [
+          "rifle"
+        ],
+        "usesType": "magazine",
+        "fireModes": {
+          "autoFire": 6,
+          "suppressiveFire": true
+        },
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "dvTable": "DV Machine Gun",
+        "critFailEffect": "jammed",
+        "equipped": "equipped",
+        "usage": "equipped",
+        "price": {
+          "market": 25000
+        },
+        "brand": "",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [
+            "qgaRVRUaV9FmuCm5"
+          ],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "unarmedAutomaticCalculation": true,
+        "description": {
+          "value": "<p>Vehicle mount only. Autofire and Suppressive Fire only, at ROF2 (either half can be Suppressive Fire). Its rounds carry damage through cover like an Explosive. On Autofire, take −2 and fire double to roll a d10 in place of one damage d6 (no explosion, implosion or crits). Reloading takes 3 Reload Actions.</p><p><strong>Class:</strong> EQ Machine Gun • SMART<br><strong>Alt. fire:</strong> Autofire (Machine Gun 6), Suppressive Fire<br><strong>Built-in:</strong> Auto-Compensator, Heavy Barrel, Smart Rebuild</p><p><small>Item Compendium (2070) • Vehicles &amp; Upgrades</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Vehicles & Upgrades"
+          },
+          "weaponType2070": "smart",
+          "mount": true
+        },
+        "mmutons-cyberpunk-red-vas": {
+          "mountedPosition": "dbmr5pfAIOOUr8y7"
+        },
+        "cpr-neon-vehicles": {
+          "seat": "dbmr5pfAIOOUr8y7"
+        }
+      },
+      "ownership": {
+        "default": 0
+      }
     }
   ],
   "effects": [],

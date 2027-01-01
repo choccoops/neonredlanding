@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.46.0
+
+Weapon mounts come with their weapon: mounted already where the vehicle names it, picked from a menu where it doesn't. Checked with
+unit tests; untested at a live table.
+
+### Added
+
+- **A menu for an empty Vehicle Heavy Weapon Mount.** The mount comes with one heavy weapon free, so the GM picks it: it's mounted,
+  loaded, with a magazine's worth aboard, and nobody pays. It lists the weapons whose card says they can come with a mount (the
+  Mk. 31 HMG, EMG-70 Railgun and M-156E Laramie first) and the ones made for a vehicle mount, like the Twin-Linked Autocannons. It
+  used to list every two-handed gun, and no vehicle-only ones.
+- **It opens when the GM opens the vehicle's sheet, and now when a mount is fitted in play**, by anyone. It asks once for each
+  mount: leaving it empty or closing the menu is an answer. **Pick the mount's free weapon**, in the sheet's header menu, opens it
+  again. Once that weapon has been taken off the vehicle, the next one isn't free.
+- The mount can still hold any two-handed ranged weapon: put one that isn't on the list on a seat yourself.
+
+### Changed
+
+- **Ten more vehicles come with the weapons they name**, loaded, with a magazine's worth more aboard: Arasaka Kujira Supercarrier (two
+  VMAT Multi-Launchers, two Twin-Linked Autocannons), Barghest Combat-Zep (twelve VMATs), Dayton Sky Queen (two EMG-70 Railguns),
+  MaxTac Surveyor (M-179E Achilles and Basilisk-Stinger Launcher, with their attachments), Militech Basilisk (Military) (MIL-40L
+  Autocannon), Militech Behemoth MT-3 (Mk. 31 HMG), Militech Mayhem (Mk. 31 HMG with Upsized Power), Militech Missile Carrier (two
+  VMATs), NCPD Riot Walker (Modern Assault Weapon) and Zetatech Surveyor (Basilisk-Stinger Launcher). They're on the Gunner's seat,
+  else the co-pilot's, else the driver's.
+- With no Gunner's seat, and no passenger who can fire, a picked weapon goes on the driver's seat, where it can be fired.
+- A Dual Weapon Mount counts as the second of two mounts, not two more.
+- Without a vehicle sheet module, the GM isn't asked about mounts.
+
+### Fixed
+
+- **United Armaments Modern Assault Weapon (MAW)** is a grenade launcher and takes grenades. It was set up as an SMG.
+- A VMAT Multi-Launcher is only ever loaded with Improved Smart Rockets, as its card says.
+
+Copies already in a world keep their old fit. An old copy of a vehicle above with an empty mount gets the new menu the next time the
+GM opens it, with the weapons its model names listed first (without their attachments). If its mount was left empty on purpose
+before, use the header menu. Or drag in a fresh one. As before, don't add upgrades to an old copy, by hand or with
+`api.items.refitRides()`.
+
 ## 1.45.4
 
 Mini-Swarm Launchers on the vehicles that list one, and the Rayfield Wygar at SP 16. Checked with unit tests; untested at a live

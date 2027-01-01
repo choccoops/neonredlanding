@@ -690,6 +690,8 @@ def rebuild_of(*texts):
 
 def weapon_type(cls, skill, rng):
     text = f"{cls} {rng}".lower()
+    if "grenade launcher" in cls.lower():  # the MAW: a launcher that fires on the SMG table
+        return "grenadeLauncher"
     if skill in MELEE_SKILLS and "melee" not in text and skill != "Melee Weapon":
         return "martialArts" if skill == "Martial Arts" else "lightMelee"
     for k, v in WTYPE:
@@ -1229,27 +1231,75 @@ def place(doc):
     return len(doc["items"]) - (doc["name"] in ARMORED_LATE)
 
 
-def mounted_gun(aid, gun, positions):
-    """A catalog gun as it sits on a vehicle's Vehicle Heavy Weapon Mount, and its rounds: [gun, ammo]."""
+def gun_seat(positions):
+    """The seat a mounted gun is fired from: the Gunner's, else the last other seat that fires, else the driver's."""
+    return next((p["id"] for p in positions if p["name"] == "Gunner"), None) or \
+        next((p["id"] for p in reversed(positions[1:]) if p["canControlWeapons"]), positions[0]["id"])
+
+
+def first_load(gun, rounds):
+    """What a mounted gun comes with aboard, a magazine's worth, the grade it's loaded with first: [(ammo, amount)]. Its
+    card's own rounds where it names them (the VMAT's Improved Smart Rockets, the MIL-40L's mixed grenades), else Basic
+    of its kind, or Armor-Piercing where there's no Basic grade. ride-mounts.js does the same for a gun the GM picks."""
+    kinds = gun["system"].get("ammoVariety", [])
+    card = re.sub(r"<[^>]+>", " ", gun["system"]["description"]["value"])
+
+    def grade(g):
+        return next((ITEMS[("ammo", n)] for k in kinds for n in (f"{g} ammunition ({VLABEL[k]})".lower(), f"{VLABEL[k]} ({g})".lower())
+                     if ("ammo", n) in ITEMS), None)
+    mixed = re.search(r"Comes loaded: ([^.]+)\.", card)
+    if mixed:
+        listed = [(grade(g), int(n)) for n, g in re.findall(r"(\d+) ([\w-]+)", mixed.group(1))]
+        if listed and all(a for a, _ in listed):
+            return listed
+    ammo = grade("improved smart") if re.search(r"Improved Smart Rockets only", card) else grade("basic") or grade("armor-piercing")
+    return [(ammo, rounds)] if ammo else []
+
+
+def mounted_gun(aid, gun, positions, nth=0, parts=(), damage=None):
+    """A catalog gun as it sits on a vehicle's Vehicle Heavy Weapon Mount, with what's fitted to it and its rounds:
+    [gun, parts..., ammo...]. `nth`: how many of the same gun the vehicle already has on its mounts."""
+    again = (nth,) if nth else ()
     e = json.loads(json.dumps(gun))
-    e["flags"].setdefault(VAS, {})["mountedPosition"] = next((p["id"] for p in positions if p["name"] == "Gunner"), positions[0]["id"])
+    e["_embedId"] = rid("embed", aid, gun["_id"], "mount", *again)
+    e["flags"].setdefault(VAS, {})["mountedPosition"] = gun_seat(positions)
     e["flags"][MOD]["mount"] = True  # the gun on its Vehicle Heavy Weapon Mount
     e["system"]["equipped"] = "equipped"
-    # It comes loaded: Basic rounds of its kind (Armor-Piercing where there's no Basic grade), a magazine in it and one aboard.
-    kinds = e["system"].get("ammoVariety", [])
+    held_in = e["system"]["installedItems"]
     rounds = e["system"]["magazine"]["max"]
-    ammo = next((ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower())) for k in kinds for g in ("basic", "armor-piercing")
-                 if ITEMS.get(("ammo", f"{g} ammunition ({VLABEL[k]})".lower()))), None) if rounds else None
-    if not ammo:
-        return [e]
-    a = json.loads(json.dumps(ammo))
-    a["_embedId"] = rid("embed", aid, ammo["_id"], "mount")
-    a["system"]["amount"] = rounds
-    a["flags"][MOD]["onboard"] = True
-    e["_embedId"] = rid("embed", aid, gun["_id"], "mount")
-    e["system"]["magazine"]["value"] = rounds
-    e["system"]["installedItems"]["list"] = [a["_embedId"]]
-    return [e, a]
+    out = [e]
+    for up in parts:
+        u = json.loads(json.dumps(up))
+        u["_embedId"] = rid("embed", aid, gun["_id"], up["_id"], "mount", *again)
+        u["system"]["equipped"] = "owned"
+        held_in["list"].append(u["_embedId"])
+        held_in["usedSlots"] += u["system"].get("size", 0)
+        held_in["slots"] = max(held_in["slots"], held_in["usedSlots"])
+        column = up["flags"][MOD].get("capacityMod", {}).get("column")
+        if column:  # as capacity-mods.js writes it on a fitted one: the Capacity Chart's number, which its text prints
+            row = {"sniperRifle": "Sniper Rifle", "rocketLauncher": "Rocket Launcher", "grenadeLauncher": "Grenade Launcher"}[gun["system"]["weaponType"]]
+            more = int(re.search(rf"{row} \+(\d+)", up["system"]["description"]["value"]).group(1))
+            u["system"].setdefault("modifiers", {})["magazine"] = {"type": "modifier", "value": more, "isSituational": False, "onByDefault": False}
+            rounds += more
+        delta = up["flags"][MOD].get("autofireMod", {}).get("delta")
+        if delta:  # as autofire-mods.js does: the rating it had is kept for when the part comes out
+            fm = e["system"]["fireModes"]
+            e["flags"][MOD]["autofireBase"] = {"autoFire": fm["autoFire"], "suppressiveFire": fm["suppressiveFire"], "table": None}
+            fm["autoFire"] += delta
+        out.append(u)
+    if damage:  # a Single Shot the vehicle's own entry prints for it
+        e["system"]["damage"] = damage
+    # It comes loaded, with a magazine's worth aboard.
+    for at, (ammo, amount) in enumerate(first_load(gun, rounds) if rounds else []):
+        a = json.loads(json.dumps(ammo))
+        a["_embedId"] = rid("embed", aid, ammo["_id"], "mount")
+        a["system"]["amount"] = amount
+        a["flags"][MOD]["onboard"] = True
+        if at == 0:
+            e["system"]["magazine"]["value"] = rounds
+            held_in["list"].append(a["_embedId"])
+        out.append(a)
+    return out
 
 
 def add_vehicle(row, header, group, path, tag):
@@ -1806,24 +1856,64 @@ def fit_vehicles():
         mount_listed_guns(doc, notes)
 
 
+def top_split(text, sep):
+    """Split on a separator that isn't inside brackets."""
+    out, depth, cur = [], 0, ""
+    for c in text:
+        depth += (c in "([{") - (c in ")]}")
+        if c == sep and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    return [x.strip() for x in out + [cur] if x.strip()]
+
+
+def mount_guns_in(notes):
+    """The guns a model's notes name on its Vehicle Heavy Weapon Mounts, one entry a gun: [(name, [attachments])]."""
+    text, out = fix_text(plain(notes).replace("&amp;", "&")), []
+    for m in re.finditer(r"Weapons? Mount(?: ×(\d+))? \(", text):
+        end, depth = m.end(), 1
+        while end < len(text) and depth:
+            depth += (text[end] == "(") - (text[end] == ")")
+            end += 1
+        after = re.match(r"\s*\[x(\d+)\]", text[end:])
+        n = int(m.group(1) or (after.group(1) if after else 1))
+        for thing in top_split(re.sub(r"^w/ ", "", text[m.end():end - 1]), "&"):
+            if re.match(r"Remote Weapon System$|empty$", thing):
+                continue
+            name, _, parts = thing.partition(" [w/ ")
+            out += [(name.strip(), top_split(parts.rstrip("] "), ","))] * n
+    return out
+
+
+# How a vehicle's entry spells a mounted gun -> its name in the catalog.
+MOUNT_ALIASES = {"mini-swarm launcher": "mini-swarm launcher", "twin autocannon": "twin-linked autocannons", "emg-70": "rhinemetall emg-70 railgun",
+                 "militech achilles m-179e achilles": "militech m-179e achilles", "militech mk.31 hmg": "militech mk. 31 hmg"}
+
+
 def mount_listed_guns(doc, notes):
-    """A model with a Mini-Swarm Launcher comes with it on its mount, and with the gun its other mount names (the
-    Militech-internal Basilisk's autocannons). Other models' named guns are still the GM's to put on. They come last, so
-    every other item keeps its id."""
-    named = re.findall(r"Weapons? Mount \(w/ Remote Weapon System & ([^()]+)\)", fix_text(plain(notes).replace("&amp;", "&")))
-    if "Mini-Swarm Launcher" not in named:
-        return
-    for name in named:
-        gun = find_item(name, ("weapon",))
-        if not gun:
-            NOTES.append(f"Vehicle {doc['name']}: mounted gun not in the catalog: {name}")
+    """A model that names the gun on a mount comes with it there. They come last, so every other item keeps its id.
+    ("Weapon Mount with a Techtronika BMG-570" is add_vehicle's.)"""
+    fitted = []
+    for name, parts in mount_guns_in(notes):
+        gun = find_item(MOUNT_ALIASES.get(name.lower(), name), ("weapon",))
+        ups = [find_item(re.sub(r"\s*\(.*$", "", p), ("itemUpgrade",)) for p in parts]
+        if not gun or not all(ups):
+            NOTES.append(f"Vehicle {doc['name']}: mounted gun not in the catalog: {name} {parts}")
             continue
-        for e in mounted_gun(doc["_id"], gun, doc["flags"][VAS]["positions"]):
+        damage = next((d.group(1) for d in (re.search(r"\((\d+d6) Single Shot", p) for p in parts) if d), None)
+        for e in mounted_gun(doc["_id"], gun, doc["flags"][VAS]["positions"], fitted.count(gun["_id"]), ups, damage):
             e["_id"] = e.pop("_embedId")
+            have = next((i for i in doc["items"] if i["_id"] == e["_id"]), None)
+            if have:  # the same rounds as another gun on its mounts: one stack
+                have["system"]["amount"] += e["system"]["amount"]
+                continue
             e["_key"] = f"!actors.items!{doc['_id']}.{e['_id']}"
             e.pop("folder", None)
             e.pop("sort", None)
             doc["items"].append(e)
+        fitted.append(gun["_id"])
 
 
 def norm(s):

@@ -565,8 +565,9 @@ Hooks.once("init", () => {
         preview: (actor) => RideEffects.preview(actor)
       },
       /**
-       * A vehicle's empty Vehicle Heavy Weapon Mounts. prompt(actor): GM, ask which weapon goes on each (it's asked by
-       * itself when the GM opens such a vehicle's sheet); mount(actor, packItemId): put that Item Compendium weapon on one.
+       * A vehicle's empty Vehicle Heavy Weapon Mounts. prompt(actor): GM, the menu of weapons a mount comes with, free, for
+       * each that hasn't had one (it opens by itself, once a mount, when the GM opens the vehicle's sheet or a mount is
+       * fitted); mount(actor, packItemId): put that Item Compendium weapon on one, loaded.
        */
       rideMounts: {
         prompt: (actor) => RideMounts.prompt(actor),

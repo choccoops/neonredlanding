@@ -45,8 +45,10 @@ test("a model's listed upgrades are mounted on its sheet, one item per install",
   assert.ok(rides.filter((d) => mounted(d).length).length > 150, "most models list upgrades");
   assert.deepEqual(mounted(ride("Thorton Colby C125")), [], "a stock model has none");
   for (const d of rides) {
+    // What's fitted to a gun on a mount is the gun's.
+    const onGuns = new Set(d.items.filter((x) => x.type === "weapon" && x.flags[MOD]?.mount).flatMap((x) => x.system.installedItems.list));
     for (const i of d.items.filter((x) => x.type === "itemUpgrade")) {
-      assert.equal(i.system.type, "vehicle", `${d.name}: ${i.name}`);
+      assert.equal(i.system.type, onGuns.has(i._id) ? "weapon" : "vehicle", `${d.name}: ${i.name}`);
       assert.equal(i._key, `!actors.items!${d._id}.${i._id}`);
       assert.ok(!("folder" in i), `${d.name}: ${i.name} carries no folder`);
     }

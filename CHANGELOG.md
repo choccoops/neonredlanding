@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.46.6
+
+### Fixed
+
+Found live testing every module on a GM and a player client.
+
+- **Neon Journal no longer lists Sequencer's storage journal** ("sequencerDatabase"): other modules' plumbing entries stay out of the list.
+
 ## 1.46.5
 
 ### Fixed

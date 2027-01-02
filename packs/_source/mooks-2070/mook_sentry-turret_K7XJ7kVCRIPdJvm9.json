@@ -2462,7 +2462,7 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 40,
           "max": 40
         },
         "ammoVariety": [
@@ -2491,7 +2491,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "z69TmCVnEO3smtoj"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2540,7 +2542,7 @@
         "rof": 2,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 9,
           "max": 9
         },
         "ammoVariety": [
@@ -2569,7 +2571,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "xScceiXaVG3GkTFj"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2618,7 +2622,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 30,
           "max": 30
         },
         "ammoVariety": [
@@ -2647,7 +2651,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "vaEz93uw4aAH2RQW"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2696,7 +2702,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 2,
           "max": 2
         },
         "ammoVariety": [
@@ -2725,7 +2731,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "Mrmcx7w0pww50rgr"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2755,6 +2763,234 @@
             "chapter": "Weapons"
           },
           "weaponType2070": "power"
+        }
+      }
+    },
+    {
+      "_id": "z69TmCVnEO3smtoj",
+      "_key": "!actors.items!K7XJ7kVCRIPdJvm9.z69TmCVnEO3smtoj",
+      "name": "Tracer Ammunition (Medium Pistol)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "medPistol",
+        "type": "special",
+        "amount": 0,
+        "price": {
+          "market": 40
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>Bullets. +1 to Autofire Skill Checks.</p><p><strong>Cost:</strong> 40eb (Costly) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "xScceiXaVG3GkTFj",
+      "_key": "!actors.items!K7XJ7kVCRIPdJvm9.xScceiXaVG3GkTFj",
+      "name": "Armor-Piercing Ammunition (Heavy Pistol)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "heavyPistol",
+        "type": "armorPiercing",
+        "amount": 0,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 2,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "vaEz93uw4aAH2RQW",
+      "_key": "!actors.items!K7XJ7kVCRIPdJvm9.vaEz93uw4aAH2RQW",
+      "name": "Basic Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "basic",
+        "amount": 10,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "Mrmcx7w0pww50rgr",
+      "_key": "!actors.items!K7XJ7kVCRIPdJvm9.Mrmcx7w0pww50rgr",
+      "name": "Incendiary Ammunition (Shotgun Shell)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "shotgunShell",
+        "type": "incendiary",
+        "amount": 0,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "description": {
+          "value": "<p>Arrows, bullets, grenades, shells. Damage through armor sets the target On Fire: 2 HP at the end of each of their Turns until they spend an Action to put it out. A target already burning goes up a stage (Hazards, Core Rules, Chapter 07).</p><p><strong>Cost:</strong> 100eb (Premium) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
         }
       }
     }

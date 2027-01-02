@@ -2542,7 +2542,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 2,
           "max": 2
         },
         "ammoVariety": [
@@ -2571,7 +2571,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "ceJBLb7Qa2guS3c6"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -3076,6 +3078,63 @@
             "sp": 11,
             "kind": "subdermal",
             "repair": "healing"
+          }
+        }
+      }
+    },
+    {
+      "_id": "ceJBLb7Qa2guS3c6",
+      "_key": "!actors.items!dLbPltvOo8x0J3H1.ceJBLb7Qa2guS3c6",
+      "name": "Basic Ammunition (Shotgun Shell)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "shotgunShell",
+        "type": "basic",
+        "amount": 4,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
           }
         }
       }

@@ -2462,7 +2462,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 1,
           "max": 2
         },
         "ammoVariety": [
@@ -2491,7 +2491,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "pvoVsedf53SKOl8o"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2540,7 +2542,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 300,
           "max": 300
         },
         "ammoVariety": [
@@ -2569,7 +2571,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "e6wEnMmAAlrW9A2f"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2619,7 +2623,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 8,
           "max": 8
         },
         "ammoVariety": [
@@ -2649,7 +2653,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "ald7EF8X81abiAtT"
+          ],
           "slots": 1,
           "usedSlots": 0
         },
@@ -2699,7 +2705,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 9,
           "max": 9
         },
         "ammoVariety": [
@@ -2728,7 +2734,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "e6wEnMmAAlrW9A2f"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2796,6 +2804,246 @@
         }
       },
       "_key": "!actors.items!mdIQcoxq9SI1pQ2X.VZR5AzNrwD9R2loB"
+    },
+    {
+      "_id": "pvoVsedf53SKOl8o",
+      "_key": "!actors.items!mdIQcoxq9SI1pQ2X.pvoVsedf53SKOl8o",
+      "name": "Grenade (Smoke)",
+      "type": "ammo",
+      "img": "modules/cpr-neon-hub/assets/items/grenades/smoke.svg",
+      "system": {
+        "variety": "grenade",
+        "type": "smoke",
+        "amount": 0,
+        "price": {
+          "market": 50
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          },
+          "crit": {
+            "override": true,
+            "threshold": 0,
+            "count": 0,
+            "bonus": 0
+          }
+        },
+        "description": {
+          "value": "<p>Grenades. Fills a 10×10m/yd area with smoke for a minute (−4 to act through it).</p><p><strong>Cost:</strong> 50eb</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "gGXvR7uPWKq6kp3V",
+      "_key": "!actors.items!mdIQcoxq9SI1pQ2X.gGXvR7uPWKq6kp3V",
+      "name": "Grenade (Teargas)",
+      "type": "ammo",
+      "img": "modules/cpr-neon-hub/assets/items/grenades/teargas.svg",
+      "system": {
+        "variety": "grenade",
+        "type": "teargas",
+        "amount": 1,
+        "price": {
+          "market": 50
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          },
+          "crit": {
+            "override": true,
+            "threshold": 0,
+            "count": 0,
+            "bonus": 0
+          }
+        },
+        "description": {
+          "value": "<p>Grenades. No damage; meat eyes hit roll DV13 Resist Torture/Drugs or suffer Damaged Eye for 1 minute (no Bonus Damage).</p><p><strong>Cost:</strong> 50eb</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "e6wEnMmAAlrW9A2f",
+      "_key": "!actors.items!mdIQcoxq9SI1pQ2X.e6wEnMmAAlrW9A2f",
+      "name": "Armor-Piercing Ammunition (Rifle)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "rifle",
+        "type": "armorPiercing",
+        "amount": 0,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 2,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "ald7EF8X81abiAtT",
+      "_key": "!actors.items!mdIQcoxq9SI1pQ2X.ald7EF8X81abiAtT",
+      "name": "Incendiary Ammunition (Shotgun Shell)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "shotgunShell",
+        "type": "incendiary",
+        "amount": 0,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "description": {
+          "value": "<p>Arrows, bullets, grenades, shells. Damage through armor sets the target On Fire: 2 HP at the end of each of their Turns until they spend an Action to put it out. A target already burning goes up a stage (Hazards, Core Rules, Chapter 07).</p><p><strong>Cost:</strong> 100eb (Premium) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
     }
   ],
   "effects": [],

@@ -95,6 +95,38 @@ export function boxUpdate(box, added = [], sizes = {}) {
   };
 }
 
+/**
+ * What a move into a body costs in Humanity (Core Rules (2070), Chapter 09, FBC Baselines): a body worn for the first time
+ * costs its Humanity Loss; one used before costs nothing and caps Humanity at the maximum it had in it. The Biosystem
+ * is paid for once.
+ * @param {object} state       the actor's FBC record ({ body, worn, maxima, biosystem }), {} for meat
+ * @param {string} bodyId      the body they're moving into
+ * @param {number|null} max    their maximum Humanity now, in the body they're leaving
+ * @returns {{ first: boolean, cap: number|null, biosystemPaid: boolean, maxima: object }} `cap`: the remembered maximum
+ *   (null for a new body, or one worn before maximums were kept). `maxima`: the memory, with the body they're leaving in it.
+ */
+export function planMove(state, bodyId, max = null) {
+  const now = state?.body?.id ?? null;
+  const maxima = { ...(state?.maxima ?? {}) };
+  // Converted before maximums were kept: the body they're in counts as used, at the maximum they have.
+  if (now && !Number.isFinite(maxima[now]) && Number.isFinite(max)) maxima[now] = max;
+  const used = bodyId === now || (state?.worn ?? []).includes(bodyId) || Number.isFinite(maxima[bodyId]);
+  return {
+    first: !used,
+    cap: used && Number.isFinite(maxima[bodyId]) ? maxima[bodyId] : null,
+    biosystemPaid: state?.biosystem ?? !!(now || state?.worn?.length),
+    maxima
+  };
+}
+
+/** Humanity held to a cap: what to write ({ max, value, emp }), or null when it's within it already. */
+export function capHumanity({ value, max }, cap) {
+  if (!Number.isFinite(cap)) return null;
+  const top = Math.min(max, cap);
+  const now = Math.min(Number.isInteger(value) ? value : max, top);
+  return top === max && now === value ? null : { max: top, value: now, emp: Math.floor(now / 10) };
+}
+
 /** The roll for a package's Humanity Loss: the book's dice, its static (average) value, or nothing. */
 export function hlFormula(hl, mode) {
   if (mode === "none" || !hl) return "0";

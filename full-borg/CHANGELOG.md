@@ -2,6 +2,18 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.47.1
+
+- **Switching bodies follows the FBC Baselines.** The first time in a body costs its Humanity Loss, as before. Going back into
+  one they've used costs nothing, and caps their Humanity and its maximum at the maximum they had in it. It used to charge the
+  full package every time. Leaving a body and going back in counts as a switch back.
+- **The Biosystem is paid for once,** even if its item was deleted from the sheet.
+- Go Metal says before you confirm which of the two it is, with the DV17 Cybertech or Surgery Check and the 4 hours, and so
+  does the chat card.
+- Characters already converted: the body they're in counts as used, at their maximum when they leave it. Earlier bodies count
+  as used too, with their maximum worked out again the first time they go back.
+- API: `move(actor, bodyId)` says what going into a body would cost.
+
 ## 1.47.0
 
 Released with Neon Hub 1.47.0. No changes of its own.

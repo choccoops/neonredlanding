@@ -4,8 +4,16 @@
 import { compilePack } from "@foundryvtt/foundryvtt-cli";
 import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
+import { emptyMookGuns } from "./loaded-guns.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+
+// A mook that can't fire its gun doesn't get packed (tools/gen/mook_ammo.py loads them).
+const empty = await emptyMookGuns(root);
+if (empty.length) {
+  for (const line of empty) console.error(`✗ ${line}`);
+  process.exit(1);
+}
 
 // Neon Hub's packs, then the Full Borg module's (full-borg/ is its own Foundry module in the same repo).
 for (const base of [root, path.join(root, "full-borg")]) {

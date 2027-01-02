@@ -14,6 +14,7 @@ How a stat block becomes an actor:
 - Printed numbers win: a weapon's damage and ROF are the block's, whatever the catalog item says. A STAT its chrome's
   effects change is stored as the number those effects bring back to the printed one (Mook.settle), and armor that is
   chrome is one armor item under the chrome's name, at the printed SP.
+- Every gun comes loaded, its ammo installed in it and spares on the sheet (mook_ammo.py says with what).
 - What has no item (a "GM's Choice" weapon, Self-ICE, Enforcer abilities, bracketed Skill values) goes in the notes.
 A compendium actor gets none of what CPRActor.create gives a new one, so each carries the 63 core Skills and the three
 core cyberware containers itself.
@@ -23,6 +24,7 @@ import functools, html, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import items2070 as G  # reads <root> <book> from sys.argv itself
 import fullborg2070 as FBM  # lookup(), copy()
+import mook_ammo
 import mook_art
 import yaml
 
@@ -878,6 +880,7 @@ def main():
     team = json.load(open(os.path.join(HERE, "data/team.json"), encoding="utf-8"))  # an Exec's Team Members, one per job
     actors += [TeamMember(job, d, team).build() for job, d in team["jobs"].items()]
     G.AW.actors(actors, {(d["type"], d["name"].lower()): d for d in G.ITEMS.values()})
+    mook_ammo.load(actors, {(d["type"], d["name"].lower()): d for d in G.ITEMS.values()})  # every gun loaded, with spares
     NOTES.extend(mook_art.dress(actors, ROOT))  # portraits and tokens
     for i, a in enumerate(actors):
         a["sort"] = i * 100

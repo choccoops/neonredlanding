@@ -129,8 +129,9 @@ Enable **Neon Hub** and **Monk's Active Tile Triggers** in your world.
   ticked *Open for business* in Neon Market are marked *closed*, and the editor warns you, since players can't open
   a closed shop. Dropping a shop's actor anywhere on the editor (the button list or a button's drop
   zone) makes a shop button for it.
-- Neon Hub's five actions also appear in MATT's own action list (group *Neon Hub*), so you can use
-  them on any tile.
+- Neon Hub's eight actions also appear in MATT's own action list (group *Neon Hub*), so you can use
+  them on any tile: open a Neon Market shop, a Headquarters, Lifestyle, the calendar, Street Cred, Style Check,
+  Night City Messenger, or another Neon module's window.
 
 ## Screens
 
@@ -240,7 +241,8 @@ crew already had before you installed the module (no HQ IP spent).
   Home's Deep Dive reads it through `hub.hq.deepDive(actor)`.
 - **New month** rolls Morale Boost Humanity for each crew character (1d6/2, then 1d6 at level 4,
   then the higher of two 1d6 at level 9), adds it up to their maximum through the Humanity ledger,
-  lets the system re-sync EMP, marks rent due and posts a summary to the crew.
+  lets the system re-sync EMP, marks rent due and posts a summary to the crew. While a calendar runs the HQ's
+  months the button is hidden: its rent day does this (see [Calendar](#calendar)).
 - **Pay rent** takes it from one crew member or splits it. Paying rent on an HQ with no access
   restores access.
 - Set **Access** to *No access* (benefits stop) or *Destroyed* (every Improvement is lost).
@@ -300,9 +302,10 @@ wallet below zero (CPR allows negative eurobucks); the *Bills can put characters
 turns that off.
 
 **Who can do what.** Owners can always pay their bills, pay off loans, buy their home and roll
-health plans. With *Players manage their own lifestyle* on (the default), they can also add,
-switch and remove items. Otherwise, and for corporate perks or removing a loan, they send the GM a
-request to confirm, like Headquarters purchases.
+health plans. With *Players manage their own lifestyle* on (the default), they can also add items,
+switch them on and off, change their quantity and remove them; a loan's switch, quantity and remove
+buttons are the GM's. With it off, those buttons are hidden for everything, and the catalog's **Add**
+becomes a request the GM confirms, like a Headquarters purchase. Corporate perks are always a request.
 
 **With Headquarters**
 
@@ -644,8 +647,10 @@ tab opens it any time. The book button on an entry opens it in Foundry's own jou
   filters the list, and Back and Forward step through what you've looked at.
 - **Pages.** Text, image, video and PDF pages show in the window; links and inline rolls work as
   usual. Owners add pages and edit them in Foundry's page editor (the pencil).
+- **Rename** (the cursor button) is there for anyone who owns the entry, such as a player on their
+  character's journal.
 - **For the GM.** On each entry: who can see it (the eye: all players, or only the GM), **Show
-  to players**, permissions, rename and delete. The list marks entries no player can see.
+  to players**, permissions and delete. The list marks entries no player can see.
 
 **Gigs.** **New gig** makes one and opens its editor:
 
@@ -734,7 +739,8 @@ roll **Recognize** (someone new rolls 1d10: under the Reputation, they've heard 
 **Standing (−10 to +10)** is kept per character and per faction, starting at 0. Each band says
 what it gets you and what the faction's stores sell you, with the discount. The GM moves it with
 **−** and **+**, by clicking along the bar, or with a **deed** (±1, ±2 or ±3, a reason, and
-*enemies of my enemy*: tick the rivals that drop by 1). A character who moves into a new band gets
+*enemies of my enemy*: tick the rivals that drop by 1, for a deed that raises Standing; one that lowers it leaves
+them alone). A character who moves into a new band gets
 a whispered card (turn that off in the settings, or per deed); the GM always gets one.
 - **Joining up.** At +1 a gang will take them on and a corp will hire them: **Join** makes them a
   Ganger or an Exec, one gang or one corp at a time. The Role's Rank is their Standing with that
@@ -762,8 +768,9 @@ relationship with another player character can be **mutual**, kept the same on b
 can **hide** one (the fixer who's quietly selling them out).
 
 **Who sees what.** Players see their own characters; *players see the whole crew* in the module
-settings shows them everyone's. Standing, Heat and Reputation are the GM's to change; *players edit
-their relationships* lets them keep their own people. Hidden factions and relationships are only
+settings shows them everyone's. Standing, Heat and Reputation are the GM's to change, and so are
+relationships until the GM turns on *Street Cred: players edit their relationships* (off by default), which lets
+players add, change and remove their own characters'. Hidden factions and relationships are only
 ever shown to the GM.
 
 ## Style Check
@@ -1000,10 +1007,12 @@ faction:
   Maelstrom and the Tyger Claws to NCPD, MAX-TAC and Arasaka. Each has its STATs, Skills (COM# as the
   base of its unlisted attack Skills), armor, weapons from the Item Compendium (or a stand-in of the
   right class), gear and chrome installed, and notes for anything the catalog doesn't carry. Mooks
-  with grenades carry a loaded Thrown Weapon. Descriptions are Neon Hub's own.
+  with grenades carry a loaded Thrown Weapon, and every gun comes loaded with spares on the sheet: the
+  block's own special ammo where it has some, else Basic, with two more magazines (one reload for a launcher).
+  Where the block leaves the grenade to the GM, it's an Armor-Piercing one until you load your pick. Descriptions are Neon Hub's own.
 - **Drones**, the Item Compendium's 29 drones and defenses (robots, walkers, air drones and turrets):
   MOVE, HP, SP and CN from their entries, CN as the base of their attacks, Evasion and Perception,
-  their weapons on the sheet (where a drone mounts a choice of guns, all of them, with a note), and
+  their weapons on the sheet, loaded with the rounds their entry gives (where a drone mounts a choice of guns, all of them, with a note), and
   a token sized to the drone.
 - **Neon Hub's own**, 8 stat blocks built to the ranges of Corgo's (their sheets say "Stat block by
   Neon Hub"): **REO Meatwagon**'s 2070s ground crews (Paramedic, Driver, Senior Medtech, Hired Gun)
@@ -1035,7 +1044,8 @@ and every Neon Hub release ships it too. Install it from its own manifest URL:
   - a package item for each body, with its price and Humanity Loss, to sell in a Neon Market shop;
   - the chassis parts, so a Tech can assemble a body;
   - the Biosystem;
-  - Glucose-Rich Brain Solution, and a **Brain Starved** toggle (−2 to everything).
+  - Glucose-Rich Brain Solution, and a **Brain Starved** toggle (−2 to everything). It arrives switched on: the −2
+    applies as soon as it's on the sheet.
 
 **Go Metal (GM).** Use the **Go Metal** button on a character or mook sheet, or drop a body package on
 the sheet. Pick a body and choose how to take its Humanity Loss: roll it, take the average, or none.
@@ -1052,8 +1062,19 @@ Go Metal then:
    - Borgware and the Biosystem are −4.
 5. Sets BODY from the frame, with HP and Death Save following it. Hydraulics raise REF, DEX and MOVE.
 
-**Switch bodies** takes out everything the old body put in. **Leave the body** leaves only the
-Biosystem. The API is `game.modules.get("cpr-neon-full-borg").api`, with `open`, `goMetal`,
+**Switch bodies** takes out everything the old body put in, and **Leave the body** leaves only the
+Biosystem. Switching goes by the FBC Baselines:
+
+- **The first time in a body** costs its Humanity Loss, rolled, averaged or none as you chose. The Biosystem's is
+  paid once, when it goes in.
+- **Back in a body they've used before**: no new loss. Their Humanity and its maximum are capped at the maximum they
+  had in that body, which is remembered for each character. Leaving a body and going back into it counts as this.
+- All chrome in the old body comes out. Chrome they had added themselves stays on the sheet; putting it back in is an
+  ordinary install, at its usual Humanity Loss.
+- Moving into a body takes a DV17 Cybertech or Surgery Check and 4 hours, and can be retried freely. The window says so;
+  roll it at the table.
+
+A player who drops a body package on their own sheet is told to ask the GM: only the GM can install it. The API is `game.modules.get("cpr-neon-full-borg").api`, with `open`, `goMetal`,
 `leaveBody`, `isFBC`, `state` and `bodies`.
 
 The rest of the FBC Baselines stay with the table (Core Rules (2070), Chapter 09):
@@ -1312,8 +1333,6 @@ Hub's socket, as SmallTime's does over its own.
 
 ## Known limits
 
-- Tested with unit tests and rendered previews, not yet in a live Foundry world. Try it on a copy
-  first.
 - The 2070s items' Active Effects cover flat bonuses only; conditional stat bonuses and effects on
   others stay in the item text.
 - Full Borg doesn't apply the FBC immunities (Wound State penalties, the listed Critical Injuries,
@@ -1321,7 +1340,8 @@ Hub's socket, as SmallTime's does over its own.
 - Lifestyle billing is per character; it doesn't split an HQ's rent (pay that on the HQ screen).
 - An HQ's rent is one "due" flag: a jump past several rent days rolls each HQ month but leaves one
   rent payment due.
-- Calendars are Gregorian dates without a time of day.
+- Calendars are Gregorian. The time of day is the world clock's, one for the whole world: calendars that follow it
+  change day together, at midnight.
 - The Screens' effects are drawn at the scene's own size, a few times a second each; a title screen runs about a
   dozen at once. On a machine that struggles, switch off **Animate screens** for that player.
 - A screen's Moon is drawn as seen from the northern hemisphere.
@@ -1356,7 +1376,8 @@ which runs the item generator first so the bodies use the same items). The Fashi
 `tools/gen/fashion_icons.py` sets its icons from each piece's kind and style. The Street Goods pack is edited by hand too;
 `tools/gen/goods_icons.py` draws its icons. The Screens pack is generated by `tools/gen/screens.py`, where every
 effect's place on its painting is written down, and its art is prepared by `tools/gen/screen_art.py`. The Mook Pack is
-generated by `tools/gen/mooks2070.py`.
+generated by `tools/gen/mooks2070.py`; `python3 -I -B tools/gen/mook_ammo.py .` loads any empty gun in its source without
+the book, and `npm run check` and `npm run build:packs` stop on one.
 
 ### The Mook Pack's own art
 

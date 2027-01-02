@@ -2482,14 +2482,16 @@
           "allowedTypes": [
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "Ubwef93IMGj15SYc"
+          ],
           "slots": 0,
           "usedSlots": 0
         },
         "isRanged": true,
         "magazine": {
           "max": 12,
-          "value": 0
+          "value": 8
         },
         "price": {
           "market": 100
@@ -2624,7 +2626,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 2,
           "max": 2
         },
         "ammoVariety": [
@@ -2653,7 +2655,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "48c6HQ8U6WzfwAqQ"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2743,6 +2747,120 @@
       },
       "ownership": {
         "default": 0
+      }
+    },
+    {
+      "_id": "Ubwef93IMGj15SYc",
+      "_key": "!actors.items!jCLqhmoDiRilIvP1.Ubwef93IMGj15SYc",
+      "name": "Paintball (Acid)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/ammo/paintball_acid.svg",
+      "system": {
+        "variety": "paintball",
+        "type": "acid",
+        "amount": 0,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "set",
+            "value": "0"
+          },
+          "crit": {
+            "override": true,
+            "threshold": 0,
+            "count": 0,
+            "bonus": 0
+          }
+        },
+        "description": {
+          "value": "<p>Acid paintballs for an Air Pistol. No damage: a hit takes 1 SP off the armor it lands on.</p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        }
+      }
+    },
+    {
+      "_id": "48c6HQ8U6WzfwAqQ",
+      "_key": "!actors.items!jCLqhmoDiRilIvP1.48c6HQ8U6WzfwAqQ",
+      "name": "Goop Canister",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "grenade",
+        "type": "special",
+        "amount": 2,
+        "price": {
+          "market": 0
+        },
+        "ablationValue": 0,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          },
+          "crit": {
+            "override": true,
+            "threshold": 0,
+            "count": 0,
+            "bonus": 0
+          }
+        },
+        "description": {
+          "value": "<p>For the Moth's goop launcher. No damage: a hit costs the target <strong>2d6 MOVE</strong> until someone spends an Action clearing it.</p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        }
       }
     }
   ],

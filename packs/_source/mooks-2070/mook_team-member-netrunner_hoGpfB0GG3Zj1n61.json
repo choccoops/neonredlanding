@@ -2467,7 +2467,7 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 8,
           "max": 8
         },
         "ammoVariety": [
@@ -2496,7 +2496,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "MdO1SzwCraG658uT"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -3298,6 +3300,63 @@
           "source2070": {
             "book": "Item Compendium (2070)",
             "chapter": "Cyberware"
+          }
+        }
+      }
+    },
+    {
+      "_id": "MdO1SzwCraG658uT",
+      "_key": "!actors.items!hoGpfB0GG3Zj1n61.MdO1SzwCraG658uT",
+      "name": "Basic Ammunition (Very Heavy Pistol)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "vHeavyPistol",
+        "type": "basic",
+        "amount": 16,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
           }
         }
       }

@@ -8,7 +8,8 @@ export const BODIES_PACK = `${MODULE_ID}.fbc-bodies-2070`;
 /** Body packages (for shops), chassis parts, the Biosystem and brain food. */
 export const ITEMS_PACK = `${MODULE_ID}.fbc-2070`;
 
-/** Actor flag: { body: { id, name }, since, worn: [body ids], coreSlots: { itemId: slots } }. */
+/** Actor flag: { body: { id, name }, since, worn: [body ids], coreSlots: { itemId: slots },
+ * maxima: { body id: the maximum Humanity they had in it }, biosystem: whether a Biosystem was ever paid for }. */
 export const FBC_FLAG = "fbc";
 /** Item flag on every piece a body put in: the body actor's id. */
 export const BODY_FLAG = "body";

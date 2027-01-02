@@ -10,6 +10,7 @@ Hooks.once("init", () => {
     goMetal: (actor, bodyId, options) => FBCOps.goMetal(actor, bodyId, options),
     leaveBody: (actor) => FBCOps.leaveBody(actor),
     isFBC: (actor) => FBCOps.isFBC(actor),
+    move: (actor, bodyId) => FBCOps.move(actor, bodyId),
     state: (actor) => FBCOps.state(actor),
     bodies: () => FBCOps.bodies()
   };

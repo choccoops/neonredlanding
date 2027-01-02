@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, FBC_CORE_SLOTS } from "../full-borg/scripts/fbc-plan.js";
+import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, planMove, capHumanity, FBC_CORE_SLOTS } from "../full-borg/scripts/fbc-plan.js";
 import { companionPlan } from "../scripts/items/chrome-armor.js";
 import { statWith } from "../scripts/items/conditional-effects.js";
 import { builtInsOf } from "../scripts/items/built-ins.js";
@@ -296,4 +296,116 @@ test("boxUpdate doubles a core box and hlFormula picks the roll", () => {
   assert.equal(hlFormula(hl, "roll"), "17d6 + ceil(2d6/2)");
   assert.equal(hlFormula(hl, "static"), "61");
   assert.equal(hlFormula(hl, "none"), "0");
+});
+
+/* ------------------------------------------ */
+/*  Switching bodies: the FBC Baselines       */
+/* ------------------------------------------ */
+
+test("planMove: a new body costs its Humanity Loss, a used one caps Humanity, the Biosystem is paid for once", () => {
+  assert.deepEqual(planMove({}, "a", 80), { first: true, cap: null, biosystemPaid: false, maxima: {} }, "meat going metal");
+  const inA = { body: { id: "a" }, worn: ["a"], maxima: { a: 44 }, biosystem: true };
+  assert.deepEqual(planMove(inA, "b", 40), { first: true, cap: null, biosystemPaid: true, maxima: { a: 44 } }, "a second body, never worn; A keeps the maximum it gave");
+  const inB = { body: { id: "b" }, worn: ["a", "b"], maxima: { a: 44, b: 50 }, biosystem: true };
+  assert.deepEqual(planMove(inB, "a", 50), { first: false, cap: 44, biosystemPaid: true, maxima: { a: 44, b: 50 } }, "back to the first");
+  assert.equal(planMove({ body: null, worn: ["a"], maxima: { a: 44 } }, "a", 60).first, false, "left it, and back in");
+  assert.equal(planMove({ body: { id: "a" }, worn: ["a"], biosystem: false }, "b", 40).biosystemPaid, false, "a Biosystem that never went in isn't paid for");
+});
+
+test("planMove: characters converted before maximums were kept", () => {
+  const old = { body: { id: "b" }, worn: ["a", "b"] };
+  assert.deepEqual(planMove(old, "c", 52), { first: true, cap: null, biosystemPaid: true, maxima: { b: 52 } }, "the body they're in is used, at the maximum they have");
+  assert.deepEqual(planMove(old, "a", 52), { first: false, cap: null, biosystemPaid: true, maxima: { b: 52 } }, "an earlier one is used, its maximum unknown");
+});
+
+test("capHumanity holds the maximum and what's left of it, and never raises either", () => {
+  assert.deepEqual(capHumanity({ value: 48, max: 50 }, 44), { max: 44, value: 44, emp: 4 });
+  assert.deepEqual(capHumanity({ value: 31, max: 50 }, 44), { max: 44, value: 31, emp: 3 });
+  assert.equal(capHumanity({ value: 31, max: 40 }, 44), null);
+  assert.deepEqual(capHumanity({ value: 43, max: 40 }, 44), { max: 40, value: 40, emp: 4 });
+  assert.equal(capHumanity({ value: 31, max: 40 }, null), null);
+});
+
+/** An actor with just what Go Metal touches: its update merges, and its maximum is EMP × 10 less what each body's chrome takes. */
+function patient(takes) {
+  const set = (o, key, v) => {
+    const at = key.split(".");
+    const last = at.pop();
+    const to = at.reduce((x, k) => (x[k] ??= {}), o);
+    const merge = (a, b) => (b && typeof b === "object" && !Array.isArray(b) && a && typeof a === "object" ? { ...a, ...Object.fromEntries(Object.entries(b).map(([k, x]) => [k, merge(a[k], x)])) } : b);
+    to[last] = merge(to[last], v);
+  };
+  const items = [];
+  items.get = (id) => items.find((i) => i.id === id);
+  return {
+    name: "Pat", items, flags: {}, isOwner: true,
+    system: { installedItems: { list: [] }, stats: { emp: { value: 8, max: 8 } }, derivedStats: { humanity: { value: 80, max: 80 } } },
+    getFlag(m, k) { return this.flags[m]?.[k]; },
+    testUserPermission: () => true,
+    async update(data) { for (const [k, v] of Object.entries(data)) set(this, k, v); },
+    async updateEmbeddedDocuments() {},
+    async uninstallItems() {},
+    _calcMaxHumanity() { return 80 - items.reduce((n, i) => n + (takes[i.name] ?? 0), 0); },
+    async setMaxHumanity() {
+      const h = this.system.derivedStats.humanity;
+      const max = this._calcMaxHumanity();
+      if (h.max === h.value && max < h.max) h.value = max;
+      h.max = max;
+    }
+  };
+}
+
+test("Go Metal, switch, switch back, leave, re-enter: each body is paid for once, and the chat says which it was", async (t) => {
+  const { FBCOps } = await import("../full-borg/scripts/fbc-ops.js");
+  const keep = Object.fromEntries(["game", "CONFIG", "foundry", "Roll", "ChatMessage", "Handlebars"].map((k) => [k, globalThis[k]]));
+  t.after(() => Object.assign(globalThis, keep));
+  const lang = JSON.parse(readFileSync(path.join(root, "full-borg/lang/en.json"), "utf8"));
+  const text = (k, d = {}) => String(k.split(".").reduce((o, p) => o?.[p], lang) ?? k).replace(/\{(\w+)\}/g, (m, p) => d[p] ?? m);
+  const wrap = (data) => ({ ...data, id: data._id, name: data.name, getFlag: (m, k) => data.flags?.[m]?.[k], toObject: () => structuredClone(data),
+    system: { ...data.system, isInstalled: true } });
+  const packed = (id, name, hl) => ({ id, name, items: [wrap({ _id: `${id}-arm`, name, type: "cyberware", flags: {}, system: { size: 0 } })], system: { installedItems: { list: [`${id}-arm`] } },
+    getFlag: () => ({ body: 12, hl: { static: hl, roll: String(hl) } }) });
+  const docs = { a: packed("a", "Body A", 20), b: packed("b", "Body B", 10) };
+  const bio = wrap({ _id: "bio", name: "Biosystem", type: "cyberware", flags: { [FB]: { biosystem: true } }, system: { type: "borgware", humanityLoss: { static: 14, roll: "14" } } });
+  let n = 0;
+  const cards = [];
+  globalThis.game = { user: { isGM: true }, users: [], time: { worldTime: 0 }, i18n: { format: text, localize: text },
+    packs: { get: (id) => (id.endsWith("bodies-2070") ? { getDocument: async (k) => docs[k] } : { getIndex: async () => [{ _id: "bio", flags: { [FB]: { biosystem: true } } }], getDocument: async () => bio }) } };
+  globalThis.CONFIG = { Item: { documentClass: {
+    createDocuments: async (list, { parent }) => parent.items.push(...list.map(wrap)),
+    deleteDocuments: async (ids, { parent }) => { for (const id of ids) parent.items.splice(parent.items.findIndex((i) => i.id === id), 1); } } } };
+  globalThis.foundry = { utils: { randomID: () => `id${++n}` } };
+  globalThis.Roll = class { constructor(f) { this.f = f; } async evaluate() { this.total = Number(this.f); return this; } async toMessage() {} };
+  globalThis.ChatMessage = { getSpeaker: () => ({}), create: async (d) => cards.push(d.content) };
+  globalThis.Handlebars = { escapeExpression: String };
+  const pat = patient({ "Body A": 6, "Body B": 2, Biosystem: 4 });
+  const h = () => [pat.system.derivedStats.humanity.value, pat.system.derivedStats.humanity.max];
+
+  await FBCOps.goMetal(pat, "a");
+  assert.deepEqual(h(), [46, 70], "80 less Body A's 20 and the Biosystem's 14");
+  assert.match(cards.at(-1), /First time in this body: Humanity Loss 34/);
+  await FBCOps.goMetal(pat, "b");
+  assert.deepEqual(h(), [36, 74], "a new body costs its own, and no second Biosystem");
+  assert.match(cards.at(-1), /First time in this body: Humanity Loss 10/);
+  pat.system.derivedStats.humanity.value = 74; // therapy
+  await FBCOps.goMetal(pat, "a");
+  assert.deepEqual(h(), [70, 70], "back in Body A: nothing lost, held to its maximum");
+  assert.match(cards.at(-1), /A body used before: no new loss, Humanity capped at 70/);
+  assert.match(cards.at(-1), /DV17 Cybertech or Surgery, 4 hours/);
+  await FBCOps.leaveBody(pat);
+  assert.equal(FBCOps.isFBC(pat), false);
+  assert.ok(FBCOps.hasBiosystem(pat));
+  await FBCOps.goMetal(pat, "a");
+  assert.deepEqual(h(), [70, 70], "leaving and coming back is no first time");
+  assert.deepEqual(FBCOps.state(pat).maxima, { a: 70, b: 74 });
+  assert.equal(pat.items.filter((i) => i.name === "Biosystem").length, 1);
+
+  // Converted by an earlier release: no memory. The body they're in is used, at their maximum now.
+  const old = patient({ "Body A": 6, "Body B": 2, Biosystem: 4 });
+  old.flags[FB] = { fbc: { body: { id: "a", name: "Body A" }, worn: ["a"] } };
+  old.items.push(wrap({ ...bio.toObject(), _id: "b1" }));
+  Object.assign(old.system.derivedStats.humanity, { value: 40, max: 66 });
+  await FBCOps.goMetal(old, "b");
+  await FBCOps.goMetal(old, "a");
+  assert.deepEqual([old.system.derivedStats.humanity.value, old.system.derivedStats.humanity.max], [30, 66], "B's 10, then A for nothing, at the 66 they had in it");
 });

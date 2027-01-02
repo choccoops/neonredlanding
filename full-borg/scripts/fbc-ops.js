@@ -1,5 +1,5 @@
 import { MODULE_ID, BODIES_PACK, ITEMS_PACK, FBC_FLAG, BODY_FLAG, Notify } from "./constants.js";
-import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, isBiosystem } from "./fbc-plan.js";
+import { planBody, oldChrome, coreBoxes, boxUpdate, hlFormula, isBiosystem, planMove, capHumanity } from "./fbc-plan.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -8,7 +8,7 @@ const itemClass = () => CONFIG.Item.documentClass;
 /**
  * Going metal on a CPR actor: the old chrome comes out, a Biosystem goes in (if there isn't one), the body's chassis
  * and chrome are created installed where the body has them, the core Internal and External boxes are doubled, and the
- * package's Humanity Loss is rolled once (CPR's own roller only reads a formula's first die, and the book's
+ * package's Humanity Loss is rolled once, the first time they wear that body (CPR's own roller only reads a formula's first die, and the book's
  * "[1d6/2] + 17d6" needs both). Items are created and deleted through the Item class with the actor as parent, past
  * CPR's sheet-drop handling (stacking, mook auto-install prompts), and every installed list is written in one update,
  * so nothing races.
@@ -41,8 +41,14 @@ export const FBCOps = {
     return actor.items.some((i) => isBiosystem(i) && i.system.isInstalled);
   },
 
+  /** What moving this actor into a body costs in Humanity (see planMove). */
+  move(actor, bodyId) {
+    const max = actor.system.derivedStats?.humanity?.max;
+    return planMove(this.state(actor) ?? {}, bodyId, Number.isFinite(max) ? max : null);
+  },
+
   /**
-   * Put a body on an actor (or switch bodies).
+   * Put a body on an actor (or switch bodies). A body they've used before costs no Humanity, whatever `hl` says.
    * @param {Actor} actor
    * @param {string} bodyId      an Actor id in the bodies pack
    * @param {object} [options]
@@ -57,6 +63,7 @@ export const FBCOps = {
     const info = body.getFlag(MODULE_ID, "fbcBody") ?? {};
     const before = this.state(actor) ?? {};
     const switching = !!before.body;
+    const move = this.move(actor, body.id); // before the old body, and its maximum, go
     if (switching) await removeBody(actor);
     else if (stripOld) await uninstallOld(actor);
 
@@ -79,22 +86,42 @@ export const FBCOps = {
       return boxUpdate(box, plan.intoCore[box._id] ?? [], sizes);
     });
     if (boxes.length) await actor.updateEmbeddedDocuments("Item", boxes);
-    const worn = [...new Set([...(before.worn ?? []), body.id])];
     await actor.update({
       "system.installedItems.list": [...(actor.system.installedItems?.list ?? []), ...top],
-      [`flags.${MODULE_ID}.${FBC_FLAG}`]: { body: { id: body.id, name: body.name }, since: game.time.worldTime, worn, coreSlots }
+      [`flags.${MODULE_ID}.${FBC_FLAG}`]: { body: { id: body.id, name: body.name }, since: game.time.worldTime, coreSlots }
     });
 
-    const losses = [{ name: body.name, hl: info.hl }];
-    if (bio) losses.push({ name: bio.name, hl: bio.system.humanityLoss });
+    const losses = move.first ? [{ name: body.name, hl: info.hl }] : [];
+    if (bio && !move.biosystemPaid) losses.push({ name: bio.name, hl: bio.system.humanityLoss });
     const lost = await loseHumanity(actor, losses, hl);
+    const held = move.first ? null : capHumanity(actor.system.derivedStats?.humanity ?? {}, move.cap ?? actor.system.derivedStats?.humanity?.max);
+    if (held) {
+      await actor.update({
+        "system.derivedStats.humanity.max": held.max,
+        "system.derivedStats.humanity.value": held.value,
+        "system.stats.emp.value": held.emp
+      });
+    }
+    // Remembered only now it's paid for: this body is used, at this maximum.
+    const max = actor.system.derivedStats?.humanity?.max;
+    const maxima = { ...move.maxima };
+    if (!Number.isFinite(maxima[body.id]) && Number.isFinite(max)) maxima[body.id] = max;
+    await actor.update({
+      [`flags.${MODULE_ID}.${FBC_FLAG}`]: {
+        worn: [...new Set([...(before.worn ?? []), ...(before.body ? [before.body.id] : []), body.id])],
+        maxima,
+        biosystem: move.biosystemPaid || this.hasBiosystem(actor)
+      }
+    });
     await report(actor, L(switching ? "FULLBORG.Chat.Switched" : "FULLBORG.Chat.WentMetal", { name: esc(actor.name), body: esc(body.name) }), [
       L("FULLBORG.Chat.Body", { body: info.body ?? "?", frame: info.frame ?? "" }),
-      hl === "none" ? L("FULLBORG.Chat.NoHL") : L("FULLBORG.Chat.HLTotal", { n: lost }),
+      !move.first ? L("FULLBORG.Chat.UsedBody", { max: maxima[body.id] ?? "?" }) : hl === "none" ? L("FULLBORG.Chat.NoHL") : L("FULLBORG.Chat.FirstTime", { n: lost }),
+      !move.first && lost ? L("FULLBORG.Chat.BiosystemHL", { n: lost }) : null,
+      switching ? L("FULLBORG.Chat.Check") : null,
       bio ? L("FULLBORG.Chat.Biosystem") : null,
       !switching && stripOld ? L("FULLBORG.Chat.OldChrome") : null
     ]);
-    return { body, lost, biosystem: !!bio };
+    return { body, lost, biosystem: !!bio, first: move.first, cap: move.cap };
   },
 
   /** Take the body off: its chrome goes, the Biosystem stays, the core boxes get their old slots back. */
@@ -102,12 +129,13 @@ export const FBCOps = {
     if (!game.user.isGM) throw new Error(L("FULLBORG.Error.GMOnly"));
     const state = this.state(actor);
     if (!state?.body) return;
+    const { maxima } = this.move(actor, state.body.id); // going back into it is going back into a used body
     await removeBody(actor);
     const restore = Object.entries(state.coreSlots ?? {})
       .map(([id, slots]) => actor.items.get(id) && { _id: id, name: actor.items.get(id).name.replace(/\(\d+ Option Slots\)/, `(${slots} Option Slots)`), "system.installedItems.slots": slots })
       .filter(Boolean);
     if (restore.length) await actor.updateEmbeddedDocuments("Item", restore);
-    await actor.update({ [`flags.${MODULE_ID}.${FBC_FLAG}`]: { body: null, coreSlots: null } });
+    await actor.update({ [`flags.${MODULE_ID}.${FBC_FLAG}`]: { body: null, coreSlots: null, maxima, worn: [...new Set([...(state.worn ?? []), state.body.id])] } });
     if (typeof actor.setMaxHumanity === "function") await actor.setMaxHumanity();
     await report(actor, L("FULLBORG.Chat.Left", { name: esc(actor.name), body: esc(state.body.name) }), [L("FULLBORG.Chat.LeftHint")]);
   }

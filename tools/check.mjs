@@ -6,6 +6,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { ICONS } from "../scripts/items/v13-data.js";
+import { emptyMookGuns } from "./loaded-guns.mjs";
 import { accidentalCancels } from "./stoppable-hooks.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -102,6 +103,8 @@ for (const file of scripts) {
 for (const file of scripts.filter((f) => !f.endsWith(path.join("scripts", "vehicle-source.js")))) {
   if (/mmutons-cyberpunk-red-vas|cpr-neon-vehicles/.test(await readFile(file, "utf8"))) fail(`${path.relative(root, file)}: names a vehicle sheet module (ask scripts/vehicle-source.js)`);
 }
+// The Mook Pack's guns are loaded (tools/gen/mook_ammo.py).
+for (const line of await emptyMookGuns(root)) fail(`mooks-2070: ${line}`);
 // Pack sources: run tools/migrate-packs-v13.mjs when one of these turns up.
 const icons = new Set(Object.keys(ICONS));
 const core = process.env.CPR_SYSTEM; // the system's src folder, to check every icon really is there

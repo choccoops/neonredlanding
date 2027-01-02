@@ -68,7 +68,7 @@
       "description": "<p>Street punks who made it to a seat at Night City's top merc bar. Competent and experienced, but loyal mainly to the pay.</p><p><em>Mercs:</em> Freelance edgerunners, from first-gig blazers to near-legends.</p><p><small>Stat block from Corgo's 77 Collection: Mooks by Corgopolis, unofficial content under R. Talsorian Games' Homebrew Content Policy.</small></p>",
       "alias": "",
       "history": "",
-      "notes": "<p><strong>Threat:</strong> Hardened Lieutenant • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 8 • <strong>COM#:</strong> 14 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Local Expert (GM's Choice) 8 (the GM picks which)</p><p>Weapon: GM's Choice (Cost Limit: 1,500eb) (ROF 1, ?)</p><p>Weapon: GM's Choice (Cost Limit: 250eb) (ROF 1, ?)</p><p>Melee SP (head/body): 6/6</p><p>Grenade: Grenade (GM's Choice) x1 (load it in the Thrown Weapon)</p><p>Also carries, at the GM's choice: Cyberware (GM's Choice [Cost Limit: 1,000eb])</p>"
+      "notes": "<p><strong>Threat:</strong> Hardened Lieutenant • <strong>Reputation:</strong> 3 • <strong>Facedown #:</strong> 8 • <strong>COM#:</strong> 14 • <strong>Role:</strong> Solo: Combat Awareness 4</p><p>Local Expert (GM's Choice) 8 (the GM picks which)</p><p>Weapon: GM's Choice (Cost Limit: 1,500eb) (ROF 1, ?)</p><p>Weapon: GM's Choice (Cost Limit: 250eb) (ROF 1, ?)</p><p>Melee SP (head/body): 6/6</p><p>Grenade: Grenade (GM's Choice) x1 (the Thrown Weapon holds an Armor-Piercing one until you load your pick)</p><p>Also carries, at the GM's choice: Cyberware (GM's Choice [Cost Limit: 1,000eb])</p>"
     }
   },
   "items": [
@@ -2986,7 +2986,7 @@
         "rof": 1,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 1,
           "max": 1
         },
         "ammoVariety": [
@@ -3018,13 +3018,72 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "1NU29l2lksnXfm0h"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
         "unarmedAutomaticCalculation": true,
         "description": {
           "value": "<p>Throwing a grenade, or anything else you can lob. A Ranged Attack with Athletics (DEX) at up to 25m/yds on the DV Thrown Weapon table; anyone who can Dodge bullets can Dodge it.</p><p><strong>Grenades:</strong> equip it and load a grenade, the way you load a gun; the throw uses the grenade up. The grenade decides the damage: 6d6 unless it says otherwise.</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "1NU29l2lksnXfm0h",
+      "_key": "!actors.items!1SWQr5yEsZLMSnY3.1NU29l2lksnXfm0h",
+      "name": "Grenade (Armor-Piercing)",
+      "type": "ammo",
+      "img": "modules/cpr-neon-hub/assets/items/grenades/armor-piercing.svg",
+      "system": {
+        "variety": "grenade",
+        "type": "armorPiercing",
+        "amount": 0,
+        "price": {
+          "market": 100
+        },
+        "ablationValue": 2,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "6d6"
+          }
+        },
+        "description": {
+          "value": "<p>All types except shells. Ablates armor by 2 instead of 1. AP is the basic grade for grenades and rockets (100eb each).</p><p><strong>Cost:</strong> 100eb (Premium) /10</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
         },
         "sources": [
           {

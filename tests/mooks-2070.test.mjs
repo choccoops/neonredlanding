@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { companionChanges } from "../scripts/items/chrome-armor.js";
+import { emptyGuns } from "../tools/loaded-guns.mjs";
 import { statWith, unlessMet, unlessOf } from "../scripts/items/conditional-effects.js";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -406,4 +407,57 @@ test("Team Members: one actor per job, the book's first STAT row, package Skills
   assert.deepEqual(deck.system.installedItems.list.map((id) => runner.items.find((i) => i._id === id).name), ["Scannerz", "Short Circuit", "Overheat", "Sword", "Armor"]);
   assert.match(runner.system.information.notes, /Interface 2/);
   has("technician", "Tool Hand", "Bug Detector (implant)", "Audio Recorder (implant)");
+});
+
+test("every ranged weapon comes loaded: rounds in it, and the ammo they're from installed", () => {
+  assert.deepEqual(all.flatMap(emptyGuns), []);
+  const guns = all.flatMap((m) => m.items.filter((i) => i.system.isRanged && i.system.magazine?.max > 0));
+  assert.ok(guns.length >= 228, `${guns.length} ranged weapons`);
+  // and the check says so when one isn't
+  const sniper = structuredClone(all.find((m) => m.name === "Wraiths Sniper"));
+  const gun = sniper.items.find((i) => i.system.isRanged);
+  gun.system.magazine.value = 0;
+  assert.deepEqual(emptyGuns(sniper), [`Wraiths Sniper: ${gun.name} is empty`]);
+  gun.system.magazine.value = 1;
+  gun.system.installedItems.list = [];
+  assert.equal(emptyGuns(sniper).length, 1);
+});
+
+test("what's loaded: the mook's own special ammo, what the card asks for, a drone's printed rounds, else Basic", () => {
+  const gun = (who, name) => {
+    const m = all.find((x) => x.name === who);
+    const g = m.items.find((i) => i.type === "weapon" && i.name.startsWith(name));
+    const a = g.system.installedItems.list.map((id) => m.items.find((i) => i._id === id)).find((i) => i.type === "ammo");
+    return [g.system.magazine.value, a.name, a.system.amount];
+  };
+  assert.deepEqual(gun("Wraiths Sniper", "MilitiaTech N-280 Legend"), [9, "Basic Ammunition (Rifle)", 18]);
+  assert.deepEqual(gun("Kang Tao Heavy", "Kang Tao A-22B Chao"), [21, "Improved Smart Ammunition (Heavy Pistol)", 42], "its block's two spare magazines stay whole");
+  assert.deepEqual(gun("Kurt Hansen", "Wild Dog"), [150, "High Velocity Ammunition (Rifle)", 300]);
+  assert.deepEqual(gun("Arasaka Sniper", "Arasaka JSH-X12 Nobunaga"), [8, "Nobunaga Rifle Ammunition", 16]);
+  assert.deepEqual(gun("Barghest Sniper", "Midnight Arms SOR-22"), [10, "Armor-Piercing Ammunition (Rifle)", 20], "Non-Basic Ammunition only");
+  assert.deepEqual(gun("Afterlife Merc", "Thrown Weapon"), [1, "Grenade (Armor-Piercing)", 0], "one grenade, until the GM picks");
+  assert.deepEqual(gun("Arasaka Shinsengumi", "Flamethrower"), [4, "Incendiary Ammunition (Shotgun Shell)", 0]);
+  assert.deepEqual(gun("Militech Rht-1 Moth", "Air Pistol"), [8, "Paintball (Acid)", 0]);
+  assert.deepEqual(gun("Militech Rht-1 Moth", "Microwaver"), [8, "Battery Pack", 8]);
+  assert.deepEqual(gun("Militech Griffin", "Heavy SMG"), [40, "Armor-Piercing Ammunition (Heavy Pistol)", 20], "60 rounds, as printed");
+  assert.deepEqual(gun("Team Member: Bodyguard", "Very Heavy Pistol"), [8, "Basic Ammunition (Very Heavy Pistol)", 42], "50 in the package");
+  // Improved Smart is in Smart guns only, and a gun that refuses a grade doesn't have it
+  for (const m of all) {
+    for (const g of m.items.filter((i) => i.type === "weapon" && i.system.isRanged && i.system.magazine.max > 0)) {
+      const a = m.items.find((i) => i.type === "ammo" && g.system.installedItems.list.includes(i._id));
+      const card = g.system.description.value.replace(/<[^>]+>/g, " ");
+      if (/Improved Smart Ammunition only|its own Improved Smart rounds/.test(card)) assert.equal(a.system.type, "smart", `${m.name}: ${g.name}`);
+      else if (/Non-Basic Ammunition/.test(card)) assert.notEqual(a.system.type, "basic", `${m.name}: ${g.name}`);
+      else if (/Basic Ammunition only/.test(card)) assert.equal(a.system.type, "basic", `${m.name}: ${g.name}`);
+      if (a.system.type === "smart" && !m.flags["cpr-neon-hub"].drone2070) assert.equal(g.flags["cpr-neon-hub"].weaponType2070, "smart", `${m.name}: ${g.name}`);
+    }
+    for (const i of m.items.filter((x) => x.type === "ammo")) assert.ok(i.system.amount >= 0, `${m.name}: ${i.name}`);
+  }
+});
+
+test("mook_ammo.py leaves a loaded pack as it is", (t) => {
+  if (spawnSync("python3", ["--version"]).status !== 0) return t.skip("no python3");
+  const r = spawnSync("python3", ["-I", "-B", path.join(root, "tools/gen/mook_ammo.py"), root, "--dry"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /174 mooks, 0 to load/);
 });

@@ -22,7 +22,7 @@
       "static": "Take the average",
       "staticHint": "FBC Baselines let you take the average when chrome goes into an FBC: {static}.",
       "none": "None",
-      "noneHint": "No Humanity Loss, for a body the table has already paid for."
+      "noneHint": "No Humanity Loss, for a body whose cost the table settles another way."
     },
     "Surgery": "Surgery",
     "HasBiosystem": "Their brain is already in a Biosystem.",
@@ -34,7 +34,11 @@
     "Switch": "Switch bodies",
     "Leave": "Leave the body",
     "Confirm": "Install the {body} on {name}? Their brain goes into a Biosystem for good.",
-    "ConfirmSwitch": "Move {name} from their current body into the {body}? (DV17 Cybertech or Surgery, 4 hours, retry freely.)",
+    "ConfirmSwitch": "Move {name} from their current body into the {body}?",
+    "Check": "Moving into a body takes a DV17 Cybertech or Surgery Check and 4 hours. A failure costs only the time: retry freely.",
+    "FirstTime": "Their first time in this body: it costs its Humanity Loss.",
+    "Used": "They've used this body before: no new Humanity Loss, and their Humanity is capped at {max}, the maximum they had in it.",
+    "UsedNoMax": "They've used this body before: no new Humanity Loss. Its maximum Humanity wasn't kept at the time, so the maximum is worked out again and kept from now on.",
     "ConfirmLeave": "Take {name} out of the {body}? The body's chrome comes off the sheet; the Biosystem stays. Outside a body they can only watch and talk.",
     "Done": "{name} is now in a {body}.",
     "AskGM": "{body} is on your sheet. Ask the GM to install it with Go Metal.",
@@ -44,11 +48,14 @@
       "Left": "{name} leaves the {body}",
       "LeftHint": "Just a Biosystem now: it can watch and talk, and it's cover with 25 HP.",
       "Body": "Frame {frame}: BODY {body}, which sets HP and Death Save.",
-      "HLTotal": "Humanity Loss: {n}.",
+      "FirstTime": "First time in this body: Humanity Loss {n}.",
+      "UsedBody": "A body used before: no new loss, Humanity capped at {max}.",
+      "BiosystemHL": "Humanity Loss for the Biosystem: {n}.",
+      "Check": "DV17 Cybertech or Surgery, 4 hours.",
       "NoHL": "No Humanity Loss taken.",
       "HLRoll": "Humanity Loss: {name}",
       "Biosystem": "A Biosystem went in first.",
-      "OldChrome": "The old body's chrome was uninstalled and stays on the sheet."
+      "OldChrome": "The old body's chrome was uninstalled and stays on the sheet. Put back in, it costs its Humanity Loss again."
     },
     "Warn": {
       "Cyberpsycho": "{name}'s Humanity is at 0 or lower."

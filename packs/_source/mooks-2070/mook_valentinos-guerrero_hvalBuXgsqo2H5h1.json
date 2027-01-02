@@ -2618,7 +2618,7 @@
         "rof": 2,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 12,
           "max": 12
         },
         "ammoVariety": [
@@ -2647,7 +2647,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "Rm0etadxyleaYioQ"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -3363,6 +3365,63 @@
         }
       },
       "_key": "!actors.items!hvalBuXgsqo2H5h1.myjkKAvIfUQHOh8P"
+    },
+    {
+      "_id": "Rm0etadxyleaYioQ",
+      "_key": "!actors.items!hvalBuXgsqo2H5h1.Rm0etadxyleaYioQ",
+      "name": "Basic Ammunition (Heavy Pistol)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "heavyPistol",
+        "type": "basic",
+        "amount": 24,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
     }
   ],
   "effects": [],

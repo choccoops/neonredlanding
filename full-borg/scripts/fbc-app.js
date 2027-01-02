@@ -73,6 +73,7 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (m?.name !== b.maker) makers.push((m = { name: b.maker, bodies: [] }));
       m.bodies.push({ ...b, active: b.id === this.bodyId, current: b.id === state?.body?.id, worn: state?.worn?.includes(b.id) });
     }
+    const move = body ? FBCOps.move(actor, body.id) : null;
     const info = body?.getFlag(MODULE_ID, "fbcBody") ?? {};
     return {
       actor,
@@ -85,6 +86,8 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
       description: body?.system.information?.description ?? "",
       isCurrent: body && body.id === state?.body?.id,
       hasBiosystem: FBCOps.hasBiosystem(actor),
+      used: !!move && !move.first,
+      usedHint: move?.cap == null ? L("FULLBORG.UsedNoMax") : L("FULLBORG.Used", { max: move.cap }),
       hlModes: HL_MODES.map((m) => ({ id: m, label: L(`FULLBORG.HL.${m}`), hint: L(`FULLBORG.HL.${m}Hint`, { static: info.hl?.static ?? 0, roll: info.hl?.roll ?? "" }), checked: this.choice.hl === m })),
       choice: this.choice,
       busy: this.busy,
@@ -117,10 +120,12 @@ export class GoMetalApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const body = await FBCOps.body(this.bodyId);
     if (!actor || !body || this.busy) return;
     const switching = FBCOps.isFBC(actor);
+    const move = FBCOps.move(actor, body.id);
+    const cost = move.first ? L("FULLBORG.FirstTime") : move.cap == null ? L("FULLBORG.UsedNoMax") : L("FULLBORG.Used", { max: move.cap });
     const ok = await foundry.applications.api.DialogV2.confirm({
       window: { title: L(switching ? "FULLBORG.Switch" : "FULLBORG.Install"), icon: "fa-solid fa-robot" },
       classes: ["neon-hub", "nh-cal-dialog"],
-      content: `<p>${L(switching ? "FULLBORG.ConfirmSwitch" : "FULLBORG.Confirm", { name: Handlebars.escapeExpression(actor.name), body: Handlebars.escapeExpression(body.name) })}</p>`,
+      content: `<p>${L(switching ? "FULLBORG.ConfirmSwitch" : "FULLBORG.Confirm", { name: Handlebars.escapeExpression(actor.name), body: Handlebars.escapeExpression(body.name) })}</p><p>${L("FULLBORG.Check")}</p><p>${cost}</p>`,
       rejectClose: false
     });
     if (!ok) return;

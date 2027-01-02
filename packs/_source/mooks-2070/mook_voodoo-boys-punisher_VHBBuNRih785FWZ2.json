@@ -2471,7 +2471,7 @@
         "rof": 1,
         "handsReq": 2,
         "magazine": {
-          "value": 0,
+          "value": 32,
           "max": 32
         },
         "ammoVariety": [
@@ -2501,7 +2501,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "OSf4oGn1nuFKUWHT"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -2551,7 +2553,7 @@
         "rof": 2,
         "handsReq": 1,
         "magazine": {
-          "value": 0,
+          "value": 30,
           "max": 30
         },
         "ammoVariety": [
@@ -2580,7 +2582,9 @@
             "itemUpgrade",
             "ammo"
           ],
-          "list": [],
+          "list": [
+            "pUh35yPZwUMYmNAb"
+          ],
           "slots": 3,
           "usedSlots": 0
         },
@@ -3668,6 +3672,120 @@
         "unarmedAutomaticCalculation": true,
         "description": {
           "value": "<p>Throwing a grenade, or anything else you can lob. A Ranged Attack with Athletics (DEX) at up to 25m/yds on the DV Thrown Weapon table; anyone who can Dodge bullets can Dodge it.</p><p><strong>Grenades:</strong> equip it and load a grenade, the way you load a gun; the throw uses the grenade up. The grenade decides the damage: 6d6 unless it says otherwise.</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "OSf4oGn1nuFKUWHT",
+      "_key": "!actors.items!VHBBuNRih785FWZ2.OSf4oGn1nuFKUWHT",
+      "name": "Improved Smart Ammunition (Shotgun Shell)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "shotgunShell",
+        "type": "smart",
+        "amount": 64,
+        "price": {
+          "market": 50
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "description": {
+          "value": "<p>Bullets, slugs, shells, grenades, rockets (for arrows, see Improved Smart Arrows). Smart weapons only; a Smartgun Link doesn't count. Ignore visual obscurement. A miss by 5 or less retries at 14 + 1d10 (+ LUCK). It replaced the old Smart Ammunition: anything that still calls for Smart Ammunition or Smart Rockets means this.</p><p><strong>Cost:</strong> 50eb (Costly) /10 • 500eb per grenade/rocket (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
+        },
+        "sources": [
+          {
+            "book": "Item Compendium (2070)",
+            "page": 0
+          }
+        ],
+        "revealed": true,
+        "favorite": false
+      },
+      "effects": [],
+      "flags": {
+        "cyberpunk-red-core": {
+          "_migration": {
+            "current": 50
+          }
+        },
+        "cpr-neon-hub": {
+          "source2070": {
+            "book": "Item Compendium (2070)",
+            "chapter": "Ammo & Explosives"
+          }
+        }
+      }
+    },
+    {
+      "_id": "pUh35yPZwUMYmNAb",
+      "_key": "!actors.items!VHBBuNRih785FWZ2.pUh35yPZwUMYmNAb",
+      "name": "Basic Ammunition (Heavy Pistol)",
+      "type": "ammo",
+      "img": "systems/cyberpunk-red-core/icons/compendium/default/Default_Ammo.svg",
+      "system": {
+        "variety": "heavyPistol",
+        "type": "basic",
+        "amount": 60,
+        "price": {
+          "market": 10
+        },
+        "ablationValue": 1,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "overrides": {
+          "autofire": {
+            "minimum": 0,
+            "mode": "none",
+            "value": 0
+          },
+          "damage": {
+            "minimum": "",
+            "mode": "none",
+            "value": ""
+          }
+        },
+        "description": {
+          "value": "<p>All types except grenades and rockets. No special features.</p><p><strong>Cost:</strong> 10eb (Cheap) /10 (price per 10)</p><p><small>Item Compendium (2070) • Ammo &amp; Explosives</small></p>"
         },
         "sources": [
           {

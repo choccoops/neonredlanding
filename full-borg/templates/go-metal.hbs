@@ -57,9 +57,13 @@
     <div class="fbc-options">
       <fieldset>
         <legend>{{localize "FULLBORG.HL.Title"}}</legend>
+        {{#if used}}
+        <p class="hint"><i class="fa-solid fa-clock-rotate-left"></i> {{usedHint}}</p>
+        {{else}}
         {{#each hlModes}}
         <label class="nh-check" data-tooltip="{{hint}}"><input type="radio" name="hl" value="{{id}}" data-choice="hl" {{#if checked}}checked{{/if}}> {{label}}</label>
         {{/each}}
+        {{/if}}
       </fieldset>
       <fieldset>
         <legend>{{localize "FULLBORG.Surgery"}}</legend>

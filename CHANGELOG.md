@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.47.1
+
+### Fixed
+
+- **The Mook Pack's guns come loaded.** 168 of its 228 ranged weapons were empty, over half on mooks with no ammo at all to put in
+  them. Every one now has rounds in it, the ammo they came from fitted, and spares:
+  - a mook's own special ammo where it has some (the spares its stat block prints stay whole), else Basic of the gun's
+    kind with two magazines spare. Guns whose card refuses Basic get what it asks for;
+  - shotguns load Slugs, with Shells aboard where the stat block prints a Shell's damage. Launchers get Armor-Piercing
+    and one reload;
+  - drones carry what their Item Compendium entry gives them, from a Griffin's 60 Armor-Piercing to a Moth's acid paintballs;
+  - a grenade that's the GM's choice is an Armor-Piercing one until you load your pick.
+
+  Mooks already in your world stay as they are: drag in a fresh one.
+- **Full Borg: switching bodies goes by the rules.** Going back into a body used before costs no Humanity and caps it at the
+  maximum they had in it, where it charged the whole package again. See Full Borg's changelog.
+- **The README** is right about tile actions, deeds and rivals, who renames a journal entry, who edits relationships,
+  Lifestyle requests, a Headquarters' *New month*, and the known limits.
+
 ## 1.47.0
 
 ### Added

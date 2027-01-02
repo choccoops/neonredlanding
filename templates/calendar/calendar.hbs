@@ -110,6 +110,7 @@
         <span class="nh-cal-wx-next">{{forecast.next}}</span>
         {{#if forecast.gm}}
         <span class="nh-cal-wx-tools">
+          {{#if forecast.hasToday}}<button type="button" class="nh-cal-icon" data-action="forecastPostToday" data-tooltip="{{localize 'NEONHUB.Weather.PostToday'}}" aria-label="{{localize 'NEONHUB.Weather.PostToday'}}"><i class="fa-solid fa-comment-dots"></i></button>{{/if}}
           {{#if forecast.has}}<button type="button" class="nh-cal-icon" data-action="forecastPost" data-tooltip="{{localize 'NEONHUB.Weather.Post'}}" aria-label="{{localize 'NEONHUB.Weather.Post'}}"><i class="fa-solid fa-bullhorn"></i></button>{{/if}}
           <button type="button" class="nh-cal-btn nh-cal-wx-plan" data-action="weather"><i class="fa-solid fa-cloud-sun-rain"></i> {{localize "NEONHUB.Weather.Open"}}</button>
         </span>

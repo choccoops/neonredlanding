@@ -606,11 +606,21 @@ rulebook pages.
   past days and today as they were, and the forecast (dashed, with temperature ranges) for the
   days ahead.
 - **The weekly forecast.** On the calendar's forecast day (Monday by default) players get a
-  forecast for the next seven days, posted to the group's chat too. It's usually right about
+  forecast for the next seven days, posted to chat too, with that day's morning report. It's usually right about
   tomorrow and close to a coin flip a week out, temperatures come as ranges that widen with
   distance, and short strange weather shows only as a chance ("Acid Rain possible: 30%") that can
   be missed or a false alarm. Obvious multi-day storms are called; blackouts never are. Players
   find out for sure on the day: the forecast strip shows today's real weather.
+- **Today's forecast.** Each day's weather is posted to chat in the morning: the sky, the temperature and
+  any strange weather until the next morning's report. The *Morning report* hour is 06:00 unless you pick another. The
+  card goes out when the clock passes it, whatever moved the time; on a calendar that doesn't follow the clock, when its
+  date changes. When several days go by at once (a time skip, downtime, a macro), they share one card: a line for
+  each of the last 14 days, today's marked, and one line to sum up any before them. Winding time back posts nothing,
+  and days already reported aren't posted again, unless you plan the weather again from an earlier date. Moving a
+  calendar more than a year counts as setting a new date.
+- **Who sees the cards.** Forecast cards are public. To whisper them to the calendar's players and the GMs, pick
+  *This calendar's players* in the Weather window. The weekly and daily cards can each be switched off there, and the
+  forecast strip has buttons to post either one now.
 
 ![A player's calendar: past days as they were, the forecast dashed, nothing further ahead](docs/calendar-player.webp)
 
@@ -1143,7 +1153,9 @@ hub.clock.toggle();               // the Neon Clock on this screen; also open(),
 hub.skipTime();                   // GM: open Skip time on everyone's screen
 hub.weather("Afterlife Crew");    // today's weather as you see it: { actual } or { forecast }
 await hub.planWeather("Afterlife Crew", 42); // GM: plan six weeks from the calendar's date
-hub.postForecast("Afterlife Crew");          // GM: post the current forecast to chat
+hub.postForecast("Afterlife Crew");          // GM: post the current weekly forecast to chat
+await hub.postTodayForecast("Afterlife Crew"); // GM: post today's forecast (the morning report won't repeat it)
+await hub.postWeatherSpan("Afterlife Crew", { year: 2045, month: 11, day: 1 }); // GM: one card from that date to today, or to a third argument, never past today
 hub.openMessenger("contacts");   // Night City Messenger: inbox, compose, contacts (GM: networks, admin)
 hub.showMessenger("inbox");      // GM: open it on every connected player's screen
 hub.downtime.open();                    // the Downtime window

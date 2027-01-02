@@ -1,0 +1,15 @@
+<div class="nh-cal-card nh-wx-card" style="--cal: {{color}}">
+  <div class="nh-cal-card-kicker">// {{localize "NEONHUB.Weather.Service"}}</div>
+  <div class="nh-cal-card-name">{{localize "NEONHUB.Weather.Today"}} · {{name}}</div>
+  <small class="nh-wx-card-issued">{{date}}{{#if until}} · {{until}}{{/if}}</small>
+  <div class="nh-wx-card-today" style="--wx: {{day.skyColor}}">
+    <i class="fa-solid {{day.skyIcon}}"></i>
+    <span>
+      <b>{{day.sky}}</b>
+      <small>{{day.band}}, {{day.temp}}</small>
+    </span>
+  </div>
+  {{#each hazards}}
+  <div class="nh-wx-card-hazard" style="--wx: {{color}}"><i class="fa-solid {{icon}}"></i> {{text}}</div>
+  {{/each}}
+</div>

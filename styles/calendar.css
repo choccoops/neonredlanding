@@ -434,6 +434,20 @@
 .nh-wx-card-rain i { color: var(--nc-cyan); }
 .nh-wx-card-risks { grid-column: 4; display: flex; gap: 6px; font-size: 10px; }
 .nh-wx-card-risks span { color: var(--wx); }
+.nh-wx-card-today { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 6px 8px; border-left: 2px solid var(--wx); background: rgba(255, 255, 255, 0.03); }
+.nh-wx-card-today > i { flex: 0 0 auto; width: 32px; font-size: 24px; text-align: center; color: var(--wx); }
+.nh-wx-card-today > span { display: flex; flex-direction: column; min-width: 0; }
+.nh-wx-card-today b { font-size: 14px; color: #fff; }
+.nh-wx-card-today small { font-family: var(--nc-display); font-size: 11px; color: var(--nc-text); }
+.nh-wx-card-hazard { margin-top: 3px; font-size: 12px; color: var(--nc-text); }
+.nh-wx-card-hazard i { width: 16px; text-align: center; color: var(--wx); }
+.nh-cal-card p.nh-wx-card-earlier { margin-top: 6px; font-size: 12px; color: var(--nc-dim); }
+.nh-wx-card-span li { grid-template-columns: 74px 16px minmax(0, 1fr) auto; }
+.nh-wx-card-span .nh-wx-card-date { white-space: nowrap; }
+.nh-wx-card-span .nh-wx-card-hazard { grid-column: 3 / -1; margin: 0; font-size: 11px; }
+.nh-wx-card-span li.is-today { background: color-mix(in srgb, var(--wx) 16%, transparent); }
+.nh-wx-card-span li.is-today .nh-wx-card-date { color: #fff; }
+.nh-wx-card-span em { margin-left: 4px; font-family: var(--nc-display); font-size: 9px; font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cal); }
 
 /* ---------- month navigation ---------- */
 .nh-cal-nav { display: flex; align-items: center; gap: 6px; }

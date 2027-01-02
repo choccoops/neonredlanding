@@ -81,6 +81,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       weather: CalendarApp.#onWeather,
       weatherReveal: CalendarApp.#onWeatherReveal,
       forecastPost: CalendarApp.#onForecastPost,
+      forecastPostToday: CalendarApp.#onForecastPostToday,
       downtime: CalendarApp.#onDowntime
     }
   };
@@ -300,6 +301,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
       cards,
       gm: isGM,
       has: !!data.forecast,
+      hasToday: !!today,
       issued: issued ? L("NEONHUB.Weather.Issued", { day: L(`NEONHUB.Calendar.Weekday.${weekday(issued)}`), date: `${pad(issued.day)}.${pad(issued.month)}` }) : null,
       next: fd >= 0 ? L("NEONHUB.Weather.NextIssue", { day: L(`NEONHUB.Calendar.Weekday.${fd}`) }) : L("NEONHUB.Weather.NoForecast")
     };
@@ -677,7 +679,7 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         });
         if (ok) await WeatherStore.clear(active.id);
       } else if (WeatherStore.has(active.id)) {
-        await WeatherStore.issue(calendar, { force: true, post: false });
+        await WeatherStore.issue(calendar, { force: true });
       }
     });
   }
@@ -698,6 +700,12 @@ export class CalendarApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onForecastPost() {
     const active = this.active;
     if (active) await WeatherStore.postForecast(active);
+  }
+
+  /** GM: post today's forecast to chat. */
+  static async #onForecastPostToday() {
+    const active = this.active;
+    if (active) await this.#run(() => WeatherStore.postToday(active.id));
   }
 
   /** The Lifestyle window: your own character, or the GM's month overview. */

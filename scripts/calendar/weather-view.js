@@ -1,6 +1,6 @@
 import { CONDITIONS, toC } from "./weather-data.js";
 import { formatTime } from "./clock-time.js";
-import { weekday } from "./cal-dates.js";
+import { weekday, pad } from "./cal-dates.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -39,6 +39,20 @@ export const WeatherView = {
     return { weekday: L(`NEONHUB.Calendar.WeekdayShort.${weekday(date)}`), day: date.day };
   },
 
+  /** "Monday, March 6, 2045" */
+  longDate(date) {
+    return `${L(`NEONHUB.Calendar.Weekday.${weekday(date)}`)}, ${L(`NEONHUB.Calendar.Month.${date.month}`)} ${date.day}, ${date.year}`;
+  },
+
+  /** "Mon 06.03", for a run of days that can cross months. */
+  rowDate(date) {
+    return `${L(`NEONHUB.Calendar.WeekdayShort.${weekday(date)}`)} ${pad(date.day)}.${pad(date.month)}`;
+  },
+
+  time(minutes) {
+    return formatTime(minutes, this.hour12());
+  },
+
   /** The headline of a day: its multi-day event, else its short strange event, else its sky. */
   headline(day) {
     const key = day.event?.key ?? day.strange?.key ?? day.cond;
@@ -55,11 +69,30 @@ export const WeatherView = {
       ...head,
       sky: this.cond(day.cond, day.band),
       skyIcon: CONDITIONS[day.cond].icon,
+      skyColor: CONDITIONS[day.cond].color,
       temp: this.temp(day.f),
       short: `${day.f}°`,
       band: this.band(day.band),
       tip: `${this.band(day.band)}, ${this.temp(day.f)} · ${parts.join(" · ")}`
     };
+  },
+
+  /** A day's strange weather, a line each. `ahead`: what to say of the short kind (see strangeAhead); by default the day's own. */
+  hazards(day, ahead = day.strange ? [{ strange: day.strange, when: "today" }] : []) {
+    const line = (key, text) => ({ icon: CONDITIONS[key].icon, color: CONDITIONS[key].color, text });
+    const out = ahead.map(({ strange, when }) => {
+      const text = this.strangeText(strange);
+      return line(strange.key, when === "today" ? text : L(`NEONHUB.Weather.When.${when}`, { text }));
+    });
+    if (day.event) out.unshift(line(day.event.key, L("NEONHUB.Weather.EventDay", { name: this.cond(day.event.key), day: day.event.day, of: day.event.of })));
+    return out;
+  },
+
+  /** "23 earlier days: mostly Overcast · 2 × Acid Rain", from summarise(), or null. */
+  summary(sum) {
+    if (!sum) return null;
+    const weather = [L("NEONHUB.Weather.Mostly", { sky: this.cond(sum.sky) }), ...sum.strange.map((s) => `${s.times}\u00a0×\u00a0${this.cond(s.key)}`)].join(" · ");
+    return L(sum.count === 1 ? "NEONHUB.Weather.EarlierDay" : "NEONHUB.Weather.EarlierDays", { n: sum.count, weather });
   },
 
   strangeText(strange) {

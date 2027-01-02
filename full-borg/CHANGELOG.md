@@ -2,6 +2,10 @@
 
 Neon Hub: Full Borg is released with Neon Hub, at the same version.
 
+## 1.47.0
+
+Released with Neon Hub 1.47.0. No changes of its own.
+
 ## 1.46.7
 
 Released with Neon Hub 1.46.7. No changes of its own.

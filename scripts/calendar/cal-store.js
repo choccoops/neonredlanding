@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../constants.js";
 import { clampDate, sameDate, periodOf, periodMonth, rentDaysDue } from "./cal-dates.js";
 import { validTimeZone } from "./moon.js";
+import { REPORT_HOUR } from "./weather-report.js";
 
 const { deepClone } = foundry.utils;
 
@@ -84,11 +85,15 @@ export const CalendarStore = {
       // Moves on a day each time the world clock passes midnight (with SmallTime).
       clock: raw.clock !== false,
       // Night City Weather: the weekday a forecast is issued (0 Sunday … 6 Saturday, -1 none),
-      // keeping weather planned ahead, and posting forecasts to chat.
+      // keeping weather planned ahead, posting the weekly forecast and each day's to chat, the hour
+      // they go out, and who they're for: everyone ("public") or the calendar's players ("players").
       weather: {
         forecastDay: Number.isInteger(raw.weather?.forecastDay) && raw.weather.forecastDay >= -1 && raw.weather.forecastDay <= 6 ? raw.weather.forecastDay : 1,
         auto: raw.weather?.auto !== false,
-        chat: raw.weather?.chat !== false
+        chat: raw.weather?.chat !== false,
+        daily: typeof raw.weather?.daily === "boolean" ? raw.weather.daily : raw.weather?.chat !== false,
+        reportHour: Number.isInteger(raw.weather?.reportHour) && raw.weather.reportHour >= 0 && raw.weather.reportHour <= 23 ? raw.weather.reportHour : REPORT_HOUR,
+        audience: raw.weather?.audience === "players" ? "players" : "public"
       },
       ...date
     };

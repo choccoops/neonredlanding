@@ -158,6 +158,9 @@ Hooks.once("init", () => {
     `${TEMPLATE_PATH}/calendar/month-window.hbs`,
     `${TEMPLATE_PATH}/calendar/date-card.hbs`,
     `${TEMPLATE_PATH}/calendar/rent-card.hbs`,
+    `${TEMPLATE_PATH}/calendar/forecast-card.hbs`,
+    `${TEMPLATE_PATH}/calendar/daily-card.hbs`,
+    `${TEMPLATE_PATH}/calendar/span-card.hbs`,
     `${TEMPLATE_PATH}/calendar/neon-clock.hbs`,
     `${TEMPLATE_PATH}/journal/journal.hbs`,
     `${TEMPLATE_PATH}/journal/gig.hbs`,
@@ -301,6 +304,18 @@ Hooks.once("init", () => {
       if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
       const c = CalendarStore.get(idOrName);
       return c ? WeatherStore.postForecast(c) : null;
+    },
+    /** GM: post a calendar's weather today to chat. The morning report doesn't repeat it. */
+    postTodayForecast: (idOrName) => {
+      if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
+      const c = CalendarStore.get(idOrName);
+      return c ? WeatherStore.postToday(c.id) : null;
+    },
+    /** GM: post the weather from one date to another (default: the calendar's date, and never past it) on one card. */
+    postWeatherSpan: (idOrName, from, to = null) => {
+      if (!game.user.isGM) throw new Error(L("NEONHUB.Error.GMOnly"));
+      const c = CalendarStore.get(idOrName);
+      return c ? WeatherStore.postSpan(c.id, from, to) : null;
     },
 
     /**
@@ -748,7 +763,11 @@ Hooks.on(`${MODULE_ID}.downtimeStarted`, (call) => {
 Hooks.on(`${MODULE_ID}.downtimeAllSpent`, (call) => {
   if (game.user.isGM) allSpentAlert(call);
 });
-Hooks.on("updateWorldTime", () => CalendarApp.instance?.updateClock());
+Hooks.on("updateWorldTime", () => {
+  CalendarApp.instance?.updateClock();
+  // The morning weather report goes out when its hour passes, whatever moved the time.
+  WeatherStore.maintain().catch((err) => console.warn(`${MODULE_ID} | weather upkeep failed`, err));
+});
 // The Neon Journal follows its journals.
 for (const hook of ["createJournalEntry", "updateJournalEntry", "deleteJournalEntry", "createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage", "createFolder", "updateFolder", "deleteFolder"]) {
   Hooks.on(hook, () => NeonJournal.refresh());

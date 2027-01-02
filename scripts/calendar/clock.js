@@ -120,6 +120,15 @@ export const Clock = {
       .catch((err) => console.error(`${MODULE_ID} | moving calendars with the clock failed`, err));
   },
 
+  /** Resolves once every calendar has caught up with the world clock. */
+  async settled() {
+    let queue;
+    do {
+      queue = this.queue;
+      await queue;
+    } while (queue !== this.queue);
+  },
+
   async advanceCalendars(days) {
     for (const calendar of this.followers()) await CalendarOps.shift(calendar.id, { days });
   },

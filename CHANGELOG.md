@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.47.0
+
+### Added
+
+- **Today's forecast.** Each in-game morning a calendar with weather posts a card with the day's weather: sky, temperature, and any
+  strange weather until the next morning. It goes out when the clock passes the calendar's **morning report** hour, 06:00 unless you
+  change it. A calendar that doesn't follow the clock posts when its date changes.
+- **Time skips share a card.** When several days go by at once (a time skip, downtime, a macro), one card lists them, with today marked. It
+  lists the last 14 days and sums up those before them in a line.
+- **Who forecast cards are for,** per calendar: everyone (a public card) or the calendar's players (a whisper).
+- **Post today's forecast** from the calendar's forecast strip. API: `postTodayForecast()`, `postWeatherSpan()`.
+
+### Changed
+
+- **Forecast cards are public by default,** on calendars you already have too. They were whispered to the calendar's players when it had
+  any. Pick *This calendar's players* in a calendar's Weather window to keep that.
+- **The weekly forecast's card** goes out with the morning report, just before today's, not at midnight. A skip over several forecast
+  days still posts only the latest, without the days already gone by.
+- *Keep weather planned five weeks ahead* also fills in the days a long skip jumps over (up to the 120 days Neon Hub keeps); they stayed blank.
+
 ## 1.46.7
 
 ### Fixed

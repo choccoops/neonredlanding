@@ -1,6 +1,7 @@
 import { Compat } from "../compat.js";
 import { CONDITIONS, STANDARD, STRANGE_KEYS, RED_ERA } from "./weather-data.js";
 import { WeatherStore } from "./weather-store.js";
+import { WeatherView } from "./weather-view.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const esc = (s) => Handlebars.escapeExpression(String(s ?? ""));
@@ -15,6 +16,8 @@ export async function weatherDialog(calendar) {
   const has = WeatherStore.has(calendar.id);
   const w = calendar.weather;
   const weekdays = [-1, 1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}" ${w.forecastDay === d ? "selected" : ""}>${esc(d < 0 ? L("NEONHUB.Weather.Dialog.NoForecast") : L(`NEONHUB.Calendar.Weekday.${d}`))}</option>`).join("");
+  const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${w.reportHour === h ? "selected" : ""}>${esc(WeatherView.time(h * 60))}</option>`).join("");
+  const audiences = ["public", "players"].map((a) => `<option value="${a}" ${w.audience === a ? "selected" : ""}>${esc(L(`NEONHUB.Weather.Dialog.Audience.${a}`))}</option>`).join("");
   const box = (key) => `
     <label class="nh-wx-cond" style="--wx:${CONDITIONS[key].color}">
       <input type="checkbox" name="cond" value="${key}" ${off.has(key) ? "" : "checked"}>
@@ -38,6 +41,20 @@ export async function weatherDialog(calendar) {
     </div>
     <div class="form-group">
       <label class="nh-check"><input type="checkbox" name="chat" ${w.chat ? "checked" : ""}> ${esc(L("NEONHUB.Weather.Dialog.Chat"))}</label>
+    </div>
+    <div class="form-group">
+      <label class="nh-check"><input type="checkbox" name="daily" ${w.daily ? "checked" : ""}> ${esc(L("NEONHUB.Weather.Dialog.Daily"))}</label>
+      <p class="hint">${esc(L("NEONHUB.Weather.Dialog.DailyHint"))}</p>
+    </div>
+    <div class="form-group">
+      <label>${esc(L("NEONHUB.Weather.Dialog.ReportHour"))}</label>
+      <select name="reportHour">${hours}</select>
+      <p class="hint">${esc(L("NEONHUB.Weather.Dialog.ReportHourHint"))}</p>
+    </div>
+    <div class="form-group">
+      <label>${esc(L("NEONHUB.Weather.Dialog.AudienceLabel"))}</label>
+      <select name="audience">${audiences}</select>
+      <p class="hint">${esc(L("NEONHUB.Weather.Dialog.AudienceHint"))}</p>
     </div>
     <div class="form-group stacked">
       <label>${esc(L("NEONHUB.Weather.Dialog.Conditions"))}</label>
@@ -69,7 +86,14 @@ export async function weatherDialog(calendar) {
     const ticked = new Set([...form.querySelectorAll("input[name=cond]:checked")].map((i) => i.value));
     return {
       days: Math.min(366, Math.max(1, Math.round(Number(form.elements.days.value) || 42))),
-      weather: { forecastDay: Number(form.elements.forecastDay.value), auto: form.elements.auto.checked, chat: form.elements.chat.checked },
+      weather: {
+        forecastDay: Number(form.elements.forecastDay.value),
+        auto: form.elements.auto.checked,
+        chat: form.elements.chat.checked,
+        daily: form.elements.daily.checked,
+        reportHour: Number(form.elements.reportHour.value),
+        audience: form.elements.audience.value
+      },
       off: Object.keys(CONDITIONS).filter((k) => !ticked.has(k))
     };
   };
